@@ -15,6 +15,7 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
 
             float4 _ColA, _ColB, _Base;
             float _Clock, _Low, _Mid, _High, _Energy, _Aspect, _Seed, _Beat;
+            sampler2D _BgTex, _BgBlurTex; float _BgMix, _BgDim, _BgBlur, _BgAspect;   // the player's own picture under the flow
             float _Warp, _DustAmt, _Lights, _Bright;   // the backdrop look of the current lyric style
 
             float hash21(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
@@ -80,6 +81,17 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float2 duv = float2(uv.x * _Aspect, uv.y);
                 float d = dust(duv, 9.0, .035, _Seed, _High * 2.5) * .9 + dust(duv, 17.0, .06, _Seed + 11.0, _High * 3.5) * .6;
                 col += lerp(float3(1, 1, 1), _ColA.rgb, .35) * d * (.25 + _High * .5) * _DustAmt;
+
+                // The player's picture goes underneath: cover-fit, blurred and dimmed as set; the flow, lights and dust stay on top of it.
+                if (_BgMix > 0.0)
+                {
+                    float2 buv = uv - .5;
+                    float screen = _Aspect;
+                    if (screen > _BgAspect) buv.y *= _BgAspect / screen; else buv.x *= screen / _BgAspect;
+                    buv += .5;
+                    float3 bg = lerp(tex2D(_BgTex, buv).rgb, tex2D(_BgBlurTex, buv).rgb, _BgBlur) * (1.0 - _BgDim);
+                    col = lerp(col, bg + col * .42, _BgMix);
+                }
 
                 // Vignette and a ceiling so lyrics on top stay readable.
                 float2 v = uv - .5;

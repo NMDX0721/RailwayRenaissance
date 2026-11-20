@@ -14,7 +14,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         IStageStyle stageStyle, leaving;
         float handover = 1; bool lastCalm;   // 0..1 progress of the cross-fade between two styles; 1 when none is running
         const float HandoverSeconds = .5f;
-        MusicTimedDocument shownDocument; int shownLine = -2; bool shownTranslation;
+        MusicTimedDocument shownDocument; int shownLine = -2, shownRecent = -2; bool shownTranslation;
 
         public string StyleId => stageStyle?.Id;
 
@@ -73,7 +73,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 handover = calm ? 1 : Mathf.Min(1, handover + dt / HandoverSeconds);
                 if (handover >= 1) EndHandover(); else ApplyHandover();
             }
-            if (!ReferenceEquals(document, shownDocument) || active != shownLine || showTranslation != shownTranslation) RefreshSubtitles(document, active, showTranslation);
+            // Folia keeps the last line's translation up through the small gaps between lines (its "recent completed line"); so do we.
+            int recent = RecentCompleted(document, active, clock);
+            if (!ReferenceEquals(document, shownDocument) || active != shownLine || recent != shownRecent || showTranslation != shownTranslation) RefreshSubtitles(document, active, recent, showTranslation);
             stageStyle.Tick(new StageContext
             {
                 document = document, active = active, clock = clock, dt = dt, calm = calm, estimate = estimate, showTranslation = showTranslation,
@@ -81,21 +83,54 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             });
         }
 
-        void RefreshSubtitles(MusicTimedDocument document, int active, bool showTranslation)
+        // Only the last line that has ended counts, and only while no line is active (Folia: getRecentCompletedLine).
+        static int RecentCompleted(MusicTimedDocument document, int active, double clock)
         {
-            shownDocument = document; shownLine = active; shownTranslation = showTranslation;
+            if (document == null || active >= 0) return -1;
+            for (int i = document.lines.Count - 1; i >= 0; i--) if (clock > document.lines[i].end && !double.IsInfinity(document.lines[i].end)) return i;
+            return -1;
+        }
+
+        // Marker lines ("//", "●●●", dashes) are timing placeholders, never text to show: a row needs at least one letter or digit in any script.
+        static bool Readable(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            foreach (char c in text) if (char.IsLetterOrDigit(c)) return true;
+            return false;
+        }
+
+        void RefreshSubtitles(MusicTimedDocument document, int active, int recent, bool showTranslation)
+        {
+            shownDocument = document; shownLine = active; shownRecent = recent; shownTranslation = showTranslation;
             // Some styles draw their own neighbouring lines and translation; the shared layer stays out of their way.
             var own = stageStyle.OwnsSubtitles ? DisplayStyle.None : DisplayStyle.Flex;
             previous.style.display = own; upcoming.style.display = own;
             if (stageStyle.OwnsSubtitles) { translation.style.display = DisplayStyle.None; return; }
             string Plain(int index) => document != null && index >= 0 && index < document.lines.Count ? document.lines[index].text : "";
-            previous.text = Plain(active - 1); upcoming.text = Plain(active < 0 ? 0 : active + 1);
-            translation.text = ""; translation.style.display = DisplayStyle.None;
-            if (document == null || active < 0 || active >= document.lines.Count) return;
-            var data = document.lines[active];
-            if (showTranslation && !string.IsNullOrEmpty(data.translation) && !string.IsNullOrWhiteSpace(data.text))
-            { translation.text = data.translation; translation.style.display = DisplayStyle.Flex; }
+            previous.text = Plain(active - 1);
+            // Folia: the bottom subtitle is the translation of the active line, or of the line that just ended; the next line is only previewed there
+            // when there is no translation to show.
+            string subtitle = "";
+            if (showTranslation && document != null)
+            {
+                int at = active >= 0 ? active : recent;
+                if (at >= 0 && at < document.lines.Count && Readable(document.lines[at].translation) && Readable(document.lines[at].text)) subtitle = document.lines[at].translation;
+            }
+            string next = Plain(active < 0 ? 0 : active + 1);
+            bool hasTranslation = subtitle.Length > 0;
+            bool changed = translation.text != subtitle;
+            translation.text = subtitle; translation.style.display = hasTranslation ? DisplayStyle.Flex : DisplayStyle.None;
+            upcoming.text = Readable(next) ? next : ""; upcoming.style.display = !hasTranslation && upcoming.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (changed && hasTranslation) FadeIn(translation);
+            if (!hasTranslation && upcoming.style.display.value == DisplayStyle.Flex && changed) FadeIn(upcoming);
             StageFonts.Apply(previous); StageFonts.Apply(upcoming); StageFonts.Apply(translation);
+        }
+
+        // A new subtitle slides up and fades in over 240 ms, like Folia's overlay.
+        static void FadeIn(VisualElement label)
+        {
+            label.AddToClassList("music-sub-out");
+            label.schedule.Execute(() => label.RemoveFromClassList("music-sub-out")).StartingIn(30);
         }
     }
 }

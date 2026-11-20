@@ -21,7 +21,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var u = new Usage();
             u.covers = MusicAlbumArtResolver.CacheBytes(out u.coverCount);
             u.audio = MusicAudioEffectsEngine.ClipBytes();
-            u.stage = MusicReactiveStageView.BackdropBytes;
+            u.stage = MusicReactiveStageView.BackdropBytes + MusicStageBackgrounds.Bytes();
             u.icons = MusicIconHelper.IconCacheBytes();
             return u;
         }
@@ -31,6 +31,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             MusicAlbumArtResolver.TrimCache();
             MusicReactiveStageView.TrimPalettes();
+            MusicStageBackgrounds.ReleaseAll();
             Resources.UnloadUnusedAssets();
         }
 

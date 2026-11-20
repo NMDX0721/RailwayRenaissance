@@ -98,6 +98,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             m.SetFloat("_Clock", flowClock); m.SetFloat("_Low", bandLow); m.SetFloat("_Mid", bandMid); m.SetFloat("_High", bandHigh); m.SetFloat("_Beat", transient);
             m.SetFloat("_Energy", Mathf.Clamp01(energy + ChorusBoost * .25f)); m.SetFloat("_Aspect", w / h); m.SetFloat("_Seed", seed);
             m.SetFloat("_Warp", look.warp); m.SetFloat("_DustAmt", look.dust); m.SetFloat("_Lights", look.lights); m.SetFloat("_Bright", look.bright);
+            var picture = MusicStageBackgrounds.Current(out var pictureBlur);
+            if (picture != null)
+            {
+                var state = MusicLibrarySession.State;
+                m.SetTexture("_BgTex", picture); m.SetTexture("_BgBlurTex", pictureBlur != null ? pictureBlur : picture);
+                m.SetFloat("_BgMix", 1f); m.SetFloat("_BgDim", Mathf.Clamp01(state.stageBgDim)); m.SetFloat("_BgBlur", Mathf.Clamp01(state.stageBgBlur));
+                m.SetFloat("_BgAspect", picture.width / (float)Mathf.Max(1, picture.height));
+            }
+            else m.SetFloat("_BgMix", 0f);
             Graphics.Blit(null, backdropTexture, m);
         }
 

@@ -1678,6 +1678,34 @@ public static class RailwayMusicTerminalReview
                     }
                     if (!reviewHadAccount) RailwayRenaissance.UI.Tablet.Account.AccountService.ResetForTests();
                     PlayerPrefs.SetString("TabletXiaomiSignInApps", reviewGrants); PlayerPrefs.Save();
+                    // Custom stage background: add a generated picture, choose it, look at the stage and at the settings gallery, then remove it again.
+                    {
+                        var tex = new Texture2D(640, 400, TextureFormat.RGBA32, false);
+                        for (int y = 0; y < 400; y++) for (int x = 0; x < 640; x++) tex.SetPixel(x, y, Color.HSVToRGB((x / 640f * .55f + .02f) % 1f, .55f, .35f + y / 400f * .5f));
+                        tex.Apply(); string file = System.IO.Path.Combine(Application.temporaryCachePath, "review-bg.png"); System.IO.File.WriteAllBytes(file, tex.EncodeToPNG());
+                        // The picture the user chose for testing, when it is on this machine.
+                        string userPicture = @"C:\Users\Oe_Lee\.claude\uploads\2f4ffad4-54bf-435e-b877-1b0a589d1cb4\422e7560-image.png"; if (System.IO.File.Exists(userPicture)) file = userPicture;
+                        Assert(RailwayRenaissance.UI.Tablet.Apps.MusicStageBackgrounds.Add(file) == null, "Adding a stage background failed");
+                        Assert(MusicLibrarySession.State.stageBgFiles.Count >= 1 && MusicLibrarySession.State.stageBgIndex >= 0, "The added background is not chosen");
+                        { var deck = MusicAudioEffectsEngine.GetActiveDeck(); if (deck != null && deck.clip != null) deck.time = 1f; }   // inside the first lyric line, which has a translation
+                        Submit(root.Q<Button>("music-lyrics"));
+                    }
+                    break;
+                case 101:
+                    break;
+                case 102:
+                    Capture("51-stage-custom-bg");
+                    RailwayMusicTerminalView.OpenSettingsPage("lyrics");
+                    break;
+                case 103:
+                    { var add = root.Q<Button>("music-bg-add"); Assert(add != null, "The settings have no add-background button"); root.Q<ScrollView>("music-settings-scroll")?.ScrollTo(add); }
+                    break;
+                case 104:
+                    Capture("52-settings-stage-bg");
+                    Assert(root.Q<Button>("music-bg-0") != null && root.Q<Button>("music-bg-none") != null, "The gallery is missing its tiles");
+                    RailwayRenaissance.UI.Tablet.Apps.MusicStageBackgrounds.Remove(MusicLibrarySession.State.stageBgIndex);
+                    Assert(MusicLibrarySession.State.stageBgIndex < 0, "Removing the chosen background left it chosen");
+                    Debug.Log("MUSIC_STAGE_BG_OK: add, choose, show on stage, gallery, remove");
                     Finish(); return;
             }
             stage++; frame = Time.frameCount;

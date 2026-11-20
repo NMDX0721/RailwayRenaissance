@@ -67,6 +67,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public bool estimateWords = true;
         // Stage style tuning (Folia's classic tunables): 0 calm / 1 normal / 2 chaotic, word rotation, whole-line float, word spacing.
         public string stageStyle = "luminous";
+        public List<string> stageBgFiles = new List<string>();   // the player's own stage background pictures (files in the app data folder)
+        public int stageBgIndex = -1;                            // which one is used; -1 follows the cover
+        public float stageBgDim = .35f, stageBgBlur = .25f;      // darkening and blur of the picture under the lyrics
         public int stageIntensity = 1;
         public bool stageRotation = true, stageLegacyLayout;
         public float stageBreathing = 1f, stageSpacing = .7f;

@@ -260,6 +260,46 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             SwitchRow(page, "motion", "减少动效", "关闭淡入、位移和大部分过渡", state.reduceMotion, () => { state.reduceMotion = !state.reduceMotion; root.EnableInClassList("music-reduce-motion", state.reduceMotion); });
         }
 
+        // ---- stage backgrounds ----
+        void FillStageBackgroundSettings()
+        {
+            var state = MusicLibrarySession.State;
+            var group = Group("舞台背景");
+            var row = Box(group, "music-settings-row"); row.AddToClassList("music-settings-chiprow");
+            Text(row, "背景图片", "music-setting-title").style.flexGrow = 0;
+            Text(row, state.stageBgFiles.Count == 0 ? "还没有自己的背景图：舞台跟着封面变色。可以添加多张，随时切换。" : "选一张垫在歌词舞台底下，原有的流光和光点叠在上面；选“跟随封面”回到默认。", "music-setting-note");
+            var gallery = Box(row, "music-bg-gallery");
+            var none = new Button(() => { MusicStageBackgrounds.Choose(-1); RefreshSettings(); }) { name = "music-bg-none", text = "跟随封面" };
+            none.AddToClassList("music-bg-tile"); none.AddToClassList("music-bg-none"); none.EnableInClassList("is-active", state.stageBgIndex < 0); gallery.Add(none);
+            for (int i = 0; i < state.stageBgFiles.Count; i++)
+            {
+                int index = i;
+                var tile = new Button(() => { MusicStageBackgrounds.Choose(index); RefreshSettings(); }) { name = "music-bg-" + i };
+                tile.AddToClassList("music-bg-tile"); tile.EnableInClassList("is-active", state.stageBgIndex == i);
+                var thumb = MusicStageBackgrounds.Thumb(state.stageBgFiles[i]);
+                if (thumb != null) { tile.style.backgroundImage = new StyleBackground(thumb); tile.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; }
+                gallery.Add(tile);
+            }
+            var actions = Box(row, "music-settings-chips");
+            var add = Chip(actions, "添加图片", () =>
+            {
+                string error = MusicStageBackgrounds.AddFromPicker();
+                if (error != null) ShowToast(error);
+                RefreshSettings();
+            }, "music-bg-add");
+            add.AddToClassList("music-settings-chip");
+            if (state.stageBgIndex >= 0)
+            {
+                var remove = Chip(actions, "移除当前", () => { MusicStageBackgrounds.Remove(state.stageBgIndex); RefreshSettings(); }, "music-bg-remove");
+                remove.AddToClassList("music-settings-chip");
+            }
+            if (state.stageBgIndex >= 0)
+            {
+                SliderRow(group, "bg-dim", "压暗", "越暗歌词越清楚", 0f, .85f, state.stageBgDim, v => state.stageBgDim = v);
+                SliderRow(group, "bg-blur", "模糊", "把图片虚化成氛围底色", 0f, 1f, state.stageBgBlur, v => state.stageBgBlur = v);
+            }
+        }
+
         // ---- lyrics ----
         void FillLyricSettings()
         {
@@ -283,6 +323,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             SliderRow(stage, "stage-breathing", "呼吸浮动", "整句缓慢起伏的幅度，0 为不动", 0, 2, state.stageBreathing, v => { state.stageBreathing = v; });
             SliderRow(stage, "stage-spacing", "词间距", "词与词之间按实际宽度计算的间距倍率", 0, 2, state.stageSpacing, v => { state.stageSpacing = v; MusicLyricsView.InvalidateStage(); });
             SwitchRow(stage, "stage-legacy", "旧版布局", "按字幕原有的词切分，不做语义分组", state.stageLegacyLayout, () => { state.stageLegacyLayout = !state.stageLegacyLayout; MusicLyricsView.InvalidateStage(); });
+            FillStageBackgroundSettings();
             var timing = FoldGroup("时间校准");
             var row = Box(timing, "music-settings-row"); row.AddToClassList("music-settings-chiprow");
             Text(row, "全局偏移", "music-setting-title").style.flexGrow = 0;
