@@ -200,7 +200,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
             Color text;
             if (m.right) { m.bubble.style.backgroundColor = new Color(Mathf.Lerp(c.accent.r, .93f, .18f), Mathf.Lerp(c.accent.g, .9f, .18f), Mathf.Lerp(c.accent.b, .8f, .18f), .94f); text = new Color(.07f, .08f, .09f); }
-            else { float mix = .18f + (m.avatar % 9) / 8f * .62f; m.bubble.style.backgroundColor = Color.Lerp(new Color(.2f, .23f, .25f), c.accent, mix * .5f); text = new Color(.93f, .9f, .8f); }
+            else
+            {
+                // Folia's chat uses soft pastel bubbles with dark text, one tone per sender, not dark grey boxes: the hue is the accent's, nudged per sender.
+                Color.RGBToHSV(c.accent, out float ah, out float asat, out float av);
+                float hue = (ah + ((m.avatar % 9) - 4) * .018f + 1f) % 1f;
+                var pastel = Color.HSVToRGB(hue, Mathf.Clamp(asat * .55f, .22f, .5f), Mathf.Clamp(av + .12f, .72f, .9f)); pastel.a = .92f;
+                m.bubble.style.backgroundColor = pastel;
+                text = new Color(.1f, .09f, .09f);
+            }
             m.flow = new VisualElement { pickingMode = PickingMode.Ignore }; m.flow.AddToClassList("music-stage-cappella-flow");
 
             // The text as display units (so a Latin word never breaks in the middle), each with a label per character that fades in on its own time.
