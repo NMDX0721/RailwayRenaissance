@@ -324,6 +324,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             SliderRow(stage, "stage-spacing", "词间距", "词与词之间按实际宽度计算的间距倍率", 0, 2, state.stageSpacing, v => { state.stageSpacing = v; MusicLyricsView.InvalidateStage(); });
             SwitchRow(stage, "stage-legacy", "旧版布局", "按字幕原有的词切分，不做语义分组", state.stageLegacyLayout, () => { state.stageLegacyLayout = !state.stageLegacyLayout; MusicLyricsView.InvalidateStage(); });
             FillStageBackgroundSettings();
+            FillVideoExportSettings();
             var timing = FoldGroup("时间校准");
             var row = Box(timing, "music-settings-row"); row.AddToClassList("music-settings-chiprow");
             Text(row, "全局偏移", "music-setting-title").style.flexGrow = 0;

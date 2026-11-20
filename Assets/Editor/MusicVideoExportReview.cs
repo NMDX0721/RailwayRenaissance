@@ -66,7 +66,7 @@ public static class MusicVideoExportReview
                     MusicLibrarySession.State.lyricTranslation = true;
                     float seconds = 10; float.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_SECONDS"), out seconds); if (seconds <= 0) seconds = 10;
                     output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-" + trackId + ".mp4");
-                    job = MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = 0, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 6000, outputPath = output });
+                    job = MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = 0, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 6000, outputPath = output, galleryTitle = "导出自测" });
                     started = EditorApplication.timeSinceStartup; stage = 2; break;
                 }
                 case 2:
@@ -75,6 +75,7 @@ public static class MusicVideoExportReview
                     if (job.Done)
                     {
                         var size = new FileInfo(output).Length;
+                        Debug.Log("MUSIC_VIDEO_REGISTRY: " + RailwayRenaissance.UI.Tablet.TabletMediaRegistry.All("video").Count + " entries, first=" + (RailwayRenaissance.UI.Tablet.TabletMediaRegistry.All("video").Count > 0 ? RailwayRenaissance.UI.Tablet.TabletMediaRegistry.All("video")[0].path : "none"));
                         Debug.Log("MUSIC_VIDEO_OK: " + output + " " + size + " bytes in " + (EditorApplication.timeSinceStartup - started).ToString("0.0") + " s");
                         Finish(0);
                     }

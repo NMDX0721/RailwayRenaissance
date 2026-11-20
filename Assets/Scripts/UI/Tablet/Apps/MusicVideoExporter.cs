@@ -17,6 +17,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public double startSeconds, durationSeconds = 30;
         public int width = 1280, height = 720, fps = 30, bitrateKbps = 8000;
         public string outputPath;
+        public string galleryTitle;            // when set, the finished file is registered in the tablet gallery (by path) under this title
     }
 
     /// <summary>A running (or finished) export. Poll Progress / Done / Error from the UI.</summary>
@@ -80,7 +81,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var errors = new StringBuilder();
                 try
                 {
-                    if (o.clip == null || o.clip.loadType != AudioClipLoadType.DecompressOnLoad || o.clip.loadState != AudioDataLoadState.Loaded) { Fail(job, "这首歌的音频还没有完整载入，不能导出。"); yield break; }
+                    if (o.clip == null || o.clip.loadType == AudioClipLoadType.Streaming || o.clip.loadState != AudioDataLoadState.Loaded) { Fail(job, "这首歌的音频还没有完整载入，不能导出。"); yield break; }
                     var track = MusicLibrarySession.Find(o.trackId);
                     if (track == null) { Fail(job, "找不到这首歌的信息。"); yield break; }
                     double available = o.clip.length - o.startSeconds;
@@ -104,8 +105,6 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     for (int i = 0; i < 3; i++) yield return null;   // let the layout settle before the first frame
 
                     // ---- audio for the video: the chosen stretch as a wav ----
-                    wav = Path.Combine(Application.temporaryCachePath, "music-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".wav");
-                    WriteWav(o.clip, o.startSeconds, duration, wav);
 
                     // the encoder that ships with Windows first (no extra files); ffmpeg only when that is not available
                     int rate = o.clip.frequency, channels = o.clip.channels;
@@ -113,9 +112,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     if ((rate == 44100 || rate == 48000) && (channels == 1 || channels == 2))
                         mf = MfMp4Writer.Create(o.outputPath, o.width, o.height, o.fps, Mathf.Max(500, o.bitrateKbps) * 1000, rate, channels, out mfError);
                     else mfError = "采样率或声道数不被内置编码器支持";
-                    if (mf != null) { TryDelete(wav); wav = null; }
-                    else
+                    if (mf == null)
                     {
+                        wav = Path.Combine(Application.temporaryCachePath, "music-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".wav");
+                        WriteWav(o.clip, o.startSeconds, duration, wav);
                         string exe = FindFfmpeg();
                         if (exe == null) { Fail(job, "内置编码器不可用（" + mfError + "），也没有找到 ffmpeg。"); yield break; }
                         Debug.Log("[MusicVideo] built-in encoder unavailable (" + mfError + "), using ffmpeg");
@@ -174,12 +174,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     {
                         bool ok = mf.Finish(); string why = mf.Error; mf = null;
                         if (!ok || !File.Exists(o.outputPath)) { Fail(job, "内置编码器收尾失败：" + why); yield break; }
-                        job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds; yield break;
+                        job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds;
+                        if (!string.IsNullOrEmpty(o.galleryTitle)) TabletMediaRegistry.Add(o.outputPath, "video", o.galleryTitle, "music");
+                        yield break;
                     }
                     try { stream.Close(); } catch (Exception) { }
                     while (!ffmpeg.HasExited) { if (job.cancelRequested) { try { ffmpeg.Kill(); } catch (Exception) { } job.Cancelled = true; yield break; } yield return null; }
                     if (ffmpeg.ExitCode != 0 || !File.Exists(o.outputPath)) { Fail(job, "ffmpeg 失败：" + Tail(errors)); yield break; }
                     job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds;
+                    if (!string.IsNullOrEmpty(o.galleryTitle)) TabletMediaRegistry.Add(o.outputPath, "video", o.galleryTitle, "music");
                 }
                 finally
                 {

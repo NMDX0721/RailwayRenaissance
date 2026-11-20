@@ -69,6 +69,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public string stageStyle = "luminous";
         public List<string> stageBgFiles = new List<string>();   // the player's own stage background pictures (files in the app data folder)
         public int stageBgIndex = -1;                            // which one is used; -1 follows the cover
+        public int exportRange, exportSize, exportBitrate = 1; public string exportPath = "";   // video export: range, size, bitrate choice, chosen save file
         public float stageBgDim = .35f, stageBgBlur = .25f;      // darkening and blur of the picture under the lyrics
         public int stageIntensity = 1;
         public bool stageRotation = true, stageLegacyLayout;
