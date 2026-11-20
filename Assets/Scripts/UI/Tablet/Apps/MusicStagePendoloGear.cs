@@ -66,8 +66,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
         const int RimTeeth = 132, EscapeTeeth = 15, PinionTeeth = 12;
         const float Module = 5f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
-        static readonly int[] SatTeeth = { 20, 28, 14, 36, 10 };
-        static readonly float[] SatAt = { .155f, .335f, .69f, .86f, .955f };         // where each satellite sits around the rim (turns)
+        static readonly int[] SatTeeth = { 20, 14, 10 };
+        static readonly float[] SatAt = { -.085f, .085f, .03f };         // where each satellite sits around the rim (turns)
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
@@ -231,7 +231,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < cycles; i++)
             {
                 float a = i * step;
-                float dl = .55f * (.45f + 1.1f * Hash(i * 3.3f + r)); p.BeginPath(); p.Arc(c, r, Angle.Degrees(a), Angle.Degrees(a + step * dl)); p.Stroke();
+                float dl = .55f; p.BeginPath(); p.Arc(c, r, Angle.Degrees(a), Angle.Degrees(a + step * dl)); p.Stroke();
                 p.BeginPath(); p.Arc(c, r, Angle.Degrees(a + step * .7f), Angle.Degrees(a + step * .76f)); p.Stroke();
             }
         }
@@ -334,9 +334,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Segment(p, Polar(c, R * .55f, 0f), Polar(c, R * 1.14f, 0f), Of(.8f), bold); Arrow(p, Polar(c, R * 1.145f, 0f), Vector2.right, R * .06f, Of(.9f));
             DashDot(p, c, R, Of(.55f), hair, 180); DashDot(p, c, R * .94f, Of(.28f), hair, 150);
             Circle(p, c, R * 1.035f, Of(.18f), hair); Circle(p, c, R * .955f, Of(.18f), hair);
-            Gear(p, c, R * .97f, R * 1.03f, RimTeeth, theta, Of(.9f), thick, false, 1.2f, .35f);
+            Gear(p, c, R - 2.5f * R / RimTeeth, R + 2f * R / RimTeeth, RimTeeth, theta, Of(.9f), thick);
             Circle(p, c, R * .90f, Of(.36f), hair); Circle(p, c, R * .86f, Of(.22f), hair);
-            Gear(p, c, R * .74f, R * .79f, 76, -theta * 1.74f, Of(.5f), hair * 1.3f, true, .7f); Circle(p, c, R * .715f, Of(.26f), hair);
+            Gear(p, c, R * .74f, R * .79f, 76, -theta * 1.74f, Of(.5f), hair * 1.3f, true); Circle(p, c, R * .715f, Of(.26f), hair);
             {   // inside the wheel: an unequal train of gears, as a real movement has them. One module, so a pitch radius is Z * module / 2; the big and
                 // small wheels alternate (each shaft carries a large gear and a small one, so a slow input is stepped up or down), and each pair meshes.
                 float mod = R * .014f;
@@ -345,7 +345,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 void Show(Vector2 at, int z, float ph, float alpha, float wild, bool star = false)
                 {
                     float r = Rd(z);
-                    Gear(p, at, r - mod * .55f, r + mod * .45f, z, ph, Of(alpha), thick, false, wild); DashDot(p, at, r, Of(alpha * .5f), hair, Mathf.Max(8, z)); Circle(p, at, r * .55f, Of(alpha * .4f), hair);
+                    Gear(p, at, r - 1.25f * mod, r + mod, z, ph, Of(alpha), thick); DashDot(p, at, r, Of(alpha * .5f), hair, Mathf.Max(8, z)); Circle(p, at, r * .55f, Of(alpha * .4f), hair);
                     if (star) Star(p, at, r * .42f, ph, Of(alpha), hair * 1.2f); else for (int k = 0; k < (z % 2 == 0 ? 3 : 5); k++) Segment(p, Polar(at, r * .12f, ph + k / (z % 2 == 0 ? 3f : 5f)), Polar(at, r * .55f, ph + k / (z % 2 == 0 ? 3f : 5f)), Of(alpha * .5f), hair);
                     Mark(p, at, r * .24f, Of(alpha * .8f), hair);
                 }
@@ -364,8 +364,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 int zs = SatTeeth[i]; float a = SatAt[i];
                 float rs = R * zs / RimTeeth; var at = Polar(c, R + rs, a);
                 float u = (a - theta) * RimTeeth, phi = a + .5f - (1.1f - u) / zs;
-                float depth = Mathf.Max(R * .012f, rs * .17f);
-                Gear(p, at, rs - depth * .55f, rs + depth * .45f, zs, phi, Of(.9f), thick, false, .6f); DashDot(p, at, rs, Of(.5f), hair, Mathf.Max(8, zs));
+                float m = 2f * R / RimTeeth;      // the module, common to the whole train: addendum 1 m, dedendum 1.25 m
+                if (at.y - rs - m * 2f < 0f || at.y + rs + m * 2f > F.H) continue;      // a satellite that would leave the sheet is not drawn
+                Gear(p, at, rs - 1.25f * m, rs + m, zs, phi, Of(.9f), thick); DashDot(p, at, rs, Of(.5f), hair, Mathf.Max(8, zs));
                 Circle(p, at, rs * .62f, Of(.3f), hair); Circle(p, at, rs * .28f, Of(.28f), hair);
                 for (int k = 0; k < 5; k++) Segment(p, Polar(at, rs * .30f, phi + k / 5f), Polar(at, rs * .60f, phi + k / 5f), Of(.32f), hair);
                 Mark(p, at, rs * .36f, Of(.6f), hair);
