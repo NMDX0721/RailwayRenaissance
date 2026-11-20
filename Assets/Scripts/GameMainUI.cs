@@ -3812,7 +3812,7 @@ public class GameMainUI : MonoBehaviour
             Dark = darkApp,
             OnBack = () => { if (onBack != null) onBack(); else ReturnToTabletHome(); }
         });
-        bool ownHeader = appTitle == "设置" || appTitle == "媒姬百科" || appTitle == "巡线" || appTitle == "RDA";
+        bool ownHeader = appTitle == "设置" || appTitle == "媒姬百科" || appTitle == "巡线" || appTitle == "RDA" || appTitle == "相册";
         if (!ownHeader) win.Add(appBar);   // 设置、媒姬百科自带标题区，不再叠一条老顶栏（媒姬百科参照音乐，无顶部返回键，退出走手势条）
         if (appTitle == "媒姬百科") win.style.backgroundColor = new Color(0.949f, 0.957f, 0.953f, 1f);   // 与百科浅底同色，状态栏与标题区连成一片
 
@@ -3831,6 +3831,13 @@ public class GameMainUI : MonoBehaviour
         {
             // 探索场景全屏铺满：无顶栏、无黑边，状态栏直接叠在地图上
             win.style.paddingTop = 0;
+            content.style.paddingTop = 0; content.style.paddingLeft = 0; content.style.paddingRight = 0;
+        }
+        if (appTitle == "相册")
+        {
+            // 相册自带侧栏与顶部栏（参照 HyperOS 相册）：不叠老顶栏，内容铺满，状态栏下方直接是相册自己的顶部栏
+            win.style.paddingTop = 36 + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop;
+            win.style.backgroundColor = new Color(0.949f, 0.949f, 0.953f, 1f);
             content.style.paddingTop = 0; content.style.paddingLeft = 0; content.style.paddingRight = 0;
         }
         if (appTitle == "设置")
