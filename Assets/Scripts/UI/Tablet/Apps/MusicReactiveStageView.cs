@@ -35,6 +35,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         // What the audio analysis last measured (30 times a second); the shown levels glide to these on every frame, so the motion never steps.
         float lowTarget, midTarget, highTarget, rawTarget, transientTarget, lastTick;
 
+        // External feed: a video export drives the stage with levels computed offline, one fixed step per frame, instead of reading a playing AudioSource.
+        bool external; float extNow, extPower, extLow, extMid, extHigh, extClock;
+        public void Feed(float now, float power, float low, float mid, float high, float clockSeconds)
+        {
+            external = true; extNow = now; extPower = power; extLow = low; extMid = mid; extHigh = high; extClock = clockSeconds;
+        }
+
         // The backdrop is drawn by a shader into a small RenderTexture (see Resources/Shaders/MusicStageBackdrop.shader); when the shader
         // cannot be used the older painter fields below are the whole backdrop.
         static Shader backdropShader;
@@ -246,9 +253,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public void Tick(AudioSource source, bool playing, bool reducedMotion)
         {
             // Every frame: colours, glide and the flow clock (smooth). Thirty times a second: the audio measurements (cheap enough, and plenty).
-            float now = Time.unscaledTime;
+            float now = external ? extNow : Time.unscaledTime;
             float dt = Mathf.Clamp(now - lastTick, .0005f, .1f); lastTick = now;
-            bool measure = now >= nextFrame; if (measure) nextFrame = now + 1f / 30;
+            bool measure = external || now >= nextFrame; if (measure && !external) nextFrame = now + 1f / 30;
             bool changed = blend < 1;
             blend = reducedMotion ? 1 : Mathf.Min(1, blend + dt / .9f);
             seed = reducedMotion ? seedTarget : Mathf.MoveTowards(seed, seedTarget, dt / 1.4f);
@@ -263,18 +270,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 clock = energy = transient = 0;
                 bandLow = bandMid = bandHigh = lowTarget = midTarget = highTarget = 0;
             }
-            else if (playing && source != null && source.clip != null)
+            else if (playing && (external || (source != null && source.clip != null)))
             {
                 if (measure)
                 {
-                    MeasuredPower = ReadPower(source);
+                    MeasuredPower = external ? extPower : ReadPower(source);
                     rawTarget = Mathf.Clamp01(MeasuredPower * 4);
                     transientTarget = Mathf.Clamp01((rawTarget - lastRaw) * 5); lastRaw = rawTarget;
-                    MeasureBands(source);
+                    if (external) { lowTarget = extLow; midTarget = extMid; highTarget = extHigh; } else MeasureBands(source);
                 }
                 energy = Mathf.Lerp(energy, rawTarget, 1 - Mathf.Exp(-dt * (rawTarget > energy ? 14 : 3.5f)));
                 transient = Mathf.Lerp(transient, transientTarget, 1 - Mathf.Exp(-dt * 10));
-                clock = source.time; changed = true;
+                clock = external ? extClock : source.time; changed = true;
                 GlideBands(dt);
             }
             else if (bandLow + bandMid + bandHigh > 0)

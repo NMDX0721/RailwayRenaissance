@@ -1,0 +1,243 @@
+using System;
+using System.Collections;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Debug = UnityEngine.Debug;
+
+namespace RailwayRenaissance.UI.Tablet.Apps
+{
+    /// <summary>What to render: a stretch of a track with its lyrics, drawn by the stage in its current style, encoded by ffmpeg.</summary>
+    public sealed class MusicVideoOptions
+    {
+        public string trackId;
+        public AudioClip clip;                 // decoded (DecompressOnLoad): the audio of the video and what drives the stage
+        public double startSeconds, durationSeconds = 30;
+        public int width = 1280, height = 720, fps = 30, bitrateKbps = 8000;
+        public string outputPath;
+    }
+
+    /// <summary>A running (or finished) export. Poll Progress / Done / Error from the UI.</summary>
+    public sealed class MusicVideoJob
+    {
+        public float Progress;                 // 0..1
+        public string Status = "准备中";
+        public bool Done, Failed, Cancelled;
+        public string Error, OutputPath;
+        public double ElapsedSeconds;
+        internal bool cancelRequested;
+        public void Cancel() => cancelRequested = true;
+    }
+
+    /// <summary>
+    /// Renders the lyric stage offline, frame by frame, into a hidden render target and pipes the frames to ffmpeg together with the audio.
+    /// Offline means the video is exact whatever the speed of the machine: every frame is one fixed step of the stage fed with levels computed from the audio samples.
+    /// </summary>
+    public static class MusicVideoExporter
+    {
+        public const string FfmpegPrefKey = "MusicFfmpegPath";
+
+        /// <summary>ffmpeg.exe: the path the player set, one shipped next to the game, or the first one on PATH. Null when none is found.</summary>
+        public static string FindFfmpeg()
+        {
+            string saved = PlayerPrefs.GetString(FfmpegPrefKey, "");
+            if (!string.IsNullOrEmpty(saved) && File.Exists(saved)) return saved;
+            string env = Environment.GetEnvironmentVariable("FFMPEG");
+            if (!string.IsNullOrEmpty(env) && File.Exists(env)) return env;
+            foreach (string candidate in new[]
+            {
+                Path.Combine(Application.streamingAssetsPath, "ffmpeg", "ffmpeg.exe"),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg", "ffmpeg.exe"),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg.exe"),
+            }) if (File.Exists(candidate)) return candidate;
+            string path = Environment.GetEnvironmentVariable("PATH") ?? "";
+            foreach (string directory in path.Split(Path.PathSeparator))
+            {
+                try { string candidate = Path.Combine(directory.Trim().Trim('"'), "ffmpeg.exe"); if (File.Exists(candidate)) return candidate; } catch (Exception) { }
+            }
+            return null;
+        }
+
+        public static MusicVideoJob Start(MusicVideoOptions options)
+        {
+            var job = new MusicVideoJob { OutputPath = options.outputPath };
+            var host = new GameObject("MusicVideoExport") { hideFlags = HideFlags.HideAndDontSave };
+            UnityEngine.Object.DontDestroyOnLoad(host);
+            host.AddComponent<Runner>().Begin(options, job);
+            return job;
+        }
+
+        sealed class Runner : MonoBehaviour
+        {
+            public void Begin(MusicVideoOptions options, MusicVideoJob job) => StartCoroutine(Run(options, job));
+
+            IEnumerator Run(MusicVideoOptions o, MusicVideoJob job)
+            {
+                var timer = Stopwatch.StartNew();
+                RenderTexture target = null; PanelSettings settings = null; GameObject sceneObject = null; Process ffmpeg = null; string wav = null; Texture2D readback = null;
+                var errors = new StringBuilder();
+                try
+                {
+                    string exe = FindFfmpeg();
+                    if (exe == null) { Fail(job, "找不到 ffmpeg.exe。请在音乐设置里指定 ffmpeg 的位置。"); yield break; }
+                    if (o.clip == null || o.clip.loadType != AudioClipLoadType.DecompressOnLoad || o.clip.loadState != AudioDataLoadState.Loaded) { Fail(job, "这首歌的音频还没有完整载入，不能导出。"); yield break; }
+                    var track = MusicLibrarySession.Find(o.trackId);
+                    if (track == null) { Fail(job, "找不到这首歌的信息。"); yield break; }
+                    double available = o.clip.length - o.startSeconds;
+                    double duration = Math.Min(o.durationSeconds, available);
+                    if (duration <= .5) { Fail(job, "选定的时间范围没有可用的音频。"); yield break; }
+                    int frames = Mathf.Max(1, Mathf.RoundToInt((float)(duration * o.fps)));
+                    Directory.CreateDirectory(Path.GetDirectoryName(o.outputPath) ?? ".");
+
+                    // ---- the scene, drawn by its own panel into a render texture ----
+                    target = new RenderTexture(o.width, o.height, 0, RenderTextureFormat.ARGB32) { name = "MusicVideoTarget" }; target.Create();
+                    var template = Resources.Load<PanelSettings>("UI/TitleScreenPanelSettings");
+                    settings = template != null ? Instantiate(template) : ScriptableObject.CreateInstance<PanelSettings>();
+                    settings.targetTexture = target; settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+                    settings.referenceResolution = new Vector2Int(1280, 720); settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight; settings.match = .5f;
+                    settings.clearColor = true; settings.colorClearValue = Color.black;
+                    sceneObject = new GameObject("MusicVideoScene") { hideFlags = HideFlags.HideAndDontSave };
+                    var document = sceneObject.AddComponent<UIDocument>(); document.panelSettings = settings;
+                    var scene = new Scene(track);
+                    var sheet = Resources.Load<StyleSheet>("UI/MusicTerminal"); if (sheet != null) document.rootVisualElement.styleSheets.Add(sheet);
+                    document.rootVisualElement.Add(scene.root);
+                    for (int i = 0; i < 3; i++) yield return null;   // let the layout settle before the first frame
+
+                    // ---- audio for the video: the chosen stretch as a wav ----
+                    wav = Path.Combine(Application.temporaryCachePath, "music-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".wav");
+                    WriteWav(o.clip, o.startSeconds, duration, wav);
+
+                    ffmpeg = StartFfmpeg(exe, o, wav, errors);
+                    if (ffmpeg == null) { Fail(job, "无法启动 ffmpeg"); yield break; }
+                    readback = new Texture2D(o.width, o.height, TextureFormat.RGBA32, false);
+                    var analysis = new MusicAudioAnalysis(o.clip);
+                    byte[] buffer = new byte[o.width * o.height * 4];
+                    float step = 1f / o.fps; float simNow = 0;
+                    var stream = ffmpeg.StandardInput.BaseStream;
+                    job.Status = "渲染中";
+
+                    // a short warm-up so the flow, the glide of the bands and the first line are settled when the video starts
+                    int warm = o.fps;
+                    for (int i = -warm; i < frames; i++)
+                    {
+                        if (job.cancelRequested) { job.Cancelled = true; job.Status = "已取消"; break; }
+                        double t = o.startSeconds + Math.Max(0, i) * (double)step;
+                        analysis.Measure(t, out float power, out float low, out float mid, out float high);
+                        simNow += step;
+                        scene.Step(t, simNow, step, power, low, mid, high);
+                        yield return null;   // the panel draws into the target at the end of this frame; by the next one it holds the picture
+                        if (i < 0) continue;
+                        RenderTexture.active = target; readback.ReadPixels(new Rect(0, 0, o.width, o.height), 0, 0); RenderTexture.active = null;
+                        readback.GetRawTextureData<byte>().CopyTo(buffer);
+                        bool writeFailed = false;
+                        try { stream.Write(buffer, 0, buffer.Length); } catch (Exception) { writeFailed = true; }
+                        if (writeFailed) { Fail(job, "ffmpeg 提前结束：" + Tail(errors)); yield break; }
+                        job.Progress = (i + 1f) / frames; job.ElapsedSeconds = timer.Elapsed.TotalSeconds;
+                        job.Status = "渲染中 " + (i + 1) + " / " + frames;
+                    }
+
+                    if (job.Cancelled) { try { stream.Close(); ffmpeg.Kill(); } catch (Exception) { } TryDelete(o.outputPath); yield break; }
+                    job.Status = "编码收尾";
+                    try { stream.Close(); } catch (Exception) { }
+                    while (!ffmpeg.HasExited) { if (job.cancelRequested) { try { ffmpeg.Kill(); } catch (Exception) { } job.Cancelled = true; yield break; } yield return null; }
+                    if (ffmpeg.ExitCode != 0 || !File.Exists(o.outputPath)) { Fail(job, "ffmpeg 失败：" + Tail(errors)); yield break; }
+                    job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds;
+                }
+                finally
+                {
+                    if (readback != null) Destroy(readback);
+                    if (sceneObject != null) Destroy(sceneObject);
+                    if (settings != null) Destroy(settings);
+                    if (target != null) { target.Release(); Destroy(target); }
+                    if (wav != null) TryDelete(wav);
+                    if (ffmpeg != null) { try { if (!ffmpeg.HasExited) ffmpeg.Kill(); } catch (Exception) { } ffmpeg.Dispose(); }
+                    MusicStageBackgrounds.ReleaseLoaded();
+                    Destroy(gameObject);
+                }
+            }
+
+            static void Fail(MusicVideoJob job, string message) { job.Failed = true; job.Error = message; job.Status = "失败"; Debug.LogWarning("[MusicVideo] " + message); }
+            static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch (Exception) { } }
+            static string Tail(StringBuilder text) { string s = text.ToString().Trim(); return s.Length > 300 ? s.Substring(s.Length - 300) : s; }
+
+            static Process StartFfmpeg(string exe, MusicVideoOptions o, string wav, StringBuilder errors)
+            {
+                int k = Mathf.Max(500, o.bitrateKbps);
+                string args = "-y -hide_banner -loglevel error -f rawvideo -pix_fmt rgba -s " + o.width + "x" + o.height + " -r " + o.fps + " -i - -i \"" + wav + "\" " +
+                    "-vf vflip -c:v libx264 -preset medium -b:v " + k + "k -maxrate " + (int)(k * 1.25f) + "k -bufsize " + k * 2 + "k -pix_fmt yuv420p " +
+                    "-c:a aac -b:a 192k -shortest -movflags +faststart \"" + o.outputPath + "\"";
+                try
+                {
+                    var p = new Process { StartInfo = new ProcessStartInfo { FileName = exe, Arguments = args, UseShellExecute = false, CreateNoWindow = true,
+                        RedirectStandardInput = true, RedirectStandardError = true, RedirectStandardOutput = true } };
+                    p.ErrorDataReceived += (_, e) => { if (e.Data != null) lock (errors) errors.AppendLine(e.Data); };
+                    p.OutputDataReceived += (_, _) => { };
+                    p.Start(); p.BeginErrorReadLine(); p.BeginOutputReadLine();
+                    return p;
+                }
+                catch (Exception ex) { Debug.LogWarning("[MusicVideo] ffmpeg start failed: " + ex.Message); return null; }
+            }
+
+            // 16-bit PCM wav of [start, start + duration) of the clip.
+            static void WriteWav(AudioClip clip, double start, double duration, string path)
+            {
+                int channels = clip.channels, rate = clip.frequency;
+                int from = Mathf.Clamp((int)(start * rate), 0, clip.samples), count = Mathf.Clamp((int)(duration * rate), 0, clip.samples - from);
+                var data = new float[count * channels]; clip.GetData(data, from);
+                using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
+                using (var w = new BinaryWriter(file))
+                {
+                    int bytes = data.Length * 2;
+                    w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + bytes); w.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
+                    w.Write(16); w.Write((short)1); w.Write((short)channels); w.Write(rate); w.Write(rate * channels * 2); w.Write((short)(channels * 2)); w.Write((short)16);
+                    w.Write(Encoding.ASCII.GetBytes("data")); w.Write(bytes);
+                    for (int i = 0; i < data.Length; i++) w.Write((short)Mathf.Clamp(Mathf.RoundToInt(data[i] * 32767f), -32768, 32767));
+                }
+            }
+        }
+
+        // The picture itself: the backdrop and the lyric stage, with the song's name in the corner.
+        sealed class Scene
+        {
+            public readonly VisualElement root = new VisualElement { name = "music-video-scene" };
+            readonly MusicReactiveStageView reactive = new MusicReactiveStageView();
+            readonly MusicStageLyrics stage = new MusicStageLyrics { pickingMode = PickingMode.Ignore };
+            readonly MusicTimedDocument document;
+            readonly MusicLibraryTrack track;
+            float chorus;
+
+            public Scene(MusicLibraryTrack track)
+            {
+                this.track = track;
+                root.AddToClassList("music-terminal"); root.style.position = Position.Absolute; root.style.left = 0; root.style.right = 0; root.style.top = 0; root.style.bottom = 0;
+                root.style.backgroundColor = new Color(.04f, .05f, .05f);
+                var state = MusicLibrarySession.State;
+                var font = StageFonts.Pixel(); if (font != null) root.style.unityFontDefinition = new FontDefinition { font = font };
+                root.Add(reactive); reactive.SetTrack(track); reactive.SetLook(state.lyricMotion == 0 ? "static" : state.lyricMotion == 1 ? "follow" : state.stageStyle);
+                root.Add(stage); stage.Select(state.stageStyle);
+                var title = new Label((track.title ?? "") + (string.IsNullOrEmpty(track.artist) ? "" : "  ·  " + track.artist)) { pickingMode = PickingMode.Ignore, enableRichText = false };
+                title.style.position = Position.Absolute; title.style.left = 28; title.style.top = 20; title.style.fontSize = 16; title.style.color = new Color(1, 1, 1, .55f);
+                root.Add(title);
+                document = MusicTimedText.Load(track) ?? new MusicTimedDocument();
+            }
+
+            public void Step(double t, float simNow, float dt, float power, float low, float mid, float high)
+            {
+                var state = MusicLibrarySession.State;
+                double offset = (MusicTimedText.Preference(track.id)?.offsetMs ?? 0) + state.lyricGlobalOffsetMs;
+                double clock = t + offset / 1000d;
+                int active = document.Active(clock);
+                bool inChorus = active >= 0 && document.IsChorus(active);
+                chorus = Mathf.Lerp(chorus, inChorus ? 1f : 0f, 1 - Mathf.Exp(-dt * (inChorus ? 2.5f : 1.2f)));
+                reactive.ChorusBoost = chorus;
+                reactive.Feed(simNow, power, low, mid, high, (float)t);
+                reactive.Tick(null, true, false);
+                stage.Select(state.stageStyle);
+                stage.Tick(document, active, clock, dt, false, state.estimateWords, Mathf.Clamp(state.lyricFontSize / 24f, .75f, 1.5f), reactive.PrimaryColor, reactive.VisualEnergy,
+                    state.lyricTranslation, StageTuning.FromState(state), reactive.BandLow, reactive.BandMid, reactive.BandHigh, track.title, chorus);
+            }
+        }
+    }
+}
