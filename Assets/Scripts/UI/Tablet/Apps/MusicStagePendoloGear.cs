@@ -27,6 +27,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         /// </summary>
         sealed class GearMesh
         {
+            public const double X0 = 10.0, FnHz = 1000.0, K0 = 2.0e8;        // length unit 10 um, natural frequency 1 kHz, mean mesh stiffness 2e8 N/m
             public const double Zeta = .03, Eps = .25, Omega = 1.9, Amp = .25, Force = .6, Backlash = .5;
             public double x, y, t; public int impacts, flank;                  // flank: 1 drive side, -1 back side, 0 in flight
             public readonly List<Vector2> trail = new List<Vector2>();
@@ -65,15 +66,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
         const int RimTeeth = 132, EscapeTeeth = 15, PinionTeeth = 12;
         const float Module = 5f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
-        static readonly int[] SatTeeth = { 20, 28, 14 };
-        static readonly float[] SatAt = { .155f, .335f, .69f };         // where each satellite sits around the rim (turns)
+        static readonly int[] SatTeeth = { 20, 28, 14, 36, 10 };
+        static readonly float[] SatAt = { .155f, .335f, .69f, .86f, .955f };         // where each satellite sits around the rim (turns)
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
         readonly List<Label> scale = new List<Label>();
         readonly Label title = new Label(), row1 = new Label(), row2 = new Label(), row3 = new Label(), row4 = new Label(), row5 = new Label(), dimension = new Label();
         readonly Label[] notes = new Label[6];
-        readonly Label[] calc = new Label[9]; int calcTick = -1;
+        readonly Label[] calc = new Label[12]; int calcTick = -1, logCount, lastImpacts, lastStrobe = -1; readonly List<string> log = new List<string>();
 
         public MusicStagePendoloGear()
         {
@@ -88,7 +89,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             row2.text = "i = " + (RimTeeth / (float)SatTeeth[0]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[1]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[2]).ToString("0.00") + "     α = 20°";
             row5.text = "ESC " + EscapeHz.ToString("0.0") + " Hz  (Z = " + EscapeTeeth + ")    BAL " + BalanceHz.ToString("0.00") + " Hz";
             dimension.text = "d1 = " + (Module * RimTeeth).ToString("0.0");
-            notes[0].text = "ESCAPEMENT"; notes[1].text = "BALANCE + HAIRSPRING"; notes[2].text = "CAM + FOLLOWER"; notes[3].text = "RACK + PINION  Z = " + PinionTeeth; notes[4].text = "PENDULUM  T = " + (1f / PendulumHz).ToString("0.0") + " s"; notes[5].text = "MESH DYNAMICS   x'' + 2ζx' + k(t)·f(x) = F + A·Ω²cos Ωt";
+            notes[0].text = "x / um"; notes[1].text = "v / mm/s"; notes[2].text = "-b"; notes[3].text = "+b"; notes[4].text = "DTE(t)   backlash 2b = 10 um"; notes[5].text = "PHASE PORTRAIT   x'' + 2ζx' + k(t)·f(x) = F + A·Ω²cos Ωt";
         }
 
         static void Style(Label l)
@@ -134,7 +135,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < 12; i++) Place(scale[i], Polar(f.c, f.R * 1.30f, i / 12f), fs * .85f, .75f, 40f, TextAnchor.MiddleCenter);
             // Title block, lower left: a drawn frame with rows of figures.
             float bw = Mathf.Min(f.W * .30f, fs * 27f), bx = f.W * .985f - bw, by = f.H * .76f, pad = fs * .6f;
-            if (!Busy) { foreach (var l in new[] { title, row1, row2, row3, row4, row5 }) l.style.display = DisplayStyle.None; foreach (int k in new[] { 0, 1, 2, 3, 4 }) notes[k].style.display = DisplayStyle.None; } else {
+            if (!Busy) { foreach (var l in new[] { title, row1, row2, row3, row4, row5 }) l.style.display = DisplayStyle.None; } else {
             Place(title, new Vector2(bx + pad, by + fs * .95f), fs * 1.1f, .95f, bw);
             Place(row1, new Vector2(bx + pad, by + fs * 2.6f), fs, .8f, bw);
             Place(row2, new Vector2(bx + pad, by + fs * 3.9f), fs, .8f, bw);
@@ -145,49 +146,58 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(row4, new Vector2(bx + pad, by + fs * 6.5f), fs, .95f, bw);
             Place(row5, new Vector2(bx + pad, by + fs * 7.8f), fs, .8f, bw);
             }
-            // The solver console: numbers that keep being recomputed, 15 times a second.
-            float cs = fs * .95f, px = f.W * .70f, py = f.H * .58f, rowH = cs * 1.3f;
+            // The solver console, top right: a command line that keeps running (a new line about five times a second).
+            float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * .60f, py = f.H * .04f;
             int tick = Mathf.FloorToInt(clock * 15f);
             if (tick != calcTick) { calcTick = tick; RefreshCalc(tick); }
-            for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .7f, py + cs * .9f + i * rowH), i == 0 ? cs * 1.05f : cs, i == 0 ? .95f : .78f + .15f * ((tick + i) % 3 == 0 ? 1 : 0), f.W * .27f);
-            // Part names next to each mechanism.
-            float ns = fs * .9f;
-            Place(notes[0], new Vector2(f.esc.x - f.H * .13f, f.esc.y + f.H * .16f), ns, .7f, 160f);
-            Place(notes[1], new Vector2(f.bal.x - f.H * .14f, f.bal.y + f.H * .165f), ns, .7f, 200f);
-            Place(notes[2], new Vector2(f.cam.x + f.H * .10f, f.cam.y + f.H * .02f), ns, .7f, 160f);
-            Place(notes[3], new Vector2(f.pin.x - f.H * .22f, f.pin.y - f.H * .10f), ns, .7f, 220f);
-            Place(notes[4], new Vector2(f.W * .975f - 280f, f.H * .06f), ns, .7f, 280f, TextAnchor.MiddleRight);
-            if (!Busy) for (int k = 0; k < 5; k++) notes[k].style.display = DisplayStyle.None;
-            Place(notes[5], new Vector2(f.W * .54f, f.H * .12f - fs * 1.2f), ns, .6f, f.W * .34f);
+            ShowLog();
+            for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * .385f - cs * 1.6f);
+            // Axes of the phase portrait (bottom right).
+            float ns = fs * .85f, qx = f.W * .70f, qw = f.W * .265f, qy = f.H * .46f, qh = f.H * .28f, xs = qw / 4.2f, ox = qx + qw * .42f;
+            Place(notes[5], new Vector2(qx, qy - fs * 1.1f), ns, .7f, qw);
+            Place(notes[0], new Vector2(qx + qw - 6f, qy + qh * .5f - fs * .8f), ns, .6f, 120f, TextAnchor.MiddleRight);
+            Place(notes[1], new Vector2(ox + 6f, qy + fs * .5f), ns, .6f, 160f);
+            Place(notes[2], new Vector2(ox - xs * (float)GearMesh.Backlash, qy + qh + fs * .2f), ns, .6f, 60f, TextAnchor.MiddleCenter);
+            Place(notes[3], new Vector2(ox + xs * (float)GearMesh.Backlash, qy + qh + fs * .2f), ns, .6f, 60f, TextAnchor.MiddleCenter);
+            Place(notes[4], new Vector2(qx, qy + qh + f.H * .03f + f.H * .08f + fs * .6f), ns, .6f, qw);
             Place(dimension, new Vector2(f.c.x, f.c.y + f.R * 1.33f), ns, .7f, 160f, TextAnchor.MiddleCenter);
         }
 
         static float Noise(int tick, int k) { float x = Mathf.Sin(tick * 12.9898f + k * 78.233f) * 43758.5453f; return x - Mathf.Floor(x); }
 
-        /// <summary>Rewrites the solver lines: a live integration step, a shrinking residual, a Newton iteration and a flickering state word.</summary>
+        void Log(string line) { log.Add(line); if (log.Count > 24) log.RemoveAt(0); }
+
+        /// <summary>One more line of the solver's output: every figure is read from the running model (physical units: x in um, speeds in mm/s, forces in N).</summary>
         void RefreshCalc(int tick)
         {
-            float t = tick / 15f, omega = speed * 2f * Mathf.PI, th = ((angle % 1f) + 1f) % 1f * 360f;
-            int iter = 4000 + tick * 3 + (int)(Noise(tick, 1) * 3f);
-            float resid = 3.2e-3f / (1f + (iter % 97) * .9f) * (.6f + Noise(tick, 2) * .8f);
-            float r1 = Module * RimTeeth * .5f, v = Mathf.Abs(omega) * r1 + Noise(tick, 3) * .02f + 11.7f + Mathf.Sin(t * 1.3f) * 2.4f;
-            float ft = 482.913f * (1f + .06f * Mathf.Sin(t * 2.1f) + .01f * (Noise(tick, 4) - .5f));
-            float j = 1.840f + .08f * Mathf.Sin(t * .7f) + .004f * Noise(tick, 5), cond = 12.77f + 1.2f * Mathf.Sin(t * .9f) + .05f * Noise(tick, 6);
-            string hex = ((int)(Noise(tick, 7) * 65535f)).ToString("X4") + " " + ((int)(Noise(tick, 8) * 65535f)).ToString("X4") + " " + ((int)(Noise(tick, 9) * 65535f)).ToString("X4");
-            int bars = 3 + (tick / 4) % 6; string bar = new string('#', bars) + new string('.', 8 - bars);
-            string[] rows =
+            double wn = 2 * System.Math.PI * GearMesh.FnHz, xUm = mesh.x * GearMesh.X0, vMm = mesh.y * wn * GearMesh.X0 * 1e-3;
+            string flank = mesh.flank > 0 ? "DRIVE" : mesh.flank < 0 ? "BACK " : "FLIGHT";
+            if (mesh.impacts != lastImpacts) { lastImpacts = mesh.impacts; Log("! impact #" + mesh.impacts.ToString("0000") + "  " + (mesh.flank < 0 ? "back" : "drive") + " flank  v = " + vMm.ToString("+000.0;-000.0") + " mm/s"); }
+            int strobe = (int)(mesh.t * GearMesh.Omega / (2 * System.Math.PI));
+            if (strobe != lastStrobe) { lastStrobe = strobe; Log("> poincare n=" + strobe.ToString("0000") + "  (" + xUm.ToString("+00.00;-00.00") + " um, " + vMm.ToString("+000.0;-000.0") + " mm/s)"); }
+            if (tick % 3 != 0) return;
+            float mean = 0, mx = 0; var tr = mesh.trail; foreach (var u in tr) { mean += u.x; mx = Mathf.Max(mx, Mathf.Abs(u.x)); }
+            if (tr.Count > 0) mean /= tr.Count; float var2 = 0; foreach (var u in tr) var2 += (u.x - mean) * (u.x - mean); var2 = tr.Count > 0 ? Mathf.Sqrt(var2 / tr.Count) : 0;
+            float th = ((angle % 1f) + 1f) % 1f * 360f;
+            switch (logCount++ % 4)
             {
-                "SOLVER   ■ RUNNING  step " + (tick % 10000).ToString("0000"),
-                "θ(t+Δt) = θ + ω·Δt + ½α·Δt²  = " + (th + Noise(tick, 10) * .01f).ToString("000.0000") + "°",
-                "ω = dθ/dt = " + (omega + (Noise(tick, 11) - .5f) * .0006f).ToString("0.00000") + " rad/s",
-                "v = ω·r1 = " + v.ToString("00.0000") + " mm/s   t = " + mesh.t.ToString("000.00"),
-                "Fmesh = k·f(x) = " + (GearMesh.Stiff(mesh.t) * GearMesh.Gap(mesh.x)).ToString("0.0000"),
-                "x = " + mesh.x.ToString("+0.0000;-0.0000") + "   x' = " + mesh.y.ToString("+0.0000;-0.0000"),
-                "k(t)/k0 = " + GearMesh.Stiff(mesh.t).ToString("0.0000") + "  " + (mesh.flank > 0 ? "DRIVE FLANK" : mesh.flank < 0 ? "BACK FLANK" : "IN FLIGHT"),
-                "Ω/ωn = " + GearMesh.Omega.ToString("0.00") + "  ζ = " + GearMesh.Zeta.ToString("0.00") + "  impacts " + mesh.impacts.ToString("0000"),
-                "[" + bar + "]  0x" + hex
-            };
-            for (int i = 0; i < calc.Length; i++) if (calc[i].text != rows[i]) calc[i].text = rows[i];
+                case 0: Log("$ rk4  dt=1.0e-2  tau=" + mesh.t.ToString("000.00") + "  x=" + xUm.ToString("+00.000;-00.000") + " um  v=" + vMm.ToString("+000.00;-000.00")); break;
+                case 1: Log("> k(t)=" + GearMesh.Stiff(mesh.t).ToString("0.0000") + " k0  F=" + (GearMesh.K0 * GearMesh.Stiff(mesh.t) * GearMesh.Gap(mesh.x) * GearMesh.X0 * 1e-6).ToString("0000.0") + " N  [" + flank + "]"); break;
+                case 2: Log("> stats  <x>=" + (mean * GearMesh.X0).ToString("0.00") + " um  sd=" + (var2 * GearMesh.X0).ToString("0.00") + "  max=" + (mx * GearMesh.X0).ToString("0.00")); break;
+                default: Log("> wheel  th=" + th.ToString("000.00") + " deg  w=" + (speed * 2f * Mathf.PI).ToString("0.0000") + " rad/s  t=" + (mesh.t / wn * 1000.0).ToString("0.000") + " ms"); break;
+            }
+        }
+
+        void ShowLog()
+        {
+            calc[0].text = "gearsolve 2.4   Z1=132  Z2=20  m=5.0 mm   fn=" + GearMesh.FnHz.ToString("0") + " Hz   fmesh=" + (GearMesh.Omega * GearMesh.FnHz / 1000.0).ToString("0.00") + " kHz";
+            bool cursor = Mathf.Repeat(clock * 2f, 1f) < .5f;
+            for (int i = 1; i < calc.Length; i++)
+            {
+                int at = log.Count - (calc.Length - i); string text = at >= 0 && at < log.Count ? log[at] : "";
+                if (i == calc.Length - 1 && cursor) text += " █";
+                if (calc[i].text != text) calc[i].text = text;
+            }
         }
 
         // ---- primitives
@@ -260,14 +270,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         /// Gear outline with involute-like flanks (three points a side), a flat tip and a root. The tooth CENTRE is at phase + (i + .5) / teeth,
         /// which the meshing maths relies on. inward = internal ring gear (teeth point to the centre).
         /// </summary>
-        static void Gear(Painter2D p, Vector2 c, float root, float tip, int teeth, float phase, Color col, float width, bool inward = false, float wild = 0f)
+        static void Gear(Painter2D p, Vector2 c, float root, float tip, int teeth, float phase, Color col, float width, bool inward = false, float wild = 0f, float jitter = 0f)
         {
             p.strokeColor = col; p.lineWidth = width;
             p.BeginPath();
             float step = 1f / teeth, rb = inward ? tip : root, rtBase = inward ? root : tip;
             for (int i = 0; i < teeth; i++)
             {
-                float mid = phase + (i + .5f) * step;
+                float mid = phase + (i + .5f) * step + (Hash(i * 5.9f + root * 1.3f) - .5f) * jitter * step;
                 float hh = 1f + wild * (Hash(i * 1.37f + root) - .5f) * .9f, ww = 1f + wild * (Hash(i * 2.11f + root * .7f) - .5f) * .55f;      // teeth are not all alike
                 float rt = rtBase; if (true) rt = rb + (rtBase - rb) * hh;
                 var a = Polar(c, rb, mid - .5f * step); var a2 = Polar(c, Mathf.Lerp(rb, rt, .18f), mid - .40f * ww * step); var a3 = Polar(c, Mathf.Lerp(rb, rt, .6f), mid - .27f * ww * step); var b = Polar(c, rt, mid - .16f * ww * step);
@@ -293,12 +303,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // ======== the big wheel inside its protractor (on a dark disc so it stands out from the backdrop)
             {   // the mesh model, live: phase portrait (x, x') with the backlash band, and the transmission-error trace under it
                 var tr = mesh.trail; int n = tr.Count;
-                float px0 = F.W * .54f, pw0 = F.W * .28f, py0 = F.H * .12f, ph0 = F.H * .34f;      // phase portrait box
+                float px0 = F.W * .70f, pw0 = F.W * .265f, py0 = F.H * .46f, ph0 = F.H * .28f;      // phase portrait box
                 float xs = pw0 / 4.2f, ys = ph0 / 6.4f; var o = new Vector2(px0 + pw0 * .42f, py0 + ph0 * .5f);
                 Vector2 Pt(Vector2 u) => o + new Vector2(u.x * xs, -u.y * ys);
                 Segment(p, new Vector2(px0, o.y), new Vector2(px0 + pw0, o.y), Of(.12f), hair); Segment(p, new Vector2(o.x, py0), new Vector2(o.x, py0 + ph0), Of(.12f), hair);
                 foreach (float bx0 in new[] { -(float)GearMesh.Backlash, (float)GearMesh.Backlash }) Segment(p, Pt(new Vector2(bx0, -3.2f)), Pt(new Vector2(bx0, 3.2f)), Of(.22f), hair);
                 Poly(p, new List<Vector2> { new Vector2(px0, py0), new Vector2(px0 + pw0, py0), new Vector2(px0 + pw0, py0 + ph0), new Vector2(px0, py0 + ph0) }, true, Of(.12f), hair);
+                for (int tk = -2; tk <= 2; tk++) Segment(p, o + new Vector2(tk * xs, 0), o + new Vector2(tk * xs, hair * 6f), Of(.3f), hair);
+                for (int tk = -3; tk <= 3; tk++) Segment(p, o + new Vector2(0, -tk * ys), o + new Vector2(hair * 6f, -tk * ys), Of(.3f), hair);
                 for (int q = 0; q < 6 && n > 6; q++)
                 {
                     int a0 = n * q / 6, a1 = Mathf.Min(n, n * (q + 1) / 6 + 1); var pts = new List<Vector2>(); for (int k = a0; k < a1; k++) pts.Add(Pt(tr[k]));
@@ -306,7 +318,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 }
                 if (n > 0) { Disc(p, Pt(tr[n - 1]), hair * 4f, Of(.7f)); Circle(p, Pt(tr[n - 1]), hair * 9f, Of(.28f), hair); }
                 // transmission-error trace: the last 420 samples, newest at the right
-                float ty0 = py0 + ph0 + F.H * .03f, th0 = F.H * .09f; var tp = new List<Vector2>();
+                float ty0 = py0 + ph0 + F.H * .03f, th0 = F.H * .08f; var tp = new List<Vector2>();
                 for (int k = 0; k < n; k++) tp.Add(new Vector2(px0 + pw0 * (k + (420 - n)) / 420f, ty0 + th0 * .5f - tr[k].x / 2.2f * th0 * .5f));
                 if (tp.Count > 2) Poly(p, tp, false, Of(.5f), hair * 1.3f);
                 Segment(p, new Vector2(px0, ty0 + th0 * .5f), new Vector2(px0 + pw0, ty0 + th0 * .5f), Of(.1f), hair);
@@ -322,21 +334,29 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Segment(p, Polar(c, R * .55f, 0f), Polar(c, R * 1.14f, 0f), Of(.8f), bold); Arrow(p, Polar(c, R * 1.145f, 0f), Vector2.right, R * .06f, Of(.9f));
             DashDot(p, c, R, Of(.55f), hair, 180); DashDot(p, c, R * .94f, Of(.28f), hair, 150);
             Circle(p, c, R * 1.035f, Of(.18f), hair); Circle(p, c, R * .955f, Of(.18f), hair);
-            Gear(p, c, R * .97f, R * 1.03f, RimTeeth, theta, Of(.9f), thick, false, .8f);
+            Gear(p, c, R * .97f, R * 1.03f, RimTeeth, theta, Of(.9f), thick, false, 1.2f, .35f);
             Circle(p, c, R * .90f, Of(.36f), hair); Circle(p, c, R * .86f, Of(.22f), hair);
             Gear(p, c, R * .74f, R * .79f, 76, -theta * 1.74f, Of(.5f), hair * 1.3f, true, .7f); Circle(p, c, R * .715f, Of(.26f), hair);
-            for (int i = 0; i < 6; i++)
-            {
-                float t = theta + i / 6f;
-                Segment(p, Polar(c, R * .15f, t), Polar(c, R * .715f, t), Of(.45f), thick); Segment(p, Polar(c, R * .15f, t + .012f), Polar(c, R * .715f, t + .012f), Of(.18f), hair);
-                var gc = Polar(c, R * .53f, t + 1f / 12f); float gr = R * .092f; float gp = -theta * 2.2f * (i % 2 == 0 ? 1f : -1f) + i * .13f;
-                Gear(p, gc, gr * .82f, gr * 1.08f, 14 + (i % 3) * 2, gp, Of(.8f), thick, false, .9f); Circle(p, gc, gr * .5f, Of(.35f), hair); Circle(p, gc, gr * 1.3f, Of(.2f), hair);
-                if (i == 0) Star(p, gc, gr * .46f, gp, Of(.8f), hair * 1.2f); else { Circle(p, gc, gr * .16f, Of(.6f), hair); for (int k = 0; k < 3; k++) Segment(p, Polar(gc, gr * .16f, gp + k / 3f), Polar(gc, gr * .5f, gp + k / 3f), Of(.4f), hair); }
+            {   // inside the wheel: an unequal train of gears, as a real movement has them. One module, so a pitch radius is Z * module / 2; the big and
+                // small wheels alternate (each shaft carries a large gear and a small one, so a slow input is stepped up or down), and each pair meshes.
+                float mod = R * .014f;
+                float Rd(int z) => z * mod * .5f;
+                float Mesh(float phA, int zA, float a, int zB) => a + .5f - (1.1f - (a - phA) * zA) / zB;
+                void Show(Vector2 at, int z, float ph, float alpha, float wild, bool star = false)
+                {
+                    float r = Rd(z);
+                    Gear(p, at, r - mod * .55f, r + mod * .45f, z, ph, Of(alpha), thick, false, wild); DashDot(p, at, r, Of(alpha * .5f), hair, Mathf.Max(8, z)); Circle(p, at, r * .55f, Of(alpha * .4f), hair);
+                    if (star) Star(p, at, r * .42f, ph, Of(alpha), hair * 1.2f); else for (int k = 0; k < (z % 2 == 0 ? 3 : 5); k++) Segment(p, Polar(at, r * .12f, ph + k / (z % 2 == 0 ? 3f : 5f)), Polar(at, r * .55f, ph + k / (z % 2 == 0 ? 3f : 5f)), Of(alpha * .5f), hair);
+                    Mark(p, at, r * .24f, Of(alpha * .8f), hair);
+                }
+                float pa = -theta * 3f; Show(c, 24, pa, .85f, .9f);
+                var posB = c + Polar(Vector2.zero, Rd(24) + Rd(14), .07f); float pb = Mesh(pa, 24, .07f, 14); Show(posB, 14, pb, .85f, .9f); Show(posB, 18, pb, .38f, .6f);
+                var posC = posB + Polar(Vector2.zero, Rd(18) + Rd(12), .30f); float pc = Mesh(pb, 18, .30f, 12); Show(posC, 12, pc, .85f, .9f); Show(posC, 26, pc, .38f, .6f);
+                var posD = posC + Polar(Vector2.zero, Rd(26) + Rd(10), .04f); float pd = Mesh(pc, 26, .04f, 10); Show(posD, 10, pd, .85f, .9f, true);
+                var posF = c + Polar(Vector2.zero, Rd(24) + Rd(20), -.10f); float pf = Mesh(pa, 24, -.10f, 20); Show(posF, 20, pf, .85f, .9f); Show(posF, 26, pf, .38f, .6f);
+                var posG = posF + Polar(Vector2.zero, Rd(26) + Rd(12), -.20f); float pg = Mesh(pf, 26, -.20f, 12); Show(posG, 12, pg, .85f, .9f);
+                Segment(p, c, posB, Of(.12f), hair); Segment(p, posB, posC, Of(.12f), hair); Segment(p, posC, posD, Of(.12f), hair); Segment(p, c, posF, Of(.12f), hair); Segment(p, posF, posG, Of(.12f), hair);
             }
-            ArcLine(p, c, R * .33f, theta + .02f, theta + .30f, Of(.45f), bold * 1.6f); DashDot(p, c, R * .33f, Of(.28f), hair, 40);
-            Gear(p, c, R * .105f, R * .14f, 18, -theta * 3f, Of(.8f), thick, false, .7f); Circle(p, c, R * .075f, Of(.5f), hair); Circle(p, c, R * .04f, Of(.55f), hair);
-            Segment(p, Polar(c, R * .04f, -theta * 3f), Polar(c, R * .075f, -theta * 3f), Of(.65f), hair); DashDot(p, c, R * .12f, Of(.42f), hair, 24);
-            Mark(p, c, R * .05f, Of(.7f), hair);
             Segment(p, new Vector2(0, c.y), new Vector2(F.W, c.y), Of(.10f), hair); Segment(p, new Vector2(c.x, 0), new Vector2(c.x, F.H), Of(.10f), hair);
 
             for (int i = 0; i < SatTeeth.Length; i++)
@@ -466,7 +486,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             quiet = 1f;
             {
-                float cs0 = Mathf.Max(11f, F.H * .024f) * .95f, px = F.W * .70f, py = F.H * .58f, rowH = cs0 * 1.3f, pw = F.W * .285f, ph = rowH * calc.Length + cs0 * .9f;
+                float cs0 = Mathf.Max(11f, F.H * .024f) * .88f, px = F.W * .60f, py = F.H * .04f, rowH = cs0 * 1.3f, pw = F.W * .385f, ph = rowH * calc.Length + cs0 * .9f;
                 pw = Mathf.Min(pw, F.W * .985f - px);
                 p.fillColor = new Color(0f, 0f, 0f, .26f * strength); p.BeginPath(); p.MoveTo(new Vector2(px, py)); p.LineTo(new Vector2(px + pw, py)); p.LineTo(new Vector2(px + pw, py + ph)); p.LineTo(new Vector2(px, py + ph)); p.ClosePath(); p.Fill();
                 Poly(p, new List<Vector2> { new Vector2(px, py), new Vector2(px + pw, py), new Vector2(px + pw, py + ph), new Vector2(px, py + ph) }, true, Of(.5f), hair * 1.2f);

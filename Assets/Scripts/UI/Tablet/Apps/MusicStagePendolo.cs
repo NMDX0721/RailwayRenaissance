@@ -98,15 +98,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float arcAngle = Mathf.Asin(Mathf.Clamp(ry / radius, -1f, 1f));
                 float tilt = arcAngle > 0 ? arcAngle * (.55f + .5f * arcAngle) : arcAngle * .3f;      // steepest at the bottom, flat near the wheel's level, a little upward above
                 float lx = wheelC.x + Mathf.Sqrt(Mathf.Max(radius * radius - ry * ry, radius * radius * .16f)), ly = wheelC.y + dy;
-                float curv = (tilt >= 0 ? 1f : -.3f) / (radius * 2.0f);      // each line also curves: its heading eases toward flat along its length
-                if (Mathf.Abs(curv) < 1e-6f) curv = 1e-6f;
+                float ca = Mathf.Cos(tilt), sa = Mathf.Sin(tilt);
                 if (focus > .5f && line.index == centre) { activeStart = new Vector2(lx, ly); activeTilt = tilt; }
                 float edge = Mathf.Clamp01((areaHeight * 1.0f - ly) / (pitch * .9f)) * Mathf.Clamp01((ly + pitch * .2f) / (pitch * 1.2f));
                 foreach (var g in line.glyphs)
                 {
                     float along = (g.offset + line.width * .5f) * scale;
-                    float heading = tilt - along * curv;
-                    float x = lx + (Mathf.Sin(tilt) - Mathf.Sin(heading)) / curv, y = ly + (Mathf.Cos(heading) - Mathf.Cos(tilt)) / curv;
+                    float heading = tilt;
+                    float x = lx + ca * along, y = ly + sa * along;
                     float opacity = Mathf.Lerp(.3f, 1f, focus) * edge;
                     if (upcoming) opacity *= .5f + .5f * Mathf.Clamp01((float)((c.clock - (data.start - 1.2)) / 1.2));
                     bool sung = c.clock >= g.start;
