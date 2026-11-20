@@ -5,34 +5,37 @@ using UnityEngine.UIElements;
 namespace RailwayRenaissance.UI.Tablet.Apps
 {
     /// <summary>
-    /// Stage style "Pendolo" (摆线): a left-aligned column of lines to the right of a big thin-line wheel (MusicStagePendoloGear). The line being
-    /// sung sits a little below the middle, largest and brightest; earlier lines rise away above, coming lines wait below, smaller and dimmer.
-    /// On a line change the column scrolls on an under-damped spring (a small overshoot, like a weight), and the wheel turns with it. Independent
-    /// implementation of the behaviour.
+    /// Stage style "Pendolo" (摆线): the lyrics stand on a ring round a big wheel whose centre is at the left edge of the stage. The line being sung is at the
+    /// ring's horizontal, larger and brighter; earlier lines hang up the ring, coming ones wait down it, each smaller, dimmer and tilted along the ring (a third
+    /// of its angle). A line starts on the ring and runs to the right; long lines wrap, and every line carries its translation right under it. When the line
+    /// changes the whole ring turns one step on an under-damped spring, so the next line comes up from below, overshoots a little and settles; a line fades out
+    /// as it leaves the ring's visible arc. The wheel (MusicStagePendoloGear) turns with the ring. Independent implementation of the behaviour.
     /// </summary>
     public sealed class MusicStagePendolo : IStageStyle
     {
-        sealed class ArcGlyph
+        sealed class PGlyph
         {
             public VisualElement box; public Label label;
-            public float offset;            // distance along the arc from the middle of its line, in pixels
+            public float lx, ly;            // centre of the glyph from the line's anchor, in text units (x along the line, y across it, 0 at the middle of the block)
             public float start;
         }
 
-        sealed class ArcLine
+        sealed class PLine
         {
-            public int index; public float width, centre; public List<ArcGlyph> glyphs = new List<ArcGlyph>();
+            public int index; public float angle, trW, trH, trX, trY;
+            public List<PGlyph> glyphs = new List<PGlyph>(); public Label translation;
         }
 
-        const int Behind = 2, Ahead = 3;                       // lines kept on the arc around the current one
+        const float StepDegrees = 100f / 8f, VisibleArc = 110f, EdgeFade = 28f;         // ring angle between neighbours; where lines vanish
+        const float ActiveFont = 28f, IdleFont = 22f, ActiveScale = 1.25f;               // css px at a 720 px high stage
 
         readonly VisualElement root = new VisualElement(), wheel = new VisualElement();
         readonly MusicStagePendoloGear gear = new MusicStagePendoloGear();
-        readonly Label translation = new Label { enableRichText = false };
-        readonly List<ArcLine> lines = new List<ArcLine>();
-        MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm; StageTuning shownTuning;
-        float swing, swingVelocity; bool swingKnown;
-        float radius, areaHeight, pitch, gearRadius, lineUnit, colWidth, activeTilt; Vector2 wheelC, activeStart;
+        readonly List<PLine> lines = new List<PLine>();
+        readonly Dictionary<int, float> previousAngles = new Dictionary<int, float>();
+        MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
+        float rot, rotVelocity; int lastActive = -1;
+        float areaHeight, ringR, glyphSize, wrapUnits, unitPx; Vector2 wheelC;
 
         public string Id => "pendolo";
         public string Title => "摆线";
@@ -43,9 +46,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             root.AddToClassList("music-stage-pendolo"); root.pickingMode = PickingMode.Ignore;
             wheel.AddToClassList("music-stage-pendolo-wheel"); wheel.pickingMode = PickingMode.Ignore;
-            translation.AddToClassList("music-stage-pendolo-translation"); translation.pickingMode = PickingMode.Ignore;
             gear.style.position = Position.Absolute; gear.style.display = DisplayStyle.None;
-            root.Add(gear); root.Add(wheel); root.Add(translation);
+            root.Add(gear); root.Add(wheel);
         }
 
         public void Invalidate() { shownDocument = null; shownCentre = -3; }
@@ -57,6 +59,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return Mathf.Max(size * .35f, total);
         }
 
+        static int WrapRows(string text, float size, float maxWidth)
+        {
+            int rows = 1; float x = 0;
+            foreach (char ch in text) { float a = Advance(ch.ToString(), size); if (x + a > maxWidth && x > 0) { rows++; x = 0; } x += a; }
+            return rows;
+        }
+
         public void Tick(in StageContext c)
         {
             var frame = root.parent ?? root;
@@ -65,131 +74,144 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.style.marginLeft = -48f; root.style.marginRight = -48f;       // the stage's lyric layer pads 48 px each side; the machine runs full width
             int centre = c.active;
             if (!ReferenceEquals(c.document, shownDocument) || centre != shownCentre || Mathf.Abs(c.fontScale - shownScale) > .01f || Mathf.Abs(width - shownWidth) > 24f ||
-                Mathf.Abs(height - shownHeight) > 40f || c.estimate != shownEstimate || c.calm != shownCalm || !c.tuning.Equals(shownTuning))
+                Mathf.Abs(height - shownHeight) > 40f || c.estimate != shownEstimate || c.calm != shownCalm || c.showTranslation != shownTranslation || !c.tuning.Equals(shownTuning))
                 Rebuild(c, width, height);
 
+            // The ring's turn: a spring toward rest. Stiffness 360, damping 20, mass .8 (a tenth of overshoot, then still); calm settles without overshoot.
             float dt = Mathf.Clamp(c.dt, 0, 1f / 20f);
-            // The arc swings to bring the current line to the bottom. Under-damped, so it overshoots a little and settles: a weight, not a slide.
-            float target = TargetFor(centre);
-            if (!swingKnown || c.calm || Mathf.Abs(target - swing) > pitch * 4.5f) { swing = target; swingVelocity = 0; swingKnown = true; }
-            else StageWord.Spring(ref swing, ref swingVelocity, target, dt, 46f, c.tuning.intensity == 0 ? 11f : c.tuning.intensity == 2 ? 3.6f : 6.2f);
+            float k = c.tuning.intensity == 0 ? 260f : c.tuning.intensity == 2 ? 470f : 360f, d = c.tuning.intensity == 0 ? 24f : c.tuning.intensity == 2 ? 17f : 20f;
+            if (c.calm) { rot = 0; rotVelocity = 0; }
+            else
+            {
+                int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 240f)); float h = dt / steps;
+                for (int i = 0; i < steps; i++) { rotVelocity += (-k * rot - d * rotVelocity) / .8f * h; rot += rotVelocity * h; }
+            }
 
             if (gear.style.display == DisplayStyle.Flex)
             {
-                float turns = swing / gearRadius * .8f / (2f * Mathf.PI) + (c.calm ? 0f : (float)c.clock * 1.5f / 360f);
-                float speedTurns = c.calm ? 0f : 1.5f / 360f + (swingVelocity / gearRadius * .8f / (2f * Mathf.PI));
-                gear.Drive(c.accent, 1f, turns * 360f, speedTurns, (float)c.clock);
+                float degrees = rot * Mathf.Rad2Deg - Mathf.Max(0, lastActive) * StepDegrees + (c.calm ? 0f : (float)c.clock * 1.5f);
+                gear.Drive(c.accent, 1f, degrees, c.calm ? 0f : 1.5f / 360f + rotVelocity / (2f * Mathf.PI), (float)c.clock);
             }
-            Color baseColor = new Color(.93f, .9f, .8f, .6f), sungColor = Color.Lerp(Color.white, c.accent, .5f);
-            activeStart = Vector2.zero; activeTilt = 0f;
+            Color baseColor = new Color(.93f, .9f, .8f, .7f), sungColor = Color.Lerp(Color.white, c.accent, .5f), trColor = new Color(.78f, .82f, .68f, 1f);
+            float stepRad = StepDegrees * Mathf.Deg2Rad;
 
             foreach (var line in lines)
             {
                 var data = c.document.lines[line.index];
-                bool upcoming = line.index > centre;
-                float dist = line.centre - swing;                    // pixels below the current line's resting place
-                float lineGap = Mathf.Abs(dist), span = pitch;
-                float focus = Mathf.Clamp01(1f - lineGap / span);
-                float scale = Mathf.Lerp(.6f, 1.12f, focus);
-                // The lines stand on a circle round the wheel: each starts on it and tilts with the radius it leaves along (a little less than the radius's own angle).
-                float extra = dist > 0 ? Mathf.Min(dist, pitch) / pitch * lineUnit * .95f : 0f;
-                float dy = (areaHeight * .22f) + dist + extra;
-                float ry = Mathf.Clamp(dy, -radius * .96f, radius * .96f);
-                float arcAngle = Mathf.Asin(Mathf.Clamp(ry / radius, -1f, 1f));
-                float tilt = arcAngle > 0 ? arcAngle * (.55f + .5f * arcAngle) : arcAngle * .3f;      // steepest at the bottom, flat near the wheel's level, a little upward above
-                float lx = wheelC.x + Mathf.Sqrt(Mathf.Max(radius * radius - ry * ry, radius * radius * .16f)), ly = wheelC.y + dy;
-                float ca = Mathf.Cos(tilt), sa = Mathf.Sin(tilt);
-                if (focus > .5f && line.index == centre) { activeStart = new Vector2(lx, ly); activeTilt = tilt; }
-                float edge = Mathf.Clamp01((areaHeight * 1.0f - ly) / (pitch * .9f)) * Mathf.Clamp01((ly + pitch * .2f) / (pitch * 1.2f));
+                float theta = line.angle + rot, deg = Mathf.Abs(theta) * Mathf.Rad2Deg, dist = Mathf.Abs(theta) / stepRad;
+                float edge = deg >= VisibleArc ? 0f : Mathf.Min(1f, (VisibleArc - deg) / EdgeFade);
+                bool shown = edge > .003f;
+                foreach (var g in line.glyphs) g.box.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (line.translation != null) line.translation.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!shown) continue;
+                float focus = Mathf.Clamp01(1f - dist);
+                // Sizes: the active line is 28 px at 1.25x, the others 22 px at up to .08 less per step (never below .7), expressed against the 28 px glyphs.
+                float idleScale = IdleFont / ActiveFont * Mathf.Max(.7f, 1f - .08f * dist), scale = Mathf.Lerp(idleScale, ActiveScale, focus);
+                float alpha = Mathf.Max(.12f, Mathf.Pow(Mathf.Max(0f, Mathf.Cos(theta * .75f)), 2.5f) * (1f - .18f * dist)) * edge;
+                if (line.index > c.active && c.active >= 0) alpha *= .75f + .25f * Mathf.Clamp01((float)((c.clock - (data.start - 1.2)) / 1.2));
+                if (c.calm) alpha = Mathf.Min(1f, alpha * 1.15f);
+                var anchor = wheelC + new Vector2(Mathf.Cos(theta), Mathf.Sin(theta)) * ringR;
+                float tilt = .35f * theta, ca = Mathf.Cos(tilt), sa = Mathf.Sin(tilt), tiltDeg = tilt * Mathf.Rad2Deg;
                 foreach (var g in line.glyphs)
                 {
-                    float along = (g.offset + line.width * .5f) * scale;
-                    float heading = tilt;
-                    float x = lx + ca * along, y = ly + sa * along;
-                    float opacity = Mathf.Lerp(.3f, 1f, focus) * edge;
-                    if (upcoming) opacity *= .5f + .5f * Mathf.Clamp01((float)((c.clock - (data.start - 1.2)) / 1.2));
+                    float x = anchor.x + scale * (ca * g.lx - sa * g.ly), y = anchor.y + scale * (sa * g.lx + ca * g.ly);
                     bool sung = c.clock >= g.start;
-                    g.box.style.opacity = c.calm ? Mathf.Clamp01(opacity * 1.15f) : opacity;
+                    g.box.style.opacity = Mathf.Clamp01(alpha);
                     g.box.style.translate = new Translate(x, y);
-                    g.box.style.rotate = new Rotate(new Angle(heading * Mathf.Rad2Deg, AngleUnit.Degree));
+                    g.box.style.rotate = new Rotate(new Angle(tiltDeg, AngleUnit.Degree));
                     g.box.style.scale = new Scale(new Vector3(scale, scale, 1));
                     g.label.style.color = sung ? Color.Lerp(baseColor, sungColor, .7f + .3f * focus) : baseColor;
                     g.label.style.textShadow = sung && focus > .5f
                         ? new TextShadow { offset = Vector2.zero, blurRadius = 12f * focus + 4f * c.high, color = new Color(c.accent.r, c.accent.g, c.accent.b, .7f * focus) }
                         : new TextShadow { offset = Vector2.zero, blurRadius = 0, color = Color.clear };
                 }
+                if (line.translation != null)
+                {
+                    float cx = line.trX + line.trW * .5f, cy = line.trY + line.trH * .5f;
+                    float x = anchor.x + scale * (ca * cx - sa * cy), y = anchor.y + scale * (sa * cx + ca * cy);
+                    line.translation.style.opacity = Mathf.Clamp01(alpha * Mathf.Lerp(.6f, 1f, focus));
+                    line.translation.style.translate = new Translate(x - line.trW * .5f, y - line.trH * .5f);
+                    line.translation.style.rotate = new Rotate(new Angle(tiltDeg, AngleUnit.Degree));
+                    line.translation.style.scale = new Scale(new Vector3(scale, scale, 1));
+                    line.translation.style.color = Color.Lerp(new Color(trColor.r, trColor.g, trColor.b, .75f), trColor, focus);
+                }
             }
-
-            bool hasTranslation = c.showTranslation && centre >= 0 && centre < c.document.lines.Count && !string.IsNullOrEmpty(c.document.lines[centre].translation);
-            translation.style.display = hasTranslation ? DisplayStyle.Flex : DisplayStyle.None;
-            translation.style.left = activeStart.x; translation.style.top = activeStart.y + lineUnit * 1.05f; translation.style.right = StyleKeyword.Auto; translation.style.bottom = StyleKeyword.Auto;
-            translation.style.width = colWidth; translation.style.unityTextAlign = TextAnchor.UpperLeft; translation.style.transformOrigin = new TransformOrigin(0, 0);
-            translation.style.rotate = new Rotate(new Angle(activeTilt * Mathf.Rad2Deg, AngleUnit.Degree));
-            if (hasTranslation && translation.text != c.document.lines[centre].translation) { translation.text = c.document.lines[centre].translation; StageFonts.Apply(translation); }
-        }
-
-        // Where on the arc the swing rests for a given current line: that line's middle. Before the first line, just short of it.
-        float TargetFor(int centre)
-        {
-            foreach (var line in lines) if (line.index == centre) return line.centre;
-            if (lines.Count == 0) return 0;
-            if (centre < lines[0].index) return lines[0].centre - pitch * .5f;
-            return lines[lines.Count - 1].centre;
         }
 
         void Rebuild(in StageContext c, float width, float height)
         {
-            shownWidth = width; shownHeight = height; shownDocument = c.document; shownCentre = c.active; shownScale = c.fontScale; shownEstimate = c.estimate; shownCalm = c.calm; shownTuning = c.tuning;
+            // Remember where every line stood on the ring, so a change of line carries on from where the new line was and the spring runs the rest of the way.
+            int previousCentre = shownCentre;
+            shownWidth = width; shownHeight = height; shownDocument = c.document; shownCentre = c.active; shownScale = c.fontScale; shownEstimate = c.estimate; shownCalm = c.calm; shownTranslation = c.showTranslation; shownTuning = c.tuning;
             wheel.Clear(); lines.Clear();
-            var document = c.document; if (document == null || document.lines.Count == 0) return;
+            var document = c.document; if (document == null || document.lines.Count == 0) { previousAngles.Clear(); return; }
             float stageWidth = width < 120 ? 760f : width, stageHeight = height < 120 ? 460f : height; areaHeight = Mathf.Max(260f, stageHeight * .78f);
-            float glyphSize = Mathf.Clamp(areaHeight * .06f, 22f, 44f) * c.fontScale;
-            // Folia-style column: left-aligned lines to the right of the big wheel, the current one a little below the middle.
-            wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); radius = areaHeight * .46f * 1.3f; float colW = stageWidth * .40f; colWidth = colW;
-            // The machine fills the stage behind the lyrics (the big wheel on the left, the escapement, balance, cam, rack and pendulum around it).
-            gearRadius = areaHeight * .37f;
+            unitPx = stageHeight / 720f;                                      // the reference sizes are css px at 720 px high
+            wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); ringR = areaHeight * .46f * 1.28f;
+            glyphSize = ActiveFont * unitPx * c.fontScale;                    // one unit of type: the 28 px font; every line is this size, scaled
+            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .37f) / ActiveScale;
             gear.style.left = 0; gear.style.top = 0; gear.style.width = stageWidth; gear.style.height = areaHeight; gear.style.display = DisplayStyle.Flex;
 
-            int centre = Mathf.Max(-1, c.active);
-            // Measure first, at one unit of type size, so that the current line can be shrunk to fit the stage in one step.
-            var picked = new List<(int index, LyricGlyphSet set, float unit)>();
-            float widest = 0;
-            for (int index = centre - Behind; index <= centre + Ahead; index++)
+            int active = c.active >= 0 ? c.active : 0, first = Mathf.Max(0, active - 8), last = Mathf.Min(document.lines.Count - 1, active + 8);
+            // Block heights at the active size (the active line is the tallest), then the angles: neighbours are a step apart, wider where the blocks are tall.
+            var heights = new Dictionary<int, float>(); float trUnit = 16f * unitPx * c.fontScale;
+            for (int i = first; i <= last; i++)
             {
-                if (index < 0 || index >= document.lines.Count) continue;
-                var data = document.lines[index]; if (string.IsNullOrWhiteSpace(data.text)) continue;
-                double nextStart = index + 1 < document.lines.Count ? document.lines[index + 1].start : double.PositiveInfinity;
-                var glyphs = MusicLyricUnits.Timeline(data, nextStart, c.estimate, out _);
-                if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = data.text, start = data.start, end = double.IsInfinity(nextStart) ? data.start + 4 : nextStart });
-                float unit = 0; foreach (var g in glyphs) unit += Advance(g.text.Replace(' ', ' '), 1f);
-                picked.Add((index, new LyricGlyphSet { glyphs = glyphs }, unit));
-                if (index == centre) widest = Mathf.Max(widest, unit);
+                var d = document.lines[i]; string text = string.IsNullOrWhiteSpace(d.text) ? "" : d.text.Replace(' ', ' ');
+                float h = WrapRows(text, glyphSize, wrapUnits) * 1.2f * glyphSize;
+                if (c.showTranslation && !string.IsNullOrEmpty(d.translation)) h += .25f * trUnit + WrapRows(d.translation, trUnit, wrapUnits) * 1.45f * trUnit;
+                heights[i] = h * ActiveScale;
             }
-            if (widest > 0) glyphSize = Mathf.Min(glyphSize, colW / (widest * 1.12f));
-            glyphSize = Mathf.Max(glyphSize, 16f);
+            var angles = new Dictionary<int, float>(); float margin = 22f * unitPx;
+            angles[active] = 0f;
+            for (int i = active + 1; i <= last; i++) angles[i] = angles[i - 1] + Mathf.Max(StepDegrees * Mathf.Deg2Rad, (heights[i - 1] + heights[i]) * .5f / ringR + margin / ringR);
+            for (int i = active - 1; i >= first; i--) angles[i] = angles[i + 1] - Mathf.Max(StepDegrees * Mathf.Deg2Rad, (heights[i + 1] + heights[i]) * .5f / ringR + margin / ringR);
+            if (c.active < 0) foreach (int i in new List<int>(angles.Keys)) angles[i] += StepDegrees * Mathf.Deg2Rad * .5f;     // before the first line: just short of it
 
-            lineUnit = glyphSize; pitch = glyphSize * 2.7f; float gap = pitch, cursor = 0;
-            foreach (var entry in picked)
+            // continue the spring from the new line's old place; a jump of many lines snaps.
+            if (previousCentre >= -1 && c.active >= 0 && c.active != previousCentre && previousAngles.TryGetValue(c.active, out float was) && Mathf.Abs(was + rot) < 1.6f) rot += was;
+            else if (c.active != previousCentre) { rot = 0; rotVelocity = 0; }
+            lastActive = c.active;
+            previousAngles.Clear(); foreach (var kv in angles) previousAngles[kv.Key] = kv.Value;
+
+            for (int i = first; i <= last; i++)
             {
-                var line = new ArcLine { index = entry.index, width = entry.unit * glyphSize };
-                cursor += lines.Count == 0 ? 0f : gap;
-                line.centre = cursor;
-                float at = -line.width * .5f;
-                foreach (var g in entry.set.glyphs)
+                var d = document.lines[i]; if (string.IsNullOrWhiteSpace(d.text)) continue;
+                float a = angles[i]; if (Mathf.Abs(a) > (VisibleArc + 25f) * Mathf.Deg2Rad) continue;
+                double nextStart = i + 1 < document.lines.Count ? document.lines[i + 1].start : double.PositiveInfinity;
+                var glyphs = MusicLyricUnits.Timeline(d, nextStart, c.estimate, out _);
+                if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = d.text, start = d.start, end = double.IsInfinity(nextStart) ? d.start + 4 : nextStart });
+                var line = new PLine { index = i, angle = a };
+                var rowOf = new List<int>(); var xs = new List<float>(); float x = 0; int row = 0;
+                foreach (var g in glyphs)
                 {
-                    string text = g.text.Replace(' ', ' ');
-                    float advance = Advance(text, glyphSize);
-                    var glyph = new ArcGlyph { offset = at + advance * .5f, start = (float)g.start };
+                    float adv = Advance(g.text.Replace(' ', ' '), glyphSize);
+                    if (x + adv > wrapUnits && x > 0) { row++; x = 0; }
+                    rowOf.Add(row); xs.Add(x + adv * .5f); x += adv;
+                }
+                float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation ? d.translation : null; int trRows = 0;
+                if (!string.IsNullOrEmpty(tr)) { trRows = WrapRows(tr, trUnit, wrapUnits); trH = .25f * trUnit + trRows * 1.45f * trUnit; }
+                float top = -(lyricH + trH) * .5f;
+                for (int k = 0; k < glyphs.Count; k++)
+                {
+                    var g = glyphs[k]; string text = g.text.Replace(' ', ' ');
+                    var glyph = new PGlyph { lx = xs[k], ly = top + (rowOf[k] + .5f) * 1.2f * glyphSize, start = (float)g.start };
                     glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-pendolo-glyph");
-                    glyph.box.style.height = glyphSize * 1.5f; glyph.box.style.top = -glyphSize * .75f;
+                    glyph.box.style.height = glyphSize * 1.4f; glyph.box.style.top = -glyphSize * .7f;
                     glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-pendolo-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
                     glyph.box.Add(glyph.label); wheel.Add(glyph.box); line.glyphs.Add(glyph);
-                    at += advance;
+                }
+                if (trRows > 0)
+                {
+                    var label = new Label(tr) { pickingMode = PickingMode.Ignore, enableRichText = false };
+                    label.AddToClassList("music-stage-pendolo-translation");
+                    var s = label.style; s.position = Position.Absolute; s.left = 0; s.top = 0; s.right = StyleKeyword.Auto; s.bottom = StyleKeyword.Auto;
+                    s.fontSize = trUnit; s.width = wrapUnits; s.height = trRows * 1.45f * trUnit; s.unityTextAlign = TextAnchor.UpperLeft; s.whiteSpace = WhiteSpace.Normal;
+                    StageFonts.Apply(label); wheel.Add(label);
+                    line.translation = label; line.trW = wrapUnits; line.trH = trRows * 1.45f * trUnit; line.trX = 0; line.trY = top + lyricH + .25f * trUnit;
                 }
                 lines.Add(line);
             }
         }
-
-        sealed class LyricGlyphSet { public List<LyricGlyph> glyphs; }
     }
 }
