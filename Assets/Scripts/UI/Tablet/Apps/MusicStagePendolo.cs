@@ -32,7 +32,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly List<ArcLine> lines = new List<ArcLine>();
         MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm; StageTuning shownTuning;
         float swing, swingVelocity; bool swingKnown;
-        float radius, colX, areaMid, areaHeight, pitch, gearRadius;
+        float radius, areaHeight, pitch, gearRadius, lineUnit, colWidth, activeTilt; Vector2 wheelC, activeStart;
 
         public string Id => "pendolo";
         public string Title => "摆线";
@@ -62,6 +62,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var frame = root.parent ?? root;
             float width = float.IsNaN(frame.resolvedStyle.width) ? 0 : frame.resolvedStyle.width, height = float.IsNaN(frame.resolvedStyle.height) ? 0 : frame.resolvedStyle.height;
             root.style.height = Mathf.Max(260f, (height < 120 ? 460f : height) * .78f);
+            root.style.marginLeft = -48f; root.style.marginRight = -48f;       // the stage's lyric layer pads 48 px each side; the machine runs full width
             int centre = c.active;
             if (!ReferenceEquals(c.document, shownDocument) || centre != shownCentre || Mathf.Abs(c.fontScale - shownScale) > .01f || Mathf.Abs(width - shownWidth) > 24f ||
                 Mathf.Abs(height - shownHeight) > 40f || c.estimate != shownEstimate || c.calm != shownCalm || !c.tuning.Equals(shownTuning))
@@ -73,7 +74,6 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (!swingKnown || c.calm || Mathf.Abs(target - swing) > pitch * 4.5f) { swing = target; swingVelocity = 0; swingKnown = true; }
             else StageWord.Spring(ref swing, ref swingVelocity, target, dt, 46f, c.tuning.intensity == 0 ? 11f : c.tuning.intensity == 2 ? 3.6f : 6.2f);
 
-            float cx = colX, cy = areaMid;
             if (gear.style.display == DisplayStyle.Flex)
             {
                 float turns = swing / gearRadius * .8f / (2f * Mathf.PI) + (c.calm ? 0f : (float)c.clock * 1.5f / 360f);
@@ -81,6 +81,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 gear.Drive(c.accent, 1f, turns * 360f, speedTurns, (float)c.clock);
             }
             Color baseColor = new Color(.93f, .9f, .8f, .6f), sungColor = Color.Lerp(Color.white, c.accent, .5f);
+            activeStart = Vector2.zero; activeTilt = 0f;
 
             foreach (var line in lines)
             {
@@ -90,16 +91,25 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float lineGap = Mathf.Abs(dist), span = pitch;
                 float focus = Mathf.Clamp01(1f - lineGap / span);
                 float scale = Mathf.Lerp(.6f, 1.12f, focus);
-                float y = cy + dist * (dist < 0 ? 1f : 1.12f);
-                float edge = Mathf.Clamp01((areaHeight * .5f - Mathf.Abs(dist) * .9f) / (pitch * .9f));
+                // The lines stand on a circle round the wheel: each starts on it and tilts with the radius it leaves along (a little less than the radius's own angle).
+                float extra = dist > 0 ? Mathf.Min(dist, pitch) / pitch * lineUnit * .95f : 0f;
+                float dy = (areaHeight * .2f) + dist + extra;
+                float ry = Mathf.Clamp(dy, -radius * .96f, radius * .96f);
+                float tilt = Mathf.Asin(Mathf.Clamp(ry / radius, -1f, 1f)) * .4f;
+                float lx = wheelC.x + Mathf.Sqrt(Mathf.Max(radius * radius - ry * ry, radius * radius * .16f)), ly = wheelC.y + dy;
+                float ca = Mathf.Cos(tilt), sa = Mathf.Sin(tilt);
+                if (focus > .5f && line.index == centre) { activeStart = new Vector2(lx, ly); activeTilt = tilt; }
+                float edge = Mathf.Clamp01((areaHeight * 1.0f - ly) / (pitch * .9f)) * Mathf.Clamp01((ly + pitch * .2f) / (pitch * 1.2f));
                 foreach (var g in line.glyphs)
                 {
-                    float x = cx + (g.offset + line.width * .5f) * scale;
+                    float along = (g.offset + line.width * .5f) * scale;
+                    float x = lx + ca * along, y = ly + sa * along;
                     float opacity = Mathf.Lerp(.3f, 1f, focus) * edge;
                     if (upcoming) opacity *= .5f + .5f * Mathf.Clamp01((float)((c.clock - (data.start - 1.2)) / 1.2));
                     bool sung = c.clock >= g.start;
                     g.box.style.opacity = c.calm ? Mathf.Clamp01(opacity * 1.15f) : opacity;
                     g.box.style.translate = new Translate(x, y);
+                    g.box.style.rotate = new Rotate(new Angle(tilt * Mathf.Rad2Deg, AngleUnit.Degree));
                     g.box.style.scale = new Scale(new Vector3(scale, scale, 1));
                     g.label.style.color = sung ? Color.Lerp(baseColor, sungColor, .7f + .3f * focus) : baseColor;
                     g.label.style.textShadow = sung && focus > .5f
@@ -110,6 +120,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             bool hasTranslation = c.showTranslation && centre >= 0 && centre < c.document.lines.Count && !string.IsNullOrEmpty(c.document.lines[centre].translation);
             translation.style.display = hasTranslation ? DisplayStyle.Flex : DisplayStyle.None;
+            translation.style.left = activeStart.x; translation.style.top = activeStart.y + lineUnit * 1.05f; translation.style.right = StyleKeyword.Auto; translation.style.bottom = StyleKeyword.Auto;
+            translation.style.width = colWidth; translation.style.unityTextAlign = TextAnchor.UpperLeft; translation.style.transformOrigin = new TransformOrigin(0, 0);
+            translation.style.rotate = new Rotate(new Angle(activeTilt * Mathf.Rad2Deg, AngleUnit.Degree));
             if (hasTranslation && translation.text != c.document.lines[centre].translation) { translation.text = c.document.lines[centre].translation; StageFonts.Apply(translation); }
         }
 
@@ -128,10 +141,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             wheel.Clear(); lines.Clear();
             var document = c.document; if (document == null || document.lines.Count == 0) return;
             float stageWidth = width < 120 ? 760f : width, stageHeight = height < 120 ? 460f : height; areaHeight = Mathf.Max(260f, stageHeight * .78f);
-            radius = Mathf.Clamp(stageWidth * .8f, 380f, 820f);
-            float glyphSize = Mathf.Clamp(radius * .07f, 24f, 44f) * c.fontScale;
+            float glyphSize = Mathf.Clamp(areaHeight * .06f, 22f, 44f) * c.fontScale;
             // Folia-style column: left-aligned lines to the right of the big wheel, the current one a little below the middle.
-            colX = stageWidth * .27f; areaMid = areaHeight * .56f; float colW = stageWidth * .5f;
+            wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); radius = areaHeight * .46f * 1.3f; float colW = stageWidth * .40f; colWidth = colW;
             // The machine fills the stage behind the lyrics (the big wheel on the left, the escapement, balance, cam, rack and pendulum around it).
             gearRadius = areaHeight * .37f;
             gear.style.left = 0; gear.style.top = 0; gear.style.width = stageWidth; gear.style.height = areaHeight; gear.style.display = DisplayStyle.Flex;
@@ -154,7 +166,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (widest > 0) glyphSize = Mathf.Min(glyphSize, colW / (widest * 1.12f));
             glyphSize = Mathf.Max(glyphSize, 16f);
 
-            pitch = glyphSize * 2.1f; float gap = pitch, cursor = 0;
+            lineUnit = glyphSize; pitch = glyphSize * 2.1f; float gap = pitch, cursor = 0;
             foreach (var entry in picked)
             {
                 var line = new ArcLine { index = entry.index, width = entry.unit * glyphSize };

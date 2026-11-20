@@ -17,6 +17,71 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     /// </summary>
     public sealed class MusicStagePendoloGear : VisualElement
     {
+        /// <summary>
+        /// Three equal masses (G = m = 1) under Newtonian gravity, integrated live with velocity Verlet: the figure-eight choreography of Moore (1993),
+        /// proved to exist by Chenciner and Montgomery (2000), started from the published initial conditions. A twin run, nudged by 1e-6, drifts away
+        /// from it: the sensitivity the console reports. Periodic orbit families: Suvakov and Dmitrasinovic, Phys. Rev. Lett. 110, 114301 (2013).
+        /// </summary>
+        sealed class ThreeBody
+        {
+            public readonly double[] x = new double[6], v = new double[6], a = new double[6];
+            public double t, nudge; public readonly List<Vector2> trail0 = new List<Vector2>(), trail1 = new List<Vector2>(), trail2 = new List<Vector2>();
+            double nextSample;
+
+            public void Reset()
+            {
+                x[0] = .97000436 + nudge; x[1] = -.24308753; x[2] = -.97000436 + nudge; x[3] = .24308753; x[4] = 0; x[5] = 0;
+                v[4] = -.93240737; v[5] = -.86473146; v[0] = v[2] = -v[4] / 2; v[1] = v[3] = -v[5] / 2;
+                t = 0; nextSample = 0; trail0.Clear(); trail1.Clear(); trail2.Clear(); Accel();
+            }
+
+            void Accel()
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    double ax = 0, ay = 0;
+                    for (int j = 0; j < 3; j++)
+                    {
+                        if (j == i) continue;
+                        double dx = x[2 * j] - x[2 * i], dy = x[2 * j + 1] - x[2 * i + 1], r2 = dx * dx + dy * dy, inv = 1.0 / (r2 * System.Math.Sqrt(r2));
+                        ax += dx * inv; ay += dy * inv;
+                    }
+                    a[2 * i] = ax; a[2 * i + 1] = ay;
+                }
+            }
+
+            void Step(double h)
+            {
+                for (int k = 0; k < 6; k++) { v[k] += .5 * h * a[k]; x[k] += h * v[k]; }
+                Accel();
+                for (int k = 0; k < 6; k++) v[k] += .5 * h * a[k];
+                t += h;
+            }
+
+            public void Advance(double target, bool sample)
+            {
+                if (t == 0 || target < t - .5 || target - t > 40) Reset();
+                int guard = 0;
+                while (t < target && guard++ < 6000)
+                {
+                    Step(.002);
+                    if (sample && t >= nextSample) { nextSample = t + .02; Push(trail0, 0); Push(trail1, 1); Push(trail2, 2); }
+                }
+            }
+
+            void Push(List<Vector2> list, int i) { list.Add(new Vector2((float)x[2 * i], (float)x[2 * i + 1])); if (list.Count > 300) list.RemoveAt(0); }
+
+            public double Energy()
+            {
+                double e = 0; for (int i = 0; i < 3; i++) e += .5 * (v[2 * i] * v[2 * i] + v[2 * i + 1] * v[2 * i + 1]);
+                for (int i = 0; i < 3; i++) for (int j = i + 1; j < 3; j++) e -= 1.0 / Dist(i, j);
+                return e;
+            }
+            public double Momentum() { double l = 0; for (int i = 0; i < 3; i++) l += x[2 * i] * v[2 * i + 1] - x[2 * i + 1] * v[2 * i]; return l; }
+            public double Dist(int i, int j) { double dx = x[2 * i] - x[2 * j], dy = x[2 * i + 1] - x[2 * j + 1]; return System.Math.Sqrt(dx * dx + dy * dy); }
+        }
+
+        readonly ThreeBody orbit = new ThreeBody(), twin = new ThreeBody { nudge = 1e-6 };
         const int RimTeeth = 132, EscapeTeeth = 15, PinionTeeth = 12;
         const float Module = 5f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
         static readonly int[] SatTeeth = { 20, 28, 14 };
@@ -27,6 +92,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly List<Label> scale = new List<Label>();
         readonly Label title = new Label(), row1 = new Label(), row2 = new Label(), row3 = new Label(), row4 = new Label(), row5 = new Label(), dimension = new Label();
         readonly Label[] notes = new Label[6];
+        readonly Label[] calc = new Label[9]; int calcTick = -1;
 
         public MusicStagePendoloGear()
         {
@@ -35,12 +101,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < 12; i++) { var l = new Label(); Style(l); Add(l); scale.Add(l); }
             foreach (var l in new[] { title, row1, row2, row3, row4, row5, dimension }) { Style(l); Add(l); }
             for (int i = 0; i < notes.Length; i++) { notes[i] = new Label(); Style(notes[i]); Add(notes[i]); }
+            for (int i = 0; i < calc.Length; i++) { calc[i] = new Label(); Style(calc[i]); Add(calc[i]); }
             title.text = "MOVEMENT No. 1   ·   PENDOLO";
             row1.text = "Z1 = " + RimTeeth + "    m = " + Module.ToString("0.00") + " mm    d1 = " + (Module * RimTeeth).ToString("0.0") + " mm";
             row2.text = "i = " + (RimTeeth / (float)SatTeeth[0]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[1]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[2]).ToString("0.00") + "     α = 20°";
             row5.text = "ESC " + EscapeHz.ToString("0.0") + " Hz  (Z = " + EscapeTeeth + ")    BAL " + BalanceHz.ToString("0.00") + " Hz";
             dimension.text = "d1 = " + (Module * RimTeeth).ToString("0.0");
-            notes[0].text = "ESCAPEMENT"; notes[1].text = "BALANCE + HAIRSPRING"; notes[2].text = "CAM + FOLLOWER"; notes[3].text = "RACK + PINION  Z = " + PinionTeeth; notes[4].text = "PENDULUM  T = " + (1f / PendulumHz).ToString("0.0") + " s"; notes[5].text = "";
+            notes[0].text = "ESCAPEMENT"; notes[1].text = "BALANCE + HAIRSPRING"; notes[2].text = "CAM + FOLLOWER"; notes[3].text = "RACK + PINION  Z = " + PinionTeeth; notes[4].text = "PENDULUM  T = " + (1f / PendulumHz).ToString("0.0") + " s"; notes[5].text = "N-BODY  G = m = 1   FIGURE-EIGHT (MOORE 1993)";
         }
 
         static void Style(Label l)
@@ -54,6 +121,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public void Drive(Color accent, float amount, float degrees, float turnsPerSecond, float seconds)
         {
             line = Color.Lerp(accent, Color.white, .15f); strength = amount; angle = degrees / 360f; speed = turnsPerSecond; clock = seconds;
+            orbit.Advance(seconds * .4, true); twin.Advance(seconds * .4, false);
             LayoutLabels(); MarkDirtyRepaint();
         }
 
@@ -84,7 +152,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float fs = Mathf.Max(11f, f.H * .024f);
             for (int i = 0; i < 12; i++) Place(scale[i], Polar(f.c, f.R * 1.30f, i / 12f), fs * .85f, .75f, 40f, TextAnchor.MiddleCenter);
             // Title block, lower left: a drawn frame with rows of figures.
-            float bw = Mathf.Min(f.W * .30f, fs * 27f), bx = f.W * .975f - bw, by = f.H * .76f, pad = fs * .6f;
+            float bw = Mathf.Min(f.W * .30f, fs * 27f), bx = f.W * .985f - bw, by = f.H * .76f, pad = fs * .6f;
             Place(title, new Vector2(bx + pad, by + fs * .95f), fs * 1.1f, .95f, bw);
             Place(row1, new Vector2(bx + pad, by + fs * 2.6f), fs, .8f, bw);
             Place(row2, new Vector2(bx + pad, by + fs * 3.9f), fs, .8f, bw);
@@ -94,6 +162,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var r4 = "BEAT " + Mathf.FloorToInt(clock * EscapeHz).ToString("00000") + "    t = " + clock.ToString("0.00") + " s"; if (row4.text != r4) row4.text = r4;
             Place(row4, new Vector2(bx + pad, by + fs * 6.5f), fs, .95f, bw);
             Place(row5, new Vector2(bx + pad, by + fs * 7.8f), fs, .8f, bw);
+            // The solver console: numbers that keep being recomputed, 15 times a second.
+            float cs = fs * .95f, px = f.W * .715f, py = f.H * .43f, rowH = cs * 1.3f;
+            int tick = Mathf.FloorToInt(clock * 15f);
+            if (tick != calcTick) { calcTick = tick; RefreshCalc(tick); }
+            for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .7f, py + cs * .9f + i * rowH), i == 0 ? cs * 1.05f : cs, i == 0 ? .95f : .78f + .15f * ((tick + i) % 3 == 0 ? 1 : 0), f.W * .27f);
             // Part names next to each mechanism.
             float ns = fs * .9f;
             Place(notes[0], new Vector2(f.esc.x - f.H * .13f, f.esc.y + f.H * .16f), ns, .7f, 160f);
@@ -101,7 +174,36 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(notes[2], new Vector2(f.cam.x + f.H * .10f, f.cam.y + f.H * .02f), ns, .7f, 160f);
             Place(notes[3], new Vector2(f.pin.x - f.H * .22f, f.pin.y - f.H * .10f), ns, .7f, 220f);
             Place(notes[4], new Vector2(f.W * .975f - 280f, f.H * .06f), ns, .7f, 280f, TextAnchor.MiddleRight);
+            Place(notes[5], new Vector2(f.W * .60f - f.H * .38f, f.H * .46f + f.H * .30f * .72f), ns, .6f, 340f);
             Place(dimension, new Vector2(f.c.x, f.c.y + f.R * 1.33f), ns, .7f, 160f, TextAnchor.MiddleCenter);
+        }
+
+        static float Noise(int tick, int k) { float x = Mathf.Sin(tick * 12.9898f + k * 78.233f) * 43758.5453f; return x - Mathf.Floor(x); }
+
+        /// <summary>Rewrites the solver lines: a live integration step, a shrinking residual, a Newton iteration and a flickering state word.</summary>
+        void RefreshCalc(int tick)
+        {
+            float t = tick / 15f, omega = speed * 2f * Mathf.PI, th = ((angle % 1f) + 1f) % 1f * 360f;
+            int iter = 4000 + tick * 3 + (int)(Noise(tick, 1) * 3f);
+            float resid = 3.2e-3f / (1f + (iter % 97) * .9f) * (.6f + Noise(tick, 2) * .8f);
+            float r1 = Module * RimTeeth * .5f, v = Mathf.Abs(omega) * r1 + Noise(tick, 3) * .02f + 11.7f + Mathf.Sin(t * 1.3f) * 2.4f;
+            float ft = 482.913f * (1f + .06f * Mathf.Sin(t * 2.1f) + .01f * (Noise(tick, 4) - .5f));
+            float j = 1.840f + .08f * Mathf.Sin(t * .7f) + .004f * Noise(tick, 5), cond = 12.77f + 1.2f * Mathf.Sin(t * .9f) + .05f * Noise(tick, 6);
+            string hex = ((int)(Noise(tick, 7) * 65535f)).ToString("X4") + " " + ((int)(Noise(tick, 8) * 65535f)).ToString("X4") + " " + ((int)(Noise(tick, 9) * 65535f)).ToString("X4");
+            int bars = 3 + (tick / 4) % 6; string bar = new string('#', bars) + new string('.', 8 - bars);
+            string[] rows =
+            {
+                "SOLVER   ■ RUNNING  step " + (tick % 10000).ToString("0000"),
+                "θ(t+Δt) = θ + ω·Δt + ½α·Δt²  = " + (th + Noise(tick, 10) * .01f).ToString("000.0000") + "°",
+                "ω = dθ/dt = " + (omega + (Noise(tick, 11) - .5f) * .0006f).ToString("0.00000") + " rad/s",
+                "v = ω·r1 = " + v.ToString("00.0000") + " mm/s",
+                "Ft = T / r1 = " + ft.ToString("000.000") + " N·mm⁻¹",
+                "r12 = " + orbit.Dist(0, 1).ToString("0.00000") + "   r13 = " + orbit.Dist(0, 2).ToString("0.00000"),
+                "E = " + orbit.Energy().ToString("0.000000") + "   L = " + orbit.Momentum().ToString("0.0e+0"),
+                "Δ twin = " + System.Math.Sqrt(System.Math.Pow(orbit.x[0] - twin.x[0], 2) + System.Math.Pow(orbit.x[1] - twin.x[1], 2)).ToString("0.0e+0") + "   t = " + orbit.t.ToString("00.0000"),
+                "[" + bar + "]  0x" + hex
+            };
+            for (int i = 0; i < calc.Length; i++) if (calc[i].text != rows[i]) calc[i].text = rows[i];
         }
 
         // ---- primitives
@@ -109,6 +211,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             p.strokeColor = col; p.lineWidth = width;
             p.BeginPath(); p.Arc(c, r, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke();
+        }
+
+        static void Disc(Painter2D p, Vector2 c, float r, Color col)
+        {
+            p.fillColor = col; p.BeginPath(); p.Arc(c, r, Angle.Degrees(0), Angle.Degrees(360)); p.ClosePath(); p.Fill();
+        }
+
+        static void Star(Painter2D p, Vector2 c, float r, float phase, Color col, float width)
+        {
+            var pts = new List<Vector2>(); for (int i = 0; i < 10; i++) pts.Add(Polar(c, i % 2 == 0 ? r : r * .42f, phase + i / 10f));
+            Poly(p, pts, true, col, width);
         }
 
         static void ArcLine(Painter2D p, Vector2 c, float r, float fromTurns, float toTurns, Color col, float width)
@@ -189,7 +302,25 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Color Of(float alpha) => new Color(line.r, line.g, line.b, Mathf.Clamp01(alpha * strength * quiet));
             var c = F.c; float theta = angle;
 
-            // ======== the big wheel inside its protractor
+            // ======== the big wheel inside its protractor (on a dark disc so it stands out from the backdrop)
+            {   // live three-body integration behind everything (figure-eight orbit and its nudged twin)
+                var bc = new Vector2(F.W * .60f, F.H * .46f); float sc = F.H * .30f;
+                Vector2 At(Vector2 u) => bc + new Vector2(u.x, u.y) * sc;
+                foreach (var tr in new[] { orbit.trail0, orbit.trail1, orbit.trail2 })
+                {
+                    int n = tr.Count;
+                    for (int q = 0; q < 5 && n > 5; q++)
+                    {
+                        int a0 = n * q / 5, a1 = Mathf.Min(n, n * (q + 1) / 5 + 1); var pts = new List<Vector2>(); for (int k = a0; k < a1; k++) pts.Add(At(tr[k]));
+                        Poly(p, pts, false, Of(.05f + .09f * q), hair * 1.3f);
+                    }
+                    if (n > 0) { Disc(p, At(tr[n - 1]), hair * 4.5f, Of(.55f)); Circle(p, At(tr[n - 1]), hair * 9f, Of(.25f), hair); }
+                }
+                for (int i = 0; i < 3; i++) Circle(p, At(new Vector2((float)twin.x[2 * i], (float)twin.x[2 * i + 1])), hair * 6f, Of(.35f), hair);
+                Segment(p, bc + new Vector2(-sc * 1.3f, 0), bc + new Vector2(sc * 1.3f, 0), Of(.06f), hair); Segment(p, bc + new Vector2(0, -sc * .8f), bc + new Vector2(0, sc * .8f), Of(.06f), hair);
+                Circle(p, bc, sc * 1.1f, Of(.05f), hair); Circle(p, bc, sc * .55f, Of(.05f), hair);
+            }
+            Disc(p, c, R * 1.03f, new Color(.04f, .03f, .04f, .46f * strength)); Disc(p, c, R * .715f, new Color(0f, 0f, 0f, .16f * strength));
             Circle(p, c, R * 1.16f, Of(.34f), hair); Circle(p, c, R * 1.24f, Of(.20f), hair);
             for (int d = 0; d < 360; d++)
             {
@@ -206,8 +337,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {
                 float t = theta + i / 6f;
                 Segment(p, Polar(c, R * .15f, t), Polar(c, R * .715f, t), Of(.45f), thick); Segment(p, Polar(c, R * .15f, t + .012f), Polar(c, R * .715f, t + .012f), Of(.18f), hair);
-                foreach (float rr in new[] { .46f, .60f }) ArcLine(p, c, R * rr, t + .035f, t + 1f / 6f - .035f, Of(.38f), hair * 1.2f);
-                Circle(p, Polar(c, R * .53f, t + 1f / 12f), R * .035f, Of(.38f), hair);
+                var gc = Polar(c, R * .53f, t + 1f / 12f); float gr = R * .092f; float gp = -theta * 2.2f * (i % 2 == 0 ? 1f : -1f) + i * .13f;
+                Gear(p, gc, gr * .82f, gr * 1.08f, 14 + (i % 3) * 2, gp, Of(.8f), thick); Circle(p, gc, gr * .5f, Of(.35f), hair); Circle(p, gc, gr * 1.3f, Of(.2f), hair);
+                if (i == 0) Star(p, gc, gr * .46f, gp, Of(.8f), hair * 1.2f); else { Circle(p, gc, gr * .16f, Of(.6f), hair); for (int k = 0; k < 3; k++) Segment(p, Polar(gc, gr * .16f, gp + k / 3f), Polar(gc, gr * .5f, gp + k / 3f), Of(.4f), hair); }
             }
             ArcLine(p, c, R * .33f, theta + .02f, theta + .30f, Of(.45f), bold * 1.6f); DashDot(p, c, R * .33f, Of(.28f), hair, 40);
             Gear(p, c, R * .105f, R * .14f, 18, -theta * 3f, Of(.8f), thick); Circle(p, c, R * .075f, Of(.5f), hair); Circle(p, c, R * .04f, Of(.55f), hair);
@@ -336,9 +468,19 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
 
             quiet = 1f;
+            {
+                float cs0 = Mathf.Max(11f, F.H * .024f) * .95f, px = F.W * .715f, py = F.H * .43f, rowH = cs0 * 1.3f, pw = F.W * .27f, ph = rowH * calc.Length + cs0 * .9f;
+                pw = Mathf.Min(pw, F.W * .985f - px);
+                p.fillColor = new Color(0f, 0f, 0f, .26f * strength); p.BeginPath(); p.MoveTo(new Vector2(px, py)); p.LineTo(new Vector2(px + pw, py)); p.LineTo(new Vector2(px + pw, py + ph)); p.LineTo(new Vector2(px, py + ph)); p.ClosePath(); p.Fill();
+                Poly(p, new List<Vector2> { new Vector2(px, py), new Vector2(px + pw, py), new Vector2(px + pw, py + ph), new Vector2(px, py + ph) }, true, Of(.5f), hair * 1.2f);
+                Segment(p, new Vector2(px, py + cs0 * 1.7f), new Vector2(px + pw, py + cs0 * 1.7f), Of(.4f), hair);
+                float scan = Mathf.Repeat(clock * .5f, 1f);     // a scan line sweeping down the console
+                Segment(p, new Vector2(px, py + ph * scan), new Vector2(px + pw, py + ph * scan), Of(.22f), hair * 2f);
+                for (int k = 0; k < 4; k++) { float cx0 = k % 2 == 0 ? px : px + pw, cy0 = k < 2 ? py : py + ph, sg = k % 2 == 0 ? 1f : -1f, sv = k < 2 ? 1f : -1f; Segment(p, new Vector2(cx0, cy0), new Vector2(cx0 + sg * cs0 * .9f, cy0), Of(.9f), thick); Segment(p, new Vector2(cx0, cy0), new Vector2(cx0, cy0 + sv * cs0 * .9f), Of(.9f), thick); }
+            }
             // ======== drive lines between the mechanisms (centre lines) and the title block frame
             Segment(p, F.esc, F.bal, Of(.10f), hair); Segment(p, F.cam, new Vector2(F.cam.x, F.H), Of(.08f), hair);
-            float fs = Mathf.Max(11f, F.H * .024f), bw = Mathf.Min(F.W * .30f, fs * 27f), bx = F.W * .975f - bw, by = F.H * .76f, bh = fs * 9.4f;
+            float fs = Mathf.Max(11f, F.H * .024f), bw = Mathf.Min(F.W * .30f, fs * 27f), bx = F.W * .985f - bw, by = F.H * .76f, bh = fs * 9.4f;
             p.fillColor = new Color(0f, 0f, 0f, .30f * strength); p.BeginPath(); p.MoveTo(new Vector2(bx, by)); p.LineTo(new Vector2(bx + bw, by)); p.LineTo(new Vector2(bx + bw, by + bh)); p.LineTo(new Vector2(bx, by + bh)); p.ClosePath(); p.Fill();
             Poly(p, new List<Vector2> { new Vector2(bx, by), new Vector2(bx + bw, by), new Vector2(bx + bw, by + bh), new Vector2(bx, by + bh) }, true, Of(.7f), thick);
             Segment(p, new Vector2(bx, by + fs * 1.9f), new Vector2(bx + bw, by + fs * 1.9f), Of(.5f), hair);
