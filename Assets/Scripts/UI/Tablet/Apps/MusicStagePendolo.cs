@@ -93,23 +93,26 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float scale = Mathf.Lerp(.6f, 1.12f, focus);
                 // The lines stand on a circle round the wheel: each starts on it and tilts with the radius it leaves along (a little less than the radius's own angle).
                 float extra = dist > 0 ? Mathf.Min(dist, pitch) / pitch * lineUnit * .95f : 0f;
-                float dy = (areaHeight * .2f) + dist + extra;
+                float dy = (areaHeight * .22f) + dist + extra;
                 float ry = Mathf.Clamp(dy, -radius * .96f, radius * .96f);
-                float tilt = Mathf.Asin(Mathf.Clamp(ry / radius, -1f, 1f)) * .4f;
+                float arcAngle = Mathf.Asin(Mathf.Clamp(ry / radius, -1f, 1f));
+                float tilt = arcAngle > 0 ? arcAngle * (.55f + .5f * arcAngle) : arcAngle * .3f;      // steepest at the bottom, flat near the wheel's level, a little upward above
                 float lx = wheelC.x + Mathf.Sqrt(Mathf.Max(radius * radius - ry * ry, radius * radius * .16f)), ly = wheelC.y + dy;
-                float ca = Mathf.Cos(tilt), sa = Mathf.Sin(tilt);
+                float curv = (tilt >= 0 ? 1f : -.3f) / (radius * 2.0f);      // each line also curves: its heading eases toward flat along its length
+                if (Mathf.Abs(curv) < 1e-6f) curv = 1e-6f;
                 if (focus > .5f && line.index == centre) { activeStart = new Vector2(lx, ly); activeTilt = tilt; }
                 float edge = Mathf.Clamp01((areaHeight * 1.0f - ly) / (pitch * .9f)) * Mathf.Clamp01((ly + pitch * .2f) / (pitch * 1.2f));
                 foreach (var g in line.glyphs)
                 {
                     float along = (g.offset + line.width * .5f) * scale;
-                    float x = lx + ca * along, y = ly + sa * along;
+                    float heading = tilt - along * curv;
+                    float x = lx + (Mathf.Sin(tilt) - Mathf.Sin(heading)) / curv, y = ly + (Mathf.Cos(heading) - Mathf.Cos(tilt)) / curv;
                     float opacity = Mathf.Lerp(.3f, 1f, focus) * edge;
                     if (upcoming) opacity *= .5f + .5f * Mathf.Clamp01((float)((c.clock - (data.start - 1.2)) / 1.2));
                     bool sung = c.clock >= g.start;
                     g.box.style.opacity = c.calm ? Mathf.Clamp01(opacity * 1.15f) : opacity;
                     g.box.style.translate = new Translate(x, y);
-                    g.box.style.rotate = new Rotate(new Angle(tilt * Mathf.Rad2Deg, AngleUnit.Degree));
+                    g.box.style.rotate = new Rotate(new Angle(heading * Mathf.Rad2Deg, AngleUnit.Degree));
                     g.box.style.scale = new Scale(new Vector3(scale, scale, 1));
                     g.label.style.color = sung ? Color.Lerp(baseColor, sungColor, .7f + .3f * focus) : baseColor;
                     g.label.style.textShadow = sung && focus > .5f
@@ -166,7 +169,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (widest > 0) glyphSize = Mathf.Min(glyphSize, colW / (widest * 1.12f));
             glyphSize = Mathf.Max(glyphSize, 16f);
 
-            lineUnit = glyphSize; pitch = glyphSize * 2.1f; float gap = pitch, cursor = 0;
+            lineUnit = glyphSize; pitch = glyphSize * 2.7f; float gap = pitch, cursor = 0;
             foreach (var entry in picked)
             {
                 var line = new ArcLine { index = entry.index, width = entry.unit * glyphSize };
