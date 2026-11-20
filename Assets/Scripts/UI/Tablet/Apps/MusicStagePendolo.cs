@@ -8,7 +8,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     /// Stage style "Pendolo" (摆线): the lines hang on one large arc, like the end of a pendulum. The line being sung rests at the bottom of the
     /// arc, upright and largest; earlier lines swing away up the left side, coming lines wait up the right side, smaller and dimmer. When the
     /// line changes the arc swings round on an under-damped spring, so the new line settles at the bottom after a small overshoot, as a weight
-    /// does. Every character follows the arc's tangent. Bass nudges the swing. Only the arc: no clockwork, no dial. The pose is a function
+    /// does. Every character follows the arc's tangent. Bass nudges the swing. A thin-line wheel (MusicStagePendoloGear) turns behind the arc with the swing. The pose is a function
     /// of the audio clock apart from the swing, which settles on its spring. Independent implementation of the behaviour.
     /// </summary>
     public sealed class MusicStagePendolo : IStageStyle
@@ -28,11 +28,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const int Behind = 2, Ahead = 3;                       // lines kept on the arc around the current one
 
         readonly VisualElement root = new VisualElement(), wheel = new VisualElement();
+        readonly MusicStagePendoloGear gear = new MusicStagePendoloGear();
         readonly Label translation = new Label { enableRichText = false };
         readonly List<ArcLine> lines = new List<ArcLine>();
         MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm; StageTuning shownTuning;
         float swing, swingVelocity; bool swingKnown;
-        float radius, pivotY, topAngle;
+        float radius, pivotY, topAngle, gearRadius;
 
         public string Id => "pendolo";
         public string Title => "摆线";
@@ -44,7 +45,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.AddToClassList("music-stage-pendolo"); root.pickingMode = PickingMode.Ignore;
             wheel.AddToClassList("music-stage-pendolo-wheel"); wheel.pickingMode = PickingMode.Ignore;
             translation.AddToClassList("music-stage-pendolo-translation"); translation.pickingMode = PickingMode.Ignore;
-            root.Add(wheel); root.Add(translation);
+            gear.style.position = Position.Absolute; gear.style.display = DisplayStyle.None;
+            root.Add(gear); root.Add(wheel); root.Add(translation);
         }
 
         public void Invalidate() { shownDocument = null; shownCentre = -3; }
@@ -74,6 +76,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             float sway = c.calm ? 0f : (Mathf.Sin((float)c.clock * .8f) * .012f + Mathf.Clamp01(c.low) * .018f * (c.tuning.intensity + 1) * .5f);
             float cx = float.IsNaN(wheel.resolvedStyle.width) ? 0 : wheel.resolvedStyle.width * .5f;
+            if (gear.style.display == DisplayStyle.Flex) { gear.style.rotate = new Rotate(new Angle(swing / gearRadius * Mathf.Rad2Deg * .8f + (c.calm ? 0f : (float)c.clock * 1.5f), AngleUnit.Degree)); gear.Set(c.accent, 1f); }
             Color baseColor = new Color(.93f, .9f, .8f, .6f), sungColor = Color.Lerp(Color.white, c.accent, .5f);
 
             foreach (var line in lines)
@@ -132,6 +135,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             pivotY = bottom - radius;
             float rise = bottom - 28f;
             topAngle = Mathf.Acos(Mathf.Clamp((radius - rise) / radius, -1f, 1f));
+            // The wheel stands at the left edge, half out of the stage, like a clock movement seen through a window; it is square so that it can be turned about its middle.
+            gearRadius = areaHeight * .62f;
+            float side = gearRadius * 2.6f;
+            gear.style.width = side; gear.style.height = side; gear.style.left = stageWidth * .03f - side * .5f; gear.style.top = areaHeight * .5f - side * .5f; gear.style.display = DisplayStyle.Flex;
 
             int centre = Mathf.Max(-1, c.active);
             // Measure first, at one unit of type size, so that the current line can be shrunk to fit the stage in one step.
