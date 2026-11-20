@@ -72,6 +72,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float k = 1 - Mathf.Exp(-dt * 3.2f);
             look = new Look(Mathf.Lerp(look.flow, lookTarget.flow, k), Mathf.Lerp(look.warp, lookTarget.warp, k), Mathf.Lerp(look.dust, lookTarget.dust, k), Mathf.Lerp(look.lights, lookTarget.lights, k), Mathf.Lerp(look.bright, lookTarget.bright, k));
         }
+        /// <summary>Size of the backdrop picture; the live stage keeps it small, a video render asks for more (set before the first draw).</summary>
+        public Vector2Int BackdropSize = new Vector2Int(512, 320);
         public bool HasShaderBackdrop => backdropTexture != null;
 
         void EnsureBackdrop()
@@ -82,7 +84,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (backdropShader == null) backdropShader = Resources.Load<Shader>("Shaders/MusicStageBackdrop");
                 if (backdropShader == null || !backdropShader.isSupported) { backdropFailed = true; return; }
                 backdropMaterial = new Material(backdropShader) { hideFlags = HideFlags.HideAndDontSave };
-                backdropTexture = new RenderTexture(512, 320, 0, RenderTextureFormat.ARGB32) { name = "MusicStageBackdrop", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                backdropTexture = new RenderTexture(BackdropSize.x, BackdropSize.y, 0, RenderTextureFormat.ARGB32) { name = "MusicStageBackdrop", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
                 backdropTexture.Create(); BackdropBytes += MusicMemory.Bytes(backdropTexture); backdropBytes = MusicMemory.Bytes(backdropTexture);
                 style.backgroundImage = new StyleBackground(Background.FromRenderTexture(backdropTexture));
             }

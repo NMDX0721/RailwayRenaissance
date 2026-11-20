@@ -103,6 +103,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     var sheet = Resources.Load<StyleSheet>("UI/MusicTerminal"); if (sheet != null) document.rootVisualElement.styleSheets.Add(sheet);
                     document.rootVisualElement.Add(scene.root);
                     for (int i = 0; i < 3; i++) yield return null;   // let the layout settle before the first frame
+                    if (!string.IsNullOrEmpty(track.provider))   // an online song: fetch its real cover first so the backdrop takes the cover's colours
+                    {
+                        bool coverReady = false; MusicAlbumArtResolver.LoadRemoteCover(track.id, _ => coverReady = true);
+                        float until = Time.realtimeSinceStartup + 10f; while (!coverReady && Time.realtimeSinceStartup < until) yield return null;
+                        if (coverReady) scene.RefreshCover();
+                    }
 
                     // ---- audio for the video: the chosen stretch as a wav ----
 
@@ -255,6 +261,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 root.style.backgroundColor = new Color(.04f, .05f, .05f);
                 var state = MusicLibrarySession.State;
                 var font = StageFonts.Pixel(); if (font != null) root.style.unityFontDefinition = new FontDefinition { font = font };
+                reactive.BackdropSize = new Vector2Int(1024, 576);
                 root.Add(reactive); reactive.SetTrack(track); reactive.SetLook(state.lyricMotion == 0 ? "static" : state.lyricMotion == 1 ? "follow" : state.stageStyle);
                 root.Add(stage); stage.Select(state.stageStyle);
                 var title = new Label((track.title ?? "") + (string.IsNullOrEmpty(track.artist) ? "" : "  ·  " + track.artist)) { pickingMode = PickingMode.Ignore, enableRichText = false };
@@ -262,6 +269,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 root.Add(title);
                 document = MusicTimedText.Load(track) ?? new MusicTimedDocument();
             }
+
+            /// <summary>Picks up the cover once it has arrived (remote covers load a moment after the track is known).</summary>
+            public void RefreshCover() => reactive.SetTrack(track, true);
+            public bool HasCover => MusicAlbumArtResolver.GetAlbumCover(track.id, track.category) != null;
 
             public void Step(double t, float simNow, float dt, float power, float low, float mid, float high)
             {

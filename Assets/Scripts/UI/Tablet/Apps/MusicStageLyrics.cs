@@ -21,6 +21,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public MusicStageLyrics()
         {
             AddToClassList("music-stage-lyrics");
+            var face = StageFonts.Lyric(); if (face != null) style.unityFontDefinition = new FontDefinition { font = face };
             previous.AddToClassList("music-stage-previous"); upcoming.AddToClassList("music-stage-upcoming"); translation.AddToClassList("music-stage-translation");
             foreach (var label in new[] { previous, upcoming, translation }) label.pickingMode = PickingMode.Ignore;
             Select(StageStyles.Default);

@@ -15,6 +15,14 @@ public static class MusicVideoExportReview
 {
     const string Pending = "MusicVideoExportReview.Pending";
     static MusicVideoJob job; static double started, timeout, lastLog; static int stage; static string output; static AudioClip clip; static string trackId = "platform";
+    // MUSIC_VIDEO_STYLES=all (or comma list) renders MUSIC_VIDEO_SECONDS from MUSIC_VIDEO_START once per style; the user's own style is restored after
+    static System.Collections.Generic.Queue<string> styleQueue; static string savedStyle, currentStyle;
+    static MusicVideoJob StartJob(float seconds, string suffix)
+    {
+        float.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_START"), out float start);
+        output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-" + (Environment.GetEnvironmentVariable("MUSIC_VIDEO_SOURCE") == "netease" ? "netease" : trackId) + suffix + ".mp4");
+        return MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = start, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = null });
+    }
     // NetEase path: MUSIC_VIDEO_SOURCE=netease MUSIC_VIDEO_QUERY=<title>; uses the editor's own saved login (persistentDataPath/MusicAuth)
     static NeteaseLocalBridge.Response reply; static bool replied; static NeteaseLocalBridge.RemoteTrack remote; static string lyricPath, translationPath; static UnityEngine.Networking.UnityWebRequest web;
     static void Ask(string method, NeteaseLocalBridge.Parameters p) { replied = false; reply = null; NeteaseLocalBridge.Instance.Send(method, p, r => { reply = r; replied = true; }); }
@@ -90,8 +98,18 @@ public static class MusicVideoExportReview
                     Debug.Log("MUSIC_VIDEO_NETEASE lyrics main=" + (main != null) + " translation=" + (translationPath != null));
                     MusicLibrarySession.State.lyricTranslation = true;
                     float seconds = 30; float.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_SECONDS"), out seconds); if (seconds <= 0) seconds = 30;
-                    output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-netease.mp4");
-                    job = MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = 0, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = remote.title });
+                    string styles = Environment.GetEnvironmentVariable("MUSIC_VIDEO_STYLES");
+                    if (!string.IsNullOrEmpty(styles))
+                    {
+                        savedStyle = MusicLibrarySession.State.stageStyle; styleQueue = new System.Collections.Generic.Queue<string>();
+                        if (styles == "all") for (int i = 0; i < StageStyles.Count; i++) styleQueue.Enqueue(StageStyles.IdAt(i)); else foreach (var x in styles.Split(',')) styleQueue.Enqueue(x.Trim());
+                        currentStyle = styleQueue.Dequeue(); MusicLibrarySession.State.stageStyle = currentStyle; job = StartJob(seconds, "-" + currentStyle);
+                    }
+                    else
+                    {
+                        output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-netease.mp4");
+                        job = MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = 0, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = remote.title });
+                    }
                     started = EditorApplication.timeSinceStartup; stage = 2; break;
                 }
                 case 1:
@@ -121,8 +139,16 @@ public static class MusicVideoExportReview
                 case 2:
                     if (EditorApplication.timeSinceStartup > lastLog + 3) { lastLog = EditorApplication.timeSinceStartup; Debug.Log("MUSIC_VIDEO_PROGRESS: " + job.Status + " " + job.Progress.ToString("0.00")); }
                     if (job.Failed) throw new Exception("export failed: " + job.Error);
+                    if (job.Done && styleQueue != null && styleQueue.Count > 0)
+                    {
+                        Debug.Log("MUSIC_VIDEO_STYLE_DONE " + currentStyle);
+                        currentStyle = styleQueue.Dequeue(); MusicLibrarySession.State.stageStyle = currentStyle;
+                        float sec = 10; float.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_SECONDS"), out sec); job = StartJob(sec > 0 ? sec : 10, "-" + currentStyle);
+                        break;
+                    }
                     if (job.Done)
                     {
+                        if (savedStyle != null) MusicLibrarySession.State.stageStyle = savedStyle;
                         var size = new FileInfo(output).Length;
                         Debug.Log("MUSIC_VIDEO_REGISTRY: " + RailwayRenaissance.UI.Tablet.TabletMediaRegistry.All("video").Count + " entries, first=" + (RailwayRenaissance.UI.Tablet.TabletMediaRegistry.All("video").Count > 0 ? RailwayRenaissance.UI.Tablet.TabletMediaRegistry.All("video")[0].path : "none"));
                         Debug.Log("MUSIC_VIDEO_OK: " + output + " " + size + " bytes in " + (EditorApplication.timeSinceStartup - started).ToString("0.0") + " s");

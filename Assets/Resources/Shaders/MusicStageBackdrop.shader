@@ -77,6 +77,13 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float drift = .5 + .5 * sin(_Clock * .05 + _Seed * 6.0);
                 col = lerp(col, lerp(_ColA.rgb, _ColB.rgb, drift) * (.5 + f * .7), smoothstep(.35, .9, f) * .22);
 
+                // Slow light shafts fall from the top edge and swell with the mids; they give the flow depth instead of a flat wash.
+                float shaft = pow(saturate(noise(float2(uv.x * 5.0 + uv.y * 2.2 - _Clock * .04 + _Seed * 7.0, .37)) * 1.5 - .35), 2.0) * saturate(1.15 - uv.y);
+                col += lerp(_ColA.rgb, float3(1, 1, 1), .45) * shaft * (.07 + _Mid * .16 + _Beat * .1) * _Lights;
+                // A soft bloom that blooms from the centre on a beat.
+                float2 bc = (uv - float2(.5, .46)) * float2(_Aspect, 1.0);
+                col += lerp(_ColB.rgb, float3(1, 1, 1), .3) * exp(-dot(bc, bc) * 3.2) * (.04 + _Beat * .2 + _Energy * .05);
+
                 // Dust in two depths; the high band makes it twinkle.
                 float2 duv = float2(uv.x * _Aspect, uv.y);
                 float d = dust(duv, 9.0, .035, _Seed, _High * 2.5) * .9 + dust(duv, 17.0, .06, _Seed + 11.0, _High * 3.5) * .6;
@@ -97,6 +104,10 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float2 v = uv - .5;
                 col *= saturate(1.15 - dot(v, v) * 1.5);
                 col *= 1.3 * _Bright; col = col / (1.0 + col * .55);
+                // A little more colour, then a touch of noise: without it the dark gradients band badly once compressed into a video.
+                float luma = dot(col, float3(.299, .587, .114));
+                col = saturate(lerp(luma.xxx, col, 1.2));
+                col += (hash21(uv * float2(1280.0, 720.0) + frac(_Clock) * 37.0) - .5) * (2.2 / 255.0);
                 return fixed4(col, 1);
             }
             ENDCG

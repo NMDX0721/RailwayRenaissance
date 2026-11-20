@@ -74,7 +74,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Rebuild(c, width);
             var document = c.document; if (document == null) return;
             var motion = MotionFor(c.tuning.intensity);
-            float dt = Mathf.Clamp(c.dt, 0, 1f / 20f), baseFont = Mathf.Clamp(18f * c.fontScale, 15f, 26f) * 1.15f;
+            float dt = Mathf.Clamp(c.dt, 0, 1f / 20f), baseFont = Mathf.Clamp(Mathf.Max(18f, width * .022f) * c.fontScale, 15f, 40f) * 1.15f;
 
             // The newest message that has started; the title shows from the start.
             int visibleLine = -1; for (int i = document.lines.Count - 1; i >= 0; i--) if (c.clock >= document.lines[i].start) { visibleLine = i; break; }

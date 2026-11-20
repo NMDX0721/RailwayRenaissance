@@ -60,6 +60,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         public static Font Pixel() => RailwayRenaissance.UI.Tablet.TabletFonts.Pixel();
 
+        /// <summary>The face of the lyrics themselves: a clean outline font (the pixel face turns kana and kanji into blocks at stage sizes).</summary>
+        public static Font Lyric() => RailwayRenaissance.UI.Tablet.TabletFonts.UiBold();
+
         public static bool HasHangul(string value)
         {
             if (string.IsNullOrEmpty(value)) return false;
