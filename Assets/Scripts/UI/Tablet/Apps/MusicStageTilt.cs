@@ -239,7 +239,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         bool isSpace = string.IsNullOrWhiteSpace(glyph.text);
                         var label = new Label(glyph.text.Replace(' ', ' ')) { pickingMode = PickingMode.Ignore, enableRichText = false };
                         label.AddToClassList("music-stage-tilt-char"); if (tilt) label.AddToClassList("music-stage-tilt-italic");
-                        label.style.fontSize = size; label.style.letterSpacing = spacing; StageFonts.Apply(label);
+                        label.style.fontSize = size; label.style.letterSpacing = spacing; StageFonts.Apply(label); { var light = RailwayRenaissance.UI.Tablet.TabletFonts.Ui(); if (light != null) label.style.unityFontDefinition = new FontDefinition { font = light }; }   // Folia sets this style in a light weight
                         label.style.opacity = 0;
                         segment.row.Add(label); segment.labels.Add(label); segment.space.Add(isSpace);
                         segment.order.Add(isSpace ? Mathf.Max(0, order - 1) : order); segment.start.Add((float)glyph.start); segment.end.Add((float)glyph.end);
