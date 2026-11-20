@@ -92,7 +92,7 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float ribbon = 1.0 - smoothstep(.05, .13, band);
                 float2 hc = frac(uv * float2(_Aspect * 110.0, 110.0)) - .5;
                 float rough = smoothstep(.62, .3, length(hc) + (1.0 - ribbon) * .5);
-                col = lerp(col, lerp(_ColB.rgb, float3(1, 1, 1), .3) * 1.05, saturate(ribbon * (.6 + .4 * rough)) * .55);
+                col = lerp(col, lerp(_ColB.rgb, float3(1, 1, 1), .1) * .8, saturate(ribbon * (.6 + .4 * rough)) * .5);
 
                 // Slow light shafts fall from the top edge and swell with the mids; they give the flow depth instead of a flat wash.
                 float shaft = pow(saturate(noise(float2(uv.x * 5.0 + uv.y * 2.2 - _Clock * .04 + _Seed * 7.0, .37)) * 1.5 - .35), 2.0) * saturate(1.15 - uv.y);
@@ -120,7 +120,7 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 // Vignette and a ceiling so lyrics on top stay readable.
                 float2 v = uv - .5;
                 col *= saturate(1.15 - dot(v, v) * 1.5);
-                col *= 1.3 * _Bright; col = col / (1.0 + col * .55);
+                col *= 1.05 * _Bright; col = col / (1.0 + col * .55);
                 // Halftone: a fine dot screen that shows in the mid-tones and fades out in the lights and darks, as printed paper does.
                 float2 cell = frac(uv * float2(_Aspect * 80.0, 80.0)) - .5;
                 float dotMask = smoothstep(.34, .16, length(cell));
