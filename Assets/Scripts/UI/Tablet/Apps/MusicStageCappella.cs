@@ -27,7 +27,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             public VisualElement row, bubble, flow, avatarDisc; public Label stamp, translationLabel;
             public readonly List<Piece> pieces = new List<Piece>();
             public int state = -1;                      // 0 passed, 1 active
-            public float scale = 1f, opacity = 1f;
+            public float scale = 1f, opacity = 1f, solid = 1f; public Color bg, textColor;
         }
 
         // Folia's motion values per intensity (calm, normal, chaotic).
@@ -102,6 +102,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 m.row.style.opacity = m.opacity * ease;
                 m.row.style.translate = new Translate(0, c.calm ? 0 : (1 - ease) * motion.enterY);
                 m.bubble.style.scale = new Scale(new Vector3(m.scale, m.scale, 1));
+                // The line being sung is a see-through bubble with soft words that firm up once it has been sung, as in Folia.
+                m.solid = c.calm ? 1f : Mathf.Lerp(m.solid, state == 1 ? .55f : 1f, 1 - Mathf.Exp(-dt * 5f));
+                m.bubble.style.backgroundColor = new Color(m.bg.r, m.bg.g, m.bg.b, m.bg.a * m.solid);
                 // Characters: shown from just before they are sung (so the bubble widens first) and faded in over a fifth of a second.
                 shownHolders.Clear();
                 foreach (var piece in m.pieces)
@@ -138,6 +141,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void ApplyState(Message m, int state, Motion motion, float baseFont)
         {
             m.state = state; bool active = state == 1;
+            var wordColor = active ? Color.Lerp(m.textColor, m.bg, .45f) : m.textColor;
+            foreach (var piece in m.pieces) piece.label.style.color = wordColor;
             float font = baseFont * (active ? motion.activeFont : motion.inactiveFont);
             m.bubble.style.paddingLeft = m.bubble.style.paddingRight = active ? motion.activePadX : motion.inactivePadX;
             m.bubble.style.paddingTop = m.bubble.style.paddingBottom = active ? motion.activePadY : motion.inactivePadY;
@@ -204,8 +209,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head);
             m.bubble = new VisualElement { pickingMode = PickingMode.Ignore }; m.bubble.AddToClassList("music-stage-cappella-bubble"); m.bubble.AddToClassList(m.right ? "music-stage-cappella-bubble-right" : "music-stage-cappella-bubble-left");
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
-            Color text;
-            if (m.right) { m.bubble.style.backgroundColor = new Color(Mathf.Lerp(c.accent.r, .93f, .18f), Mathf.Lerp(c.accent.g, .9f, .18f), Mathf.Lerp(c.accent.b, .8f, .18f), .94f); text = new Color(.07f, .08f, .09f); }
+            Color text, bubbleBg;
+            if (m.right) { bubbleBg = new Color(Mathf.Lerp(c.accent.r, .93f, .18f), Mathf.Lerp(c.accent.g, .9f, .18f), Mathf.Lerp(c.accent.b, .8f, .18f), .94f); m.bubble.style.backgroundColor = bubbleBg; text = new Color(.07f, .08f, .09f); }
             else
             {
                 // Folia's chat uses soft pastel bubbles with dark text, one tone per sender, not dark grey boxes: the hue is the accent's, nudged per sender.
@@ -213,8 +218,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float hue = (ah + ((m.avatar % 9) - 4) * .018f + 1f) % 1f;
                 var pastel = Color.HSVToRGB(hue, Mathf.Clamp(asat * .55f, .22f, .5f), Mathf.Clamp(av + .12f, .72f, .9f)); pastel.a = .92f;
                 m.bubble.style.backgroundColor = pastel;
-                text = Color.Lerp(pastel, new Color(.12f, .08f, .06f), .62f); pastel.a = .86f; m.bubble.style.backgroundColor = pastel;   // soft: the words are only a shade darker than the bubble, as in Folia
+                text = Color.Lerp(pastel, new Color(.12f, .08f, .06f), .62f); pastel.a = .86f; m.bubble.style.backgroundColor = pastel; bubbleBg = pastel;   // soft: the words are only a shade darker than the bubble, as in Folia
             }
+            m.bg = bubbleBg; m.textColor = text;
             m.flow = new VisualElement { pickingMode = PickingMode.Ignore }; m.flow.AddToClassList("music-stage-cappella-flow");
 
             // The text as display units (so a Latin word never breaks in the middle), each with a label per character that fades in on its own time.
