@@ -76,7 +76,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             float sway = c.calm ? 0f : (Mathf.Sin((float)c.clock * .8f) * .012f + Mathf.Clamp01(c.low) * .018f * (c.tuning.intensity + 1) * .5f);
             float cx = float.IsNaN(wheel.resolvedStyle.width) ? 0 : wheel.resolvedStyle.width * .5f;
-            if (gear.style.display == DisplayStyle.Flex) { gear.style.rotate = new Rotate(new Angle(swing / gearRadius * Mathf.Rad2Deg * .8f + (c.calm ? 0f : (float)c.clock * 1.5f), AngleUnit.Degree)); gear.Set(c.accent, 1f); }
+            if (gear.style.display == DisplayStyle.Flex)
+            {
+                float turns = swing / gearRadius * .8f / (2f * Mathf.PI) + (c.calm ? 0f : (float)c.clock * 1.5f / 360f);
+                float speedTurns = c.calm ? 0f : 1.5f / 360f + (swingVelocity / gearRadius * .8f / (2f * Mathf.PI));
+                gear.Drive(c.accent, 1f, turns * 360f, speedTurns);
+            }
             Color baseColor = new Color(.93f, .9f, .8f, .6f), sungColor = Color.Lerp(Color.white, c.accent, .5f);
 
             foreach (var line in lines)
@@ -135,10 +140,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             pivotY = bottom - radius;
             float rise = bottom - 28f;
             topAngle = Mathf.Acos(Mathf.Clamp((radius - rise) / radius, -1f, 1f));
-            // The wheel stands at the left edge, half out of the stage, like a clock movement seen through a window; it is square so that it can be turned about its middle.
-            gearRadius = areaHeight * .62f;
+            // The wheel stands at the left, partly out of the stage, like a clock movement seen through a window; it is square so that it can be turned about its middle.
+            gearRadius = areaHeight * .5f;
             float side = gearRadius * 2.6f;
-            gear.style.width = side; gear.style.height = side; gear.style.left = stageWidth * .03f - side * .5f; gear.style.top = areaHeight * .5f - side * .5f; gear.style.display = DisplayStyle.Flex;
+            gear.style.width = side; gear.style.height = side; gear.style.left = stageWidth * .13f - side * .5f; gear.style.top = areaHeight * .5f - side * .5f; gear.style.display = DisplayStyle.Flex;
 
             int centre = Mathf.Max(-1, c.active);
             // Measure first, at one unit of type size, so that the current line can be shrunk to fit the stage in one step.
