@@ -1134,8 +1134,6 @@
 .music-settings-heading { margin: 18px 4px 8px 4px; padding-left: 8px; border-left-width: 3px; border-left-color: rgba(205, 176, 112, 0.7); }
 .music-settings-group { padding: 2px 0; border-radius: 16px; background-color: rgba(0, 0, 0, 0.2); border-width: 1px; border-color: rgba(255, 255, 255, 0.04); }
 .music-settings-group > .music-settings-row { margin: 0; padding-left: 16px; padding-right: 14px; border-radius: 0; border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.05); }
-.music-settings-group > .music-settings-row:first-child { border-top-width: 0; border-top-left-radius: 14px; border-top-right-radius: 14px; }
-.music-settings-group > .music-settings-row:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
 .music-settings-group > .music-setting-row:hover { background-color: rgba(255, 255, 255, 0.04); }
 .music-setting-title { font-size: 14px; }
 .music-toggle { width: 40px; min-width: 40px; height: 22px; border-radius: 11px; background-color: rgb(58, 62, 52); flex-shrink: 0; transition-property: background-color; transition-duration: 160ms; }
