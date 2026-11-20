@@ -789,10 +789,22 @@ public class GameMainUI : MonoBehaviour
     /// <summary>
     /// 打开浅色应用时，状态栏换成与应用顶栏一致的浅色底和深色文字；回到桌面恢复壁纸上的渐变与白字。
     /// </summary>
+    // 沉浸式开关：应用（如音乐歌词页）要求整条状态栏不占位也不绘制。回到桌面时自动恢复，应用关闭/切走时也应主动调用 SetStatusBarHidden(false)。
+    private bool statusBarForceHidden;
+    public static void SetStatusBarHidden(bool hidden)
+    {
+        var ui = Instance;
+        if (ui == null || ui.statusBarForceHidden == hidden) return;
+        ui.statusBarForceHidden = hidden;
+        ui.SyncStatusBarOverlay();
+    }
+    public static bool IsStatusBarHidden => Instance != null && Instance.statusBarForceHidden;
+
     private void SyncStatusBarOverlay()
     {
         if (statusBar == null || desktop == null || root == null) return;
-        bool visible = unlocked && desktop.style.display == DisplayStyle.Flex;
+        if (activeTabletTask == null) statusBarForceHidden = false;   // 回到桌面：无论应用有没有恢复，状态栏都回来
+        bool visible = unlocked && desktop.style.display == DisplayStyle.Flex && !statusBarForceHidden;
         statusBar.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         statusBar.style.opacity = desktop.resolvedStyle.opacity;
         // 渐变暗影只用于桌面；任何全屏应用（含自建窗口的音乐）自带顶栏底色，状态栏不再分层
