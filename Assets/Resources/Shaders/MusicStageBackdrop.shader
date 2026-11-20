@@ -77,6 +77,12 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float drift = .5 + .5 * sin(_Clock * .05 + _Seed * 6.0);
                 col = lerp(col, lerp(_ColA.rgb, _ColB.rgb, drift) * (.5 + f * .7), smoothstep(.35, .9, f) * .22);
 
+                // Marbled ribbons: a bright thin edge where the flow folds, and a deep silhouette where it pools, so the picture has shapes instead of a flat wash.
+                float fold = smoothstep(.47, .5, f) * (1.0 - smoothstep(.5, .56, f));
+                col += lerp(_ColA.rgb, float3(1, 1, 1), .35) * fold * (.22 + _Mid * .18);
+                float pool = smoothstep(.55, .85, fbm(p * .55 + float2(3.7, 1.9) + t * .5 + q * .6));
+                col *= 1.0 - pool * .62;
+
                 // Slow light shafts fall from the top edge and swell with the mids; they give the flow depth instead of a flat wash.
                 float shaft = pow(saturate(noise(float2(uv.x * 5.0 + uv.y * 2.2 - _Clock * .04 + _Seed * 7.0, .37)) * 1.5 - .35), 2.0) * saturate(1.15 - uv.y);
                 col += lerp(_ColA.rgb, float3(1, 1, 1), .45) * shaft * (.07 + _Mid * .16 + _Beat * .1) * _Lights;
@@ -104,6 +110,12 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float2 v = uv - .5;
                 col *= saturate(1.15 - dot(v, v) * 1.5);
                 col *= 1.3 * _Bright; col = col / (1.0 + col * .55);
+                // Halftone: a fine dot screen that shows in the mid-tones and fades out in the lights and darks, as printed paper does.
+                float2 cell = frac(uv * float2(_Aspect * 80.0, 80.0)) - .5;
+                float dotMask = smoothstep(.34, .16, length(cell));
+                float lumaH = dot(col, float3(.299, .587, .114));
+                col *= 1.0 - dotMask * .16 * smoothstep(.04, .3, lumaH) * (1.0 - smoothstep(.55, .9, lumaH));
+
                 // A little more colour, then a touch of noise: without it the dark gradients band badly once compressed into a video.
                 float luma = dot(col, float3(.299, .587, .114));
                 col = saturate(lerp(luma.xxx, col, 1.2));
