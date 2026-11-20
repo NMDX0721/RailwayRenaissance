@@ -15,6 +15,9 @@ public static class MusicVideoExportReview
 {
     const string Pending = "MusicVideoExportReview.Pending";
     static MusicVideoJob job; static double started, timeout, lastLog; static int stage; static string output; static AudioClip clip; static string trackId = "platform";
+    // NetEase path: MUSIC_VIDEO_SOURCE=netease MUSIC_VIDEO_QUERY=<title>; uses the editor's own saved login (persistentDataPath/MusicAuth)
+    static NeteaseLocalBridge.Response reply; static bool replied; static NeteaseLocalBridge.RemoteTrack remote; static string lyricPath, translationPath; static UnityEngine.Networking.UnityWebRequest web;
+    static void Ask(string method, NeteaseLocalBridge.Parameters p) { replied = false; reply = null; NeteaseLocalBridge.Instance.Send(method, p, r => { reply = r; replied = true; }); }
 
     static MusicVideoExportReview()
     {
@@ -40,10 +43,56 @@ public static class MusicVideoExportReview
             {
                 case 0:
                 {
+                    if (Environment.GetEnvironmentVariable("MUSIC_VIDEO_SOURCE") == "netease") { Ask("status", null); stage = 10; break; }
                     string name = Environment.GetEnvironmentVariable("MUSIC_VIDEO_TRACK"); if (!string.IsNullOrEmpty(name)) trackId = name;
                     clip = Resources.Load<AudioClip>("bgm/" + trackId);
                     if (clip == null) throw new Exception("No clip for " + trackId);
                     clip.LoadAudioData(); stage = 1; break;
+                }
+                case 10:
+                    if (!replied) break;
+                    Debug.Log("MUSIC_VIDEO_NETEASE status ok=" + reply.ok + " loggedIn=" + reply.result?.loggedIn + " nick=" + reply.result?.nickname + " err=" + reply.error);
+                    Ask("search", new NeteaseLocalBridge.Parameters { keywords = Environment.GetEnvironmentVariable("MUSIC_VIDEO_QUERY") ?? "思い出の結晶" }); stage = 11; break;
+                case 11:
+                {
+                    if (!replied) break;
+                    if (!reply.ok || reply.result?.tracks == null || reply.result.tracks.Length == 0) throw new Exception("search failed: " + reply.error);
+                    string want = Environment.GetEnvironmentVariable("MUSIC_VIDEO_QUERY") ?? "思い出の結晶";
+                    foreach (var t in reply.result.tracks) { Debug.Log("MUSIC_VIDEO_NETEASE hit: " + t.title + " / " + t.artist + " / " + t.id + " / " + t.durationMs); if (remote == null && t.title != null && t.title.Contains(want)) remote = t; }
+                    if (remote == null) remote = reply.result.tracks[0];
+                    var track = MusicLibrarySession.RegisterRemote(remote, "netease"); trackId = track.id;
+                    Ask("resolve", new NeteaseLocalBridge.Parameters { id = remote.id }); stage = 12; break;
+                }
+                case 12:
+                {
+                    if (!replied) break;
+                    if (!reply.ok || string.IsNullOrEmpty(reply.result?.url)) throw new Exception("resolve failed: " + reply.error);
+                    Debug.Log("MUSIC_VIDEO_NETEASE resolved trial=" + reply.result.trial + " type=" + reply.result.type);
+                    var type = reply.result.type == "ogg" ? AudioType.OGGVORBIS : reply.result.type == "wav" ? AudioType.WAV : AudioType.MPEG;
+                    web = UnityEngine.Networking.UnityWebRequestMultimedia.GetAudioClip(reply.result.url, type); web.timeout = 90; web.SendWebRequest(); stage = 13; break;
+                }
+                case 13:
+                {
+                    if (!web.isDone) break;
+                    if (web.result != UnityEngine.Networking.UnityWebRequest.Result.Success) throw new Exception("download failed: " + web.error);
+                    clip = UnityEngine.Networking.DownloadHandlerAudioClip.GetContent(web); web.Dispose();
+                    Debug.Log("MUSIC_VIDEO_NETEASE clip " + clip.length.ToString("0.0") + " s " + clip.frequency + " Hz ch=" + clip.channels + " load=" + clip.loadType + "/" + clip.loadState);
+                    Ask("lyric", new NeteaseLocalBridge.Parameters { id = remote.id }); stage = 14; break;
+                }
+                case 14:
+                {
+                    if (!replied) break;
+                    string dir = Path.Combine(Application.temporaryCachePath, "video-review"); Directory.CreateDirectory(dir);
+                    var r = reply.ok ? reply.result : null;
+                    string main = r == null ? null : (!string.IsNullOrWhiteSpace(r.wordLyric) ? r.wordLyric : r.lyric);
+                    if (!string.IsNullOrWhiteSpace(main)) { lyricPath = Path.Combine(dir, "ne.lrc"); File.WriteAllText(lyricPath, main, System.Text.Encoding.UTF8); if (!MusicTimedText.Import(trackId, lyricPath, false, out var msg)) Debug.LogWarning("lyric import: " + msg); }
+                    if (r != null && !string.IsNullOrWhiteSpace(r.translation)) { translationPath = Path.Combine(dir, "ne-tr.lrc"); File.WriteAllText(translationPath, r.translation, System.Text.Encoding.UTF8); if (!MusicTimedText.Import(trackId, translationPath, true, out var msg2)) Debug.LogWarning("translation import: " + msg2); }
+                    Debug.Log("MUSIC_VIDEO_NETEASE lyrics main=" + (main != null) + " translation=" + (translationPath != null));
+                    MusicLibrarySession.State.lyricTranslation = true;
+                    float seconds = 30; float.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_SECONDS"), out seconds); if (seconds <= 0) seconds = 30;
+                    output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-netease.mp4");
+                    job = MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = 0, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = remote.title });
+                    started = EditorApplication.timeSinceStartup; stage = 2; break;
                 }
                 case 1:
                 {
