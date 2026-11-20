@@ -183,20 +183,19 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // Avatar: a disc with a head and shoulders, tinted by the sender; the right-hand sender uses the accent colour.
             m.avatarDisc = new VisualElement { pickingMode = PickingMode.Ignore }; m.avatarDisc.AddToClassList("music-stage-cappella-avatar");
             Color tone = m.right ? Color.Lerp(c.accent, Color.white, .25f) : Color.HSVToRGB((m.avatar * .137f) % 1f, .38f, .74f);
+            // A pale sleeve gives a near-white accent; keep every sender clearly coloured (as Folia's avatars are) by forcing saturation and brightness into a vivid range.
+            Color.RGBToHSV(tone, out float toneH, out float toneS, out float toneV);
+            if (toneS < .12f) toneH = (m.avatar * .137f + .03f) % 1f;
+            tone = Color.HSVToRGB(toneH, Mathf.Clamp(toneS, .5f, .8f), Mathf.Clamp(toneV, .72f, .92f));
             m.avatarDisc.style.backgroundColor = tone;
             var shoulders = new VisualElement { pickingMode = PickingMode.Ignore }; shoulders.AddToClassList("music-stage-cappella-shoulders"); shoulders.style.backgroundColor = Color.Lerp(tone, Color.black, .35f);
             var head = new VisualElement { pickingMode = PickingMode.Ignore }; head.AddToClassList("music-stage-cappella-head"); head.style.backgroundColor = Color.Lerp(tone, Color.white, .5f);
-            // With a cover the avatar is a crop of it (a different crop per sender), as Folia's chat avatars are pictures, not placeholders.
-            var cover = MusicAlbumArtResolver.GetAlbumCover(AvatarTrackId ?? TabletMusicAppUI.tabletCurrentTrackId, null);
-            if (cover != null)
-            {
-                m.avatarDisc.style.backgroundImage = new StyleBackground(cover); m.avatarDisc.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
-                m.avatarDisc.style.unityBackgroundImageTintColor = Color.Lerp(Color.white, tone, .6f);
-                float ring = 2f; m.avatarDisc.style.borderTopWidth = m.avatarDisc.style.borderBottomWidth = m.avatarDisc.style.borderLeftWidth = m.avatarDisc.style.borderRightWidth = ring;
-                var ringColor = new Color(1, 1, 1, .85f);
-                m.avatarDisc.style.borderTopColor = m.avatarDisc.style.borderBottomColor = m.avatarDisc.style.borderLeftColor = m.avatarDisc.style.borderRightColor = ringColor;
-            }
-            else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); }
+            // overflow:hidden with a rounded corner paints a white disc over the avatar in the stage render target, so nothing clips here:
+            // the disc is a plain coloured circle and the figure inside it is sized to stay within the circle.
+            m.avatarDisc.style.overflow = Overflow.Visible;
+            shoulders.style.left = 9; shoulders.style.top = 25; shoulders.style.width = 22; shoulders.style.height = 12; shoulders.style.borderTopLeftRadius = shoulders.style.borderTopRightRadius = 11; shoulders.style.borderBottomLeftRadius = shoulders.style.borderBottomRightRadius = 5;
+            head.style.left = 14; head.style.top = 8; head.style.width = 12; head.style.height = 12; head.style.borderTopLeftRadius = head.style.borderTopRightRadius = head.style.borderBottomLeftRadius = head.style.borderBottomRightRadius = 6;
+            m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head);
             m.bubble = new VisualElement { pickingMode = PickingMode.Ignore }; m.bubble.AddToClassList("music-stage-cappella-bubble"); m.bubble.AddToClassList(m.right ? "music-stage-cappella-bubble-right" : "music-stage-cappella-bubble-left");
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
             Color text;
