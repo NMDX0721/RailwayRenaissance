@@ -199,7 +199,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     if (wav != null) TryDelete(wav);
                     if (mf != null) mf.Dispose();
                     if (ffmpeg != null) { try { if (!ffmpeg.HasExited) ffmpeg.Kill(); } catch (Exception) { } ffmpeg.Dispose(); }
-                    MusicStageBackgrounds.ReleaseLoaded();
+                    MusicStageBackgrounds.ReleaseLoaded(); MusicStageCappella.AvatarTrackId = null;
                     Destroy(gameObject);
                 }
             }
@@ -256,7 +256,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             public Scene(MusicLibraryTrack track)
             {
-                this.track = track;
+                this.track = track; MusicStageCappella.AvatarTrackId = track.id;
                 root.AddToClassList("music-terminal"); root.style.position = Position.Absolute; root.style.left = 0; root.style.right = 0; root.style.top = 0; root.style.bottom = 0;
                 root.style.backgroundColor = new Color(.04f, .05f, .05f);
                 var state = MusicLibrarySession.State;

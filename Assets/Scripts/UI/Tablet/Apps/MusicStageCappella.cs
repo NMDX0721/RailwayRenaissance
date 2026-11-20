@@ -40,6 +40,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         const int ShortLineChars = 12;
         const float FadeSeconds = .22f, WidthLookahead = .2f, Gap = 12f;
+        /// <summary>Track whose cover the avatars crop (the live player's current track when null).</summary>
+        public static string AvatarTrackId;
         static readonly int[] LeftAvatars = { 0, 3, 6, 1, 4 };
 
         readonly VisualElement root = new VisualElement(), list = new VisualElement();
@@ -184,7 +186,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             m.avatarDisc.style.backgroundColor = tone;
             var shoulders = new VisualElement { pickingMode = PickingMode.Ignore }; shoulders.AddToClassList("music-stage-cappella-shoulders"); shoulders.style.backgroundColor = Color.Lerp(tone, Color.black, .35f);
             var head = new VisualElement { pickingMode = PickingMode.Ignore }; head.AddToClassList("music-stage-cappella-head"); head.style.backgroundColor = Color.Lerp(tone, Color.white, .5f);
-            m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head);
+            // With a cover the avatar is a crop of it (a different crop per sender), as Folia's chat avatars are pictures, not placeholders.
+            var cover = MusicAlbumArtResolver.GetAlbumCover(AvatarTrackId ?? TabletMusicAppUI.tabletCurrentTrackId, null);
+            if (cover != null)
+            {
+                m.avatarDisc.style.backgroundImage = new StyleBackground(cover); m.avatarDisc.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+                m.avatarDisc.style.unityBackgroundImageTintColor = Color.Lerp(Color.white, tone, .6f);
+                float ring = 2f; m.avatarDisc.style.borderTopWidth = m.avatarDisc.style.borderBottomWidth = m.avatarDisc.style.borderLeftWidth = m.avatarDisc.style.borderRightWidth = ring;
+                var ringColor = new Color(1, 1, 1, .85f);
+                m.avatarDisc.style.borderTopColor = m.avatarDisc.style.borderBottomColor = m.avatarDisc.style.borderLeftColor = m.avatarDisc.style.borderRightColor = ringColor;
+            }
+            else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); }
             m.bubble = new VisualElement { pickingMode = PickingMode.Ignore }; m.bubble.AddToClassList("music-stage-cappella-bubble"); m.bubble.AddToClassList(m.right ? "music-stage-cappella-bubble-right" : "music-stage-cappella-bubble-left");
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
             Color text;
