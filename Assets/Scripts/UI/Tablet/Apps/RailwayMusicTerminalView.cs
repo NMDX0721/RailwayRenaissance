@@ -258,7 +258,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             overlay = Box(root, "music-overlay", "music-lyrics-overlay");
             lyrics = new MusicLyricsView(overlay, CloseModal);
             overlay.focusable = true; overlay.Focus();
+            // Immersive: the lyrics page reaches the very top of the screen and the system status bar is hidden while it is open.
+            overlay.style.top = -(48f + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop);
+            GameMainUI.SetStatusBarHidden(true);
+            overlay.RegisterCallback<DetachFromPanelEvent>(_ => GameMainUI.SetStatusBarHidden(false));
         }
+        /// <summary>The music task came back to the foreground with the lyrics page still open: hide the status bar again.</summary>
+        public static void RestoreImmersive() { var view = current; if (view != null && view.lyrics != null && view.overlay?.panel != null) GameMainUI.SetStatusBarHidden(true); }
         void RenderNavigation()
         {
             navigation.Clear();

@@ -200,13 +200,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             if (s_activeWindow != null && taskRoot != null &&
                 (taskRoot == s_activeWindow || taskRoot.Contains(s_activeWindow)))
+            {
                 s_viewForeground = foreground;
+                // The lyrics page hides the system status bar; it must never stay hidden while another app or the desktop is in front.
+                if (foreground) RailwayMusicTerminalView.RestoreImmersive(); else GameMainUI.SetStatusBarHidden(false);
+            }
         }
 
         public static void ReleaseTaskView(VisualElement taskRoot)
         {
             if (s_activeWindow == null || taskRoot == null ||
                 (taskRoot != s_activeWindow && !taskRoot.Contains(s_activeWindow))) return;
+            GameMainUI.SetStatusBarHidden(false);
             s_toastScheduledItem?.Pause();
             s_progressScheduledItem?.Pause();
             s_toastScheduledItem = null;
