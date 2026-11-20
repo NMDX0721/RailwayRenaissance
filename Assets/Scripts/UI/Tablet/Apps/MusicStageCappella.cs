@@ -45,6 +45,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         static readonly int[] LeftAvatars = { 0, 3, 6, 1, 4 };
 
         readonly VisualElement root = new VisualElement(), list = new VisualElement();
+        readonly Label caption = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
         readonly List<Message> messages = new List<Message>();
         MusicTimedDocument shownDocument; string shownTitle; float shownScale, shownWidth; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
 
@@ -58,6 +59,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.AddToClassList("music-stage-cappella"); root.pickingMode = PickingMode.Ignore;
             list.AddToClassList("music-stage-cappella-list"); list.pickingMode = PickingMode.Ignore;
             root.Add(list);
+            // Like Folia, the translation of the line being sung is one quiet caption at the bottom of the stage, not a second line inside the bubble.
+            caption.style.position = Position.Absolute; caption.style.left = 0; caption.style.right = 0; caption.style.bottom = 6; caption.style.unityTextAlign = TextAnchor.MiddleCenter;
+            caption.style.color = new Color(.93f, .9f, .8f, .72f); caption.style.whiteSpace = WhiteSpace.Normal; StageFonts.Apply(caption); root.Add(caption);
         }
 
         public void Invalidate() { shownDocument = null; }
@@ -76,7 +80,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Rebuild(c, width);
             var document = c.document; if (document == null) return;
             var motion = MotionFor(c.tuning.intensity);
-            float dt = Mathf.Clamp(c.dt, 0, 1f / 20f), baseFont = Mathf.Clamp(Mathf.Max(18f, width * .022f) * c.fontScale, 15f, 40f) * 1.15f;
+            float dt = Mathf.Clamp(c.dt, 0, 1f / 20f), baseFont = Mathf.Clamp(Mathf.Max(12f, width * .0135f) * c.fontScale, 13f, 30f);
 
             // The newest message that has started; the title shows from the start.
             int visibleLine = -1; for (int i = document.lines.Count - 1; i >= 0; i--) if (c.clock >= document.lines[i].start) { visibleLine = i; break; }
@@ -114,6 +118,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 m.stamp.style.display = done ? DisplayStyle.Flex : DisplayStyle.None;
             }
             FitToStage(newest, height < 120 ? 460f : height);
+            string tr = c.showTranslation && visibleLine >= 0 ? document.lines[visibleLine].translation : null;
+            caption.text = tr ?? ""; caption.style.display = string.IsNullOrEmpty(tr) ? DisplayStyle.None : DisplayStyle.Flex; caption.style.fontSize = Mathf.Max(12f, baseFont * .8f);
         }
 
         // Drop the oldest messages until the rest fit the stage, always keeping the newest two.
@@ -168,7 +174,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (forceRight) avatar = 8;
                 else if (carry) { right = lastRight; avatar = lastAvatar; }
                 else avatar = right ? 8 : LeftAvatars[leftCursor % LeftAvatars.Length];
-                var m = new Message { lineIndex = i, right = right, avatar = avatar, text = blank ? "......" : line.text, translation = c.showTranslation ? line.translation : null, start = line.start };
+                var m = new Message { lineIndex = i, right = right, avatar = avatar, text = blank ? "......" : line.text, translation = null, start = line.start };
                 messages.Add(m);
                 if (forceRight) { cursor = 0; haveLast = false; }
                 else if (!carry) { if (!right) leftCursor++; cursor++; haveLast = true; lastRight = right; lastAvatar = avatar; }
@@ -248,8 +254,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 m.translationLabel.style.color = new Color(text.r, text.g, text.b, .75f); StageFonts.Apply(m.translationLabel); m.bubble.Add(m.translationLabel);
             }
             m.stamp = new Label(Stamp(m.start)) { pickingMode = PickingMode.Ignore, enableRichText = false }; m.stamp.AddToClassList("music-stage-cappella-stamp");
-            m.stamp.style.color = new Color(text.r, text.g, text.b, .55f); m.stamp.style.display = DisplayStyle.None; m.bubble.Add(m.stamp);
-            m.row.Add(m.avatarDisc); m.row.Add(m.bubble); list.Add(m.row);
+            m.stamp.style.color = new Color(text.r, text.g, text.b, .55f); m.stamp.style.display = DisplayStyle.None; m.stamp.style.marginLeft = m.stamp.style.marginRight = 8; m.stamp.style.marginBottom = 4; m.stamp.style.color = new Color(.93f, .9f, .8f, .5f);
+            m.row.Add(m.avatarDisc); m.row.Add(m.bubble); m.row.Add(m.stamp); list.Add(m.row);
         }
     }
 }
