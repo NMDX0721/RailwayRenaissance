@@ -83,6 +83,17 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float pool = smoothstep(.55, .85, fbm(p * .55 + float2(3.7, 1.9) + t * .5 + q * .6));
                 col *= 1.0 - pool * .62;
 
+                // Ink-marbling ribbons: long thin bands along the contours of a strongly warped, low-frequency field (big swirls, fine lines), lit with a ragged halftone edge.
+                float2 mp = p * .62 + float2(2.3, 4.1);
+                float2 mq = float2(fbm(mp + t * .7), fbm(mp + float2(3.1, 7.7) - t * .6));
+                float2 mr = float2(fbm(mp + 3.2 * mq + float2(9.1, 2.3) + t * .5), fbm(mp + 3.2 * mq + float2(4.7, 6.1) - t * .4));
+                float field = fbm(mp + 3.4 * mr) * 4.0 + _Low * .15;
+                float band = abs(frac(field) - .5);
+                float ribbon = 1.0 - smoothstep(.05, .13, band);
+                float2 hc = frac(uv * float2(_Aspect * 110.0, 110.0)) - .5;
+                float rough = smoothstep(.62, .3, length(hc) + (1.0 - ribbon) * .5);
+                col = lerp(col, lerp(_ColB.rgb, float3(1, 1, 1), .3) * 1.05, saturate(ribbon * (.6 + .4 * rough)) * .55);
+
                 // Slow light shafts fall from the top edge and swell with the mids; they give the flow depth instead of a flat wash.
                 float shaft = pow(saturate(noise(float2(uv.x * 5.0 + uv.y * 2.2 - _Clock * .04 + _Seed * 7.0, .37)) * 1.5 - .35), 2.0) * saturate(1.15 - uv.y);
                 col += lerp(_ColA.rgb, float3(1, 1, 1), .45) * shaft * (.07 + _Mid * .16 + _Beat * .1) * _Lights;

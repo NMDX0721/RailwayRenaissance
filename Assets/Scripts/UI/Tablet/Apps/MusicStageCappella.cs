@@ -213,7 +213,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float hue = (ah + ((m.avatar % 9) - 4) * .018f + 1f) % 1f;
                 var pastel = Color.HSVToRGB(hue, Mathf.Clamp(asat * .55f, .22f, .5f), Mathf.Clamp(av + .12f, .72f, .9f)); pastel.a = .92f;
                 m.bubble.style.backgroundColor = pastel;
-                text = new Color(.1f, .09f, .09f);
+                text = Color.Lerp(pastel, new Color(.12f, .08f, .06f), .62f); pastel.a = .86f; m.bubble.style.backgroundColor = pastel;   // soft: the words are only a shade darker than the bubble, as in Folia
             }
             m.flow = new VisualElement { pickingMode = PickingMode.Ignore }; m.flow.AddToClassList("music-stage-cappella-flow");
 
