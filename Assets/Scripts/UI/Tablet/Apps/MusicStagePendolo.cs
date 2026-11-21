@@ -23,7 +23,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         sealed class PLine
         {
-            public int index; public bool active, chorus; public float angle, trW, trH, trX, trY;
+            public int index; public bool active, chorus; public float angle, trW, trH, trX, trY, haloW, haloH, haloX; public VisualElement[] halo;
             public List<PGlyph> glyphs = new List<PGlyph>(); public Label translation;
         }
 
@@ -103,6 +103,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float edge = deg >= VisibleArc ? 0f : Mathf.Min(1f, (VisibleArc - deg) / EdgeFade);
                 bool shown = edge > .003f;
                 foreach (var g in line.glyphs) g.box.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (line.halo != null) foreach (var h in line.halo) h.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (line.translation != null) line.translation.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!shown) continue;
                 float focus = Mathf.Clamp01(1f - dist);
@@ -134,6 +135,19 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     g.fullLabel.style.color = fill; g.softLabel.style.color = new Color(fill.r, fill.g, fill.b, .42f);
                     float glow = line.chorus ? glyphSize * .3f * (c.tuning.intensity == 0 ? .72f : c.tuning.intensity == 2 ? 1.42f : 1f) : 0f;
                     g.fullLabel.style.textShadow = glow > 0f ? new TextShadow { offset = Vector2.zero, blurRadius = glow, color = new Color(fill.r, fill.g, fill.b, .72f) } : new TextShadow { offset = Vector2.zero, blurRadius = 0, color = Color.clear };
+                }
+                if (line.halo != null)
+                {   // Folia: a chorus line being sung sits on a soft accent halo and is a touch larger (1.012 calm, 1.026 normal, 1.045 chaotic)
+                    float haloScale = c.tuning.intensity == 0 ? 1.012f : c.tuning.intensity == 2 ? 1.045f : 1.026f, haloAlpha = c.tuning.intensity == 0 ? .22f : c.tuning.intensity == 2 ? .5f : .34f;
+                    float cxh = line.haloX, hx = anchor.x + scale * haloScale * (ca * cxh), hy = anchor.y + scale * haloScale * (sa * cxh);
+                    for (int hk = 0; hk < line.halo.Length; hk++)
+                    {
+                        float grow = 1f + .38f * hk, w = line.haloW * grow, h = line.haloH * grow;
+                        var e = line.halo[hk]; e.style.width = w; e.style.height = h; e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = Mathf.Min(w, h) * .5f;
+                        e.style.translate = new Translate(hx - w * .5f, hy - h * .5f); e.style.rotate = new Rotate(new Angle(tiltDeg, AngleUnit.Degree)); e.style.scale = new Scale(new Vector3(scale, scale, 1));
+                        e.style.backgroundColor = new Color(c.accent.r, c.accent.g, c.accent.b, Mathf.Clamp01(alpha) * .14f * haloAlpha * (hk == 0 ? 1.3f : .5f));
+                    }
+                    foreach (var g in line.glyphs) g.box.style.scale = new Scale(new Vector3(scale * haloScale, scale * haloScale, 1));
                 }
                 if (line.translation != null)
                 {
@@ -202,6 +216,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation ? d.translation : null; int trRows = 0;
                 if (!string.IsNullOrEmpty(tr)) { trRows = WrapRows(tr, trUnit, wrapUnits); trH = .25f * trUnit + trRows * 1.45f * trUnit; }
                 float top = -(lyricH + trH) * .5f;
+                if (line.chorus)
+                {
+                    float maxX = 0f; for (int k = 0; k < glyphs.Count; k++) maxX = Mathf.Max(maxX, xs[k] + Advance(glyphs[k].text, glyphSize) * .5f);
+                    line.haloW = maxX + 2.2f * glyphSize; line.haloH = lyricH + trH + 1.4f * glyphSize; line.haloX = maxX * .5f; line.halo = new VisualElement[3];
+                    for (int k = 2; k >= 0; k--) { var h = new VisualElement { pickingMode = PickingMode.Ignore }; h.style.position = Position.Absolute; h.style.left = 0; h.style.top = 0; wheel.Add(h); line.halo[k] = h; }
+                }
                 for (int k = 0; k < glyphs.Count; k++)
                 {
                     var g = glyphs[k]; string text = g.text.Replace(' ', ' ');
