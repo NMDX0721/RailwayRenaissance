@@ -122,10 +122,10 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 col *= saturate(1.15 - dot(v, v) * 1.5);
                 col *= 1.05 * _Bright; col = col / (1.0 + col * .55);
                 // Halftone: a fine dot screen that shows in the mid-tones and fades out in the lights and darks, as printed paper does.
-                float2 cell = frac(uv * float2(_Aspect * 80.0, 80.0)) - .5;
+                float2 cell = frac(uv * float2(_Aspect * 140.0, 140.0)) - .5;
                 float dotMask = smoothstep(.34, .16, length(cell));
                 float lumaH = dot(col, float3(.299, .587, .114));
-                col *= 1.0 - dotMask * .16 * smoothstep(.04, .3, lumaH) * (1.0 - smoothstep(.55, .9, lumaH));
+                col *= 1.0 - dotMask * .11 * smoothstep(.04, .3, lumaH) * (1.0 - smoothstep(.55, .9, lumaH));
 
                 // A little more colour, then a touch of noise: without it the dark gradients band badly once compressed into a video.
                 float luma = dot(col, float3(.299, .587, .114));
