@@ -21,7 +21,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const bool Busy = true;         // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
         const bool ShowTitleBlock = false, ShowPendulum = false;      // the title block and the seconds pendulum would sit on the right-hand column, so they stay off
         const int RimTeeth = 48, EscapeTeeth = 15, PinionTeeth = 12;
-        float bass = .15f, balancePhase, pendulumPhase, consoleClock;
+        float bass = .15f, balancePhase, pendulumPhase, consoleClock, escClock;      // escClock counts the escapement's beats; the wheel steps, the balance swings and the fork rocks on it
         const float ColX = .70f, ColW = .265f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
         const float Module = 4f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
         static readonly int[] SatTeeth = { 19, 14 };
@@ -69,7 +69,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
 
         /// <summary>Colour (the cover's accent), strength 0..1, the big wheel's angle in degrees, its speed in turns per second, and the stage clock in seconds.</summary>
-        public void Drive(Color accent, float amount, float degrees, float turnsPerSecond, float seconds, float bassLevel = .15f, bool still = false)
+        public void Drive(Color accent, float amount, float degrees, float turnsPerSecond, float seconds, float bassLevel = .15f, bool still = false, bool creep = true)
         {
             // Folia's clockwork regulator: the low band, smoothed (rate .12 a frame at 60 Hz), speeds the balance up and widens its swing; paused, the phase freezes.
             float dt = Mathf.Clamp(seconds - clock, 0f, .1f);
@@ -81,9 +81,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             consoleStalled = phase9 >= .52f && phase9 < .78f;
             if (consoleStalled) rate = 0f; else if (phase9 >= .78f && phase9 < .84f) rate = 120f;
             if (!still) consoleClock += dt * rate;
-            if (!still) { balancePhase += dt * Mathf.PI * 2f * BalanceHz * (.62f + bass * 1.1f); pendulumPhase += dt * Mathf.PI * 2f * PendulumHz * (.9f + bass * .35f); }
+            // one chain of cause: the escapement beats (a little faster on bass), each beat lets the wheel advance one small step, and the balance swings once per two beats, locked to them
+            if (!still) { escClock += dt * EscapeHz * (.75f + bass * .7f); pendulumPhase += dt * Mathf.PI * 2f * PendulumHz * (.9f + bass * .35f); }
+            balancePhase = Mathf.PI * escClock;
             { float ph = Mathf.Repeat(seconds, 96f); themeMix = Ease((ph - 52f) / 4f) - Ease((ph - 92f) / 4f); }
-            line = Color.Lerp(accent, Color.white, .15f); strength = amount; angle = degrees / 360f; speed = turnsPerSecond; clock = seconds;
+            line = Color.Lerp(accent, Color.white, .15f); strength = amount; float ek = Mathf.Floor(escClock); angle = degrees / 360f + (creep ? (ek + Ease((escClock - ek) / .22f)) * (.75f / 360f) : 0f); speed = turnsPerSecond; clock = seconds;
             {   // the sweep of running speed: about 2.5 speed points a second, then a pause, then again
                 int per = GearPairPhysics.Points + 40; float cyc = seconds * 2.5f; int want = Mathf.Min(GearPairPhysics.Points, (int)cyc % per);
                 if (want < phys.done) phys.Restart();
@@ -267,9 +269,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly Queue<string> jobQueue = new Queue<string>(); int jobNo;
         static readonly string[] Thoughts =
         {
-            "逝者如斯夫，不舍昼夜。", "No man steps in the same river twice.", "吾生也有涯，而知也无涯。", "Time is a river of passing events.", "光阴者，百代之过客。",
-            "月有阴晴圆缺，此事古难全。", "The clock does not make time, it keeps count.", "齿轮咬合之处，时间才有了形状。", "積み重ねた時だけが、明日を支える。",
-            "Each tooth carries a little of the whole.", "The hour is made of small turns.", "君不见黄河之水天上来，奔流到海不复回。", "星は止まらない、歯車もまた。", "一寸光阴一寸金。"
+            "No man steps in the same river twice.", "Time is a river of passing events.", "The clock does not make time, it keeps count.", "Each tooth carries a little of the whole.",
+            "The hour is made of small turns.", "A train is late only to those who wait.", "Every journey is a sum of small steps.", "Rust is only time made visible.",
+            "Order is the shape time takes.", "Slow is smooth, smooth is fast.", "We are what we repeatedly do.", "What turns together, arrives together.",
+            "逝者如斯夫，不舍昼夜。", "The rails remember every train.", "一寸光阴一寸金。", "Time held in the hand is a gear."
         };
         static string Thought(int j) => Thoughts[j % Thoughts.Length];
         void BuildJob(int j)
@@ -685,7 +688,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (Busy)
             {
                 float r = F.H * .062f; var e = F.esc;
-                float tick = clock * EscapeHz; int k = Mathf.FloorToInt(tick); float e1 = Ease((tick - k) / .22f);
+                float tick = escClock; int k = Mathf.FloorToInt(tick); float e1 = Ease((tick - k) / .22f);
                 float wheelTurns = (k + e1) / EscapeTeeth, sign = (k % 2 == 0) ? 1f : -1f, rock = Mathf.Lerp(-sign, sign, e1) * .022f;
                 // ratchet teeth: a short radial face, a long back
                 var pts = new List<Vector2>(); float step = 1f / EscapeTeeth;

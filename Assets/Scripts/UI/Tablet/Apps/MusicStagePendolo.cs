@@ -153,8 +153,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             spin += spinVel * dt; spinVel *= Mathf.Exp(-dt / .55f); if (c.calm) { spinVel = 0f; }
             if (gear.style.display == DisplayStyle.Flex)
             {
-                float degrees = rot * Mathf.Rad2Deg + wheelOffset + spin + (c.calm ? 0f : (float)c.clock * 1.5f);      // the wheel turns with the ring; wheelOffset carries what each line change moved it by
-                gear.Drive(c.accent, 1f, degrees, c.calm ? 0f : 1.5f / 360f + rotVelocity / (2f * Mathf.PI) + spinVel / 360f, (float)c.clock, c.low, c.dt <= 0f);
+                float degrees = rot * Mathf.Rad2Deg + wheelOffset + spin;      // the slow advance between lines now comes from the escapement's beats (the sheet adds it), not from a smooth turn      // the wheel turns with the ring; wheelOffset carries what each line change moved it by
+                gear.Drive(c.accent, 1f, degrees, c.calm ? 0f : 1.5f / 360f + rotVelocity / (2f * Mathf.PI) + spinVel / 360f, (float)c.clock, c.low, c.dt <= 0f, !c.calm);
             }
             Color baseColor = new Color(.93f, .9f, .8f, .7f), sungColor = Color.Lerp(Color.white, c.accent, .5f), trColor = new Color(.78f, .82f, .68f, 1f);
             float stepRad = StepDegrees * Mathf.Deg2Rad;
