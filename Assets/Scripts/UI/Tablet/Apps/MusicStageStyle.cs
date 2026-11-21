@@ -93,6 +93,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             new Entry { id = "cadenza", title = "心象", create = () => new MusicStageCadenza() },
             new Entry { id = "cappella", title = "清唱", create = () => new MusicStageCappella() },
             new Entry { id = "pendolo", title = "摆线", create = () => new MusicStagePendolo() },
+            new Entry { id = "fume", title = "烟", create = () => new MusicStageFume() },
             new Entry { id = "still", title = "静读", create = () => new MusicStageStill(), hidden = true }
         };
 
