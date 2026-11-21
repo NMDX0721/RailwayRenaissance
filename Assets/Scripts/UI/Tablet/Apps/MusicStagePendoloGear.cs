@@ -602,7 +602,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Segment(p, Polar(c, R * .55f, 0f), Polar(c, R * 1.14f, 0f), Of(.8f), bold); Arrow(p, Polar(c, R * 1.145f, 0f), Vector2.right, R * .06f, Of(.9f));
             DashDot(p, c, R, Of(.55f), hair, 180); DashDot(p, c, R * .94f, Of(.28f), hair, 150);
             Circle(p, c, R * 1.035f, Of(.18f), hair); Circle(p, c, R * .955f, Of(.18f), hair);
-            Involute(p, c, RimTeeth, 2f * R / RimTeeth, theta, Of(.9f), thick);
+            Involute(p, c, RimTeeth, 2f * R / RimTeeth, theta, Of(.74f), hair * 1.25f);
             Circle(p, c, R * .90f, Of(.36f), hair); Circle(p, c, R * .86f, Of(.22f), hair);
             Circle(p, c, R * .76f, Of(.4f), hair * 1.3f); Circle(p, c, R * .735f, Of(.26f), hair);
             {   // inside the wheel: an unequal train of single gears of one module (pitch radius Z * module / 2). Every pair is placed at the sum of its pitch radii and
@@ -641,7 +641,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 }
                 var at = Polar(c, R + rs, a);
                 float phi = MeshPhase(theta, RimTeeth, a, zs);
-                Involute(p, at, zs, m, phi, Of(.9f), thick); DashDot(p, at, rs, Of(.5f), hair, Mathf.Max(8, zs));
+                Involute(p, at, zs, m, phi, Of(.85f), hair * 1.25f); DashDot(p, at, rs, Of(.5f), hair, Mathf.Max(8, zs));
                 Circle(p, at, rs * .62f, Of(.3f), hair); Circle(p, at, rs * .28f, Of(.28f), hair);
                 for (int k = 0; k < 5; k++) Segment(p, Polar(at, rs * .30f, phi + k / 5f), Polar(at, rs * .60f, phi + k / 5f), Of(.32f), hair);
                 Mark(p, at, rs * .36f, Of(.6f), hair);
