@@ -132,6 +132,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var inner = host.Q<Button>("music-stage-style"); if (inner != null) inner.text = "样式：" + StageStyles.TitleOf(MusicLibrarySession.State.stageStyle);
             };
             Action(header, "关闭", close, "music-lyrics-close", true);
+            {   // The header (with 关闭) fades out after a few idle seconds so the page reads as full screen; moving the pointer to the top edge (or tapping there) brings it back. Esc still closes.
+                float lastHot = Time.realtimeSinceStartup; bool headerOn = true;
+                header.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                header.style.transitionDuration = new List<TimeValue> { new TimeValue(.25f, TimeUnit.Second) };
+                void SetHeader(bool on) { if (on == headerOn) return; headerOn = on; header.style.opacity = on ? 1f : 0f; header.pickingMode = on ? PickingMode.Position : PickingMode.Ignore; }
+                void Hot(Vector2 world) { if (host.WorldToLocal(world).y < 96f) { lastHot = Time.realtimeSinceStartup; SetHeader(true); } }
+                host.RegisterCallback<PointerMoveEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
+                host.RegisterCallback<PointerDownEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
+                host.schedule.Execute(() => { if (headerOn && Time.realtimeSinceStartup - lastHot > 3f) SetHeader(false); }).Every(400);
+            }
             var body = Box(host, "music-lyrics-body");
             var art = Box(body, "music-lyrics-art");
             var track = MusicLibrarySession.Find(TabletMusicAppUI.tabletCurrentTrackId);

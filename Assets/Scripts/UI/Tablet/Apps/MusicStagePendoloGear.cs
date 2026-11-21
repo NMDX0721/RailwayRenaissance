@@ -432,10 +432,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (s.ok)
                 {
                     Circle(p, s.pinion, s.rb1, Of(.34f), hair);
-                    Segment(p, s.T1, s.T2, Of(.30f), hair); Segment(p, s.A, s.B, Of(.85f), thick);
-                    Circle(p, s.A, hair * 3f, Of(.8f), hair); Circle(p, s.B, hair * 3f, Of(.8f), hair); Mark(p, s.pitch, hair * 6f, Of(.9f), hair);
+                    Segment(p, s.T1, s.T2, Of(.22f), hair);
                     float w = Mathf.Repeat((theta - SatAt[0]) * RimTeeth, 1f) - .5f;
-                    for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA && u <= s.uB) { var q = s.T1 + s.e * u; Disc(p, q, hair * 4f, Of(.95f)); Circle(p, q, hair * 7f, Of(.35f), hair); } }
+                    for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA && u <= s.uB) { var q = s.T1 + s.e * u; Circle(p, q, hair * 2.4f, Of(.9f), hair); } }
                 }
                 var bm = BeamFigure(F);
                 if (bm.ok)
