@@ -499,10 +499,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < SatTeeth.Length; i++)
             {
                 int zs = SatTeeth[i]; float a = Sat(i);
-                float rs = R * zs / RimTeeth; var at = Polar(c, R + rs, a);
-                float phi = MeshPhase(theta, RimTeeth, a, zs);
+                float rs = R * zs / RimTeeth;
                 float m = 2f * R / RimTeeth;      // the module, common to the whole train: addendum 1 m, dedendum 1.25 m
-                if (at.y - rs - m * 2f < 0f || at.y + rs + m * 2f > F.H) continue;      // a satellite that would leave the sheet is not drawn
+                {   // a satellite never leaves the sheet and is never dropped: when a swing would carry it off, it slides along the rim only as far as the sheet allows (so it glides down and back instead of vanishing)
+                    bool Fits(float ang) { var q = Polar(c, R + rs, ang); return q.y - rs - m * 2f >= 0f && q.y + rs + m * 2f <= F.H; }
+                    if (!Fits(a)) { float lo = 0f, hi = 1f, a0 = SatAt[i]; for (int it = 0; it < 14; it++) { float mid = (lo + hi) * .5f; if (Fits(a0 + (a - a0) * mid)) lo = mid; else hi = mid; } a = a0 + (a - a0) * lo; }
+                }
+                var at = Polar(c, R + rs, a);
+                float phi = MeshPhase(theta, RimTeeth, a, zs);
                 Involute(p, at, zs, m, phi, Of(.9f), thick); DashDot(p, at, rs, Of(.5f), hair, Mathf.Max(8, zs));
                 Circle(p, at, rs * .62f, Of(.3f), hair); Circle(p, at, rs * .28f, Of(.28f), hair);
                 for (int k = 0; k < 5; k++) Segment(p, Polar(at, rs * .30f, phi + k / 5f), Polar(at, rs * .60f, phi + k / 5f), Of(.32f), hair);
