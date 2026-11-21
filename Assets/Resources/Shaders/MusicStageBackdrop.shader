@@ -64,15 +64,15 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 // A soft light that sits low and breathes with the low band.
                 float2 c = float2(.5 + .22 * sin(t * 3.0 + _Seed * 6.0), .12);
                 float glow = exp(-dot((uv - c) * float2(1.0, 1.7), (uv - c) * float2(1.0, 1.7)) * 5.0);
-                col += lerp(_ColA.rgb, _ColB.rgb, .4) * glow * (.12 + _Low * .3);
+                col += lerp(_ColA.rgb, _ColB.rgb, .4) * glow * (.12 + _Low * .1);
 
                 // Two broad lights wander on slow, unequal paths (about a minute a lap), so no two moments of the song look alike; a beat lifts them.
                 float tl = _Clock * .11;
                 float2 l1 = float2(.5 + .36 * sin(tl * 1.0 + _Seed * 6.0), .5 + .28 * cos(tl * .83 + _Seed * 3.0));
                 float2 l2 = float2(.5 + .4 * cos(tl * .71 + 2.0 + _Seed * 5.0), .5 + .32 * sin(tl * 1.13 + 1.0 + _Seed * 2.0));
                 float2 d1 = (uv - l1) * float2(_Aspect, 1.0), d2 = (uv - l2) * float2(_Aspect, 1.0);
-                col += _ColA.rgb * exp(-dot(d1, d1) * 5.5) * (.10 + _Mid * .22 + _Beat * .22) * _Lights;
-                col += _ColB.rgb * exp(-dot(d2, d2) * 5.5) * (.10 + _Low * .2 + _Beat * .2) * _Lights;
+                col += _ColA.rgb * exp(-dot(d1, d1) * 5.5) * (.10 + _Mid * .08) * _Lights;
+                col += _ColB.rgb * exp(-dot(d2, d2) * 5.5) * (.08 + _Low * .06) * _Lights;
                 // The mix of the two cover colours drifts over time.
                 float drift = .5 + .5 * sin(_Clock * .05 + _Seed * 6.0);
                 col = lerp(col, lerp(_ColA.rgb, _ColB.rgb, drift) * (.5 + f * .7), smoothstep(.35, .9, f) * .22);
@@ -91,15 +91,15 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float band = abs(frac(field) - .5);
                 float ribbon = 1.0 - smoothstep(.05, .13, band);
                 float2 hc = frac(uv * float2(_Aspect * 110.0, 110.0)) - .5;
-                float rough = smoothstep(.62, .3, length(hc) + (1.0 - ribbon) * .5);
+                float rough = 1.0;     // a plain edge: the tiled dot screen along the ribbons looked mechanical
                 col = lerp(col, lerp(_ColB.rgb, float3(1, 1, 1), .1) * .8, saturate(ribbon * (.6 + .4 * rough)) * .5);
 
                 // Slow light shafts fall from the top edge and swell with the mids; they give the flow depth instead of a flat wash.
                 float shaft = pow(saturate(noise(float2(uv.x * 5.0 + uv.y * 2.2 - _Clock * .04 + _Seed * 7.0, .37)) * 1.5 - .35), 2.0) * saturate(1.15 - uv.y);
-                col += lerp(_ColA.rgb, float3(1, 1, 1), .45) * shaft * (.07 + _Mid * .16 + _Beat * .1) * _Lights;
+                col += lerp(_ColA.rgb, float3(1, 1, 1), .45) * shaft * (.07 + _Mid * .16) * _Lights;
                 // A soft bloom that blooms from the centre on a beat.
                 float2 bc = (uv - float2(.5, .46)) * float2(_Aspect, 1.0);
-                col += lerp(_ColB.rgb, float3(1, 1, 1), .3) * exp(-dot(bc, bc) * 3.2) * (.04 + _Beat * .2 + _Energy * .05);
+                col += lerp(_ColB.rgb, float3(1, 1, 1), .3) * exp(-dot(bc, bc) * 3.2) * (.03 + _Energy * .03);
 
                 // Dust in two depths; the high band makes it twinkle.
                 float2 duv = float2(uv.x * _Aspect, uv.y);
@@ -132,12 +132,12 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 }
                 float lumaH = dot(col, float3(.299, .587, .114));
                 float stepped = floor(lumaH * 4.0 + (bay + .5) / 64.0) / 4.0;
-                col *= lerp(1.0, stepped / max(lumaH, .02), .15);
+                col *= lerp(1.0, stepped / max(lumaH, .02), .12);
 
                 // A little more colour, then a touch of noise: without it the dark gradients band badly once compressed into a video.
                 float luma = dot(col, float3(.299, .587, .114));
                 col = saturate(lerp(luma.xxx, col, 1.2));
-                col += (hash21(uv * float2(1280.0, 720.0) + frac(_Clock) * 37.0) - .5) * (2.2 / 255.0);
+                col += (hash21(uv * float2(1280.0, 720.0)) - .5) * (2.2 / 255.0);
                 return fixed4(col, 1);
             }
             ENDCG

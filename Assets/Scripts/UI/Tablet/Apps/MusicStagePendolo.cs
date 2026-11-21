@@ -126,7 +126,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (pendingSeek >= 0 && c.active == pendingSeek) { pendingSeek = -1; manualAnchor = -1; }
             if (manualAnchor >= 0 && pendingSeek < 0 && now - lastInput > ScrollIdleReset) manualAnchor = -1;
             if (manualAnchor >= lineCount) manualAnchor = -1;
-            int centre = manualAnchor >= 0 ? manualAnchor : c.active;
+            // Between two lines nothing is active; the ring stays on the line that was sung last (Folia's fallback anchor) and only before the first line does it rest at the start.
+            int fallback = -1;
+            if (c.active < 0 && c.document != null) for (int i = 0; i < lineCount; i++) if (c.document.lines[i].start <= c.clock) fallback = i;
+            int centre = manualAnchor >= 0 ? manualAnchor : c.active >= 0 ? c.active : fallback;
             markerBlend = Mathf.MoveTowards(markerBlend, manualAnchor >= 0 ? 1f : 0f, Mathf.Clamp(c.dt, 0f, .1f) / .25f);
             if (!ReferenceEquals(c.document, shownDocument) || centre != shownCentre || c.active != shownActive || Mathf.Abs(c.fontScale - shownScale) > .01f || Mathf.Abs(width - shownWidth) > 24f ||
                 Mathf.Abs(height - shownHeight) > 40f || c.estimate != shownEstimate || c.calm != shownCalm || c.showTranslation != shownTranslation || !c.tuning.Equals(shownTuning))
