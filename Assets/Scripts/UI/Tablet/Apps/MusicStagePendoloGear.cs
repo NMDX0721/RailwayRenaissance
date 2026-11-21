@@ -28,7 +28,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         float strength = 1f, angle, speed, clock;                       // angle in turns
         readonly List<Label> scale = new List<Label>();
         readonly Label title = new Label(), row1 = new Label(), row2 = new Label(), row3 = new Label(), row4 = new Label(), row5 = new Label(), dimension = new Label();
-        readonly Label[] notes = new Label[6];
+        readonly Label[] notes = new Label[16];
         readonly Label[] calc = new Label[12]; int calcTick = -1, logCount, lastDone; readonly List<string> log = new List<string>();
 
         public MusicStagePendoloGear()
@@ -45,6 +45,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             row5.text = "ESC " + EscapeHz.ToString("0.0") + " Hz  (Z = " + EscapeTeeth + ")    BAL " + BalanceHz.ToString("0.00") + " Hz";
             dimension.text = "d1 = " + (Module * RimTeeth).ToString("0.0");
             notes[0].text = "fmesh / fn"; notes[1].text = "dynamic load factor"; notes[2].text = "0.5"; notes[3].text = "1.0"; notes[4].text = "k(s) over one mesh period   eps = " + phys.contactRatio.ToString("0.00"); notes[5].text = "SPEED SWEEP   x'' + 2ζx' + κ(Ωτ)·g(x) = 1";
+            notes[6].text = "A"; notes[7].text = "B"; notes[8].text = "P"; notes[9].text = "line of action   α = 20°";
+            notes[10].text = "TOOTH AS A CANTILEVER   (Yang et al. 2018, Fig. 5)"; notes[11].text = "F"; notes[12].text = "d"; notes[13].text = "2h"; notes[14].text = "1/k = 1/kh + Σ ( 1/kb + 1/ks + 1/ka )";
         }
 
         static void Style(Label l)
@@ -76,6 +78,51 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             f.c = new Vector2(f.W * .02f, f.H * .52f);
             f.esc = new Vector2(f.W * .82f, f.H * .27f); f.bal = new Vector2(f.W * .64f, f.H * .62f); f.cam = new Vector2(f.W * .58f, f.H * .13f); f.pin = new Vector2(f.W * .52f, f.H * .94f);
             return true;
+        }
+
+
+        // ---- the paper's pair on the sheet: the 20-tooth satellite (pinion) with the rim (wheel); line of action, and the pinion tooth as a cantilever (Fig. 5)
+        struct Act { public bool ok; public Vector2 pinion, pitch, e, T1, T2, A, B; public float rb1, uP, uA, uB, pb, m, rs; }
+        Act Action(in Frame f)
+        {
+            var s = default(Act); float a = SatAt[0]; int zs = SatTeeth[0]; s.rs = f.R * zs / RimTeeth; s.m = 2f * f.R / RimTeeth; s.pinion = Polar(f.c, f.R + s.rs, a);
+            if (s.pinion.y - s.rs - s.m * 2f < 0f || s.pinion.y + s.rs + s.m * 2f > f.H) return s;
+            float k = s.m / (float)GearPairPhysics.Module;                              // metres to pixels
+            s.pitch = Polar(f.c, f.R, a); var tangent = Rot(Polar(Vector2.zero, 1f, a), .25f);        // the way the rim's pitch point moves
+            s.e = Rot(tangent, PressureAngle / (2f * Mathf.PI));                          // the line of action, from the pinion's base circle to the wheel's
+            s.rb1 = (float)phys.rb1 * k; s.uP = s.rs * Mathf.Sin(PressureAngle); s.uA = (float)phys.uA * k; s.uB = (float)phys.uB * k; s.pb = (float)phys.pb * k;
+            s.T1 = s.pitch - s.e * s.uP; s.T2 = s.pitch + s.e * (f.R * Mathf.Sin(PressureAngle)); s.A = s.T1 + s.e * s.uA; s.B = s.T1 + s.e * s.uB; s.ok = true;
+            return s;
+        }
+
+        /// <summary>Distance along the line of action (pixels from T1) of the pair that has just come into contact; the rim's gap is on the line of centres when it passes the pitch point.</summary>
+        float ContactU(in Act s)
+        {
+            float w = Mathf.Repeat((angle - SatAt[0]) * RimTeeth, 1f) - .5f, best = float.MaxValue;
+            for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA - 1e-3f && u <= s.uB + 1e-3f && u < best) best = u; }
+            return best == float.MaxValue ? s.uP : best;
+        }
+
+        const float ToothRb = GearPairPhysics.Z1 * .5f * .9396926f, ToothRa = GearPairPhysics.Z1 * .5f + 1f;          // in modules
+        static float ToothGam(float r) => Mathf.PI / (2f * GearPairPhysics.Z1) + InvFn(PressureAngle) - InvFn(Mathf.Acos(Mathf.Min(1f, ToothRb / r)));
+        /// <summary>A point of the pinion tooth's right flank at radius r (modules): x the half width, y the height above the base circle.</summary>
+        static Vector2 ToothPt(float r) { float g = ToothGam(r); return new Vector2(r * Mathf.Sin(g), r * Mathf.Cos(g) - ToothRb * Mathf.Cos(ToothGam(ToothRb))); }
+
+        struct Beam { public bool ok; public Vector2 root, contact, inward; public float ts, ri, kPair, x0, y0, w, h; }
+        Beam BeamFigure(in Frame f)
+        {
+            var b = default(Beam); var s = Action(f); b.x0 = f.W * .70f; b.y0 = f.H * .795f; b.w = f.W * .265f; b.h = f.H * .19f;
+            if (!s.ok) return b;
+            b.ts = b.h * .44f / ToothPt(ToothRa).y; b.root = new Vector2(b.x0 + b.w * .24f, b.y0 + b.h * .86f);
+            float k = s.m / (float)GearPairPhysics.Module, x = s.uP + ((angle - SatAt[0]) * RimTeeth - .5f) * s.pb, span = s.uB - s.uA, uPx = s.uA + Mathf.Repeat(x - s.uA, span), u = uPx / k;      // u in metres along the line from T1
+            b.ri = Mathf.Clamp((float)(System.Math.Sqrt(phys.rb1 * phys.rb1 + (double)u * u) / GearPairPhysics.Module), ToothRb + .02f, ToothRa);
+            var pt = ToothPt(b.ri); b.contact = b.root + new Vector2(pt.x * b.ts, -pt.y * b.ts);
+            var lo = ToothPt(Mathf.Max(ToothRb + .01f, b.ri - .05f)); var hi = ToothPt(Mathf.Min(ToothRa, b.ri + .05f)); var tan = (hi - lo).normalized;
+            var normal = new Vector2(tan.y, -tan.x);                                   // in (x right, y up): perpendicular to the flank
+            if (normal.x > 0f) normal = -normal;                                        // pointing into the tooth, from the right flank
+            b.inward = new Vector2(normal.x, -normal.y).normalized;                    // to screen (y down)
+            float fr = Mathf.Clamp01((uPx - s.uA) / (s.uB - s.uA)); b.kPair = (float)phys.pairK[Mathf.Clamp(Mathf.RoundToInt(fr * (phys.pairK.Length - 1)), 0, phys.pairK.Length - 1)];
+            b.ok = true; return b;
         }
 
         void Place(Label l, Vector2 at, float fontSize, float alpha, float width, TextAnchor align = TextAnchor.MiddleLeft)
@@ -112,14 +159,29 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             ShowLog();
             for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * .385f - cs * 1.6f);
             // The two panels, bottom right: dynamic load factor against mesh speed (the sweep), and the mesh stiffness over one mesh period.
-            float ns = fs * .85f, qx = f.W * .70f, qw = f.W * .265f, qy = f.H * .46f, qh = f.H * .26f;
+            float ns = fs * .85f, qx = f.W * .70f, qw = f.W * .265f, qy = f.H * .45f, qh = f.H * .17f;
             Place(notes[5], new Vector2(qx, qy - fs * 1.1f), ns, .7f, qw);
             Place(notes[0], new Vector2(qx + qw, qy + qh + fs * .75f), ns, .6f, qw, TextAnchor.MiddleRight);
             Place(notes[1], new Vector2(qx + 5f, qy + fs * .6f), ns, .6f, 160f);
             Place(notes[2], new Vector2(qx + qw * (.5f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[3], new Vector2(qx + qw * (1f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
-            Place(notes[4], new Vector2(qx, qy + qh + f.H * .04f + f.H * .09f + fs * .8f), ns, .6f, qw);
+            Place(notes[4], new Vector2(qx, qy + qh + f.H * .035f + f.H * .065f + fs * .8f), ns, .6f, qw);
             Place(dimension, new Vector2(f.c.x, f.c.y + f.R * 1.33f), ns, .7f, 160f, TextAnchor.MiddleCenter);
+            {   // the line of action on the sheet, and the cantilever figure
+                foreach (int k in new[] { 6, 7, 8, 9 }) notes[k].style.display = DisplayStyle.None;
+                var bm = BeamFigure(f); foreach (int k in new[] { 10, 11, 12, 13, 14, 15 }) notes[k].style.display = bm.ok ? DisplayStyle.Flex : DisplayStyle.None;
+                if (bm.ok)
+                {
+                    Place(notes[10], new Vector2(bm.x0, bm.y0 - ns * .2f), ns, .7f, bm.w);
+                    Place(notes[11], bm.contact - bm.inward * bm.ts * 2.3f, ns, .9f, 20f, TextAnchor.MiddleCenter);
+                    Place(notes[12], new Vector2(bm.root.x + ToothPt(ToothRa).x * bm.ts + bm.ts * 2.6f, (bm.root.y + bm.contact.y) * .5f), ns, .8f, 20f, TextAnchor.MiddleCenter);
+                    Place(notes[13], new Vector2(bm.root.x - ToothPt(bm.ri).x * bm.ts - bm.ts * .9f, bm.contact.y - ns * .9f), ns, .8f, 40f, TextAnchor.MiddleCenter);
+                    Place(notes[14], new Vector2(bm.x0 + bm.w * .02f, bm.y0 + bm.h * .12f), ns * .95f, .8f, bm.w * .98f);
+                    var live = "k = " + (bm.kPair * 1e-9f).ToString("0.00") + " GN/m    ri = " + (bm.ri * (float)(GearPairPhysics.Module * 1000.0)).ToString("0.0") + " mm";
+                    if (notes[15].text != live) notes[15].text = live;
+                    Place(notes[15], new Vector2(bm.x0 + bm.w * .50f, bm.y0 + bm.h * .84f), ns * .95f, .95f, bm.w * .50f);
+                }
+            }
         }
 
                 void Log(string line) { log.Add(line); if (log.Count > 24) log.RemoveAt(0); }
@@ -294,7 +356,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             // ======== the big wheel inside its protractor (on a dark disc so it stands out from the backdrop)
             {   // the two panels of the model, drawn from GearPairPhysics
-                float px0 = F.W * .70f, pw0 = F.W * .265f, py0 = F.H * .46f, ph0 = F.H * .26f;
+                float px0 = F.W * .70f, pw0 = F.W * .265f, py0 = F.H * .45f, ph0 = F.H * .17f;
                 float XOf(double w) => px0 + pw0 * (float)((w - GearPairPhysics.OmegaFrom) / (GearPairPhysics.OmegaTo - GearPairPhysics.OmegaFrom));
                 float YOf(double d) => py0 + ph0 * (1f - Mathf.Clamp01((float)((d - 1.0) / 2.4)));
                 Poly(p, new List<Vector2> { new Vector2(px0, py0), new Vector2(px0 + pw0, py0), new Vector2(px0 + pw0, py0 + ph0), new Vector2(px0, py0 + ph0) }, true, Of(.18f), hair);
@@ -305,7 +367,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 for (int i = 0; i < phys.done; i++) if (phys.lostPct[i] > .5) Circle(p, pts[i], hair * 3f, Of(.8f), hair);
                 if (phys.done > 0) { var cur = pts[pts.Count - 1]; Disc(p, cur, hair * 3.5f, Of(.9f)); Segment(p, new Vector2(cur.x, py0 + ph0), cur, Of(.3f), hair); }
                 // k(s) over one mesh period, with the position of the moving contact
-                float ty0 = py0 + ph0 + F.H * .04f, th0 = F.H * .09f; var kp = new List<Vector2>(); var kt = phys.kTable;
+                float ty0 = py0 + ph0 + F.H * .035f, th0 = F.H * .065f; var kp = new List<Vector2>(); var kt = phys.kTable;
                 float KY(double k) => ty0 + th0 * (1f - Mathf.Clamp01((float)((k - .55) / .65)));
                 for (int i = 0; i <= kt.Length; i++) kp.Add(new Vector2(px0 + pw0 * i / kt.Length, KY(kt[i % kt.Length])));
                 Poly(p, new List<Vector2> { new Vector2(px0, ty0), new Vector2(px0 + pw0, ty0), new Vector2(px0 + pw0, ty0 + th0), new Vector2(px0, ty0 + th0) }, true, Of(.14f), hair);
@@ -364,6 +426,37 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Mark(p, at, rs * .36f, Of(.6f), hair);
                 Segment(p, Polar(at, rs * 1.4f, a), Polar(at, rs * 2.6f, a), Of(.14f), hair);
                 Circle(p, Polar(c, R, a), Mathf.Max(2f, hair * 2f), Of(.75f), hair);
+            }
+            {   // the pair of the model on the sheet: base circles, the line of action with its active part A-B, the pitch point and the live contact(s)
+                var s = Action(F);
+                if (s.ok)
+                {
+                    Circle(p, s.pinion, s.rb1, Of(.34f), hair);
+                    Segment(p, s.T1, s.T2, Of(.30f), hair); Segment(p, s.A, s.B, Of(.85f), thick);
+                    Circle(p, s.A, hair * 3f, Of(.8f), hair); Circle(p, s.B, hair * 3f, Of(.8f), hair); Mark(p, s.pitch, hair * 6f, Of(.9f), hair);
+                    float w = Mathf.Repeat((theta - SatAt[0]) * RimTeeth, 1f) - .5f;
+                    for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA && u <= s.uB) { var q = s.T1 + s.e * u; Disc(p, q, hair * 4f, Of(.95f)); Circle(p, q, hair * 7f, Of(.35f), hair); } }
+                }
+                var bm = BeamFigure(F);
+                if (bm.ok)
+                {
+                    Poly(p, new List<Vector2> { new Vector2(bm.x0, bm.y0), new Vector2(bm.x0 + bm.w, bm.y0), new Vector2(bm.x0 + bm.w, bm.y0 + bm.h), new Vector2(bm.x0, bm.y0 + bm.h) }, true, Of(.18f), hair);
+                    Vector2 Px(Vector2 q) => bm.root + new Vector2(q.x * bm.ts, -q.y * bm.ts);
+                    var left = new List<Vector2>(); var right = new List<Vector2>(); int n = 14;
+                    for (int i = 0; i <= n; i++) { float r = Mathf.Lerp(ToothRb, ToothRa, i / (float)n); var q = ToothPt(r); right.Add(Px(q)); left.Add(Px(new Vector2(-q.x, q.y))); }
+                    var outline = new List<Vector2>(); outline.Add(left[0] + new Vector2(-bm.ts * 1.1f, 0)); outline.AddRange(left); for (int i = right.Count - 1; i >= 0; i--) outline.Add(right[i]); outline.Add(right[0] + new Vector2(bm.ts * 1.1f, 0));
+                    Poly(p, outline, false, Of(.9f), thick);
+                    float hatchY = bm.root.y; Segment(p, new Vector2(left[0].x - bm.ts * 1.1f, hatchY), new Vector2(right[0].x + bm.ts * 1.1f, hatchY), Of(.8f), bold);
+                    for (int i = 0; i < 9; i++) { float x = Mathf.Lerp(left[0].x - bm.ts * 1.1f, right[0].x + bm.ts * 1.1f, i / 8f); Segment(p, new Vector2(x, hatchY), new Vector2(x - bm.ts * .6f, hatchY + bm.ts * .7f), Of(.35f), hair); }
+                    Segment(p, new Vector2(bm.root.x, hatchY), new Vector2(bm.root.x, hatchY - ToothPt(ToothRa).y * bm.ts * 1.08f), Of(.2f), hair);       // the tooth's axis
+                    // section at the load: 2h, and the height d above the fixed section
+                    float hx = ToothPt(bm.ri).x * bm.ts; Segment(p, new Vector2(bm.root.x - hx, bm.contact.y), bm.contact, Of(.6f), hair);
+                    float dx = bm.root.x + ToothPt(ToothRa).x * bm.ts + bm.ts * 1.7f;
+                    Segment(p, new Vector2(dx, hatchY), new Vector2(dx, bm.contact.y), Of(.6f), hair); Arrow(p, new Vector2(dx, hatchY), Vector2.down, bm.ts * .35f, Of(.6f)); Arrow(p, new Vector2(dx, bm.contact.y), Vector2.up, bm.ts * .35f, Of(.6f));
+                    Segment(p, bm.contact, new Vector2(dx + bm.ts * .3f, bm.contact.y), Of(.18f), hair);
+                    // the load, normal to the flank at the moving contact
+                    var from = bm.contact - bm.inward * bm.ts * 1.9f; Segment(p, from, bm.contact, Of(.95f), bold); Arrow(p, bm.contact, bm.inward, bm.ts * .5f, Of(.95f)); Disc(p, bm.contact, hair * 3.2f, Of(.95f));
+                }
             }
             // Diameter dimension under the wheel.
             float dy = c.y + R * 1.30f;
