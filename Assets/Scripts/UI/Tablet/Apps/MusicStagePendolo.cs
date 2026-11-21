@@ -237,10 +237,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             wheel.Clear(); lines.Clear();
             var document = c.document; if (document == null || document.lines.Count == 0) { previousAngles.Clear(); return; }
             float stageWidth = width < 120 ? 760f : width, stageHeight = height < 120 ? 460f : height; areaHeight = Mathf.Max(260f, stageHeight * .78f);
-            unitPx = stageHeight / 720f * .9f;                                      // the reference sizes are css px at 720 px high
+            unitPx = stageHeight / 720f * .97f;                                      // the reference sizes are css px at 720 px high
             wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); ringR = areaHeight * .46f * 1.28f;
             glyphSize = ActiveFont * unitPx * c.fontScale;                    // one unit of type: the 28 px font; every line is this size, scaled
-            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .40f) / ActiveScale;
+            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .44f) / ActiveScale;
             gear.style.left = 0; gear.style.top = 0; gear.style.width = stageWidth; gear.style.height = areaHeight; gear.style.display = DisplayStyle.Flex;
 
             int active = centre >= 0 ? centre : 0, first = Mathf.Max(0, active - 8), last = Mathf.Min(document.lines.Count - 1, active + 8);

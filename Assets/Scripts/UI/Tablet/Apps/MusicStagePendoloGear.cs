@@ -21,10 +21,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
         const int RimTeeth = 48, EscapeTeeth = 15, PinionTeeth = 12;
         float bass = .15f, balancePhase, pendulumPhase;
-        const float ColX = .64f, ColW = .325f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
+        const float ColX = .70f, ColW = .265f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
         const float Module = 4f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
         static readonly int[] SatTeeth = { 19, 14, 10 };
-        static readonly float[] SatAt = { -.085f, .125f, .015f };         // where each satellite sits around the rim (turns)
+        static readonly float[] SatAt = { -.07f, .13f, .06f };         // where each satellite sits around the rim (turns)
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
@@ -80,7 +80,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             f = default; f.W = resolvedStyle.width; f.H = resolvedStyle.height;
             if (float.IsNaN(f.W) || float.IsNaN(f.H) || f.W < 120f || f.H < 120f) return false;
-            f.R = f.H * .41f; f.hair = Mathf.Max(1f, f.H / 520f);
+            f.R = f.H * .46f; f.hair = Mathf.Max(1f, f.H / 520f);
             f.c = new Vector2(f.W * .02f, f.H * .52f);
             f.esc = new Vector2(f.W * .82f, f.H * .27f); f.bal = new Vector2(f.W * .64f, f.H * .62f); f.cam = new Vector2(f.W * .58f, f.H * .13f); f.pin = new Vector2(f.W * .52f, f.H * .94f);
             return true;
@@ -221,7 +221,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         void ShowLog()
         {
-            calc[0].text = "gearsolve 3.0  PEM + speed sweep   Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + "  m=4.0 mm  b=16 mm";
+            calc[0].text = "gearsolve 3.0  Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + " m=4.0 b=16";
             bool cursor = Mathf.Repeat(clock * 2f, 1f) < .5f;
             for (int i = 1; i < calc.Length; i++)
             {
