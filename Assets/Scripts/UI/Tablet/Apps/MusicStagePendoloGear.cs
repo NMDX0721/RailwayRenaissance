@@ -33,6 +33,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
+        float themeMix, fadeNow = 1f;                                      // 0: the paper's study (tooth stiffness, sweep, cantilever)  1: the train diagram; fadeNow scales the labels being placed
+        readonly Label[] dg = new Label[16];
         readonly List<Label> scale = new List<Label>();
         readonly Label title = new Label(), row1 = new Label(), row2 = new Label(), row3 = new Label(), row4 = new Label(), row5 = new Label(), dimension = new Label();
         readonly Label[] notes = new Label[16];
@@ -46,6 +48,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             foreach (var l in new[] { title, row1, row2, row3, row4, row5, dimension }) { Style(l); Add(l); }
             for (int i = 0; i < notes.Length; i++) { notes[i] = new Label(); Style(notes[i]); Add(notes[i]); }
             for (int i = 0; i < calc.Length; i++) { calc[i] = new Label(); Style(calc[i]); Add(calc[i]); }
+            for (int i = 0; i < dg.Length; i++) { dg[i] = new Label(); Style(dg[i]); Add(dg[i]); dg[i].style.display = DisplayStyle.None; }
             title.text = "MOVEMENT No. 1   ·   PENDOLO";
             row1.text = "Z1 = " + RimTeeth + "    m = " + Module.ToString("0.00") + " mm    d1 = " + (Module * RimTeeth).ToString("0.0") + " mm";
             row2.text = "i = " + (RimTeeth / (float)SatTeeth[0]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[1]).ToString("0.00") + "     α = 20°";
@@ -78,6 +81,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (consoleStalled) rate = 0f; else if (phase9 >= .78f && phase9 < .84f) rate = 120f;
             if (!still) consoleClock += dt * rate;
             if (!still) { balancePhase += dt * Mathf.PI * 2f * BalanceHz * (.62f + bass * 1.1f); pendulumPhase += dt * Mathf.PI * 2f * PendulumHz * (.9f + bass * .35f); }
+            { float ph = Mathf.Repeat(seconds, 96f); themeMix = Ease((ph - 52f) / 4f) - Ease((ph - 92f) / 4f); }
             line = Color.Lerp(accent, Color.white, .15f); strength = amount; angle = degrees / 360f; speed = turnsPerSecond; clock = seconds;
             {   // the sweep of running speed: about 2.5 speed points a second, then a pause, then again
                 int per = GearPairPhysics.Points + 40; float cyc = seconds * 2.5f; int want = Mathf.Min(GearPairPhysics.Points, (int)cyc % per);
@@ -156,7 +160,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             if (!(e.userData is Texture2D tex)) { e.style.display = DisplayStyle.None; return; }
             e.style.display = DisplayStyle.Flex; e.style.height = height; e.style.width = height * tex.width / tex.height;
-            e.style.left = at.x; e.style.top = at.y - height * .5f; e.style.unityBackgroundImageTintColor = new Color(line.r, line.g, line.b, alpha * strength);
+            e.style.left = at.x; e.style.top = at.y - height * .5f; e.style.unityBackgroundImageTintColor = new Color(line.r, line.g, line.b, alpha * strength * fadeNow);
         }
 
         void Place(Label l, Vector2 at, float fontSize, float alpha, float width, TextAnchor align = TextAnchor.MiddleLeft)
@@ -164,7 +168,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             l.style.display = DisplayStyle.Flex; l.style.unityTextAlign = align;
             l.style.fontSize = fontSize; l.style.width = width; l.style.height = fontSize * 1.4f;
             l.style.left = align == TextAnchor.MiddleCenter ? at.x - width * .5f : at.x; l.style.top = at.y - fontSize * .7f;
-            l.style.color = new Color(line.r, line.g, line.b, alpha * strength);
+            l.style.color = new Color(line.r, line.g, line.b, alpha * strength * fadeNow);
         }
 
         /// <summary>Places the figures and the title block. Done here, not while painting, because changing a style inside a repaint would queue another repaint.</summary>
@@ -196,6 +200,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * ColW - cs * 1.6f);
             // The two panels, bottom right: dynamic load factor against mesh speed (the sweep), and the mesh stiffness over one mesh period.
             float ns = fs * .85f, qx = f.W * ColX, qw = f.W * ColW, qy = f.H * .415f, qh = f.H * .165f;
+            fadeNow = 1f - themeMix;
             Place(notes[5], new Vector2(qx, qy - fs * 1.1f), ns, .7f, qw);
             PlaceFormula(formulaSweep, new Vector2(qx + ns * 7.6f, qy - fs * 1.1f), ns * 2.1f, .85f);
             Place(notes[0], new Vector2(qx + qw, qy + qh + fs * .75f), ns, .6f, qw, TextAnchor.MiddleRight);
@@ -203,7 +208,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(notes[2], new Vector2(qx + qw * (.5f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[3], new Vector2(qx + qw * (1f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[4], new Vector2(qx, qy + qh + f.H * .04f + f.H * .085f + fs * .6f), ns, .6f, qw);
-            Place(dimension, new Vector2(f.c.x + f.R * .55f, f.c.y + f.R * 1.30f - fs * 1.0f), ns, .7f, 160f, TextAnchor.MiddleCenter);
+            fadeNow = 1f; Place(dimension, new Vector2(f.c.x + f.R * .55f, f.c.y + f.R * 1.30f - fs * 1.0f), ns, .7f, 160f, TextAnchor.MiddleCenter);
+            fadeNow = 1f - themeMix;
             {   // the line of action on the sheet, and the cantilever figure
                 foreach (int k in new[] { 6, 7, 8, 9 }) notes[k].style.display = DisplayStyle.None;
                 var bm = BeamFigure(f); foreach (int k in new[] { 10, 11, 12, 13, 14, 15 }) notes[k].style.display = bm.ok ? DisplayStyle.Flex : DisplayStyle.None;
@@ -225,6 +231,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     Place(notes[15], new Vector2(bm.x0 + bm.w * .50f, bm.y0 + bm.h * .84f), ns * .95f, .95f, bm.w * .50f);
                 }
             }
+            fadeNow = 1f; LayoutDiagram(f, fs, ns);
         }
 
                 void Log(string line) { log.Add("[" + clock.ToString("000.0") + "] " + line); if (log.Count > 24) log.RemoveAt(0); }
@@ -261,6 +268,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         static string Thought(int j) => Thoughts[j % Thoughts.Length];
         void BuildJob(int j)
         {
+            if (themeMix > .5f) { BuildDispatch(j); return; }
             string[] flags = { "--damping=0.05", "--torque=100Nm", "--backlash=40um", "--speed=22k-29k", "--fillet=on", "--E=206.8GPa" };
             var q = jobQueue; double peak = 0; int at = 0; for (int i = 0; i < phys.done; i++) if (phys.dlf[i] > peak) { peak = phys.dlf[i]; at = i; }
             q.Enqueue("$ ./gearsolve --Z1=" + GearPairPhysics.Z1 + " --Z2=" + GearPairPhysics.Z2 + " " + flags[j % flags.Length]);
@@ -282,15 +290,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         void ShowLog()
         {
-            calc[0].text = "gearsolve 3.0  Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + " m=4.0 b=16";
-            bool cursor = Mathf.Repeat(clock * 2f, 1f) < .5f;
+            calc[0].text = themeMix > .5f ? "dispatch 2.1  line RR-01  5 stations  4 blocks" : "gearsolve 3.0  Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + " m=4.0 b=16";
+            bool cursor = Mathf.Repeat(clock / 1.06f, 1f) < .55f;      // a code editor's caret: thin, blinking about every half second
             for (int i = 1; i < calc.Length; i++)
             {
                 int at = log.Count - (calc.Length - i); string text = at >= 0 && at < log.Count ? log[at] : "";
                 if (i == calc.Length - 1)
                 {
-                    if (consoleStalled) text = "$ solving mesh stiffness table  " + "|/-\\"[(int)(clock * 8f) % 4] + "  " + Mathf.FloorToInt(Mathf.Repeat((float)clock, 9f) * 10f % 100f).ToString("00") + " %";
-                    else if (cursor) text += " █";
+                    if (consoleStalled) text = (themeMix > .5f ? "$ rebuilding timetable  " : "$ solving mesh stiffness table  ") + "|/-\\"[(int)(clock * 8f) % 4] + "  " + Mathf.FloorToInt(Mathf.Repeat((float)clock, 9f) * 10f % 100f).ToString("00") + " %";
+                    else if (cursor) text += "|";
                 }
                 if (calc[i].text != text) calc[i].text = text;
             }
@@ -413,6 +421,118 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             p.ClosePath(); p.Stroke();
         }
 
+        // ======== the second theme of the right-hand column: a train diagram (a Marey chart). Time runs across (one second of the song is one minute on the clock), stations down; a train is a line,
+        // a stop is a level stretch, an express is a steep one; the vertical line is now. Nothing is random: trains come from the clock alone.
+        static readonly string[] StationNames = { "雾峰", "站台", "桥口", "山口", "海线" };
+        const float DiagWindow = 48f, DiagNow = .70f;
+        static bool TrainExpress(int k, bool down) => Hash(k * 2 + (down ? 0 : 1) + .37f) > .55f;
+        static List<Vector2> TrainPath(int k, bool down)
+        {
+            float t0 = k * 8f + (down ? 0f : 4f); var pts = new List<Vector2>();
+            if (TrainExpress(k, down)) { pts.Add(new Vector2(t0, 0)); pts.Add(new Vector2(t0 + 16f, 4)); }
+            else for (int i = 0; i <= 4; i++) { float ta = t0 + i * 7f; pts.Add(new Vector2(ta, i)); if (i > 0 && i < 4) pts.Add(new Vector2(ta + 2f, i)); }
+            if (!down) for (int i = 0; i < pts.Count; i++) pts[i] = new Vector2(pts[i].x, 4f - pts[i].y);
+            return pts;
+        }
+        static bool ClipX(ref Vector2 a, ref Vector2 b, float x0, float x1)
+        {
+            if ((a.x < x0 && b.x < x0) || (a.x > x1 && b.x > x1)) return false;
+            float dx = b.x - a.x; if (Mathf.Abs(dx) < 1e-4f) return true;
+            var d = b - a; float ta = a.x < x0 ? (x0 - a.x) / dx : a.x > x1 ? (x1 - a.x) / dx : 0f, tb = b.x < x0 ? (x0 - a.x) / dx : b.x > x1 ? (x1 - a.x) / dx : 1f;
+            var na = a + d * ta; b = a + d * tb; a = na; return true;
+        }
+        static string ClockText(float s) { int m = 360 + Mathf.FloorToInt(Mathf.Max(0f, s)); return (m / 60 % 24).ToString("00") + ":" + (m % 60).ToString("00"); }
+        static int TrainNo(int k, bool down) => 2100 + ((k * 2 + (down ? 0 : 1)) % 900 + 900) % 900;
+
+        void DiagBox(in Frame f, out float bx, out float bw, out float by, out float bh) { bx = f.W * ColX; bw = f.W * ColW; by = f.H * .415f; bh = f.H * .285f; }
+
+        void DrawDiagram(Painter2D p, in Frame F)
+        {
+            float hair = F.hair, thick = hair * 1.5f; DiagBox(F, out float bx, out float bw, out float by, out float bh);
+            Color Oc(float a) => new Color(line.r, line.g, line.b, Mathf.Clamp01(a * strength * themeMix));
+            Poly(p, new List<Vector2> { new Vector2(bx, by), new Vector2(bx + bw, by), new Vector2(bx + bw, by + bh), new Vector2(bx, by + bh) }, true, Oc(.18f), hair);
+            float top = by + bh * .10f, bottom = by + bh * .90f; float SY(float st) => Mathf.Lerp(top, bottom, st / 4f);
+            for (int i = 0; i < 5; i++) Segment(p, new Vector2(bx, SY(i)), new Vector2(bx + bw, SY(i)), Oc(.18f), hair);
+            float tl = clock - DiagWindow * DiagNow; float TX(float t) => bx + bw * (t - tl) / DiagWindow;
+            for (float tt = Mathf.Ceil(tl / 4f) * 4f; tt < tl + DiagWindow; tt += 4f)
+            {
+                float x = TX(tt); bool major = Mathf.Repeat(tt, 16f) < .01f || Mathf.Repeat(tt, 16f) > 15.99f;
+                if (major) Segment(p, new Vector2(x, by), new Vector2(x, by + bh), Oc(.07f), hair);
+                Segment(p, new Vector2(x, by + bh), new Vector2(x, by + bh - bh * (major ? .05f : .025f)), Oc(major ? .45f : .25f), hair);
+            }
+            int k0 = Mathf.FloorToInt((tl - 30f) / 8f), k1 = Mathf.CeilToInt((tl + DiagWindow) / 8f);
+            for (int k = k0; k <= k1; k++)
+                for (int d = 0; d < 2; d++)
+                {
+                    bool down = d == 0, ex = TrainExpress(k, down); var path = TrainPath(k, down);
+                    for (int i = 0; i + 1 < path.Count; i++)
+                    {
+                        var a = new Vector2(TX(path[i].x), SY(path[i].y)); var b = new Vector2(TX(path[i + 1].x), SY(path[i + 1].y));
+                        if (ClipX(ref a, ref b, bx, bx + bw)) Segment(p, a, b, Oc(ex ? .9f : .5f), ex ? thick : hair * 1.3f);
+                    }
+                    if (clock >= path[0].x && clock <= path[path.Count - 1].x)
+                        for (int i = 0; i + 1 < path.Count; i++)
+                            if (clock >= path[i].x && clock <= path[i + 1].x)
+                            {
+                                float u = Mathf.InverseLerp(path[i].x, path[i + 1].x, clock); float st = Mathf.Lerp(path[i].y, path[i + 1].y, u);
+                                Disc(p, new Vector2(TX(clock), SY(st)), hair * 3.2f, Oc(.95f)); Circle(p, new Vector2(TX(clock), SY(st)), hair * 6f, Oc(.3f), hair); break;
+                            }
+                }
+            float nx = TX(clock); Segment(p, new Vector2(nx, by), new Vector2(nx, by + bh), Oc(.6f), hair * 1.4f);
+            Poly(p, new List<Vector2> { new Vector2(nx - hair * 4f, by), new Vector2(nx + hair * 4f, by), new Vector2(nx, by + hair * 7f) }, true, Oc(.8f), hair);
+            // the departure board
+            float dy = F.H * .765f, dh = F.H * .20f;
+            Poly(p, new List<Vector2> { new Vector2(bx, dy), new Vector2(bx + bw, dy), new Vector2(bx + bw, dy + dh), new Vector2(bx, dy + dh) }, true, Oc(.18f), hair);
+            Segment(p, new Vector2(bx, dy + dh * .17f), new Vector2(bx + bw, dy + dh * .17f), Oc(.3f), hair);
+            Segment(p, new Vector2(bx, dy + dh * .80f), new Vector2(bx + bw, dy + dh * .80f), Oc(.14f), hair);
+        }
+
+        void LayoutDiagram(in Frame f, float fs, float ns)
+        {
+            if (themeMix < .004f) { foreach (var l in dg) l.style.display = DisplayStyle.None; return; }
+            fadeNow = themeMix; DiagBox(f, out float bx, out float bw, out float by, out float bh);
+            float top = by + bh * .10f, bottom = by + bh * .90f, tl = clock - DiagWindow * DiagNow;
+            Place(dg[0], new Vector2(bx, by - ns * 1.1f), ns, .7f, bw); dg[0].text = "TRAIN DIAGRAM   RR-01   运行图";
+            for (int i = 0; i < 5; i++) { dg[1 + i].text = StationNames[i]; Place(dg[1 + i], new Vector2(bx + ns * .5f, Mathf.Lerp(top, bottom, i / 4f) - ns * .7f), ns * .9f, .55f, bw * .3f); }
+            Place(dg[6], new Vector2(bx, by + bh + ns * .9f), ns, .6f, 80f); dg[6].text = ClockText(tl);
+            Place(dg[7], new Vector2(bx + bw * DiagNow, by + bh + ns * .9f), ns, .9f, 80f, TextAnchor.MiddleCenter); dg[7].text = ClockText(clock);
+            Place(dg[8], new Vector2(bx + bw, by + bh + ns * .9f), ns, .6f, 80f, TextAnchor.MiddleRight); dg[8].text = ClockText(tl + DiagWindow);
+            float dy = f.H * .765f, dh = f.H * .20f;
+            Place(dg[9], new Vector2(bx + ns * .6f, dy + dh * .085f), ns * .95f, .8f, bw); dg[9].text = "DEPARTURES   发车";
+            for (int i = 0; i < 4; i++)
+            {
+                int slot = Mathf.CeilToInt(clock / 4f) + i; bool down = slot % 2 == 0; int k = Mathf.FloorToInt(slot / 2f); bool ex = TrainExpress(k, down); float t = slot * 4f;
+                string text = TrainNo(k, down) + "   " + (down ? "雾峰 → 海线" : "海线 → 雾峰") + "   " + (ex ? "EXP" : "LOC") + "   " + ClockText(t);
+                if (dg[10 + i].text != text) dg[10 + i].text = text;
+                Place(dg[10 + i], new Vector2(bx + ns * .6f, dy + dh * (.28f + .135f * i)), ns, i == 0 ? .95f : .75f - .12f * i, bw - ns);
+            }
+            int qi = Mathf.FloorToInt(clock / 12f); float qf = Mathf.Repeat(clock / 12f, 1f);
+            string qt = Thought(qi * 3 + 2); if (dg[14].text != qt) dg[14].text = qt;
+            Place(dg[14], new Vector2(bx + ns * .6f, dy + dh * .905f), ns * .95f, .8f * Mathf.Min(Mathf.SmoothStep(0, 1, qf * 8f), Mathf.SmoothStep(0, 1, (1f - qf) * 8f)), bw - ns);
+            fadeNow = 1f;
+        }
+
+        void BuildDispatch(int j)
+        {
+            var q = jobQueue; string[] flags = { "--headway=8min", "--dwell=2min", "--speed=120km/h", "--signal=block", "--express=on", "--slack=30s" };
+            int trains = 6 + j % 5;
+            q.Enqueue("$ ./dispatch --line=RR-01 " + flags[j % flags.Length]);
+            q.Enqueue("  load  stations=5  trains=" + trains + "  blocks=4");
+            for (int k = 1; k <= 3; k++) { int pct = k * 33 + (k == 3 ? 1 : 0); int fill = pct * 12 / 100; q.Enqueue("  " + (j % 2 == 0 ? "route" : "slot") + " [" + new string('#', fill) + new string('-', 12 - fill) + "] " + pct.ToString("00") + "%"); }
+            q.Enqueue("OK  timetable " + trains * 5 + " slots  conflicts=0");
+            switch (j % 4)
+            {
+                case 0: q.Enqueue("> headway mean=8.0 min  var=0.0"); break;
+                case 1: q.Enqueue("> dwell 2.0 min  turn 4.0 min"); break;
+                case 2: q.Enqueue("> express passes local at st." + (1 + j % 3)); break;
+                default: q.Enqueue("> slack " + (20 + j * 7 % 40) + " s per block"); break;
+            }
+            q.Enqueue("> next dep " + ClockText(clock + 4f) + "  train " + (2100 + (j * 13) % 90));
+            if (j % 2 == 1) q.Enqueue("# " + Thought(j / 2 + 5));
+            q.Enqueue("  clock " + ClockText(clock) + "  t=" + clock.ToString("000.0") + " s");
+            q.Enqueue(j % 3 == 2 ? "! signal hold, block 04 occupied" : "  idle");
+        }
+
         static float Hash(float k) { float x = Mathf.Sin(k * 12.9898f) * 43758.5453f; return x - Mathf.Floor(x); }
 
         static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
@@ -427,6 +547,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             // ======== the big wheel inside its protractor (on a dark disc so it stands out from the backdrop)
             {   // the two panels of the model, drawn from GearPairPhysics
+                quiet = 1f - themeMix;
                 float px0 = F.W * ColX, pw0 = F.W * ColW, py0 = F.H * .415f, ph0 = F.H * .165f;
                 float XOf(double w) => px0 + pw0 * (float)((w - GearPairPhysics.OmegaFrom) / (GearPairPhysics.OmegaTo - GearPairPhysics.OmegaFrom));
                 float YOf(double d) => py0 + ph0 * (1f - Mathf.Clamp01((float)((d - 1.0) / 2.4)));
@@ -458,6 +579,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     Disc(p, new Vector2(TX(deg), KY(phys.pairK[Mathf.Clamp(Mathf.RoundToInt(fr * (phys.pairK.Length - 1)), 0, phys.pairK.Length - 1)])), hair * 2.5f, Of(.7f));
                 }
             }
+            quiet = 1f; if (themeMix > .004f) DrawDiagram(p, F);
             Disc(p, c, R * 1.03f, new Color(.04f, .03f, .04f, .46f * strength)); Disc(p, c, R * .715f, new Color(0f, 0f, 0f, .16f * strength));
             Circle(p, c, R * 1.16f, Of(.34f), hair); Circle(p, c, R * 1.24f, Of(.20f), hair);
             for (int d = 0; d < 360; d++)
@@ -524,7 +646,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     float w = Mathf.Repeat((theta - Sat(0)) * RimTeeth, 1f) - .5f;
                     for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA && u <= s.uB) { var q = s.T1 + s.e * u; Circle(p, q, hair * 2.4f, Of(.9f), hair); } }
                 }
-                var bm = BeamFigure(F);
+                quiet = 1f - themeMix; var bm = BeamFigure(F);
                 if (bm.ok)
                 {
                     Poly(p, new List<Vector2> { new Vector2(bm.x0, bm.y0), new Vector2(bm.x0 + bm.w, bm.y0), new Vector2(bm.x0 + bm.w, bm.y0 + bm.h), new Vector2(bm.x0, bm.y0 + bm.h) }, true, Of(.18f), hair);
@@ -545,6 +667,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     var from = bm.contact - bm.inward * bm.ts * 1.9f; Segment(p, from, bm.contact, Of(.95f), bold); Arrow(p, bm.contact, bm.inward, bm.ts * .5f, Of(.95f)); Disc(p, bm.contact, hair * 3.2f, Of(.95f));
                 }
             }
+            quiet = 1f;
             // Diameter dimension under the wheel.
             float dy = c.y + R * 1.30f;
             Segment(p, new Vector2(c.x - R, dy), new Vector2(c.x + R, dy), Of(.45f), hair);
