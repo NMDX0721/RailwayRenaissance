@@ -20,9 +20,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly GearPairPhysics phys = new GearPairPhysics();
         const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
         const int RimTeeth = 48, EscapeTeeth = 15, PinionTeeth = 12;
+        float bass = .15f, balancePhase, pendulumPhase;
+        const float ColX = .64f, ColW = .325f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
         const float Module = 4f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
         static readonly int[] SatTeeth = { 19, 14, 10 };
-        static readonly float[] SatAt = { -.1f, .085f, .03f };         // where each satellite sits around the rim (turns)
+        static readonly float[] SatAt = { -.1f, .125f, .015f };         // where each satellite sits around the rim (turns)
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
@@ -44,7 +46,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             row2.text = "i = " + (RimTeeth / (float)SatTeeth[0]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[1]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[2]).ToString("0.00") + "     α = 20°";
             row5.text = "ESC " + EscapeHz.ToString("0.0") + " Hz  (Z = " + EscapeTeeth + ")    BAL " + BalanceHz.ToString("0.00") + " Hz";
             dimension.text = "d1 = " + (Module * RimTeeth).ToString("0.0");
-            notes[0].text = "fmesh / fn"; notes[1].text = "dynamic load factor"; notes[2].text = "0.5"; notes[3].text = "1.0"; notes[4].text = "TVMS and single pair, pinion angle 0-31.2°  (cf. Fig. 9)"; notes[5].text = "SPEED SWEEP   x'' + 2ζx' + κ(Ωτ)·g(x) = 1";
+            notes[0].text = "fm / fn"; notes[1].text = "DLF"; notes[2].text = "0.5"; notes[3].text = "1.0"; notes[4].text = "TVMS and single pair, pinion angle 0-31.2°  (cf. Fig. 9)"; notes[5].text = "SPEED SWEEP   x'' + 2ζx' + κ(Ωτ)·g(x) = 1";
             notes[6].text = "A"; notes[7].text = "B"; notes[8].text = "P"; notes[9].text = "line of action   α = 20°";
             notes[10].text = "TOOTH AS A CANTILEVER   (Yang et al. 2018, Fig. 5)"; notes[11].text = "F"; notes[12].text = "d"; notes[13].text = "2h"; notes[14].text = "1/k = 1/kh + Σ ( 1/kb + 1/ks + 1/ka )";
         }
@@ -57,8 +59,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
 
         /// <summary>Colour (the cover's accent), strength 0..1, the big wheel's angle in degrees, its speed in turns per second, and the stage clock in seconds.</summary>
-        public void Drive(Color accent, float amount, float degrees, float turnsPerSecond, float seconds)
+        public void Drive(Color accent, float amount, float degrees, float turnsPerSecond, float seconds, float bassLevel = .15f, bool still = false)
         {
+            // Folia's clockwork regulator: the low band, smoothed (rate .12 a frame at 60 Hz), speeds the balance up and widens its swing; paused, the phase freezes.
+            float dt = Mathf.Clamp(seconds - clock, 0f, .1f);
+            bass += (Mathf.Clamp01(bassLevel) - bass) * Mathf.Min(.24f, 1f - Mathf.Exp(-dt * 60f * .12f));
+            if (!still) { balancePhase += dt * Mathf.PI * 2f * BalanceHz * (.62f + bass * 1.1f); pendulumPhase += dt * Mathf.PI * 2f * PendulumHz * (.9f + bass * .35f); }
             line = Color.Lerp(accent, Color.white, .15f); strength = amount; angle = degrees / 360f; speed = turnsPerSecond; clock = seconds;
             {   // the sweep of running speed: about 2.5 speed points a second, then a pause, then again
                 int per = GearPairPhysics.Points + 40; float cyc = seconds * 2.5f; int want = Mathf.Min(GearPairPhysics.Points, (int)cyc % per);
@@ -111,7 +117,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         struct Beam { public bool ok; public Vector2 root, contact, inward; public float ts, ri, kPair, x0, y0, w, h; }
         Beam BeamFigure(in Frame f)
         {
-            var b = default(Beam); var s = Action(f); b.x0 = f.W * .70f; b.y0 = f.H * .815f; b.w = f.W * .265f; b.h = f.H * .17f;
+            var b = default(Beam); var s = Action(f); b.x0 = f.W * ColX; b.y0 = f.H * .815f; b.w = f.W * ColW; b.h = f.H * .17f;
             if (!s.ok) return b;
             b.ts = b.h * .36f / ToothPt(ToothRa).y; b.root = new Vector2(b.x0 + b.w * .24f, b.y0 + b.h * .86f);
             float k = s.m / (float)GearPairPhysics.Module, x = s.uP + ((angle - SatAt[0]) * RimTeeth - .5f) * s.pb, span = s.uB - s.uA, uPx = s.uA + Mathf.Repeat(x - s.uA, span), u = uPx / k;      // u in metres along the line from T1
@@ -153,16 +159,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(row5, new Vector2(bx + pad, by + fs * 7.8f), fs, .8f, bw);
             }
             // The solver console, top right: a command line that keeps running (a new line about five times a second).
-            float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * .60f, py = f.H * .04f;
+            float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * ColX, py = f.H * .04f;
             int tick = Mathf.FloorToInt(clock * 15f);
             if (tick != calcTick) { calcTick = tick; RefreshCalc(tick); }
             ShowLog();
-            for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * .385f - cs * 1.6f);
+            for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * ColW - cs * 1.6f);
             // The two panels, bottom right: dynamic load factor against mesh speed (the sweep), and the mesh stiffness over one mesh period.
-            float ns = fs * .85f, qx = f.W * .70f, qw = f.W * .265f, qy = f.H * .45f, qh = f.H * .17f;
+            float ns = fs * .85f, qx = f.W * ColX, qw = f.W * ColW, qy = f.H * .45f, qh = f.H * .17f;
             Place(notes[5], new Vector2(qx, qy - fs * 1.1f), ns, .7f, qw);
             Place(notes[0], new Vector2(qx + qw, qy + qh + fs * .75f), ns, .6f, qw, TextAnchor.MiddleRight);
-            Place(notes[1], new Vector2(qx + 5f, qy + fs * .6f), ns, .6f, 160f);
+            Place(notes[1], new Vector2(qx, qy + qh + fs * .75f), ns, .6f, 60f);
             Place(notes[2], new Vector2(qx + qw * (.5f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[3], new Vector2(qx + qw * (1f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[4], new Vector2(qx, qy + qh + f.H * .035f + f.H * .10f + fs * .6f), ns, .6f, qw);
@@ -356,7 +362,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             // ======== the big wheel inside its protractor (on a dark disc so it stands out from the backdrop)
             {   // the two panels of the model, drawn from GearPairPhysics
-                float px0 = F.W * .70f, pw0 = F.W * .265f, py0 = F.H * .45f, ph0 = F.H * .17f;
+                float px0 = F.W * ColX, pw0 = F.W * ColW, py0 = F.H * .45f, ph0 = F.H * .17f;
                 float XOf(double w) => px0 + pw0 * (float)((w - GearPairPhysics.OmegaFrom) / (GearPairPhysics.OmegaTo - GearPairPhysics.OmegaFrom));
                 float YOf(double d) => py0 + ph0 * (1f - Mathf.Clamp01((float)((d - 1.0) / 2.4)));
                 Poly(p, new List<Vector2> { new Vector2(px0, py0), new Vector2(px0 + pw0, py0), new Vector2(px0 + pw0, py0 + ph0), new Vector2(px0, py0 + ph0) }, true, Of(.18f), hair);
@@ -505,7 +511,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (Busy)
             {
                 float r = F.H * .125f; var b = F.bal;
-                float osc = Mathf.Sin(clock * BalanceHz * Mathf.PI * 2f), swing = osc * .115f;     // ±41°
+                float osc = Mathf.Sin(balancePhase), swing = osc * .115f * (.3f + .7f * (.15f + .7f * bass) / .85f);     // ±41°
                 Circle(p, b, r, Of(.85f), thick); Circle(p, b, r * .93f, Of(.4f), hair); Circle(p, b, r * 1.03f, Of(.25f), hair);
                 for (int i = 0; i < 3; i++)
                 {
@@ -568,7 +574,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (Busy)
             {
                 var pivot = new Vector2(F.W * .93f, F.H * .02f); float len = F.H * .58f, bob = F.H * .034f;
-                float a = Mathf.Sin(clock * PendulumHz * Mathf.PI * 2f) * .03f;      // ±10.8°
+                float a = Mathf.Sin(pendulumPhase) * (.022f + .01f * bass);      // ±10.8°
                 Vector2 Dir(float t) => new Vector2(Mathf.Sin(t * Mathf.PI * 2f), Mathf.Cos(t * Mathf.PI * 2f));
                 var bobAt = pivot + Dir(a) * len;
                 Segment(p, pivot, bobAt - Dir(a) * bob, Of(.8f), thick); Segment(p, pivot + new Vector2(2f, 0), bobAt - Dir(a) * bob + new Vector2(2f, 0), Of(.3f), hair);
@@ -582,7 +588,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             quiet = 1f;
             {
-                float cs0 = Mathf.Max(11f, F.H * .024f) * .88f, px = F.W * .60f, py = F.H * .04f, rowH = cs0 * 1.3f, pw = F.W * .385f, ph = rowH * calc.Length + cs0 * .9f;
+                float cs0 = Mathf.Max(11f, F.H * .024f) * .88f, px = F.W * ColX, py = F.H * .04f, rowH = cs0 * 1.3f, pw = F.W * ColW, ph = rowH * calc.Length + cs0 * .9f;
                 pw = Mathf.Min(pw, F.W * .985f - px);
                 p.fillColor = new Color(0f, 0f, 0f, .26f * strength); p.BeginPath(); p.MoveTo(new Vector2(px, py)); p.LineTo(new Vector2(px + pw, py)); p.LineTo(new Vector2(px + pw, py + ph)); p.LineTo(new Vector2(px, py + ph)); p.ClosePath(); p.Fill();
                 Poly(p, new List<Vector2> { new Vector2(px, py), new Vector2(px + pw, py), new Vector2(px + pw, py + ph), new Vector2(px, py + ph) }, true, Of(.5f), hair * 1.2f);

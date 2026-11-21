@@ -145,7 +145,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (gear.style.display == DisplayStyle.Flex)
             {
                 float degrees = rot * Mathf.Rad2Deg - Mathf.Max(0, lastActive) * StepDegrees + (c.calm ? 0f : (float)c.clock * 1.5f);
-                gear.Drive(c.accent, 1f, degrees, c.calm ? 0f : 1.5f / 360f + rotVelocity / (2f * Mathf.PI), (float)c.clock);
+                gear.Drive(c.accent, 1f, degrees, c.calm ? 0f : 1.5f / 360f + rotVelocity / (2f * Mathf.PI), (float)c.clock, c.low, c.dt <= 0f);
             }
             Color baseColor = new Color(.93f, .9f, .8f, .7f), sungColor = Color.Lerp(Color.white, c.accent, .5f), trColor = new Color(.78f, .82f, .68f, 1f);
             float stepRad = StepDegrees * Mathf.Deg2Rad;
