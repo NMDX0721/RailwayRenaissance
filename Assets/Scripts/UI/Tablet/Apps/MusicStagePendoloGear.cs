@@ -215,7 +215,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     Place(notes[11], bm.contact - bm.inward * bm.ts * 2.3f, ns, .9f, 20f, TextAnchor.MiddleCenter);
                     Place(notes[12], new Vector2(bm.root.x + ToothPt(ToothRa).x * bm.ts + bm.ts * 2.6f, (bm.root.y + bm.contact.y) * .5f), ns, .8f, 20f, TextAnchor.MiddleCenter);
                     Place(notes[13], new Vector2(bm.root.x - ToothPt(bm.ri).x * bm.ts - bm.ts * .9f, bm.contact.y - ns * .9f), ns, .8f, 40f, TextAnchor.MiddleCenter);
-                    PlaceFormula(formulaBeam, new Vector2(bm.x0 + bm.w * .02f, bm.y0 + bm.h * .22f), ns * 2.6f, .8f);
+                    formulaBeam.style.display = DisplayStyle.None;
+                    {   // a line of thought in place of the formula: one every 12 s, fading in and out
+                        int qi = Mathf.FloorToInt((float)(clock / 12.0)); float qf = Mathf.Repeat((float)(clock / 12.0), 1f);
+                        string qt = Thought(qi * 3 + 1); if (notes[14].text != qt) notes[14].text = qt;
+                        Place(notes[14], new Vector2(bm.x0 + bm.w * .02f, bm.y0 + bm.h * .22f), ns * .95f, .8f * Mathf.Min(Mathf.SmoothStep(0, 1, qf * 8f), Mathf.SmoothStep(0, 1, (1f - qf) * 8f)), bm.w * .5f);
+                    }
                     var live = "k = " + (bm.kPair * 1e-9f).ToString("0.00") + " GN/m    ri = " + (bm.ri * (float)(GearPairPhysics.Module * 1000.0)).ToString("0.0") + " mm";
                     if (notes[15].text != live) notes[15].text = live;
                     Place(notes[15], new Vector2(bm.x0 + bm.w * .50f, bm.y0 + bm.h * .84f), ns * .95f, .95f, bm.w * .50f);
@@ -241,19 +246,39 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 return;
             }
             if (tick % 3 != 0) return;
-            float s = Mathf.Repeat((float)clock * .35f, 1f); double kk = phys.Kappa(s) * phys.kMean; int pairs = (int)System.Math.Floor(phys.contactRatio - s) + 1;
-            switch (logCount++ % 9)
+            if (jobQueue.Count == 0) BuildJob(jobNo++);
+            Log(jobQueue.Dequeue());
+        }
+
+        // ---- the console's script: a run is a job, and every job is a short story of its own (a command, the set-up, a progress bar, results taken from the model, now and then a line
+        // of thought), so a three-minute song does not hear the same ten lines again. Jobs vary with their number; nothing here is random, so a re-export gives the same console.
+        readonly Queue<string> jobQueue = new Queue<string>(); int jobNo;
+        static readonly string[] Thoughts =
+        {
+            "逝者如斯夫，不舍昼夜。", "No man steps in the same river twice.", "吾生也有涯，而知也无涯。", "Time is a river of passing events.", "光阴者，百代之过客。",
+            "月有阴晴圆缺，此事古难全。", "The clock does not make time, it keeps count.", "齿轮咬合之处，时间才有了形状。", "積み重ねた時だけが、明日を支える。",
+            "Each tooth that meets another carries a little of the whole.", "The hour is made of small turns.", "君不见黄河之水天上来，奔流到海不复回。", "星は止まらない、歯車もまた。", "一寸光阴一寸金。"
+        };
+        static string Thought(int j) => Thoughts[j % Thoughts.Length];
+        void BuildJob(int j)
+        {
+            string[] flags = { "--damping=0.05", "--torque=100Nm", "--backlash=40um", "--speed=22k-29k", "--fillet=on", "--E=206.8GPa" };
+            var q = jobQueue; double peak = 0; int at = 0; for (int i = 0; i < phys.done; i++) if (phys.dlf[i] > peak) { peak = phys.dlf[i]; at = i; }
+            q.Enqueue("$ ./gearsolve --Z1=" + GearPairPhysics.Z1 + " --Z2=" + GearPairPhysics.Z2 + " " + flags[j % flags.Length]);
+            q.Enqueue("  load  nu=0.30  b=16mm  m=4.0mm");
+            for (int k = 1; k <= 3; k++) { int pct = k * 33 + (k == 3 ? 1 : 0); int fill = pct * 12 / 100; q.Enqueue("  " + (j % 2 == 0 ? "mesh" : "fillet") + " [" + new string('#', fill) + new string('-', 12 - fill) + "] " + pct.ToString("00") + "%"); }
+            q.Enqueue("OK  table " + GearPairPhysics.Points + " pts  eps=" + phys.contactRatio.ToString("0.00"));
+            switch (j % 4)
             {
-                case 0: Log("> k(s=" + s.ToString("0.00") + ")=" + (kk / 1e9).ToString("0.000") + " GN/m  pairs=" + pairs); break;
-                case 1: Log("> TVMS  mean=" + (phys.kMean / 1e9).ToString("0.000") + "  [" + (phys.kMin / 1e9).ToString("0.000") + ", " + (phys.kMax / 1e9).ToString("0.000") + "] GN/m"); break;
-                case 2: Log("> contact ratio=" + phys.contactRatio.ToString("0.000") + "  pb=" + (phys.pb * 1000).ToString("0.00") + " mm"); break;
-                case 3: Log("> me=" + phys.me.ToString("0.000") + " kg  fn=" + phys.fn.ToString("0") + " Hz  dm=" + (phys.deltaM * 1e6).ToString("0.00") + " um"); break;
-                case 4: Log("> wheel  th=" + (((angle % 1f) + 1f) % 1f * 360f).ToString("000.00") + " deg  t=" + clock.ToString("000.00") + " s"); break;
-                case 5: { int pct = (int)(Mathf.Repeat((float)clock * 9f, 100f)); int fill = pct / 8; Log("  mesh [" + new string('#', fill) + new string('-', 12 - fill) + "] " + pct.ToString("00") + "%"); break; }
-                case 6: Log("  alloc 0x" + (0x7ffe0000 + (int)(clock * 977f) % 0xffff * 16).ToString("x8") + "  " + (phys.kMean / 1e6).ToString("0") + " MN/m"); break;
-                case 7: Log("OK  stiffness table " + GearPairPhysics.Points + " pts  eps=" + phys.contactRatio.ToString("0.00")); break;
-                default: Log("$ ./gearsolve --Z1=" + GearPairPhysics.Z1 + " --Z2=" + GearPairPhysics.Z2 + " --sweep"); break;
+                case 0: q.Enqueue("> TVMS mean=" + (phys.kMean / 1e9).ToString("0.000") + " [" + (phys.kMin / 1e9).ToString("0.000") + "," + (phys.kMax / 1e9).ToString("0.000") + "] GN/m"); break;
+                case 1: q.Enqueue("> fn=" + phys.fn.ToString("0") + " Hz  me=" + phys.me.ToString("0.000") + " kg"); break;
+                case 2: q.Enqueue("> pb=" + (phys.pb * 1000).ToString("0.00") + " mm  span=" + ((phys.uB - phys.uA) / phys.rb1 * 180.0 / System.Math.PI).ToString("0.0") + " deg"); break;
+                default: q.Enqueue("> static dm=" + (phys.deltaM * 1e6).ToString("0.00") + " um"); break;
             }
+            if (phys.done > 0) q.Enqueue("> peak DLF=" + peak.ToString("0.00") + " at fm/fn=" + (phys.omega[at] * .5).ToString("0.00"));
+            if (j % 2 == 1) q.Enqueue("# " + Thought(j / 2));
+            q.Enqueue("  wheel th=" + (((angle % 1f) + 1f) % 1f * 360f).ToString("000.0") + " deg  t=" + clock.ToString("000.0") + " s");
+            q.Enqueue(j % 3 == 2 ? "! contact loss near resonance, flank change" : "  idle");
         }
 
         void ShowLog()
