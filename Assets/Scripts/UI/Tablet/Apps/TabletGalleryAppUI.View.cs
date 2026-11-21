@@ -147,6 +147,29 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             else if (s_page == "albums") BuildAlbumsPage(scroll.contentContainer);
             else if (s_page == "album") BuildAlbumPage(scroll.contentContainer);
             else if (s_page.StartsWith("sec:")) BuildSectionPage(scroll.contentContainer, s_page.Substring(4));
+
+            SlimScroll(scroll);
+            // 第一个分区标题紧挨顶栏，不再留 26px 的空白
+            if (scroll.contentContainer.childCount > 0 && scroll.contentContainer[0].style.marginTop.value.value >= 26f) scroll.contentContainer[0].style.marginTop = 4;
+        }
+
+        /// <summary>细滚动条：去掉 Unity 默认的上下箭头按钮和灰底轨道，只留一条圆角细滑块。</summary>
+        private static void SlimScroll(ScrollView sv)
+        {
+            var bar = sv.verticalScroller;
+            bar.style.width = 8; bar.style.marginRight = 4; bar.style.marginTop = 4; bar.style.marginBottom = 56;
+            bar.style.backgroundColor = Color.clear; bar.style.borderLeftWidth = 0; bar.style.borderRightWidth = 0; bar.style.borderTopWidth = 0; bar.style.borderBottomWidth = 0;
+            bar.lowButton.style.display = DisplayStyle.None; bar.highButton.style.display = DisplayStyle.None;
+            bar.slider.style.marginTop = 0; bar.slider.style.marginBottom = 0; bar.slider.style.marginLeft = 0; bar.slider.style.marginRight = 0;
+            bar.slider.style.backgroundColor = Color.clear; bar.slider.style.borderLeftWidth = 0; bar.slider.style.borderRightWidth = 0; bar.slider.style.borderTopWidth = 0; bar.slider.style.borderBottomWidth = 0;
+            var tracker = bar.slider.Q(className: "unity-base-slider__tracker"); if (tracker != null) { tracker.style.backgroundColor = Color.clear; tracker.style.borderLeftWidth = 0; tracker.style.borderRightWidth = 0; tracker.style.borderTopWidth = 0; tracker.style.borderBottomWidth = 0; }
+            var drag = bar.slider.Q(className: "unity-base-slider__dragger");
+            if (drag != null)
+            {
+                drag.style.width = 6; drag.style.marginLeft = 1; drag.style.backgroundColor = new Color(0f, 0f, 0f, 0.22f); Round(drag, 3);
+                drag.style.borderLeftWidth = 0; drag.style.borderRightWidth = 0; drag.style.borderTopWidth = 0; drag.style.borderBottomWidth = 0;
+                var border = drag.Q(className: "unity-base-slider__dragger-border"); if (border != null) border.style.display = DisplayStyle.None;
+            }
         }
 
         private static VisualElement BuildSidebar()
@@ -479,7 +502,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var items = AlbumItems(id); var open = items.Where(i => i.Unlocked).ToList();
                 var c = new VisualElement(); c.style.width = Length.Percent(24); c.style.minWidth = 260; c.style.flexGrow = 1; c.style.height = 112; c.style.marginRight = 14; c.style.marginBottom = 14;
                 c.style.backgroundColor = GCard; Round(c, 26); c.style.flexDirection = FlexDirection.Row; c.style.alignItems = Align.Center; c.style.paddingLeft = 14;
-                c.Add(CoverSquare(open.FirstOrDefault(), 84));
+                c.Add(CoverSquare(open.FirstOrDefault(), 84, icon));
                 var col = new VisualElement(); col.style.marginLeft = 16; col.style.flexShrink = 1;
                 col.Add(L(title, 22, GInk));
                 var line = new VisualElement(); line.style.flexDirection = FlexDirection.Row; line.style.alignItems = Align.Center; line.style.marginTop = 6;
@@ -494,7 +517,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return wrap;
         }
 
-        private static VisualElement CoverSquare(GalleryItem cover, float size)
+        private static VisualElement CoverSquare(GalleryItem cover, float size, TabletIconKind? placeholder = null)
         {
             var sq = new VisualElement(); sq.style.width = size; sq.style.height = size; Round(sq, 18); sq.style.overflow = Overflow.Hidden; sq.style.flexShrink = 0;
             sq.style.backgroundColor = new Color(0.9f, 0.9f, 0.92f, 1f); sq.pickingMode = PickingMode.Ignore;
@@ -503,6 +526,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var img = new Image { image = ItemTexture(cover), scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
                 img.style.position = Position.Absolute; img.style.left = 0; img.style.right = 0; img.style.top = 0; img.style.bottom = 0;
                 sq.Add(img);
+            }
+            else if (placeholder.HasValue)
+            {
+                sq.style.alignItems = Align.Center; sq.style.justifyContent = Justify.Center;
+                sq.Add(new TabletIconElement(placeholder.Value, Mathf.RoundToInt(size * 0.42f), new Color(0.62f, 0.62f, 0.66f, 1f)) { pickingMode = PickingMode.Ignore });
             }
             return sq;
         }
