@@ -216,7 +216,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(notes[2], new Vector2(qx + qw * (.5f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[3], new Vector2(qx + qw * (1f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
             Place(notes[4], new Vector2(qx, qy + qh + f.H * .04f + f.H * .085f + fs * .6f), ns, .6f, qw);
-            fadeNow = 1f; Place(dimension, new Vector2(f.c.x + f.R * .55f, f.c.y + f.R * 1.30f - fs * 1.0f), ns, .7f, 160f, TextAnchor.MiddleCenter);
+            fadeNow = 1f; Place(dimension, new Vector2(f.c.x + f.R * .12f, f.c.y + f.R * 1.30f - fs * 1.0f), ns, .7f, 110f, TextAnchor.MiddleCenter);
             fadeNow = 1f - themeMix;
             {   // the line of action on the sheet, and the cantilever figure
                 foreach (int k in new[] { 6, 7, 8, 9 }) notes[k].style.display = DisplayStyle.None;
@@ -234,9 +234,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         string qt = Thought(qi * 3 + 1); if (notes[14].text != qt) notes[14].text = qt;
                         Place(notes[14], new Vector2(bm.x0 + bm.w * .02f, bm.y0 + bm.h * .22f), ns * .95f, .8f * Mathf.Min(Mathf.SmoothStep(0, 1, qf * 8f), Mathf.SmoothStep(0, 1, (1f - qf) * 8f)), bm.w * .5f);
                     }
-                    var live = "k = " + (bm.kPair * 1e-9f).ToString("0.00") + " GN/m    ri = " + (bm.ri * (float)(GearPairPhysics.Module * 1000.0)).ToString("0.0") + " mm";
+                    var live = "k=" + (bm.kPair * 1e-9f).ToString("0.00") + "GN/m  ri=" + (bm.ri * (float)(GearPairPhysics.Module * 1000.0)).ToString("0.0") + "mm";
                     if (notes[15].text != live) notes[15].text = live;
-                    Place(notes[15], new Vector2(bm.x0 + bm.w * .50f, bm.y0 + bm.h * .84f), ns * .95f, .95f, bm.w * .50f);
+                    Place(notes[15], new Vector2(bm.x0 + bm.w * .60f, bm.y0 + bm.h * .90f), ns * .95f, .95f, bm.w * .40f);
                 }
             }
             fadeNow = 1f; LayoutDiagram(f, fs, ns);
@@ -248,7 +248,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void RefreshCalc(int tick)
         {
             if (phys.done < lastDone) { lastDone = 0; Log("$ sweep restart"); }
-            if (phys.done != lastDone)
+            if (phys.done != lastDone && themeMix <= .5f)
             {
                 lastDone = phys.done; int i = phys.done - 1;
                 if (i >= 0)
@@ -259,6 +259,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 }
                 return;
             }
+            lastDone = phys.done;
             if (tick % 3 != 0) return;
             if (jobQueue.Count == 0) BuildJob(jobNo++);
             Log(jobQueue.Dequeue());
@@ -433,7 +434,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         // ======== the second theme of the right-hand column: a train diagram (a Marey chart). Time runs across (one second of the song is one minute on the clock), stations down; a train is a line,
         // a stop is a level stretch, an express is a steep one; the vertical line is now. Nothing is random: trains come from the clock alone.
         static readonly string[] StationNames = { "雾峰", "站台", "桥口", "山口", "海线" };
-        const float DiagWindow = 48f, DiagNow = .70f;
+        const float DiagWindow = 48f, DiagNow = .70f, DiagGutter = .13f;
         static bool TrainExpress(int k, bool down) => Hash(k * 2 + (down ? 0 : 1) + .37f) > .55f;
         static List<Vector2> TrainPath(int k, bool down)
         {
@@ -462,7 +463,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Poly(p, new List<Vector2> { new Vector2(bx, by), new Vector2(bx + bw, by), new Vector2(bx + bw, by + bh), new Vector2(bx, by + bh) }, true, Oc(.18f), hair);
             float top = by + bh * .10f, bottom = by + bh * .90f; float SY(float st) => Mathf.Lerp(top, bottom, st / 4f);
             for (int i = 0; i < 5; i++) Segment(p, new Vector2(bx, SY(i)), new Vector2(bx + bw, SY(i)), Oc(.18f), hair);
-            float tl = clock - DiagWindow * DiagNow; float TX(float t) => bx + bw * (t - tl) / DiagWindow;
+            float cx0 = bx + bw * DiagGutter, cw = bw - bw * DiagGutter;
+            float tl = clock - DiagWindow * DiagNow; float TX(float t) => cx0 + cw * (t - tl) / DiagWindow;
+            Segment(p, new Vector2(cx0, by), new Vector2(cx0, by + bh), Oc(.3f), hair);
             for (float tt = Mathf.Ceil(tl / 4f) * 4f; tt < tl + DiagWindow; tt += 4f)
             {
                 float x = TX(tt); bool major = Mathf.Repeat(tt, 16f) < .01f || Mathf.Repeat(tt, 16f) > 15.99f;
@@ -477,7 +480,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     for (int i = 0; i + 1 < path.Count; i++)
                     {
                         var a = new Vector2(TX(path[i].x), SY(path[i].y)); var b = new Vector2(TX(path[i + 1].x), SY(path[i + 1].y));
-                        if (ClipX(ref a, ref b, bx, bx + bw)) Segment(p, a, b, Oc(ex ? .9f : .5f), ex ? thick : hair * 1.3f);
+                        if (ClipX(ref a, ref b, cx0, bx + bw)) Segment(p, a, b, Oc(ex ? .9f : .5f), ex ? thick : hair * 1.3f);
                     }
                     if (clock >= path[0].x && clock <= path[path.Count - 1].x)
                         for (int i = 0; i + 1 < path.Count; i++)
@@ -502,9 +505,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             fadeNow = themeMix; DiagBox(f, out float bx, out float bw, out float by, out float bh);
             float top = by + bh * .10f, bottom = by + bh * .90f, tl = clock - DiagWindow * DiagNow;
             Place(dg[0], new Vector2(bx, by - ns * 1.1f), ns, .7f, bw); dg[0].text = "TRAIN DIAGRAM   RR-01   运行图";
-            for (int i = 0; i < 5; i++) { dg[1 + i].text = StationNames[i]; Place(dg[1 + i], new Vector2(bx + ns * .5f, Mathf.Lerp(top, bottom, i / 4f) - ns * .7f), ns * .9f, .55f, bw * .3f); }
-            Place(dg[6], new Vector2(bx, by + bh + ns * .9f), ns, .6f, 80f); dg[6].text = ClockText(tl);
-            Place(dg[7], new Vector2(bx + bw * DiagNow, by + bh + ns * .9f), ns, .9f, 80f, TextAnchor.MiddleCenter); dg[7].text = ClockText(clock);
+            for (int i = 0; i < 5; i++) { dg[1 + i].text = StationNames[i]; Place(dg[1 + i], new Vector2(bx + ns * .4f, Mathf.Lerp(top, bottom, i / 4f)), ns * .9f, .7f, bw * DiagGutter); }
+            Place(dg[6], new Vector2(bx + bw * DiagGutter, by + bh + ns * .9f), ns, .6f, 80f); dg[6].text = ClockText(tl);
+            Place(dg[7], new Vector2(bx + bw * DiagGutter + (bw - bw * DiagGutter) * DiagNow, by + bh + ns * .9f), ns, .9f, 80f, TextAnchor.MiddleCenter); dg[7].text = ClockText(clock);
             Place(dg[8], new Vector2(bx + bw, by + bh + ns * .9f), ns, .6f, 80f, TextAnchor.MiddleRight); dg[8].text = ClockText(tl + DiagWindow);
             float dy = f.H * .765f, dh = f.H * .20f;
             Place(dg[9], new Vector2(bx + ns * .6f, dy + dh * .085f), ns * .95f, .8f, bw); dg[9].text = "DEPARTURES   发车";
@@ -513,7 +516,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 int slot = Mathf.CeilToInt(clock / 4f) + i; bool down = slot % 2 == 0; int k = Mathf.FloorToInt(slot / 2f); bool ex = TrainExpress(k, down); float t = slot * 4f;
                 string text = TrainNo(k, down) + "   " + (down ? "雾峰 → 海线" : "海线 → 雾峰") + "   " + (ex ? "EXP" : "LOC") + "   " + ClockText(t);
                 if (dg[10 + i].text != text) dg[10 + i].text = text;
-                Place(dg[10 + i], new Vector2(bx + ns * .6f, dy + dh * (.28f + .135f * i)), ns, i == 0 ? .95f : .75f - .12f * i, bw - ns);
+                Place(dg[10 + i], new Vector2(bx + ns * .6f, dy + dh * (.28f + .135f * i)), ns, i == 0 ? .95f : .82f - .1f * i, bw - ns);
             }
             int qi = Mathf.FloorToInt(clock / 12f); float qf = Mathf.Repeat(clock / 12f, 1f);
             string qt = Thought(qi * 3 + 2); if (dg[14].text != qt) dg[14].text = qt;
@@ -626,7 +629,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             Segment(p, new Vector2(0, c.y), new Vector2(F.W, c.y), Of(.10f), hair); Segment(p, new Vector2(c.x, 0), new Vector2(c.x, F.H), Of(.10f), hair);
 
-            quiet = .8f;
+            quiet = .6f;
             for (int i = 0; i < SatTeeth.Length; i++)
             {
                 int zs = SatTeeth[i]; float a = Sat(i);
