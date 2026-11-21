@@ -9,7 +9,7 @@ namespace RailwayRenaissance.UI.Tablet
         Train, Hourglass, Cloud, Close, Drop, Eye, Camera, Folder, Image, Flag, Ruler, Mic,
         Note, Clock, Calendar, Calc, Map, Star,
         Rails, Bulb, Save, Rain, PartlyCloudy, Bookmark, Chart, Trophy, Check, Pin, Trash,
-        Back, Circle, Square, Play, Pause, Airplane, EyeOff, Encyclopedia }
+        Back, Circle, Square, Play, Pause, Airplane, EyeOff, Encyclopedia, Sidebar }
 
     /// <summary>
     /// 平板系统图标：用 Painter2D 绘制的矢量图标，替代 emoji。在 24×24 的设计网格内描述，按元素尺寸缩放，颜色可随状态更新。
@@ -540,6 +540,13 @@ namespace RailwayRenaissance.UI.Tablet
                     RoundRectPath(p, 4.5f * k, 3f * k, 15f * k, 18f * k, 3f * k);
                     p.Stroke();
                     p.BeginPath(); p.MoveTo(P(10, 17.5f)); p.LineTo(P(14, 17.5f)); p.Stroke();
+                    break;
+
+                case TabletIconKind.Sidebar:
+                    RoundRectPath(p, 3f * k, 4.5f * k, 18f * k, 15f * k, 3.5f * k);
+                    p.Stroke();
+                    RoundRectPath(p, 5.5f * k, 7f * k, 4f * k, 10f * k, 1.5f * k);
+                    p.Fill();
                     break;
 
                 case TabletIconKind.Apps:

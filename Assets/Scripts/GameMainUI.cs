@@ -3841,7 +3841,7 @@ public class GameMainUI : MonoBehaviour
         if (appTitle == "设置")
         {
             // 设置没有顶栏：状态栏下方直接是内容，去掉原来为顶栏留的空白
-            win.style.paddingTop = 36 + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop;
+            win.style.paddingTop = 0;   // 顶部留白由相册自己处理（内容滚到状态栏下面并被模糊）
             content.style.paddingTop = 0;
         }
 

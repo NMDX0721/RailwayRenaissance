@@ -19,7 +19,7 @@ public static class TabletGalleryShots
         ("albums", null, "01-albums"), ("photos", null, "02-photos"), ("sec:people", null, "03-people"), ("sec:places", null, "04-places"),
         ("sec:memories", null, "05-memories"), ("sec:illust", null, "06-illust"), ("sec:local", null, "07-local"), ("sec:more", null, "08-more"),
         ("album", "cgs", "09-album-cgs"), ("album", "char:laochen", "10-album-char"),
-        ("albums", "~top", "11-top-albums"), ("photos", "~top", "12-top-photos"),
+        ("albums", "~top", "11-top-albums"), ("photos", "~top", "12-top-photos"), ("photos", "~topscroll", "13-top-blur"),
     };
     static int stage, frame, shot;
     static double deadline, nextCheck;

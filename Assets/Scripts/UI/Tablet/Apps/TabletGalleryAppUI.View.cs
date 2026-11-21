@@ -66,7 +66,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
 
         /// <summary>评审用：直接跳到某一页 / 某个相册。</summary>
-        public static void ReviewShow(string page, string albumId = null) { s_sidebarOpen = albumId != "~top"; s_page = page; if (albumId != null && albumId != "~top") s_albumId = albumId; s_searchOpen = false; s_filter = ""; Render(); }
+        public static void ReviewShow(string page, string albumId = null)
+        {
+            bool top = albumId == "~top" || albumId == "~topscroll";
+            s_sidebarOpen = !top; s_page = page; if (albumId != null && !albumId.StartsWith("~")) s_albumId = albumId; s_searchOpen = false; s_filter = ""; Render();
+            if (albumId == "~topscroll")
+            {
+                var sv = s_win.Q<ScrollView>("gallery-scroll");
+                if (sv != null) sv.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => { if (sv.contentContainer.layout.height > 1500f) sv.scrollOffset = new Vector2(0, 700); });
+            }
+        }
 
         // ================= 小工具 =================
         private static Label L(string text, int size, Color color, bool bold = false)
@@ -135,29 +144,32 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var main = new VisualElement();
             main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.flexDirection = FlexDirection.Column;
             row.Add(main);
-            main.Add(BuildTopBar());
 
+            // 滚动区铺满到屏幕顶端；顶栏浮在上面，内容滚到下面时被高斯模糊（参照 HyperOS 相册）
+            float inset = TopInset;
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "gallery-scroll" };
             scroll.style.flexGrow = 1;
             scroll.contentContainer.style.paddingLeft = 24; scroll.contentContainer.style.paddingRight = 24;
+            scroll.contentContainer.style.paddingTop = inset + TopBarHeight;
             scroll.contentContainer.style.paddingBottom = 64;   // 给底部手势条留位
             main.Add(scroll);
+            main.Add(BuildTopOverlay(inset));
 
             if (s_page == "photos") BuildPhotosPage(scroll.contentContainer);
             else if (s_page == "albums") BuildAlbumsPage(scroll.contentContainer);
             else if (s_page == "album") BuildAlbumPage(scroll.contentContainer);
             else if (s_page.StartsWith("sec:")) BuildSectionPage(scroll.contentContainer, s_page.Substring(4));
 
-            SlimScroll(scroll);
+            SlimScroll(scroll, inset + TopBarHeight);
             // 第一个分区标题紧挨顶栏，不再留 26px 的空白
             if (scroll.contentContainer.childCount > 0 && scroll.contentContainer[0].style.marginTop.value.value >= 26f) scroll.contentContainer[0].style.marginTop = 4;
         }
 
         /// <summary>细滚动条：去掉 Unity 默认的上下箭头按钮和灰底轨道，只留一条圆角细滑块。</summary>
-        private static void SlimScroll(ScrollView sv)
+        private static void SlimScroll(ScrollView sv, float topGap)
         {
             var bar = sv.verticalScroller;
-            bar.style.width = 8; bar.style.marginRight = 16; bar.style.marginTop = 4; bar.style.marginBottom = 56;
+            bar.style.width = 8; bar.style.marginRight = 16; bar.style.marginTop = topGap; bar.style.marginBottom = 56;
             bar.style.backgroundColor = Color.clear; bar.style.borderLeftWidth = 0; bar.style.borderRightWidth = 0; bar.style.borderTopWidth = 0; bar.style.borderBottomWidth = 0;
             bar.lowButton.style.display = DisplayStyle.None; bar.highButton.style.display = DisplayStyle.None;
             bar.slider.style.marginTop = 0; bar.slider.style.marginBottom = 0; bar.slider.style.marginLeft = 0; bar.slider.style.marginRight = 0;
@@ -176,14 +188,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             var side = new VisualElement { name = "gallery-sidebar" };
             side.style.width = 270; side.style.flexShrink = 0;
-            side.style.marginLeft = 12; side.style.marginTop = 10; side.style.marginBottom = 56;
+            side.style.marginLeft = 12; side.style.marginTop = TopInset + 10; side.style.marginBottom = 56;
             side.style.backgroundColor = GSide; Round(side, 32);
             side.style.paddingLeft = 14; side.style.paddingRight = 14; side.style.paddingTop = 12;
             side.style.flexDirection = FlexDirection.Column;
 
             var head = new VisualElement(); head.style.flexDirection = FlexDirection.Row; head.style.justifyContent = Justify.SpaceBetween;
             head.style.alignItems = Align.Center; head.style.marginBottom = 12;
-            head.Add(CircleButton(TabletIconKind.Apps, "收起侧栏", () => { s_sidebarOpen = false; Render(); }, 44f, Color.clear));
+            head.Add(CircleButton(TabletIconKind.Sidebar, "收起侧栏", () => { s_sidebarOpen = false; Render(); }, 44f, Color.clear));
             side.Add(head);
 
             void Item(string key, string label, TabletIconKind icon, bool selected)
@@ -205,15 +217,30 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return side;
         }
 
+        private const float TopBarHeight = 74f;
+        private static float TopInset => RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop;
+
+        /// <summary>顶部浮层：半透明底 + 高斯模糊，盖住状态栏下面和顶栏这一段。</summary>
+        private static VisualElement BuildTopOverlay(float inset)
+        {
+            var ov = new VisualElement { name = "gallery-top-overlay" };
+            ov.style.position = Position.Absolute; ov.style.left = 0; ov.style.right = 0; ov.style.top = 0;
+            ov.style.height = inset + TopBarHeight; ov.style.paddingTop = inset;
+            ov.style.backgroundColor = new Color(GBg.r, GBg.g, GBg.b, 0.55f);
+            var blur = new FilterFunction(FilterFunctionType.Blur); blur.AddParameter(new FilterParameter(22f));
+            ov.style.backdropFilter = new List<FilterFunction> { blur };
+            ov.Add(BuildTopBar());
+            return ov;
+        }
+
         private static VisualElement BuildTopBar()
         {
-            var bar = new VisualElement(); bar.style.height = 74; bar.style.flexShrink = 0;
+            var bar = new VisualElement(); bar.style.height = TopBarHeight; bar.style.flexShrink = 0;
             bar.style.flexDirection = FlexDirection.Row; bar.style.alignItems = Align.Center;
             bar.style.paddingLeft = 24; bar.style.paddingRight = 24; bar.style.paddingTop = 6;
 
             bool detail = s_page == "album" || s_page.StartsWith("sec:");
             if (detail) bar.Add(CircleButton(TabletIconKind.Back, "返回", () => GoPage(s_page == "album" ? s_backPage : "albums")));
-            else if (!s_sidebarOpen) bar.Add(CircleButton(TabletIconKind.Apps, "展开侧栏", () => { s_sidebarOpen = true; Render(); }));
 
             var mid = new VisualElement(); mid.style.flexGrow = 1; mid.style.alignItems = Align.Center; mid.style.justifyContent = Justify.Center;
             bar.Add(mid);
@@ -226,6 +253,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {
                 var pill = new VisualElement(); pill.style.flexDirection = FlexDirection.Row; pill.style.backgroundColor = GCard; Round(pill, 36);
                 pill.style.paddingLeft = 6; pill.style.paddingRight = 6; pill.style.height = 64; pill.style.alignItems = Align.Center;
+                // 胶囊最左边是「侧栏」图标：点一下切回左侧一列的显示
+                var toggle = new VisualElement(); toggle.style.height = 52; toggle.style.width = 60; Round(toggle, 26);
+                toggle.style.alignItems = Align.Center; toggle.style.justifyContent = Justify.Center; toggle.tooltip = "展开侧栏";
+                toggle.Add(new TabletIconElement(TabletIconKind.Sidebar, 30, GInk) { pickingMode = PickingMode.Ignore });
+                Click(toggle, () => { s_sidebarOpen = true; Render(); });
+                pill.Add(toggle);
                 foreach (var (key, label) in new[] { ("photos", "照片"), ("albums", "相册") })
                 {
                     bool sel = s_page == key;
