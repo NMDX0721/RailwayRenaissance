@@ -135,12 +135,19 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         /// <summary>系统默认位置（图片文件夹 / 相机目录）里，玩家取消勾选的那些。</summary>
         private static HashSet<string> DisabledDefaults() => new HashSet<string>(PlayerPrefs.GetString(DisabledKey, "").Split('|'));
 
-        public static bool IsDefaultEnabled(string path) => !DisabledDefaults().Contains(path);
+        // 取消勾选只记「文件夹名」（pictures / dcim），不记完整路径：换用户名、换电脑或图片目录被重定向后仍然有效
+        private static string DefaultKey(string path)
+        {
+            string name = Path.GetFileName((path ?? "").TrimEnd((char)92, '/'));
+            return (string.IsNullOrEmpty(name) ? path : name).ToLowerInvariant();
+        }
+
+        public static bool IsDefaultEnabled(string path) => !DisabledDefaults().Contains(DefaultKey(path));
 
         public static void SetDefaultEnabled(string path, bool on)
         {
             var set = DisabledDefaults(); set.Remove("");
-            if (on) set.Remove(path); else set.Add(path);
+            if (on) set.Remove(DefaultKey(path)); else set.Add(DefaultKey(path));
             PlayerPrefs.SetString(DisabledKey, string.Join("|", set));
             PlayerPrefs.Save();
         }
