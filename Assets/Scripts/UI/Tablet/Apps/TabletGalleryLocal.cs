@@ -19,6 +19,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         private const string EnabledKey = "GalleryLocalEnabled";
         private const string FoldersKey = "GalleryLocalFolders";
+        private const string DisabledKey = "GalleryLocalDisabledDefaults";
         private const int MaxFiles = 4000;
         private const int MaxDepth = 4;
 
@@ -131,9 +132,24 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return roots;
         }
 
+        /// <summary>系统默认位置（图片文件夹 / 相机目录）里，玩家取消勾选的那些。</summary>
+        private static HashSet<string> DisabledDefaults() => new HashSet<string>(PlayerPrefs.GetString(DisabledKey, "").Split('|'));
+
+        public static bool IsDefaultEnabled(string path) => !DisabledDefaults().Contains(path);
+
+        public static void SetDefaultEnabled(string path, bool on)
+        {
+            var set = DisabledDefaults(); set.Remove("");
+            if (on) set.Remove(path); else set.Add(path);
+            PlayerPrefs.SetString(DisabledKey, string.Join("|", set));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>真正会被读取的位置：勾选着的系统默认位置 + 玩家自己添加的文件夹。</summary>
         public static List<string> AllFolders()
         {
-            var all = DefaultFolders();
+            var all = new List<string>();
+            foreach (string d in DefaultFolders()) if (IsDefaultEnabled(d)) all.Add(d);
             foreach (string f in ExtraFolders()) if (!all.Contains(f)) all.Add(f);
             return all;
         }

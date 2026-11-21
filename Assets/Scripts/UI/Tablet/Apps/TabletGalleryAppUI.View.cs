@@ -426,14 +426,51 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         // ================= 主页：相册 =================
         private static void BuildAlbumsPage(VisualElement body)
         {
-            foreach (var sec in Sections)
+            // 参照 HyperOS 相册：顶部「那年今日」横幅，常用占整行，其余分区两栏并排
+            body.Add(OnThisDayBanner());
+            body.Add(SectionHeader("常用", () => GoPage("sec:common")));
+            body.Add(BuildSectionBody("common", false));
+            body.Add(TwoColumns(("people", 3f), ("illust", 2f)));
+            body.Add(TwoColumns(("places", 3f), ("memories", 2f)));
+            body.Add(TwoColumns(("local", 3f), ("more", 2f)));
+        }
+
+        private static VisualElement TwoColumns((string key, float weight) left, (string key, float weight) right)
+        {
+            var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.FlexStart;
+            VisualElement Cell((string key, float weight) c, bool first)
             {
-                if (sec.key == "illust" || sec.key == "more") continue;   // 首页只放有内容的主要分区；插画/更多从侧栏进入
-                body.Add(SectionHeader(sec.label, () => GoPage("sec:" + sec.key)));
-                body.Add(BuildSectionBody(sec.key, false));
+                var cell = new VisualElement(); cell.style.flexGrow = c.weight; cell.style.flexShrink = 1; cell.style.flexBasis = 0; cell.style.minWidth = 0;
+                if (first) cell.style.marginRight = 24;
+                string key = c.key;
+                cell.Add(SectionHeader(SectionLabel(key), () => GoPage("sec:" + key)));
+                var bodyEl = BuildSectionBody(key, false); bodyEl.style.overflow = Overflow.Hidden;
+                cell.Add(bodyEl);
+                return cell;
             }
-            body.Add(SectionHeader("更多", () => GoPage("sec:more")));
-            body.Add(BuildSectionBody("more", false));
+            row.Add(Cell(left, true)); row.Add(Cell(right, false));
+            return row;
+        }
+
+        /// <summary>「那年今日」：目前游戏里没有给每张图记解锁日期，所以先作为回忆的入口：右侧拼最近解锁的几张图。</summary>
+        private static VisualElement OnThisDayBanner()
+        {
+            var covers = TabletGalleryModel.Cgs().Where(i => i.Unlocked).Concat(TabletGalleryModel.Scenes().Where(i => i.Unlocked)).Take(3).ToList();
+            var c = new VisualElement(); c.style.backgroundColor = GCard; Round(c, 28); c.style.height = 168; c.style.marginTop = 6;
+            c.style.flexDirection = FlexDirection.Row; c.style.alignItems = Align.Center; c.style.paddingLeft = 32; c.style.paddingRight = 24;
+            var col = new VisualElement(); col.style.flexGrow = 1; col.style.flexShrink = 1;
+            col.Add(L("那年今日", 30, GInk, true));
+            var sub = L(covers.Count > 0 ? "翻一翻你在这条线上留下的回忆。" : "今天还没有回忆，推进剧情就会出现在这里。", 18, GInk2); sub.style.marginTop = 8; col.Add(sub);
+            c.Add(col);
+            for (int i = 0; i < covers.Count; i++)
+            {
+                var sq = CoverSquare(covers[i], 120); sq.style.marginLeft = i == 0 ? 0 : -28;
+                sq.style.borderTopWidth = sq.style.borderBottomWidth = sq.style.borderLeftWidth = sq.style.borderRightWidth = 4;
+                var wb = GCard; sq.style.borderTopColor = sq.style.borderBottomColor = sq.style.borderLeftColor = sq.style.borderRightColor = wb;
+                c.Add(sq);
+            }
+            Click(c, () => GoPage("sec:memories"));
+            return c;
         }
 
         private static void BuildSectionPage(VisualElement body, string key)
@@ -678,17 +715,29 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             if (!TabletGalleryLocal.Enabled)
             {
-                var c = EmptyCard("允许相册读取本机图片", "开启后，相册会显示这台设备上的图片（Windows 为「图片」文件夹和你添加的文件夹；Android 为相机与图片目录）。只在本机显示：不会复制、上传或修改任何文件，随时可以关闭。", TabletIconKind.Tablet);
-                col.Add(c);
-                var btn = PillButton("允许访问", true, () =>
+                // 授权前先让玩家看清并选好「要读取哪些位置」，点「开始读取」之后相册才会去读
+                col.Add(EmptyCard("允许相册读取本机图片", "只在本机显示：不会复制、上传或修改任何文件，随时可以关闭。先确认下面要读取的位置，点「开始读取」后才会开始。", TabletIconKind.Tablet));
+                var list = FolderList(true); list.style.marginTop = 14; col.Add(list);
+                var pre = new VisualElement(); pre.style.flexDirection = FlexDirection.Row; pre.style.flexWrap = Wrap.Wrap; pre.style.marginTop = 16;
+                if (TabletGalleryLocal.CanPickFolder)
+                    pre.Add(PillButton("添加文件夹…", false, () =>
+                    {
+                        string picked = TabletGalleryLocal.PickFolder();
+                        if (!string.IsNullOrEmpty(picked)) { TabletGalleryLocal.AddFolder(picked); ShowToast("已添加：" + picked); Render(); }
+                    }));
+                bool any = TabletGalleryLocal.AllFolders().Count > 0;
+                var go = PillButton("开始读取", true, () =>
                 {
                     TabletGalleryLocal.RequestAccess(ok =>
                     {
                         if (ok) { TabletGalleryLocal.Scan(); ShowToast("已允许读取本机图片"); } else ShowToast("没有获得读取图片的权限");
                         Render();
+                    if (TabletGalleryLocal.AllFolders().Count == 0) { ShowToast("请至少选一个位置"); return; }
                     });
                 });
-                btn.style.marginTop = 16; col.Add(btn);
+                go.style.opacity = any ? 1f : 0.45f;
+                pre.Add(go);
+                col.Add(pre);
                 return col;
             }
 
@@ -715,17 +764,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap; actions.style.marginTop = 6;
             if (TabletGalleryLocal.CanPickFolder)
-                actions.Add(PillButton("添加文件夹", true, () =>
+                actions.Add(PillButton("添加文件夹…", true, () =>
                 {
+            var list2 = FolderList(false); list2.style.marginTop = 6; list2.style.marginBottom = 14; col.Add(list2);
                     string picked = TabletGalleryLocal.PickFolder();
                     if (!string.IsNullOrEmpty(picked)) { TabletGalleryLocal.AddFolder(picked); TabletGalleryLocal.Scan(); ShowToast("已添加：" + picked); Render(); }
                 }));
             actions.Add(PillButton("重新扫描", false, () => { TabletGalleryLocal.Scan(); ShowToast("正在重新读取本机图片"); Render(); }));
-            foreach (string f in TabletGalleryLocal.ExtraFolders())
-            {
-                string folder = f;
-                actions.Add(PillButton("移除 " + System.IO.Path.GetFileName(f.TrimEnd('\\', '/')), false, () => { TabletGalleryLocal.RemoveFolder(folder); TabletGalleryLocal.Scan(); Render(); }));
-            }
             actions.Add(PillButton("关闭本机图片访问", false, () => { TabletGalleryLocal.Revoke(); ShowToast("已关闭，相册不再读取本机图片"); Render(); }));
             col.Add(actions);
             return col;
@@ -735,6 +780,46 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             var b = new VisualElement(); b.style.height = 52; b.style.paddingLeft = 28; b.style.paddingRight = 28; Round(b, 26);
             b.style.marginRight = 12; b.style.marginBottom = 10; b.style.justifyContent = Justify.Center; b.style.alignSelf = Align.FlexStart;
+        /// <summary>要读取的位置清单：系统默认位置可以取消勾选，玩家自己添加的文件夹可以移除。</summary>
+        private static VisualElement FolderList(bool beforeGrant)
+        {
+            var card = new VisualElement(); card.style.backgroundColor = GCard; Round(card, 28); card.style.paddingTop = 6; card.style.paddingBottom = 6;
+            void Row(string path, bool isDefault)
+            {
+                var r = new VisualElement(); r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.minHeight = 76; r.style.paddingLeft = 24; r.style.paddingRight = 20;
+                bool on = !isDefault || TabletGalleryLocal.IsDefaultEnabled(path);
+                var box = new VisualElement(); box.style.width = 34; box.style.height = 34; Round(box, 17); box.style.alignItems = Align.Center; box.style.justifyContent = Justify.Center; box.pickingMode = PickingMode.Ignore;
+                box.style.backgroundColor = on ? TabletTheme.AccentOnLight : Color.clear;
+                box.style.borderTopWidth = box.style.borderBottomWidth = box.style.borderLeftWidth = box.style.borderRightWidth = on ? 0 : 3;
+                box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = new Color(0.72f, 0.72f, 0.75f, 1f);
+                if (on) box.Add(new TabletIconElement(TabletIconKind.Check, 22, Color.white) { pickingMode = PickingMode.Ignore });
+                r.Add(box);
+                var tx = new VisualElement(); tx.style.marginLeft = 20; tx.style.flexGrow = 1; tx.style.flexShrink = 1; tx.pickingMode = PickingMode.Ignore;
+                var name = System.IO.Path.GetFileName(path.TrimEnd((char)92, '/')); if (string.IsNullOrEmpty(name)) name = path;
+                tx.Add(L(name + (isDefault ? "  · 系统默认" : "  · 你添加的"), 21, GInk));
+                var sub = L(path, 15, GInk2); sub.style.marginTop = 2; sub.style.overflow = Overflow.Hidden; tx.Add(sub);
+                r.Add(tx);
+                if (isDefault)
+                    Click(r, () => { TabletGalleryLocal.SetDefaultEnabled(path, !on); if (!beforeGrant) TabletGalleryLocal.Scan(); Render(); });
+                else
+                {
+                    var rm = L("移除", 18, GInk2, true); rm.style.paddingLeft = 16; rm.style.paddingRight = 8;
+                    Click(rm, () => { TabletGalleryLocal.RemoveFolder(path); if (!beforeGrant) TabletGalleryLocal.Scan(); Render(); });
+                    r.Add(rm);
+                }
+                card.Add(r);
+            }
+            var defaults = TabletGalleryLocal.DefaultFolders();
+            foreach (string d in defaults) Row(d, true);
+            foreach (string f in TabletGalleryLocal.ExtraFolders()) if (!defaults.Contains(f)) Row(f, false);
+            if (card.childCount == 0)
+            {
+                var none = L(TabletGalleryLocal.CanPickFolder ? "还没有可读取的位置，点下面的「添加文件夹…」选一个。" : "这台设备上没有找到图片目录。", 18, GInk2);
+                none.style.paddingLeft = 24; none.style.paddingTop = 22; none.style.paddingBottom = 22; card.Add(none);
+            }
+            return card;
+        }
+
             b.style.backgroundColor = primary ? TabletTheme.AccentOnLight : GCard;
             b.Add(L(text, 18, primary ? Color.white : GInk, true));
             Click(b, act);
