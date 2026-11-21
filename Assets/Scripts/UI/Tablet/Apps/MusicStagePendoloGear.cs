@@ -31,7 +31,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly List<Label> scale = new List<Label>();
         readonly Label title = new Label(), row1 = new Label(), row2 = new Label(), row3 = new Label(), row4 = new Label(), row5 = new Label(), dimension = new Label();
         readonly Label[] notes = new Label[16];
-        readonly Label[] calc = new Label[12]; int calcTick = -1, logCount, lastDone; readonly List<string> log = new List<string>();
+        readonly Label[] calc = new Label[13]; bool consoleStalled; int calcTick = -1, logCount, lastDone; readonly List<string> log = new List<string>();
 
         public MusicStagePendoloGear()
         {
@@ -46,9 +46,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             row2.text = "i = " + (RimTeeth / (float)SatTeeth[0]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[1]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[2]).ToString("0.00") + "     α = 20°";
             row5.text = "ESC " + EscapeHz.ToString("0.0") + " Hz  (Z = " + EscapeTeeth + ")    BAL " + BalanceHz.ToString("0.00") + " Hz";
             dimension.text = "d1 = " + (Module * RimTeeth).ToString("0.0");
-            notes[0].text = "fm / fn"; notes[1].text = "DLF"; notes[2].text = "0.5"; notes[3].text = "1.0"; notes[4].text = "TVMS and single pair, pinion angle 0-31.2°  (cf. Fig. 9)"; notes[5].text = "SPEED SWEEP   x'' + 2ζx' + κ(Ωτ)·g(x) = 1";
+            notes[0].text = "fm / fn"; notes[1].text = "DLF"; notes[2].text = "0.5"; notes[3].text = "1.0"; notes[4].text = "TVMS and single pair, pinion angle 0-31.2°  (cf. Fig. 9)"; notes[5].text = "SPEED SWEEP";
             notes[6].text = "A"; notes[7].text = "B"; notes[8].text = "P"; notes[9].text = "line of action   α = 20°";
-            notes[10].text = "TOOTH AS A CANTILEVER   (Yang et al. 2018, Fig. 5)"; notes[11].text = "F"; notes[12].text = "d"; notes[13].text = "2h"; notes[14].text = "1/k = 1/kh + Σ ( 1/kb + 1/ks + 1/ka )";
+            notes[10].text = "TOOTH AS A CANTILEVER   (Yang et al. 2018, Fig. 5)"; notes[11].text = "F"; notes[12].text = "d"; notes[13].text = "2h"; notes[14].text = "";
+            formulaSweep = FormulaImage("UI/Formulas/f_sweep"); formulaBeam = FormulaImage("UI/Formulas/f_cantilever");
         }
 
         static void Style(Label l)
@@ -65,7 +66,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float dt = Mathf.Clamp(seconds - clock, 0f, .1f);
             bass += (Mathf.Clamp01(bassLevel) - bass) * Mathf.Min(.24f, 1f - Mathf.Exp(-dt * 60f * .12f));
             // The console's output speed has a curve of its own: it swells and eases off (about a 14 s period) and runs faster on bass, between 5 and 40 lines of the solver a second.
-            if (!still) consoleClock += dt * (5f + 22f * Mathf.SmoothStep(0f, 1f, .5f + .5f * Mathf.Sin(seconds * .45f)) + 13f * bass);
+            // a cycle of about 9 s: the solver runs at a swelling pace, hangs on one job for a couple of seconds (a spinner on the last row), then dumps what it has queued in a burst
+            float phase9 = Mathf.Repeat(seconds, 9f) / 9f, rate = 5f + 22f * Mathf.SmoothStep(0f, 1f, .5f + .5f * Mathf.Sin(seconds * .45f)) + 13f * bass;
+            consoleStalled = phase9 >= .52f && phase9 < .78f;
+            if (consoleStalled) rate = 0f; else if (phase9 >= .78f && phase9 < .84f) rate = 120f;
+            if (!still) consoleClock += dt * rate;
             if (!still) { balancePhase += dt * Mathf.PI * 2f * BalanceHz * (.62f + bass * 1.1f); pendulumPhase += dt * Mathf.PI * 2f * PendulumHz * (.9f + bass * .35f); }
             line = Color.Lerp(accent, Color.white, .15f); strength = amount; angle = degrees / 360f; speed = turnsPerSecond; clock = seconds;
             {   // the sweep of running speed: about 2.5 speed points a second, then a pause, then again
@@ -133,6 +138,22 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             b.ok = true; return b;
         }
 
+        // Formulas are set in LaTeX (Computer Modern, from tools/compile) and shown as pictures tinted with the sheet's line colour.
+        readonly VisualElement formulaSweep, formulaBeam;
+        VisualElement FormulaImage(string resource)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore }; var tex = Resources.Load<Texture2D>(resource);
+            e.style.position = Position.Absolute; e.style.left = 0; e.style.top = 0; e.style.display = DisplayStyle.None;
+            if (tex != null) { e.style.backgroundImage = Background.FromTexture2D(tex); e.userData = tex; }
+            Add(e); return e;
+        }
+        void PlaceFormula(VisualElement e, Vector2 at, float height, float alpha)
+        {
+            if (!(e.userData is Texture2D tex)) { e.style.display = DisplayStyle.None; return; }
+            e.style.display = DisplayStyle.Flex; e.style.height = height; e.style.width = height * tex.width / tex.height;
+            e.style.left = at.x; e.style.top = at.y - height * .5f; e.style.unityBackgroundImageTintColor = new Color(line.r, line.g, line.b, alpha * strength);
+        }
+
         void Place(Label l, Vector2 at, float fontSize, float alpha, float width, TextAnchor align = TextAnchor.MiddleLeft)
         {
             l.style.display = DisplayStyle.Flex; l.style.unityTextAlign = align;
@@ -161,14 +182,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(row5, new Vector2(bx + pad, by + fs * 7.8f), fs, .8f, bw);
             }
             // The solver console, top right: a command line that keeps running (a new line about five times a second).
-            float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * ColX, py = f.H * .04f;
+            float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * ColX, py = f.H * .0f;
             int tick = Mathf.FloorToInt(consoleClock);
-            if (tick != calcTick) { calcTick = tick; RefreshCalc(tick); }
+            if (calcTick < 0 || tick < calcTick) calcTick = tick - 1;
+            for (int n = 0; calcTick < tick && n < 8; n++) { calcTick++; RefreshCalc(calcTick); }
+            if (calcTick < tick) calcTick = tick;
             ShowLog();
             for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * ColW - cs * 1.6f);
             // The two panels, bottom right: dynamic load factor against mesh speed (the sweep), and the mesh stiffness over one mesh period.
             float ns = fs * .85f, qx = f.W * ColX, qw = f.W * ColW, qy = f.H * .45f, qh = f.H * .17f;
             Place(notes[5], new Vector2(qx, qy - fs * 1.1f), ns, .7f, qw);
+            PlaceFormula(formulaSweep, new Vector2(qx + ns * 7.6f, qy - fs * 1.1f), ns * 2.1f, .85f);
             Place(notes[0], new Vector2(qx + qw, qy + qh + fs * .75f), ns, .6f, qw, TextAnchor.MiddleRight);
             Place(notes[1], new Vector2(qx, qy + qh + fs * .75f), ns, .6f, 60f);
             Place(notes[2], new Vector2(qx + qw * (.5f - .15f) / 1.2f, qy + qh + fs * .75f), ns, .5f, 60f, TextAnchor.MiddleCenter);
@@ -178,13 +202,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {   // the line of action on the sheet, and the cantilever figure
                 foreach (int k in new[] { 6, 7, 8, 9 }) notes[k].style.display = DisplayStyle.None;
                 var bm = BeamFigure(f); foreach (int k in new[] { 10, 11, 12, 13, 14, 15 }) notes[k].style.display = bm.ok ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!bm.ok) formulaBeam.style.display = DisplayStyle.None;
                 if (bm.ok)
                 {
                     Place(notes[10], new Vector2(bm.x0, bm.y0 - ns * .2f), ns, .7f, bm.w);
                     Place(notes[11], bm.contact - bm.inward * bm.ts * 2.3f, ns, .9f, 20f, TextAnchor.MiddleCenter);
                     Place(notes[12], new Vector2(bm.root.x + ToothPt(ToothRa).x * bm.ts + bm.ts * 2.6f, (bm.root.y + bm.contact.y) * .5f), ns, .8f, 20f, TextAnchor.MiddleCenter);
                     Place(notes[13], new Vector2(bm.root.x - ToothPt(bm.ri).x * bm.ts - bm.ts * .9f, bm.contact.y - ns * .9f), ns, .8f, 40f, TextAnchor.MiddleCenter);
-                    Place(notes[14], new Vector2(bm.x0 + bm.w * .02f, bm.y0 + bm.h * .12f), ns * .95f, .8f, bm.w * .98f);
+                    PlaceFormula(formulaBeam, new Vector2(bm.x0 + bm.w * .02f, bm.y0 + bm.h * .22f), ns * 2.6f, .8f);
                     var live = "k = " + (bm.kPair * 1e-9f).ToString("0.00") + " GN/m    ri = " + (bm.ri * (float)(GearPairPhysics.Module * 1000.0)).ToString("0.0") + " mm";
                     if (notes[15].text != live) notes[15].text = live;
                     Place(notes[15], new Vector2(bm.x0 + bm.w * .50f, bm.y0 + bm.h * .84f), ns * .95f, .95f, bm.w * .50f);
@@ -192,7 +217,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
         }
 
-                void Log(string line) { log.Add(line); if (log.Count > 24) log.RemoveAt(0); }
+                void Log(string line) { log.Add("[" + clock.ToString("000.0") + "] " + line); if (log.Count > 24) log.RemoveAt(0); }
 
         /// <summary>One more line of the solver's output; every number is read from GearPairPhysics (the potential-energy mesh stiffness and the speed sweep).</summary>
         void RefreshCalc(int tick)
@@ -211,13 +236,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             if (tick % 3 != 0) return;
             float s = Mathf.Repeat((float)clock * .35f, 1f); double kk = phys.Kappa(s) * phys.kMean; int pairs = (int)System.Math.Floor(phys.contactRatio - s) + 1;
-            switch (logCount++ % 5)
+            switch (logCount++ % 9)
             {
                 case 0: Log("> k(s=" + s.ToString("0.00") + ")=" + (kk / 1e9).ToString("0.000") + " GN/m  pairs=" + pairs); break;
                 case 1: Log("> TVMS  mean=" + (phys.kMean / 1e9).ToString("0.000") + "  [" + (phys.kMin / 1e9).ToString("0.000") + ", " + (phys.kMax / 1e9).ToString("0.000") + "] GN/m"); break;
                 case 2: Log("> contact ratio=" + phys.contactRatio.ToString("0.000") + "  pb=" + (phys.pb * 1000).ToString("0.00") + " mm"); break;
                 case 3: Log("> me=" + phys.me.ToString("0.000") + " kg  fn=" + phys.fn.ToString("0") + " Hz  dm=" + (phys.deltaM * 1e6).ToString("0.00") + " um"); break;
-                default: Log("> wheel  th=" + (((angle % 1f) + 1f) % 1f * 360f).ToString("000.00") + " deg  t=" + clock.ToString("000.00") + " s"); break;
+                case 4: Log("> wheel  th=" + (((angle % 1f) + 1f) % 1f * 360f).ToString("000.00") + " deg  t=" + clock.ToString("000.00") + " s"); break;
+                case 5: { int pct = (int)(Mathf.Repeat((float)clock * 9f, 100f)); int fill = pct / 8; Log("  mesh [" + new string('#', fill) + new string('-', 12 - fill) + "] " + pct.ToString("00") + "%"); break; }
+                case 6: Log("  alloc 0x" + (0x7ffe0000 + (int)(clock * 977f) % 0xffff * 16).ToString("x8") + "  " + (phys.kMean / 1e6).ToString("0") + " MN/m"); break;
+                case 7: Log("OK  stiffness table " + GearPairPhysics.Points + " pts  eps=" + phys.contactRatio.ToString("0.00")); break;
+                default: Log("$ ./gearsolve --Z1=" + GearPairPhysics.Z1 + " --Z2=" + GearPairPhysics.Z2 + " --sweep"); break;
             }
         }
 
@@ -228,7 +257,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 1; i < calc.Length; i++)
             {
                 int at = log.Count - (calc.Length - i); string text = at >= 0 && at < log.Count ? log[at] : "";
-                if (i == calc.Length - 1 && cursor) text += " █";
+                if (i == calc.Length - 1)
+                {
+                    if (consoleStalled) text = "$ solving mesh stiffness table  " + "|/-\\"[(int)(clock * 8f) % 4] + "  " + Mathf.FloorToInt(Mathf.Repeat((float)clock, 9f) * 10f % 100f).ToString("00") + " %";
+                    else if (cursor) text += " █";
+                }
                 if (calc[i].text != text) calc[i].text = text;
             }
         }
@@ -590,7 +623,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             quiet = 1f;
             {
-                float cs0 = Mathf.Max(11f, F.H * .024f) * .88f, px = F.W * ColX, py = F.H * .04f, rowH = cs0 * 1.3f, pw = F.W * ColW, ph = rowH * calc.Length + cs0 * .9f;
+                float cs0 = Mathf.Max(11f, F.H * .024f) * .88f, px = F.W * ColX, py = F.H * .0f, rowH = cs0 * 1.3f, pw = F.W * ColW, ph = rowH * calc.Length + cs0 * .9f;
                 pw = Mathf.Min(pw, F.W * .985f - px);
                 p.fillColor = new Color(0f, 0f, 0f, .26f * strength); p.BeginPath(); p.MoveTo(new Vector2(px, py)); p.LineTo(new Vector2(px + pw, py)); p.LineTo(new Vector2(px + pw, py + ph)); p.LineTo(new Vector2(px, py + ph)); p.ClosePath(); p.Fill();
                 Poly(p, new List<Vector2> { new Vector2(px, py), new Vector2(px + pw, py), new Vector2(px + pw, py + ph), new Vector2(px, py + ph) }, true, Of(.5f), hair * 1.2f);

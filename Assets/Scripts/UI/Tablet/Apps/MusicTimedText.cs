@@ -301,12 +301,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             if (!string.IsNullOrEmpty(pref.translationFileName)) translation = Read(Path.Combine(directory, pref.translationFileName));
             document ??= new MusicTimedDocument { error = "暂无同步歌词 / 字幕\n可导入 LRC、SRT、WebVTT 或逐词 JSON。纯音乐不会自动生成歌词。" };
-            if (translation != null)
-                foreach (var line in document.lines)
-                {
-                    var match = translation.lines.FirstOrDefault(t => Math.Abs(t.start - line.start) <= .2);
-                    if (match != null) line.translation = match.text;
-                }
+            if (translation != null) AttachTranslation(document, translation);
             return document;
         }
         public static void ApplyImportedTranslation(string id, MusicTimedDocument document)
@@ -315,10 +310,31 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (document == null || string.IsNullOrEmpty(preference.translationFileName)) return;
             var translation = Read(Path.Combine(MusicLibrarySession.LyricsDirectory, preference.translationFileName));
             if (translation == null) return;
-            foreach (var line in document.lines)
+            AttachTranslation(document, translation);
+        }
+
+        /// <summary>
+        /// Each translation row goes to the lyric line nearest to it in time (within 1.5 s), nearest pair first, one row per line. A fixed 0.2 s window left lines
+        /// without a translation whenever the two sheets were stamped a little apart.
+        /// </summary>
+        public static void AttachTranslation(MusicTimedDocument document, MusicTimedDocument translation)
+        {
+            var pairs = new List<(double gap, int line, int row)>();
+            for (int r = 0; r < translation.lines.Count; r++)
             {
-                var match = translation.lines.FirstOrDefault(t => Math.Abs(t.start - line.start) <= .2);
-                if (match != null) line.translation = match.text;
+                if (string.IsNullOrWhiteSpace(translation.lines[r].text)) continue;
+                for (int l = 0; l < document.lines.Count; l++)
+                {
+                    double gap = Math.Abs(translation.lines[r].start - document.lines[l].start);
+                    if (gap <= 1.5 && !string.IsNullOrWhiteSpace(document.lines[l].text)) pairs.Add((gap, l, r));
+                }
+            }
+            pairs.Sort((x, y) => x.gap.CompareTo(y.gap));
+            var lineDone = new HashSet<int>(); var rowDone = new HashSet<int>();
+            foreach (var pair in pairs)
+            {
+                if (lineDone.Contains(pair.line) || rowDone.Contains(pair.row)) continue;
+                document.lines[pair.line].translation = translation.lines[pair.row].text; lineDone.Add(pair.line); rowDone.Add(pair.row);
             }
         }
         static MusicTimedDocument Read(string path)

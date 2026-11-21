@@ -39,7 +39,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         // Manual scrolling and click-to-seek, after Folia: the wheel moves an anchor line, the ring follows it and goes back to the playing line 2.5 s after the last
         // input; the chorus lines carry a marker dot only while the anchor is away from the playing line.
         const float ScrollIdleReset = 2.5f, ScrollStep = 90f;
-        int manualAnchor = -1, pendingSeek = -1, shownActive = -9, lineCount; float wheelAccumulator, lastInput, markerBlend, now;
+        int manualAnchor = -1, pendingSeek = -1, shownActive = -9, lineCount, prevActive = -1; float prevFade; float wheelAccumulator, lastInput, markerBlend, now;
         public System.Action<int> SeekLine { get; set; }
         float areaHeight, ringR, glyphSize, wrapUnits, unitPx; Vector2 wheelC;
 
@@ -131,12 +131,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (c.active < 0 && c.document != null) for (int i = 0; i < lineCount; i++) if (c.document.lines[i].start <= c.clock) fallback = i;
             int centre = manualAnchor >= 0 ? manualAnchor : c.active >= 0 ? c.active : fallback;
             markerBlend = Mathf.MoveTowards(markerBlend, manualAnchor >= 0 ? 1f : 0f, Mathf.Clamp(c.dt, 0f, .1f) / .25f);
+            // the line that has just ended keeps its sung colour for a moment and fades back, instead of switching at once
+            if (c.active != shownActive && shownActive >= 0 && ReferenceEquals(c.document, shownDocument) && !c.calm) { prevActive = shownActive; prevFade = 1f; }
             if (!ReferenceEquals(c.document, shownDocument) || centre != shownCentre || c.active != shownActive || Mathf.Abs(c.fontScale - shownScale) > .01f || Mathf.Abs(width - shownWidth) > 24f ||
                 Mathf.Abs(height - shownHeight) > 40f || c.estimate != shownEstimate || c.calm != shownCalm || c.showTranslation != shownTranslation || !c.tuning.Equals(shownTuning))
                 Rebuild(c, centre, width, height);
 
             // The ring's turn: a spring toward rest. Stiffness 360, damping 20, mass .8 (a tenth of overshoot, then still); calm settles without overshoot.
             float dt = Mathf.Clamp(c.dt, 0, 1f / 20f);
+            if (prevFade > 0f) { prevFade = Mathf.Max(0f, prevFade - dt / .5f); if (prevFade <= 0f) prevActive = -1; }
             float k = c.tuning.intensity == 0 ? 260f : c.tuning.intensity == 2 ? 470f : 360f, d = c.tuning.intensity == 0 ? 24f : c.tuning.intensity == 2 ? 17f : 20f;
             if (c.calm) { rot = 0; rotVelocity = 0; }
             else
@@ -179,15 +182,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     g.box.style.translate = new Translate(x, y);
                     g.box.style.rotate = new Rotate(new Angle(tiltDeg, AngleUnit.Degree));
                     g.box.style.scale = new Scale(new Vector3(scale, scale, 1));
-                    if (!line.active) { g.label.style.color = new Color(baseColor.r, baseColor.g, baseColor.b, .75f); continue; }
+                    bool fading = !line.active && line.index == prevActive && prevFade > 0f && g.fullClip != null;
+                    if (!line.active && !fading) { g.label.style.color = new Color(baseColor.r, baseColor.g, baseColor.b, .75f); continue; }
                     // Folia: the unsung text is the primary colour at .52; the sung text is the primary mixed toward the accent (.32, .58 in a chorus), wiped in from the
                     // left across each character in step with its timing, with a soft edge. Only a chorus line being sung glows.
-                    g.label.style.color = new Color(baseColor.r, baseColor.g, baseColor.b, .52f);
-                    float p = Mathf.Clamp01((float)((c.clock - g.start) / Mathf.Max(.001f, g.end - g.start)));
-                    bool on = c.clock >= g.start && focus > .02f;
+                    g.label.style.color = new Color(baseColor.r, baseColor.g, baseColor.b, fading ? Mathf.Lerp(.75f, .52f, prevFade) : .52f);
+                    float p = fading ? 1f : Mathf.Clamp01((float)((c.clock - g.start) / Mathf.Max(.001f, g.end - g.start)));
+                    bool on = fading || c.clock >= g.start && focus > .02f;
                     g.fullClip.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; g.softClip.style.display = on && p < 1f ? DisplayStyle.Flex : DisplayStyle.None;
                     if (!on) continue;
-                    var fill = Color.Lerp(baseColor, c.accent, line.chorus ? .58f : .32f); fill.a = 1f;
+                    var fill = Color.Lerp(baseColor, c.accent, line.chorus ? .58f : .32f); fill.a = fading ? prevFade : 1f;
                     float reveal = 70f - g.adv * .5f + p * g.adv, soft = Mathf.Min(Mathf.Clamp(.42f * glyphSize, 8f * unitPx, 16f * unitPx), g.adv * .6f);
                     g.fullClip.style.width = g.pad + reveal; g.softClip.style.width = g.pad + Mathf.Min(140f, reveal + soft);
                     g.fullLabel.style.color = fill; g.softLabel.style.color = new Color(fill.r, fill.g, fill.b, .42f);
@@ -312,7 +316,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     glyph.box.style.height = glyphSize * 1.4f; glyph.box.style.top = -glyphSize * .7f;
                     glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-pendolo-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
                     glyph.box.Add(glyph.label); wheel.Add(glyph.box); line.glyphs.Add(glyph);
-                    if (line.active)
+                    if (line.active || i == prevActive)
                     {
                         glyph.pad = Mathf.Ceil(glyphSize * .5f); float boxH = glyphSize * 1.4f;
                         VisualElement Layer(out Label label)
