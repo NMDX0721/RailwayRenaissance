@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace RailwayRenaissance.UI.Tablet.Apps
 {
-    public enum GalleryKind { Scene, Cg, Portrait, Illustration, Local }
+    public enum GalleryKind { Scene, Cg, Portrait, Illustration, Local, Wallpaper }
 
     /// <summary>相册里的一张图：游戏内的场景 / CG / 立绘 / 插画，或玩家授权后读到的本机图片。</summary>
     public sealed class GalleryItem
@@ -153,6 +153,40 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return list;
         }
 
+        private static readonly (string Id, string Title)[] WallpaperEntries =
+        {
+            ("wufeng_first_snow", "雾峰初雪"),
+            ("wufeng_spring_water_light", "雾峰春水"),
+            ("wufeng_valley_autumn", "雾峰秋色"),
+            ("wufeng_after_rain", "雾峰雨后"),
+            ("wufeng_before_first_train", "雾峰站·首班车前"),
+        };
+
+        /// <summary>没选过壁纸时桌面用的默认壁纸：《雾峰初雪》。</summary>
+        public const string DefaultWallpaperId = "wufeng_first_snow";
+        public static string EffectiveWallpaperId(string id) => string.IsNullOrEmpty(id) ? DefaultWallpaperId : id;
+
+        public static string WallpaperResource(string id)
+        {
+            id = EffectiveWallpaperId(id);
+            foreach (var entry in WallpaperEntries)
+                if (entry.Id == id) return "Wallpapers/" + entry.Id;
+            return null;
+        }
+
+        public static List<GalleryItem> Wallpapers()
+        {
+            return WallpaperEntries.Select(entry => new GalleryItem
+            {
+                Id = "wallpaper/" + entry.Id,
+                Title = entry.Title,
+                Kind = GalleryKind.Wallpaper,
+                Group = entry.Id,
+                ResPath = WallpaperResource(entry.Id),
+                Unlocked = true
+            }).ToList();
+        }
+
         public static List<GalleryItem> LocalItems()
         {
             var list = new List<GalleryItem>();
@@ -169,6 +203,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             all.AddRange(Scenes().Where(i => i.Unlocked));
             if (includePortraits) all.AddRange(AllPortraits());
             all.AddRange(Illustrations());
+            all.AddRange(Wallpapers());
             if (TabletGalleryLocal.Enabled) all.AddRange(LocalItems());
             return all;
         }

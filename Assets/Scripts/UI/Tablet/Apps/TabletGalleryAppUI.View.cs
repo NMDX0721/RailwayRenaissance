@@ -419,6 +419,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 body.Add(BuildGrid(items, () => TabletGalleryModel.AllVisible().Where(i => i.Kind == kind).ToList()));
             }
             Group("剧情 CG", GalleryKind.Cg); Group("场景", GalleryKind.Scene); Group("人物立绘", GalleryKind.Portrait);
+            Group("壁纸", GalleryKind.Wallpaper);
             Group("插画", GalleryKind.Illustration); Group("本机图片", GalleryKind.Local);
             if (all.Count == 0) body.Add(EmptyCard("还没有图片", "推进剧情会解锁场景与 CG；也可以在「本机图片」里允许读取电脑或手机上的图片。", TabletIconKind.Image));
         }
@@ -519,6 +520,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 case "portraits": return TabletGalleryModel.AllPortraits();
                 case "fav": return TabletGalleryModel.Favorites();
                 case "illust": return TabletGalleryModel.Illustrations();
+                case "wallpapers": return TabletGalleryModel.Wallpapers();
                 case "local": return TabletGalleryModel.LocalItems();
             }
             if (id.StartsWith("place:")) { string p = id.Substring(6); return TabletGalleryModel.Scenes().Where(i => i.Group == p).ToList(); }
@@ -533,6 +535,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             switch (id)
             {
                 case "all": return "全部项目"; case "scenes": return "场景图"; case "cgs": return "剧情 CG"; case "portraits": return "人物立绘";
+                case "wallpapers": return "壁纸图集";
                 case "fav": return "收藏"; case "illust": return "插画"; case "local": return "本机图片";
             }
             if (id.StartsWith("place:")) return id.Substring(6);
@@ -583,6 +586,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 wrap.Add(c);
             }
             Card("all", "全部项目", TabletIconKind.Image); Card("scenes", "场景图", TabletIconKind.Map); Card("cgs", "剧情 CG", TabletIconKind.Bookmark);
+            Card("wallpapers", "壁纸图集", TabletIconKind.Image);
             Card("portraits", "人物立绘", TabletIconKind.Person); Card("fav", "收藏", TabletIconKind.Heart);
             return wrap;
         }
@@ -728,11 +732,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 bool any = TabletGalleryLocal.AllFolders().Count > 0;
                 var go = PillButton("开始读取", true, () =>
                 {
+                    if (TabletGalleryLocal.AllFolders().Count == 0) { ShowToast("请至少选一个位置"); return; }
                     TabletGalleryLocal.RequestAccess(ok =>
                     {
                         if (ok) { TabletGalleryLocal.Scan(); ShowToast("已允许读取本机图片"); } else ShowToast("没有获得读取图片的权限");
                         Render();
-                    if (TabletGalleryLocal.AllFolders().Count == 0) { ShowToast("请至少选一个位置"); return; }
                     });
                 });
                 go.style.opacity = any ? 1f : 0.45f;
@@ -762,11 +766,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             col.Add(wrap);
 
+            var list2 = FolderList(false); list2.style.marginTop = 6; list2.style.marginBottom = 14; col.Add(list2);
             var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap; actions.style.marginTop = 6;
             if (TabletGalleryLocal.CanPickFolder)
                 actions.Add(PillButton("添加文件夹…", true, () =>
                 {
-            var list2 = FolderList(false); list2.style.marginTop = 6; list2.style.marginBottom = 14; col.Add(list2);
                     string picked = TabletGalleryLocal.PickFolder();
                     if (!string.IsNullOrEmpty(picked)) { TabletGalleryLocal.AddFolder(picked); TabletGalleryLocal.Scan(); ShowToast("已添加：" + picked); Render(); }
                 }));
@@ -776,10 +780,6 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return col;
         }
 
-        private static VisualElement PillButton(string text, bool primary, Action act)
-        {
-            var b = new VisualElement(); b.style.height = 52; b.style.paddingLeft = 28; b.style.paddingRight = 28; Round(b, 26);
-            b.style.marginRight = 12; b.style.marginBottom = 10; b.style.justifyContent = Justify.Center; b.style.alignSelf = Align.FlexStart;
         /// <summary>要读取的位置清单：系统默认位置可以取消勾选，玩家自己添加的文件夹可以移除。</summary>
         private static VisualElement FolderList(bool beforeGrant)
         {
@@ -820,6 +820,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return card;
         }
 
+        private static VisualElement PillButton(string text, bool primary, Action act)
+        {
+            var b = new VisualElement(); b.style.height = 52; b.style.paddingLeft = 28; b.style.paddingRight = 28; Round(b, 26);
+            b.style.marginRight = 12; b.style.marginBottom = 10; b.style.justifyContent = Justify.Center; b.style.alignSelf = Align.FlexStart;
             b.style.backgroundColor = primary ? TabletTheme.AccentOnLight : GCard;
             b.Add(L(text, 18, primary ? Color.white : GInk, true));
             Click(b, act);
@@ -879,6 +883,25 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 top.style.flexDirection = FlexDirection.Row; top.style.alignItems = Align.Center; top.style.paddingLeft = 20; top.style.paddingRight = 20; top.style.paddingTop = 14;
                 top.Add(CircleButton(TabletIconKind.Back, "返回", Close, 46f, new Color(1f, 1f, 1f, 0.14f)));
                 var title = L(it.Title ?? "", 20, Color.white, true); title.style.flexGrow = 1; title.style.unityTextAlign = TextAnchor.MiddleCenter; top.Add(title);
+                var prefs = GameMainUI.Instance?.PresentationPreferences;
+                if (it.Kind == GalleryKind.Wallpaper && prefs != null)
+                {
+                    bool isDefault = it.Group == TabletGalleryModel.DefaultWallpaperId;
+                    bool applied = TabletGalleryModel.EffectiveWallpaperId(prefs.DesktopWallpaperId) == it.Group;
+                    bool current = applied && isDefault;   // 默认壁纸正在用：没有可恢复的
+                    var apply = new Button(() =>
+                    {
+                        prefs.SetDesktopWallpaper(applied || isDefault ? "" : it.Group);
+                        ShowToast(prefs.LastError ?? (applied ? "已恢复默认壁纸" : "已设为桌面壁纸"));
+                        Draw();
+                    });
+                    apply.name = "gallery-apply-wallpaper";
+                    apply.text = current ? "当前壁纸" : applied ? "恢复默认壁纸" : "设为桌面壁纸";
+                    apply.style.minHeight = 44;
+                    apply.style.marginRight = 12;
+                    apply.SetEnabled(tex != null && !prefs.IsReadOnly && !current);
+                    top.Add(apply);
+                }
                 var heartBtn = CircleButton(TabletIconKind.Heart, it.Favorite ? "取消收藏" : "收藏", () => { TabletGalleryModel.SetFavorite(it.Id, !it.Favorite); Draw(); }, 46f, it.Favorite ? new Color(0.92f, 0.25f, 0.32f, 1f) : new Color(1f, 1f, 1f, 0.14f));
                 heartBtn.Q<TabletIconElement>().IconColor = Color.white;
                 heartBtn.style.marginRight = 10; top.Add(heartBtn);
@@ -919,6 +942,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             switch (k)
             {
                 case GalleryKind.Cg: return "剧情 CG"; case GalleryKind.Scene: return "场景"; case GalleryKind.Portrait: return "人物立绘";
+                case GalleryKind.Wallpaper: return "壁纸";
                 case GalleryKind.Illustration: return "插画"; default: return "本机图片";
             }
         }

@@ -731,6 +731,9 @@ public class GameMainUI : MonoBehaviour
     private bool statusScrimShown = true;
     private int desktopInkLight = -1; // 桌面壁纸亮度对应的状态栏字色：-1 未定，0 浅色字，1 深色字
     private VisualElement desktopWallpaperEl;
+    private Image desktopWallpaperImage;
+    private VisualElement desktopWallpaperDim;
+    private string appliedDesktopWallpaperId;
     private Label statusClock;
     private Label statusBatt;
     private RailwayRenaissance.UI.Tablet.TabletIconElement statusBattBolt;
@@ -900,11 +903,23 @@ public class GameMainUI : MonoBehaviour
         desktop.style.display = DisplayStyle.None;
         root.Add(desktop);
 
-        // 壁纸层（软化纸色渐变模拟）
+        // 桌面壁纸与独立压暗层
         var wallpaper = new VisualElement { name = "tablet-desktop-wallpaper" };
         wallpaper.style.position = Position.Absolute;
         wallpaper.style.top = 0; wallpaper.style.left = 0; wallpaper.style.right = 0; wallpaper.style.bottom = 0;
         wallpaper.style.backgroundColor = Paper;
+        desktopWallpaperImage = new Image
+        {
+            name = "tablet-desktop-wallpaper-image",
+            scaleMode = ScaleMode.ScaleAndCrop,
+            pickingMode = PickingMode.Ignore
+        };
+        desktopWallpaperImage.StretchToParentSize();
+        wallpaper.Add(desktopWallpaperImage);
+        desktopWallpaperDim = new VisualElement { pickingMode = PickingMode.Ignore };
+        desktopWallpaperDim.StretchToParentSize();
+        wallpaper.Add(desktopWallpaperDim);
+        appliedDesktopWallpaperId = null;
         desktop.Add(wallpaper);
         TraceLog.L("[GameMainUI] Desktop: wallpaper ok");
 
@@ -3488,7 +3503,18 @@ public class GameMainUI : MonoBehaviour
         if (root == null || PresentationPreferences == null) return;
         var p = PresentationPreferences;
         var wallpaper = root.Q("tablet-desktop-wallpaper");
-        if (wallpaper != null) wallpaper.style.backgroundColor = Color.Lerp(Paper, Color.black, p.WallpaperDim);
+        if (wallpaper != null && desktopWallpaperImage != null)
+        {
+            if (appliedDesktopWallpaperId != p.DesktopWallpaperId)
+            {
+                var path = TabletGalleryModel.WallpaperResource(p.DesktopWallpaperId);
+                desktopWallpaperImage.image = path == null ? null : Resources.Load<Texture2D>(path);
+                appliedDesktopWallpaperId = p.DesktopWallpaperId;
+            }
+            wallpaper.style.backgroundColor = Color.Lerp(Paper, Color.black, p.WallpaperDim);
+            desktopWallpaperDim.style.backgroundColor = new Color(0, 0, 0,
+                desktopWallpaperImage.image == null ? 0f : p.WallpaperDim);
+        }
         var lockDim = root.Q("tablet-lock-wallpaper-dim");
         if (lockDim != null) lockDim.style.backgroundColor = new Color(0,0,0,p.WallpaperDim);
         RailwayRenaissance.UI.Tablet.TabletTheme.Apply(p.Accent, p.HighContrast, p.ReduceMotion);
@@ -3834,14 +3860,14 @@ public class GameMainUI : MonoBehaviour
         if (appTitle == "相册")
         {
             // 相册自带侧栏与顶部栏（参照 HyperOS 相册）：不叠老顶栏，内容铺满，状态栏下方直接是相册自己的顶部栏
-            win.style.paddingTop = 36 + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop;
+            win.style.paddingTop = 0;   // 顶部留白由相册自己处理（内容滚到状态栏下面并被模糊）
             win.style.backgroundColor = new Color(0.949f, 0.949f, 0.953f, 1f);
             content.style.paddingTop = 0; content.style.paddingLeft = 0; content.style.paddingRight = 0;
         }
         if (appTitle == "设置")
         {
             // 设置没有顶栏：状态栏下方直接是内容，去掉原来为顶栏留的空白
-            win.style.paddingTop = 0;   // 顶部留白由相册自己处理（内容滚到状态栏下面并被模糊）
+            win.style.paddingTop = 36 + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop;
             content.style.paddingTop = 0;
         }
 
