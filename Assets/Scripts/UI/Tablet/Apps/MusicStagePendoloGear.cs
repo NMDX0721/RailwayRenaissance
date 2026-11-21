@@ -795,7 +795,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Segment(p, new Vector2(px, py + cs0 * 1.7f), new Vector2(px + pw, py + cs0 * 1.7f), Of(.4f), hair);
                 float scan = Mathf.Repeat(clock * .5f, 1f);     // a scan line sweeping down the console
                 Segment(p, new Vector2(px, py + ph * scan), new Vector2(px + pw, py + ph * scan), Of(.22f), hair * 2f);
-                if (caretOn) Segment(p, new Vector2(caretAt.x, caretAt.y - caretH * .5f), new Vector2(caretAt.x, caretAt.y + caretH * .5f), Of(.95f), Mathf.Max(hair * 1.6f, 1.6f));
+                if (caretOn) { float cw = cs0 * .34f; Segment(p, new Vector2(caretAt.x + cw * .5f, caretAt.y - caretH * .5f), new Vector2(caretAt.x + cw * .5f, caretAt.y + caretH * .5f), Of(.95f), cw); }
                 for (int k = 0; k < 4; k++) { float cx0 = k % 2 == 0 ? px : px + pw, cy0 = k < 2 ? py : py + ph, sg = k % 2 == 0 ? 1f : -1f, sv = k < 2 ? 1f : -1f; Segment(p, new Vector2(cx0, cy0), new Vector2(cx0 + sg * cs0 * .9f, cy0), Of(.9f), thick); Segment(p, new Vector2(cx0, cy0), new Vector2(cx0, cy0 + sv * cs0 * .9f), Of(.9f), thick); }
             }
             // ======== drive lines between the mechanisms (centre lines) and the title block frame
