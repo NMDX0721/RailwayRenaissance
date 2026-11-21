@@ -17,12 +17,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             public VisualElement box; public Label label;
             public float lx, ly;            // centre of the glyph from the line's anchor, in text units (x along the line, y across it, 0 at the middle of the block)
-            public float start;
+            public float start, end, adv, pad;
+            public VisualElement fullClip, softClip; public Label fullLabel, softLabel;     // the sung layers of the active line, revealed left to right
         }
 
         sealed class PLine
         {
-            public int index; public float angle, trW, trH, trX, trY;
+            public int index; public bool active, chorus; public float angle, trW, trH, trX, trY;
             public List<PGlyph> glyphs = new List<PGlyph>(); public Label translation;
         }
 
@@ -115,15 +116,24 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 foreach (var g in line.glyphs)
                 {
                     float x = anchor.x + scale * (ca * g.lx - sa * g.ly), y = anchor.y + scale * (sa * g.lx + ca * g.ly);
-                    bool sung = c.clock >= g.start;
                     g.box.style.opacity = Mathf.Clamp01(alpha);
                     g.box.style.translate = new Translate(x, y);
                     g.box.style.rotate = new Rotate(new Angle(tiltDeg, AngleUnit.Degree));
                     g.box.style.scale = new Scale(new Vector3(scale, scale, 1));
-                    g.label.style.color = sung ? Color.Lerp(baseColor, sungColor, .7f + .3f * focus) : baseColor;
-                    g.label.style.textShadow = sung && focus > .5f
-                        ? new TextShadow { offset = Vector2.zero, blurRadius = 12f * focus + 4f * c.high, color = new Color(c.accent.r, c.accent.g, c.accent.b, .7f * focus) }
-                        : new TextShadow { offset = Vector2.zero, blurRadius = 0, color = Color.clear };
+                    if (!line.active) { g.label.style.color = new Color(baseColor.r, baseColor.g, baseColor.b, .75f); continue; }
+                    // Folia: the unsung text is the primary colour at .52; the sung text is the primary mixed toward the accent (.32, .58 in a chorus), wiped in from the
+                    // left across each character in step with its timing, with a soft edge. Only a chorus line being sung glows.
+                    g.label.style.color = new Color(baseColor.r, baseColor.g, baseColor.b, .52f);
+                    float p = Mathf.Clamp01((float)((c.clock - g.start) / Mathf.Max(.001f, g.end - g.start)));
+                    bool on = c.clock >= g.start && focus > .02f;
+                    g.fullClip.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; g.softClip.style.display = on && p < 1f ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (!on) continue;
+                    var fill = Color.Lerp(baseColor, c.accent, line.chorus ? .58f : .32f); fill.a = 1f;
+                    float reveal = 70f - g.adv * .5f + p * g.adv, soft = Mathf.Min(Mathf.Clamp(.42f * glyphSize, 8f * unitPx, 16f * unitPx), g.adv * .6f);
+                    g.fullClip.style.width = g.pad + reveal; g.softClip.style.width = g.pad + Mathf.Min(140f, reveal + soft);
+                    g.fullLabel.style.color = fill; g.softLabel.style.color = new Color(fill.r, fill.g, fill.b, .42f);
+                    float glow = line.chorus ? glyphSize * .3f * (c.tuning.intensity == 0 ? .72f : c.tuning.intensity == 2 ? 1.42f : 1f) : 0f;
+                    g.fullLabel.style.textShadow = glow > 0f ? new TextShadow { offset = Vector2.zero, blurRadius = glow, color = new Color(fill.r, fill.g, fill.b, .72f) } : new TextShadow { offset = Vector2.zero, blurRadius = 0, color = Color.clear };
                 }
                 if (line.translation != null)
                 {
@@ -181,7 +191,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 double nextStart = i + 1 < document.lines.Count ? document.lines[i + 1].start : double.PositiveInfinity;
                 var glyphs = MusicLyricUnits.Timeline(d, nextStart, c.estimate, out _);
                 if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = d.text, start = d.start, end = double.IsInfinity(nextStart) ? d.start + 4 : nextStart });
-                var line = new PLine { index = i, angle = a };
+                var line = new PLine { index = i, angle = a, active = c.active == i, chorus = c.active == i && document.IsChorus(i) };
                 var rowOf = new List<int>(); var xs = new List<float>(); float x = 0; int row = 0;
                 foreach (var g in glyphs)
                 {
@@ -195,11 +205,24 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 for (int k = 0; k < glyphs.Count; k++)
                 {
                     var g = glyphs[k]; string text = g.text.Replace(' ', ' ');
-                    var glyph = new PGlyph { lx = xs[k], ly = top + (rowOf[k] + .5f) * 1.2f * glyphSize, start = (float)g.start };
+                    var glyph = new PGlyph { lx = xs[k], ly = top + (rowOf[k] + .5f) * 1.2f * glyphSize, start = (float)g.start, end = (float)g.end, adv = Advance(text, glyphSize) };
                     glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-pendolo-glyph");
                     glyph.box.style.height = glyphSize * 1.4f; glyph.box.style.top = -glyphSize * .7f;
                     glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-pendolo-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
                     glyph.box.Add(glyph.label); wheel.Add(glyph.box); line.glyphs.Add(glyph);
+                    if (line.active)
+                    {
+                        glyph.pad = Mathf.Ceil(glyphSize * .5f); float boxH = glyphSize * 1.4f;
+                        VisualElement Layer(out Label label)
+                        {
+                            var clip = new VisualElement { pickingMode = PickingMode.Ignore };
+                            clip.style.position = Position.Absolute; clip.style.left = -glyph.pad; clip.style.top = -glyph.pad; clip.style.height = boxH + 2f * glyph.pad; clip.style.width = 0; clip.style.overflow = Overflow.Hidden; clip.style.display = DisplayStyle.None;
+                            label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; label.AddToClassList("music-stage-pendolo-char"); label.style.fontSize = glyphSize; StageFonts.Apply(label);
+                            label.style.position = Position.Absolute; label.style.left = glyph.pad; label.style.top = glyph.pad; label.style.width = 140f; label.style.height = boxH;
+                            clip.Add(label); glyph.box.Add(clip); return clip;
+                        }
+                        glyph.softClip = Layer(out glyph.softLabel); glyph.fullClip = Layer(out glyph.fullLabel);
+                    }
                 }
                 if (trRows > 0)
                 {
