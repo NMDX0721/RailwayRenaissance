@@ -66,7 +66,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
 
         /// <summary>评审用：直接跳到某一页 / 某个相册。</summary>
-        public static void ReviewShow(string page, string albumId = null) { s_page = page; if (albumId != null) s_albumId = albumId; s_searchOpen = false; s_filter = ""; Render(); }
+        public static void ReviewShow(string page, string albumId = null) { s_sidebarOpen = albumId != "~top"; s_page = page; if (albumId != null && albumId != "~top") s_albumId = albumId; s_searchOpen = false; s_filter = ""; Render(); }
 
         // ================= 小工具 =================
         private static Label L(string text, int size, Color color, bool bold = false)
@@ -157,7 +157,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         private static void SlimScroll(ScrollView sv)
         {
             var bar = sv.verticalScroller;
-            bar.style.width = 8; bar.style.marginRight = 4; bar.style.marginTop = 4; bar.style.marginBottom = 56;
+            bar.style.width = 8; bar.style.marginRight = 16; bar.style.marginTop = 4; bar.style.marginBottom = 56;
             bar.style.backgroundColor = Color.clear; bar.style.borderLeftWidth = 0; bar.style.borderRightWidth = 0; bar.style.borderTopWidth = 0; bar.style.borderBottomWidth = 0;
             bar.lowButton.style.display = DisplayStyle.None; bar.highButton.style.display = DisplayStyle.None;
             bar.slider.style.marginTop = 0; bar.slider.style.marginBottom = 0; bar.slider.style.marginLeft = 0; bar.slider.style.marginRight = 0;
