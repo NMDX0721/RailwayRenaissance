@@ -833,7 +833,7 @@
 .music-lyrics-surface .music-horizontal-slider .unity-base-slider__tracker { border-radius: 2px; }
 
 /* Pendolo: lines on one large arc. */
-.music-stage-pendolo { align-self: stretch; align-items: center; justify-content: center; overflow: hidden; }
+.music-stage-pendolo { align-self: stretch; align-items: center; justify-content: center; overflow: visible; }
 .music-stage-pendolo-wheel { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .music-stage-pendolo-glyph { position: absolute; left: -70px; width: 140px; align-items: center; justify-content: center; }
 .music-stage-pendolo-char { color: rgb(237, 230, 204); white-space: nowrap; -unity-text-align: middle-center; -unity-font-style: bold; margin: 0; padding: 0; }

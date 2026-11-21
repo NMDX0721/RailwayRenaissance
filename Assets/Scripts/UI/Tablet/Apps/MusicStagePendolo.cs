@@ -250,8 +250,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             unitPx = stageHeight / 720f * .97f;                                      // the reference sizes are css px at 720 px high
             wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); ringR = areaHeight * .46f * 1.28f;
             glyphSize = ActiveFont * unitPx * c.fontScale;                    // one unit of type: the 28 px font; every line is this size, scaled
-            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .44f) / ActiveScale;
-            gear.style.left = 0; gear.style.top = 0; gear.style.width = stageWidth; gear.style.height = areaHeight; gear.style.display = DisplayStyle.Flex;
+            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .39f) / ActiveScale;
+            // the sheet spans the whole stage, so nothing is cut at the edge of the lyric area
+            gear.style.left = 0; gear.style.top = -(stageHeight - areaHeight) * .5f; gear.style.width = stageWidth; gear.style.height = stageHeight; gear.style.display = DisplayStyle.Flex;
 
             int active = centre >= 0 ? centre : 0, first = Mathf.Max(0, active - 8), last = Mathf.Min(document.lines.Count - 1, active + 8);
             // Block heights at the active size (the active line is the tallest), then the angles: neighbours are a step apart, wider where the blocks are tall.

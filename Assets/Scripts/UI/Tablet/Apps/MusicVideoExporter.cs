@@ -17,6 +17,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public double startSeconds, durationSeconds = 30;
         public int width = 1280, height = 720, fps = 30, bitrateKbps = 8000;
         public string outputPath;
+        public double[] stills; public string stillsPrefix;      // stills mode (review tool): only these moments, seconds from the start, are saved as png files <stillsPrefix>_t<sec>.png; nothing is encoded
         public string galleryTitle;            // when set, the finished file is registered in the tablet gallery (by path) under this title
     }
 
@@ -78,7 +79,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {
                 var timer = Stopwatch.StartNew();
                 RenderTexture target = null; PanelSettings settings = null; GameObject sceneObject = null; Process ffmpeg = null; MfMp4Writer mf = null; string wav = null; Texture2D readback = null;
-                var errors = new StringBuilder();
+                var errors = new StringBuilder(); bool stillsMode = o.stills != null && o.stills.Length > 0;
                 try
                 {
                     if (o.clip == null || o.clip.loadType == AudioClipLoadType.Streaming || o.clip.loadState != AudioDataLoadState.Loaded) { Fail(job, "这首歌的音频还没有完整载入，不能导出。"); yield break; }
@@ -88,6 +89,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     double duration = Math.Min(o.durationSeconds, available);
                     if (duration <= .5) { Fail(job, "选定的时间范围没有可用的音频。"); yield break; }
                     int frames = Mathf.Max(1, Mathf.RoundToInt((float)(duration * o.fps)));
+                    if (stillsMode) { double last = 0; foreach (double d in o.stills) last = Math.Max(last, d); frames = Mathf.Min(frames, Mathf.RoundToInt((float)(last * o.fps)) + 1); }
                     Directory.CreateDirectory(Path.GetDirectoryName(o.outputPath) ?? ".");
 
                     // ---- the scene, drawn by its own panel into a render texture ----
@@ -115,10 +117,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     // the encoder that ships with Windows first (no extra files); ffmpeg only when that is not available
                     int rate = o.clip.frequency, channels = o.clip.channels;
                     string mfError = null;
-                    if ((rate == 44100 || rate == 48000) && (channels == 1 || channels == 2))
+                    if (stillsMode) mfError = "stills";
+                    else if ((rate == 44100 || rate == 48000) && (channels == 1 || channels == 2))
                         mf = MfMp4Writer.Create(o.outputPath, o.width, o.height, o.fps, Mathf.Max(500, o.bitrateKbps) * 1000, rate, channels, out mfError);
                     else mfError = "采样率或声道数不被内置编码器支持";
-                    if (mf == null)
+                    if (mf == null && !stillsMode)
                     {
                         wav = Path.Combine(Application.temporaryCachePath, "music-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".wav");
                         WriteWav(o.clip, o.startSeconds, duration, wav);
@@ -148,6 +151,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         scene.Step(t, simNow, step, power, low, mid, high);
                         yield return null;   // the panel draws into the target at the end of this frame; by the next one it holds the picture
                         if (i < 0) continue;
+                        if (stillsMode)
+                        {
+                            int hit = -1; for (int k = 0; k < o.stills.Length; k++) if (i == Mathf.RoundToInt((float)(o.stills[k] * o.fps))) hit = k;
+                            if (hit >= 0)
+                            {
+                                RenderTexture.active = target; readback.ReadPixels(new Rect(0, 0, o.width, o.height), 0, 0); RenderTexture.active = null;
+                                string png = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(o.outputPath) ?? ".", "..", "folia_compare", o.stillsPrefix + "_t" + o.stills[hit].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ".png"));
+                                Directory.CreateDirectory(Path.GetDirectoryName(png)); File.WriteAllBytes(png, readback.EncodeToPNG());
+                            }
+                            job.Progress = (i + 1f) / frames; job.Status = "静帧 " + (i + 1) + " / " + frames;
+                            continue;
+                        }
                         RenderTexture.active = target; readback.ReadPixels(new Rect(0, 0, o.width, o.height), 0, 0); RenderTexture.active = null;
                         readback.GetRawTextureData<byte>().CopyTo(buffer);
                         bool writeFailed = false;
@@ -174,6 +189,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         job.Status = "渲染中 " + (i + 1) + " / " + frames;
                     }
 
+                    if (stillsMode && !job.Cancelled) { job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds; yield break; }
                     if (job.Cancelled) { try { stream?.Close(); ffmpeg?.Kill(); } catch (Exception) { } if (mf != null) { mf.Dispose(); mf = null; } TryDelete(o.outputPath); yield break; }
                     job.Status = "编码收尾";
                     if (mf != null)

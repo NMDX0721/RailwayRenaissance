@@ -21,7 +21,9 @@ public static class MusicVideoExportReview
     {
         float.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_START"), out float start);
         output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-" + (Environment.GetEnvironmentVariable("MUSIC_VIDEO_SOURCE") == "netease" ? "netease" : trackId) + suffix + ".mp4");
-        return MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = start, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = null });
+        double[] stills = null; string st = Environment.GetEnvironmentVariable("MUSIC_VIDEO_STILLS");
+        if (!string.IsNullOrWhiteSpace(st)) { var list = new System.Collections.Generic.List<double>(); foreach (var x in st.Split(',')) if (double.TryParse(x.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v)) list.Add(v); stills = list.ToArray(); }
+        return MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = start, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = null, stills = stills, stillsPrefix = Environment.GetEnvironmentVariable("MUSIC_VIDEO_PREFIX") ?? "still" });
     }
     // NetEase path: MUSIC_VIDEO_SOURCE=netease MUSIC_VIDEO_QUERY=<title>; uses the editor's own saved login (persistentDataPath/MusicAuth)
     static NeteaseLocalBridge.Response reply; static bool replied; static NeteaseLocalBridge.RemoteTrack remote; static string lyricPath, translationPath; static UnityEngine.Networking.UnityWebRequest web;
@@ -30,6 +32,38 @@ public static class MusicVideoExportReview
     static MusicVideoExportReview()
     {
         if (SessionState.GetBool(Pending, false)) { EditorApplication.update -= Update; EditorApplication.update += Update; }
+        if (SessionState.GetBool(ServerKey, false)) { EditorApplication.update -= ServerUpdate; EditorApplication.update += ServerUpdate; }
+    }
+
+    // ---- the resident render server: Unity stays open, a job file in tools/compile/music_video/server asks for a render, the result is a state file. Saves the start-up of the editor on every look.
+    //   Start once:  Unity.exe -batchmode -projectPath ... -executeMethod MusicVideoExportReview.Serve -logFile ...
+    //   Ask:         write server/job.txt (KEY=value lines: MUSIC_VIDEO_STYLES, MUSIC_VIDEO_START, MUSIC_VIDEO_SECONDS, MUSIC_VIDEO_STILLS, MUSIC_VIDEO_PREFIX, MUSIC_VIDEO_SOURCE=netease)
+    //   Answer:      server/state.txt reads ready | busy | done | fail (changed scripts are compiled before the job starts)
+    //   Stop:        write server/stop.txt
+    const string ServerKey = "MusicVideoExportReview.Server", RefreshedFor = "MusicVideoExportReview.RefreshedFor";
+    static string ServerDir => Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "server");
+    static double lastBeat;
+    static void WriteState(string text) { try { Directory.CreateDirectory(ServerDir); File.WriteAllText(Path.Combine(ServerDir, "state.txt"), text); } catch (Exception) { } }
+    public static void Serve()
+    {
+        SessionState.SetBool(ServerKey, true); Directory.CreateDirectory(ServerDir);
+        try { File.Delete(Path.Combine(ServerDir, "stop.txt")); } catch (Exception) { }
+        WriteState("ready"); EditorApplication.update -= ServerUpdate; EditorApplication.update += ServerUpdate;
+    }
+    static void ServerUpdate()
+    {
+        if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        string stop = Path.Combine(ServerDir, "stop.txt");
+        if (File.Exists(stop)) { SessionState.SetBool(ServerKey, false); EditorApplication.update -= ServerUpdate; try { File.Delete(stop); } catch (Exception) { } WriteState("stopped"); EditorApplication.Exit(0); return; }
+        string jobFile = Path.Combine(ServerDir, "job.txt");
+        if (!File.Exists(jobFile)) return;
+        string stamp = File.GetLastWriteTimeUtc(jobFile).Ticks.ToString();
+        if (SessionState.GetString(RefreshedFor, "") != stamp) { SessionState.SetString(RefreshedFor, stamp); WriteState("busy"); AssetDatabase.Refresh(); return; }      // compiles what changed; a domain reload lands back here with the job still waiting
+        string[] lines; try { lines = File.ReadAllLines(jobFile); File.Delete(jobFile); } catch (Exception) { return; }
+        foreach (string k in new[] { "MUSIC_VIDEO_STYLES", "MUSIC_VIDEO_START", "MUSIC_VIDEO_SECONDS", "MUSIC_VIDEO_STILLS", "MUSIC_VIDEO_PREFIX", "MUSIC_VIDEO_SOURCE", "MUSIC_VIDEO_QUERY", "MUSIC_VIDEO_TRACK" }) Environment.SetEnvironmentVariable(k, null);
+        foreach (string l in lines) { int eq = l.IndexOf('='); if (eq > 0) Environment.SetEnvironmentVariable(l.Substring(0, eq).Trim(), l.Substring(eq + 1).Trim()); }
+        stage = 0; timeout = 0; remote = null; replied = false; reply = null; styleQueue = null; savedStyle = null; currentStyle = null; lyricPath = null; translationPath = null; job = null; clip = null;
+        WriteState("busy"); Batch();
     }
 
     public static void Batch()
@@ -163,6 +197,7 @@ public static class MusicVideoExportReview
     static void Finish(int code)
     {
         SessionState.SetBool(Pending, false); EditorApplication.update -= Update;
+        if (SessionState.GetBool(ServerKey, false)) { WriteState(code == 0 ? "done" : "fail"); EditorApplication.isPlaying = false; return; }      // the server stays open
         EditorApplication.isPlaying = false; EditorApplication.Exit(code);
     }
 }
