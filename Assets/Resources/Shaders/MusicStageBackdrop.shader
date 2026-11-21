@@ -121,11 +121,18 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float2 v = uv - .5;
                 col *= saturate(1.15 - dot(v, v) * 1.5);
                 col *= 1.05 * _Bright; col = col / (1.0 + col * .55);
-                // Halftone: a fine dot screen that shows in the mid-tones and fades out in the lights and darks, as printed paper does.
-                float2 cell = frac(uv * float2(_Aspect * 140.0, 140.0)) - .5;
-                float dotMask = smoothstep(.34, .16, length(cell));
+                // Ordered dithering, as Folia's default background does (8x8 Bayer, 3 px cells, 4 colour steps): the tone is cut into steps and the Bayer threshold decides,
+                // cell by cell, which side of a step a pixel falls on. Flat areas stay clean; only the gradients between steps show the screen.
+                float2 pix = floor(uv * float2(720.0 * _Aspect, 720.0) / 3.0);
+                float bay = 0, wgt = 16;
+                [unroll] for (int k = 0; k < 3; k++)
+                {
+                    float bx = fmod(floor(pix.x / exp2(k)), 2), by = fmod(floor(pix.y / exp2(k)), 2);
+                    bay += (2.0 * abs(bx - by) + by) * wgt; wgt *= .25;     // the finest coordinate bit carries the highest weight (16), the coarsest the lowest (1)
+                }
                 float lumaH = dot(col, float3(.299, .587, .114));
-                col *= 1.0 - dotMask * .11 * smoothstep(.04, .3, lumaH) * (1.0 - smoothstep(.55, .9, lumaH));
+                float stepped = floor(lumaH * 5.0 + (bay + .5) / 64.0) / 5.0;
+                col *= lerp(1.0, stepped / max(lumaH, .02), .2);
 
                 // A little more colour, then a touch of noise: without it the dark gradients band badly once compressed into a video.
                 float luma = dot(col, float3(.299, .587, .114));
