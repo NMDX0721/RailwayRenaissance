@@ -208,7 +208,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 {
                     float cx = line.trX + line.trW * .5f, cy = line.trY + line.trH * .5f;
                     float x = anchor.x + scale * (ca * cx - sa * cy), y = anchor.y + scale * (sa * cx + ca * cy);
-                    line.translation.style.opacity = Mathf.Clamp01(alpha * Mathf.Lerp(.6f, 1f, focus));
+                    line.translation.style.opacity = Mathf.Clamp01(alpha * Mathf.Lerp(.28f, 1f, focus));
                     line.translation.style.translate = new Translate(x - line.trW * .5f, y - line.trH * .5f);
                     line.translation.style.rotate = new Rotate(new Angle(tiltDeg, AngleUnit.Degree));
                     line.translation.style.scale = new Scale(new Vector3(scale, scale, 1));
@@ -240,7 +240,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             unitPx = stageHeight / 720f * .9f;                                      // the reference sizes are css px at 720 px high
             wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); ringR = areaHeight * .46f * 1.28f;
             glyphSize = ActiveFont * unitPx * c.fontScale;                    // one unit of type: the 28 px font; every line is this size, scaled
-            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .37f) / ActiveScale;
+            wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .40f) / ActiveScale;
             gear.style.left = 0; gear.style.top = 0; gear.style.width = stageWidth; gear.style.height = areaHeight; gear.style.display = DisplayStyle.Flex;
 
             int active = centre >= 0 ? centre : 0, first = Mathf.Max(0, active - 8), last = Mathf.Min(document.lines.Count - 1, active + 8);
