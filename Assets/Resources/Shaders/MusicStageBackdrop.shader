@@ -131,8 +131,8 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                     bay += (2.0 * abs(bx - by) + by) * wgt; wgt *= .25;     // the finest coordinate bit carries the highest weight (16), the coarsest the lowest (1)
                 }
                 float lumaH = dot(col, float3(.299, .587, .114));
-                float stepped = floor(lumaH * 5.0 + (bay + .5) / 64.0) / 5.0;
-                col *= lerp(1.0, stepped / max(lumaH, .02), .2);
+                float stepped = floor(lumaH * 4.0 + (bay + .5) / 64.0) / 4.0;
+                col *= lerp(1.0, stepped / max(lumaH, .02), .4);
 
                 // A little more colour, then a touch of noise: without it the dark gradients band badly once compressed into a video.
                 float luma = dot(col, float3(.299, .587, .114));
