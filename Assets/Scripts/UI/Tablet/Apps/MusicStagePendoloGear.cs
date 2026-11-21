@@ -20,7 +20,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly GearPairPhysics phys = new GearPairPhysics();
         const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
         const int RimTeeth = 48, EscapeTeeth = 15, PinionTeeth = 12;
-        float bass = .15f, balancePhase, pendulumPhase;
+        float bass = .15f, balancePhase, pendulumPhase, consoleClock;
         const float ColX = .70f, ColW = .265f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
         const float Module = 4f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
         static readonly int[] SatTeeth = { 19, 14, 10 };
@@ -64,6 +64,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // Folia's clockwork regulator: the low band, smoothed (rate .12 a frame at 60 Hz), speeds the balance up and widens its swing; paused, the phase freezes.
             float dt = Mathf.Clamp(seconds - clock, 0f, .1f);
             bass += (Mathf.Clamp01(bassLevel) - bass) * Mathf.Min(.24f, 1f - Mathf.Exp(-dt * 60f * .12f));
+            // The console's output speed has a curve of its own: it swells and eases off (about a 14 s period) and runs faster on bass, between 5 and 40 lines of the solver a second.
+            if (!still) consoleClock += dt * (5f + 22f * Mathf.SmoothStep(0f, 1f, .5f + .5f * Mathf.Sin(seconds * .45f)) + 13f * bass);
             if (!still) { balancePhase += dt * Mathf.PI * 2f * BalanceHz * (.62f + bass * 1.1f); pendulumPhase += dt * Mathf.PI * 2f * PendulumHz * (.9f + bass * .35f); }
             line = Color.Lerp(accent, Color.white, .15f); strength = amount; angle = degrees / 360f; speed = turnsPerSecond; clock = seconds;
             {   // the sweep of running speed: about 2.5 speed points a second, then a pause, then again
@@ -160,7 +162,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             // The solver console, top right: a command line that keeps running (a new line about five times a second).
             float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * ColX, py = f.H * .04f;
-            int tick = Mathf.FloorToInt(clock * 15f);
+            int tick = Mathf.FloorToInt(consoleClock);
             if (tick != calcTick) { calcTick = tick; RefreshCalc(tick); }
             ShowLog();
             for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * ColW - cs * 1.6f);

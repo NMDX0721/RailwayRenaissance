@@ -45,7 +45,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         // The backdrop is drawn by a shader into a small RenderTexture (see Resources/Shaders/MusicStageBackdrop.shader); when the shader
         // cannot be used the older painter fields below are the whole backdrop.
         static Shader backdropShader;
-        Material backdropMaterial; long backdropBytes; RenderTexture backdropTexture; bool backdropFailed; float flowClock;
+        Material backdropMaterial; long backdropBytes; RenderTexture backdropTexture; bool backdropFailed; float flowClock, flowBoost;
         // Each lyric style has its own backdrop look (flow speed, swirl, dust, wandering lights, brightness); switching eases between them.
         struct Look { public float flow, warp, dust, lights, bright; public Look(float f, float w, float d, float l, float b) { flow = f; warp = w; dust = d; lights = l; bright = b; } }
         Look look = new Look(1, 1, 1, 1, 1), lookTarget = new Look(1, 1, 1, 1, 1); bool lookSet;
@@ -295,7 +295,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 GlideBands(dt);
             }
             // The flow runs a little faster when the music is loud, so the picture breathes with the song instead of looping at one speed.
-            if (!reducedMotion) { GlideLook(dt); flowClock += dt * look.flow * (1f + energy * .8f + bandLow * .5f); changed = true; }
+            if (!reducedMotion) { GlideLook(dt); flowBoost = Mathf.Lerp(flowBoost, energy, 1f - Mathf.Exp(-dt * .5f)); flowClock += dt * look.flow * (1f + flowBoost * .3f); changed = true; }
             if (changed || backdropTexture == null) RenderBackdrop();
             // With the shader backdrop the texture is read at draw time; the mesh only needs rebuilding for the painter fallback.
             if (changed && backdropTexture == null) MarkDirtyRepaint();

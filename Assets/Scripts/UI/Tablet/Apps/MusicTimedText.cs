@@ -32,12 +32,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             // AudioSource's float/sample clock can land a fraction of a millisecond before a clicked cue.
             seconds += .001;
-            int low = 0, high = lines.Count - 1, found = -1;
-            while (low <= high)
-            {
-                int mid = (low + high) / 2;
-                if (lines[mid].start <= seconds) { found = mid; low = mid + 1; } else high = mid - 1;
-            }
+            // The line that started last; a scan, not a binary search, so a source whose lines are not in time order still gives the right line.
+            int found = -1; double latest = double.NegativeInfinity;
+            for (int i = 0; i < lines.Count; i++) if (lines[i].start <= seconds && lines[i].start >= latest) { found = i; latest = lines[i].start; }
             return found >= 0 && seconds < lines[found].end ? found : -1;
         }
     }

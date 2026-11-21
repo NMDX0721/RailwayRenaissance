@@ -51,7 +51,7 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float2 uv = i.uv;
                 float2 p = float2(uv.x * _Aspect, uv.y) * 1.5 + _Seed * 9.0;
                 float t = _Clock * .045;
-                float warp = (1.6 + _Low * 1.4) * _Warp;
+                float warp = 2.0 * _Warp;     // the shape never follows the audio (that made it jump); the bands only change brightness
                 float2 q = float2(fbm(p + t), fbm(p + float2(5.2, 1.3) - t * .8));
                 float2 r = float2(fbm(p + warp * q + float2(1.7, 9.2) + t * .6), fbm(p + warp * q + float2(8.3, 2.8) - t * .5));
                 float f = fbm(p + warp * r);
@@ -87,7 +87,7 @@ Shader "Hidden/RailwayRenaissance/MusicStageBackdrop"
                 float2 mp = p * .62 + float2(2.3, 4.1);
                 float2 mq = float2(fbm(mp + t * .7), fbm(mp + float2(3.1, 7.7) - t * .6));
                 float2 mr = float2(fbm(mp + 3.2 * mq + float2(9.1, 2.3) + t * .5), fbm(mp + 3.2 * mq + float2(4.7, 6.1) - t * .4));
-                float field = fbm(mp + 3.4 * mr) * 4.0 + _Low * .15;
+                float field = fbm(mp + 3.4 * mr) * 4.0;
                 float band = abs(frac(field) - .5);
                 float ribbon = 1.0 - smoothstep(.05, .13, band);
                 float2 hc = frac(uv * float2(_Aspect * 110.0, 110.0)) - .5;
