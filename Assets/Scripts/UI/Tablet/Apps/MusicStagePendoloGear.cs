@@ -33,6 +33,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
+        Vector2 caretAt; float caretH; bool caretOn;                         // the console's caret: a full-height thin bar after the last row, drawn with the sheet
         float themeMix, fadeNow = 1f;                                      // 0: the paper's study (tooth stiffness, sweep, cantilever)  1: the train diagram; fadeNow scales the labels being placed
         readonly Label[] dg = new Label[16];
         readonly List<Label> scale = new List<Label>();
@@ -198,6 +199,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (calcTick < tick) calcTick = tick;
             ShowLog();
             for (int i = 0; i < calc.Length; i++) Place(calc[i], new Vector2(px + cs * .8f, py + cs * 1.0f + i * rowH), cs, i == 0 ? .95f : .3f + .65f * i / (calc.Length - 1f), f.W * ColW - cs * 1.6f);
+            {   // the caret follows the end of the last row's text, as in a code editor: as tall as the row, one pixel or two wide
+                var last = calc[calc.Length - 1]; var size = last.MeasureTextSize(last.text ?? "", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+                float lx = px + cs * .8f + (float.IsNaN(size.x) ? 0f : size.x) + cs * .12f, ly = py + cs * 1.0f + (calc.Length - 1) * rowH;
+                caretAt = new Vector2(lx, ly); caretH = cs * 1.15f;
+            }
             // The two panels, bottom right: dynamic load factor against mesh speed (the sweep), and the mesh stiffness over one mesh period.
             float ns = fs * .85f, qx = f.W * ColX, qw = f.W * ColW, qy = f.H * .415f, qh = f.H * .165f;
             fadeNow = 1f - themeMix;
@@ -291,14 +297,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void ShowLog()
         {
             calc[0].text = themeMix > .5f ? "dispatch 2.1  line RR-01  5 stations  4 blocks" : "gearsolve 3.0  Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + " m=4.0 b=16";
-            bool cursor = Mathf.Repeat(clock / 1.06f, 1f) < .55f;      // a code editor's caret: thin, blinking about every half second
+            bool cursor = Mathf.Repeat(clock / 1.06f, 1f) < .55f; caretOn = false;      // a code editor's caret: thin, blinking about every half second
             for (int i = 1; i < calc.Length; i++)
             {
                 int at = log.Count - (calc.Length - i); string text = at >= 0 && at < log.Count ? log[at] : "";
                 if (i == calc.Length - 1)
                 {
                     if (consoleStalled) text = (themeMix > .5f ? "$ rebuilding timetable  " : "$ solving mesh stiffness table  ") + "|/-\\"[(int)(clock * 8f) % 4] + "  " + Mathf.FloorToInt(Mathf.Repeat((float)clock, 9f) * 10f % 100f).ToString("00") + " %";
-                    else if (cursor) text += "|";
+                    else caretOn = cursor;
                 }
                 if (calc[i].text != text) calc[i].text = text;
             }
@@ -789,6 +795,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Segment(p, new Vector2(px, py + cs0 * 1.7f), new Vector2(px + pw, py + cs0 * 1.7f), Of(.4f), hair);
                 float scan = Mathf.Repeat(clock * .5f, 1f);     // a scan line sweeping down the console
                 Segment(p, new Vector2(px, py + ph * scan), new Vector2(px + pw, py + ph * scan), Of(.22f), hair * 2f);
+                if (caretOn) Segment(p, new Vector2(caretAt.x, caretAt.y - caretH * .5f), new Vector2(caretAt.x, caretAt.y + caretH * .5f), Of(.95f), Mathf.Max(hair * 1.6f, 1.6f));
                 for (int k = 0; k < 4; k++) { float cx0 = k % 2 == 0 ? px : px + pw, cy0 = k < 2 ? py : py + ph, sg = k % 2 == 0 ? 1f : -1f, sv = k < 2 ? 1f : -1f; Segment(p, new Vector2(cx0, cy0), new Vector2(cx0 + sg * cs0 * .9f, cy0), Of(.9f), thick); Segment(p, new Vector2(cx0, cy0), new Vector2(cx0, cy0 + sv * cs0 * .9f), Of(.9f), thick); }
             }
             // ======== drive lines between the mechanisms (centre lines) and the title block frame
