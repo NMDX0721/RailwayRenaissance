@@ -11,7 +11,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     /// changes the whole ring turns one step on an under-damped spring, so the next line comes up from below, overshoots a little and settles; a line fades out
     /// as it leaves the ring's visible arc. The wheel (MusicStagePendoloGear) turns with the ring. Independent implementation of the behaviour.
     /// </summary>
-    public sealed class MusicStagePendolo : IStageStyle
+    public sealed class MusicStagePendolo : IStageStyle, IStageInteractive
     {
         sealed class PGlyph
         {
@@ -23,8 +23,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         sealed class PLine
         {
-            public int index; public bool active, chorus; public float angle, trW, trH, trX, trY, haloW, haloH, haloX; public VisualElement[] halo;
-            public List<PGlyph> glyphs = new List<PGlyph>(); public Label translation;
+            public int index; public bool active, chorus, isChorus; public float angle, trW, trH, trX, trY, haloW, haloH, haloX; public VisualElement[] halo;
+            public List<PGlyph> glyphs = new List<PGlyph>(); public Label translation; public VisualElement[] marker; public float markerX, markerY;
         }
 
         const float StepDegrees = 100f / 8f, VisibleArc = 110f, EdgeFade = 28f;         // ring angle between neighbours; where lines vanish
@@ -36,6 +36,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly Dictionary<int, float> previousAngles = new Dictionary<int, float>();
         MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
         float rot, rotVelocity; int lastActive = -1;
+        // Manual scrolling and click-to-seek, after Folia: the wheel moves an anchor line, the ring follows it and goes back to the playing line 2.5 s after the last
+        // input; the chorus lines carry a marker dot only while the anchor is away from the playing line.
+        const float ScrollIdleReset = 2.5f, ScrollStep = 90f;
+        int manualAnchor = -1, pendingSeek = -1, shownActive = -9, lineCount; float wheelAccumulator, lastInput, markerBlend, now;
+        public System.Action<int> SeekLine { get; set; }
         float areaHeight, ringR, glyphSize, wrapUnits, unitPx; Vector2 wheelC;
 
         public string Id => "pendolo";
@@ -45,13 +50,56 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         public MusicStagePendolo()
         {
-            root.AddToClassList("music-stage-pendolo"); root.pickingMode = PickingMode.Ignore;
+            root.AddToClassList("music-stage-pendolo"); root.pickingMode = PickingMode.Position;
+            root.RegisterCallback<WheelEvent>(OnWheel);
+            root.RegisterCallback<ClickEvent>(OnClick);
             wheel.AddToClassList("music-stage-pendolo-wheel"); wheel.pickingMode = PickingMode.Ignore;
             gear.style.position = Position.Absolute; gear.style.display = DisplayStyle.None;
             root.Add(gear); root.Add(wheel);
         }
 
         public void Invalidate() { shownDocument = null; shownCentre = -3; }
+
+        void OnWheel(WheelEvent e)
+        {
+            e.StopPropagation();
+            if (lineCount == 0) return;
+            float dy = e.delta.y * 30f;       // one wheel notch reads about 3 here; Folia's browser delta is about 100 per notch
+            if (dy * wheelAccumulator < 0f) wheelAccumulator = 0f;
+            wheelAccumulator += dy; lastInput = now;
+            int steps = Mathf.Clamp((int)(wheelAccumulator / ScrollStep), -5, 5);
+            if (steps == 0) return;
+            wheelAccumulator = 0f;
+            int from = manualAnchor >= 0 ? manualAnchor : Mathf.Max(0, shownActive);
+            manualAnchor = Mathf.Clamp(from + steps, 0, lineCount - 1); pendingSeek = -1;
+        }
+
+        // The line whose ring angle is nearest to the pointer's angle round the wheel centre; only the lyric band outside the sheet counts.
+        void OnClick(ClickEvent e)
+        {
+            if (SeekLine == null || lines.Count == 0) return;
+            var local = wheel.WorldToLocal(e.position) - wheelC;
+            if (local.x < 0f || local.magnitude < ringR * .75f) return;
+            float pointer = Mathf.Atan2(local.y, local.x), best = float.MaxValue; PLine hit = null;
+            foreach (var line in lines)
+            {
+                float diff = Mathf.Abs(line.angle + rot - pointer);
+                if (diff < best) { best = diff; hit = line; }
+            }
+            if (hit == null || best > StepDegrees * Mathf.Deg2Rad * .75f) return;
+            e.StopPropagation();
+            if (hit.index == shownActive) { pendingSeek = -1; manualAnchor = -1; }
+            else { pendingSeek = hit.index; manualAnchor = hit.index; }
+            wheelAccumulator = 0f; lastInput = now;
+            SeekLine(hit.index);
+        }
+
+        static bool Readable(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            foreach (char ch in text) if (char.IsLetterOrDigit(ch)) return true;
+            return false;
+        }
 
         static float Advance(string text, float size)
         {
@@ -73,10 +121,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float width = float.IsNaN(frame.resolvedStyle.width) ? 0 : frame.resolvedStyle.width, height = float.IsNaN(frame.resolvedStyle.height) ? 0 : frame.resolvedStyle.height;
             root.style.height = Mathf.Max(260f, (height < 120 ? 460f : height) * .78f);
             root.style.marginLeft = -48f; root.style.marginRight = -48f;       // the stage's lyric layer pads 48 px each side; the machine runs full width
-            int centre = c.active;
-            if (!ReferenceEquals(c.document, shownDocument) || centre != shownCentre || Mathf.Abs(c.fontScale - shownScale) > .01f || Mathf.Abs(width - shownWidth) > 24f ||
+            now = Time.unscaledTime; lineCount = c.document?.lines.Count ?? 0;
+            // a seek has landed, or the wheel has been idle: the ring goes back to the playing line
+            if (pendingSeek >= 0 && c.active == pendingSeek) { pendingSeek = -1; manualAnchor = -1; }
+            if (manualAnchor >= 0 && pendingSeek < 0 && now - lastInput > ScrollIdleReset) manualAnchor = -1;
+            if (manualAnchor >= lineCount) manualAnchor = -1;
+            int centre = manualAnchor >= 0 ? manualAnchor : c.active;
+            markerBlend = Mathf.MoveTowards(markerBlend, manualAnchor >= 0 ? 1f : 0f, Mathf.Clamp(c.dt, 0f, .1f) / .25f);
+            if (!ReferenceEquals(c.document, shownDocument) || centre != shownCentre || c.active != shownActive || Mathf.Abs(c.fontScale - shownScale) > .01f || Mathf.Abs(width - shownWidth) > 24f ||
                 Mathf.Abs(height - shownHeight) > 40f || c.estimate != shownEstimate || c.calm != shownCalm || c.showTranslation != shownTranslation || !c.tuning.Equals(shownTuning))
-                Rebuild(c, width, height);
+                Rebuild(c, centre, width, height);
 
             // The ring's turn: a spring toward rest. Stiffness 360, damping 20, mass .8 (a tenth of overshoot, then still); calm settles without overshoot.
             float dt = Mathf.Clamp(c.dt, 0, 1f / 20f);
@@ -105,6 +159,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 foreach (var g in line.glyphs) g.box.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (line.halo != null) foreach (var h in line.halo) h.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (line.translation != null) line.translation.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!shown && line.marker != null) foreach (var m in line.marker) m.style.display = DisplayStyle.None;
                 if (!shown) continue;
                 float focus = Mathf.Clamp01(1f - dist);
                 // Sizes: the active line is 28 px at 1.25x, the others 22 px at up to .08 less per step (never below .7), expressed against the 28 px glyphs.
@@ -159,14 +214,26 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     line.translation.style.scale = new Scale(new Vector3(scale, scale, 1));
                     line.translation.style.color = Color.Lerp(new Color(trColor.r, trColor.g, trColor.b, .75f), trColor, focus);
                 }
+                if (line.marker != null)
+                {
+                    bool on = markerBlend > .01f;
+                    float mx = anchor.x + scale * (ca * line.markerX - sa * line.markerY), my = anchor.y + scale * (sa * line.markerX + ca * line.markerY);
+                    for (int mk = 0; mk < line.marker.Length; mk++)
+                    {
+                        var e = line.marker[mk]; e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; if (!on) continue;
+                        float size = mk == 0 ? 1.09f * glyphSize : .42f * glyphSize;
+                        e.style.translate = new Translate(mx - size * .5f, my - size * .5f); e.style.scale = new Scale(new Vector3(scale, scale, 1));
+                        e.style.backgroundColor = new Color(c.accent.r, c.accent.g, c.accent.b, Mathf.Clamp01(alpha) * markerBlend * (mk == 0 ? .22f : 1f));
+                    }
+                }
             }
         }
 
-        void Rebuild(in StageContext c, float width, float height)
+        void Rebuild(in StageContext c, int centre, float width, float height)
         {
             // Remember where every line stood on the ring, so a change of line carries on from where the new line was and the spring runs the rest of the way.
             int previousCentre = shownCentre;
-            shownWidth = width; shownHeight = height; shownDocument = c.document; shownCentre = c.active; shownScale = c.fontScale; shownEstimate = c.estimate; shownCalm = c.calm; shownTranslation = c.showTranslation; shownTuning = c.tuning;
+            shownWidth = width; shownHeight = height; shownDocument = c.document; shownCentre = centre; shownActive = c.active; shownScale = c.fontScale; shownEstimate = c.estimate; shownCalm = c.calm; shownTranslation = c.showTranslation; shownTuning = c.tuning;
             wheel.Clear(); lines.Clear();
             var document = c.document; if (document == null || document.lines.Count == 0) { previousAngles.Clear(); return; }
             float stageWidth = width < 120 ? 760f : width, stageHeight = height < 120 ? 460f : height; areaHeight = Mathf.Max(260f, stageHeight * .78f);
@@ -176,26 +243,26 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .37f) / ActiveScale;
             gear.style.left = 0; gear.style.top = 0; gear.style.width = stageWidth; gear.style.height = areaHeight; gear.style.display = DisplayStyle.Flex;
 
-            int active = c.active >= 0 ? c.active : 0, first = Mathf.Max(0, active - 8), last = Mathf.Min(document.lines.Count - 1, active + 8);
+            int active = centre >= 0 ? centre : 0, first = Mathf.Max(0, active - 8), last = Mathf.Min(document.lines.Count - 1, active + 8);
             // Block heights at the active size (the active line is the tallest), then the angles: neighbours are a step apart, wider where the blocks are tall.
             var heights = new Dictionary<int, float>(); float trUnit = 16f * unitPx * c.fontScale;
             for (int i = first; i <= last; i++)
             {
                 var d = document.lines[i]; string text = string.IsNullOrWhiteSpace(d.text) ? "" : d.text.Replace(' ', ' ');
                 float h = WrapRows(text, glyphSize, wrapUnits) * 1.2f * glyphSize;
-                if (c.showTranslation && !string.IsNullOrEmpty(d.translation)) h += .25f * trUnit + WrapRows(d.translation, trUnit, wrapUnits) * 1.45f * trUnit;
+                if (c.showTranslation && Readable(d.translation) && Readable(d.text)) h += .25f * trUnit + WrapRows(d.translation, trUnit, wrapUnits) * 1.45f * trUnit;
                 heights[i] = h * ActiveScale;
             }
             var angles = new Dictionary<int, float>(); float margin = 22f * unitPx;
             angles[active] = 0f;
             for (int i = active + 1; i <= last; i++) angles[i] = angles[i - 1] + Mathf.Max(StepDegrees * Mathf.Deg2Rad, (heights[i - 1] + heights[i]) * .5f / ringR + margin / ringR);
             for (int i = active - 1; i >= first; i--) angles[i] = angles[i + 1] - Mathf.Max(StepDegrees * Mathf.Deg2Rad, (heights[i + 1] + heights[i]) * .5f / ringR + margin / ringR);
-            if (c.active < 0) foreach (int i in new List<int>(angles.Keys)) angles[i] += StepDegrees * Mathf.Deg2Rad * .5f;     // before the first line: just short of it
+            if (centre < 0) foreach (int i in new List<int>(angles.Keys)) angles[i] += StepDegrees * Mathf.Deg2Rad * .5f;     // before the first line: just short of it
 
             // continue the spring from the new line's old place; a jump of many lines snaps.
-            if (previousCentre >= -1 && c.active >= 0 && c.active != previousCentre && previousAngles.TryGetValue(c.active, out float was) && Mathf.Abs(was + rot) < 1.6f) rot += was;
-            else if (c.active != previousCentre) { rot = 0; rotVelocity = 0; }
-            lastActive = c.active;
+            if (previousCentre >= -1 && centre >= 0 && centre != previousCentre && previousAngles.TryGetValue(centre, out float was) && Mathf.Abs(was + rot) < 1.6f) rot += was;
+            else if (centre != previousCentre) { rot = 0; rotVelocity = 0; }
+            lastActive = centre;
             previousAngles.Clear(); foreach (var kv in angles) previousAngles[kv.Key] = kv.Value;
 
             for (int i = first; i <= last; i++)
@@ -205,7 +272,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 double nextStart = i + 1 < document.lines.Count ? document.lines[i + 1].start : double.PositiveInfinity;
                 var glyphs = MusicLyricUnits.Timeline(d, nextStart, c.estimate, out _);
                 if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = d.text, start = d.start, end = double.IsInfinity(nextStart) ? d.start + 4 : nextStart });
-                var line = new PLine { index = i, angle = a, active = c.active == i, chorus = c.active == i && document.IsChorus(i) };
+                var line = new PLine { index = i, angle = a, active = c.active == i, chorus = c.active == i && document.IsChorus(i), isChorus = document.IsChorus(i) };
                 var rowOf = new List<int>(); var xs = new List<float>(); float x = 0; int row = 0;
                 foreach (var g in glyphs)
                 {
@@ -213,7 +280,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     if (x + adv > wrapUnits && x > 0) { row++; x = 0; }
                     rowOf.Add(row); xs.Add(x + adv * .5f); x += adv;
                 }
-                float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation ? d.translation : null; int trRows = 0;
+                float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation && Readable(d.translation) && Readable(d.text) ? d.translation : null; int trRows = 0;
                 if (!string.IsNullOrEmpty(tr)) { trRows = WrapRows(tr, trUnit, wrapUnits); trH = .25f * trUnit + trRows * 1.45f * trUnit; }
                 float top = -(lyricH + trH) * .5f;
                 if (line.chorus)
@@ -221,6 +288,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     float maxX = 0f; for (int k = 0; k < glyphs.Count; k++) maxX = Mathf.Max(maxX, xs[k] + Advance(glyphs[k].text, glyphSize) * .5f);
                     line.haloW = maxX + 2.2f * glyphSize; line.haloH = lyricH + trH + 1.4f * glyphSize; line.haloX = maxX * .5f; line.halo = new VisualElement[3];
                     for (int k = 2; k >= 0; k--) { var h = new VisualElement { pickingMode = PickingMode.Ignore }; h.style.position = Position.Absolute; h.style.left = 0; h.style.top = 0; wheel.Add(h); line.halo[k] = h; }
+                }
+                if (line.isChorus)
+                {   // Folia: a dot .42 em wide, .95 em left of the line, in the accent colour with a soft glow, shown only while scrolling by hand
+                    line.marker = new VisualElement[2]; float dotSize = .42f * glyphSize;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float size = k == 0 ? dotSize * 2.6f : dotSize; var e = new VisualElement { pickingMode = PickingMode.Ignore };
+                        e.style.position = Position.Absolute; e.style.left = 0; e.style.top = 0; e.style.width = size; e.style.height = size; e.style.display = DisplayStyle.None;
+                        e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = size * .5f;
+                        wheel.Add(e); line.marker[k] = e;
+                    }
+                    line.markerX = -.74f * glyphSize; line.markerY = top + .73f * glyphSize;
                 }
                 for (int k = 0; k < glyphs.Count; k++)
                 {

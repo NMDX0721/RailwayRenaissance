@@ -17,6 +17,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         MusicTimedDocument shownDocument; int shownLine = -2, shownRecent = -2; bool shownTranslation;
 
         public string StyleId => stageStyle?.Id;
+        /// <summary>Set by the lyric view: seek the player to a line (a click on a line in an interactive style).</summary>
+        public System.Action<int> LineSeek;
 
         public MusicStageLyrics()
         {
@@ -36,6 +38,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             EndHandover();
             var old = stageStyle;
             stageStyle = StageStyles.Create(id);
+            if (stageStyle is IStageInteractive interactive) interactive.SeekLine = index => LineSeek?.Invoke(index);
             Clear();
             Add(previous); Add(stageStyle.Root); Add(translation); Add(upcoming);
             if (old != null && !lastCalm)
