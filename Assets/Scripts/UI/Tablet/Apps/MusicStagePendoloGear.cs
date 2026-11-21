@@ -24,7 +24,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const float ColX = .70f, ColW = .265f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
         const float Module = 4f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
         static readonly int[] SatTeeth = { 19, 14, 10 };
-        static readonly float[] SatAt = { -.07f, .13f, .06f };         // where each satellite sits around the rim (turns)
+        static readonly float[] SatAt = { -.045f, .13f, .1f };         // where each satellite sits around the rim (turns)
+        // The satellites are not fixed: each carrier swings round the wheel (a slow sway, and a kick whenever the ring of lyrics springs to the next line), the satellite
+        // rolling along the rim as it goes. The mesh phase is a function of the carrier angle, so the teeth stay engaged all the way.
+        float swayPhase, kick;
+        float Sat(int i) { float v = SatAt[i] + (i == 0 ? .02f : i == 1 ? -.028f : .014f) * Mathf.Sin(swayPhase * (1f + .27f * i) + 1.9f * i) + kick * (i == 1 ? -1.2f : 1f); return i == 0 ? Mathf.Max(v, -.068f) : v; }      // the paper's pinion must stay on the sheet, so it only swings downward from its top position
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
@@ -64,6 +68,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             // Folia's clockwork regulator: the low band, smoothed (rate .12 a frame at 60 Hz), speeds the balance up and widens its swing; paused, the phase freezes.
             float dt = Mathf.Clamp(seconds - clock, 0f, .1f);
+            swayPhase += dt * Mathf.PI * 2f / 11f; kick = Mathf.Lerp(kick, Mathf.Clamp((turnsPerSecond - 1.5f / 360f) * .5f, -.05f, .05f), 1f - Mathf.Exp(-dt * 8f));
             bass += (Mathf.Clamp01(bassLevel) - bass) * Mathf.Min(.24f, 1f - Mathf.Exp(-dt * 60f * .12f));
             // The console's output speed has a curve of its own: it swells and eases off (about a 14 s period) and runs faster on bass, between 5 and 40 lines of the solver a second.
             // a cycle of about 9 s: the solver runs at a swelling pace, hangs on one job for a couple of seconds (a spinner on the last row), then dumps what it has queued in a burst
@@ -98,7 +103,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         struct Act { public bool ok; public Vector2 pinion, pitch, e, T1, T2, A, B; public float rb1, uP, uA, uB, pb, m, rs; }
         Act Action(in Frame f)
         {
-            var s = default(Act); float a = SatAt[0]; int zs = SatTeeth[0]; s.rs = f.R * zs / RimTeeth; s.m = 2f * f.R / RimTeeth; s.pinion = Polar(f.c, f.R + s.rs, a);
+            var s = default(Act); float a = Sat(0); int zs = SatTeeth[0]; s.rs = f.R * zs / RimTeeth; s.m = 2f * f.R / RimTeeth; s.pinion = Polar(f.c, f.R + s.rs, a);
             if (s.pinion.y - s.rs - s.m * 2f < 0f || s.pinion.y + s.rs + s.m * 2f > f.H) return s;
             float k = s.m / (float)GearPairPhysics.Module;                              // metres to pixels
             s.pitch = Polar(f.c, f.R, a); var tangent = Rot(Polar(Vector2.zero, 1f, a), .25f);        // the way the rim's pitch point moves
@@ -111,7 +116,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         /// <summary>Distance along the line of action (pixels from T1) of the pair that has just come into contact; the rim's gap is on the line of centres when it passes the pitch point.</summary>
         float ContactU(in Act s)
         {
-            float w = Mathf.Repeat((angle - SatAt[0]) * RimTeeth, 1f) - .5f, best = float.MaxValue;
+            float w = Mathf.Repeat((angle - Sat(0)) * RimTeeth, 1f) - .5f, best = float.MaxValue;
             for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA - 1e-3f && u <= s.uB + 1e-3f && u < best) best = u; }
             return best == float.MaxValue ? s.uP : best;
         }
@@ -127,7 +132,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var b = default(Beam); var s = Action(f); b.x0 = f.W * ColX; b.y0 = f.H * .815f; b.w = f.W * ColW; b.h = f.H * .17f;
             if (!s.ok) return b;
             b.ts = b.h * .36f / ToothPt(ToothRa).y; b.root = new Vector2(b.x0 + b.w * .24f, b.y0 + b.h * .86f);
-            float k = s.m / (float)GearPairPhysics.Module, x = s.uP + ((angle - SatAt[0]) * RimTeeth - .5f) * s.pb, span = s.uB - s.uA, uPx = s.uA + Mathf.Repeat(x - s.uA, span), u = uPx / k;      // u in metres along the line from T1
+            float k = s.m / (float)GearPairPhysics.Module, x = s.uP + ((angle - Sat(0)) * RimTeeth - .5f) * s.pb, span = s.uB - s.uA, uPx = s.uA + Mathf.Repeat(x - s.uA, span), u = uPx / k;      // u in metres along the line from T1
             b.ri = Mathf.Clamp((float)(System.Math.Sqrt(phys.rb1 * phys.rb1 + (double)u * u) / GearPairPhysics.Module), ToothRb + .02f, ToothRa);
             var pt = ToothPt(b.ri); b.contact = b.root + new Vector2(pt.x * b.ts, -pt.y * b.ts);
             var lo = ToothPt(Mathf.Max(ToothRb + .01f, b.ri - .05f)); var hi = ToothPt(Mathf.Min(ToothRa, b.ri + .05f)); var tan = (hi - lo).normalized;
@@ -421,7 +426,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var act = Action(F);
                 if (act.ok)
                 {
-                    float x = act.uP + ((theta - SatAt[0]) * RimTeeth - .5f) * act.pb, uT = act.uA + Mathf.Repeat(x - act.uA, act.uB - act.uA), deg = (uT - act.uA) / act.rb1 * 180f / Mathf.PI;
+                    float x = act.uP + ((theta - Sat(0)) * RimTeeth - .5f) * act.pb, uT = act.uA + Mathf.Repeat(x - act.uA, act.uB - act.uA), deg = (uT - act.uA) / act.rb1 * 180f / Mathf.PI;
                     double sNow = deg * System.Math.PI / 180.0 * phys.rb1 / phys.pb; float fr = Mathf.Clamp01(deg / spanDeg);
                     Segment(p, new Vector2(TX(deg), ty0), new Vector2(TX(deg), ty0 + th0), Of(.35f), hair);
                     Disc(p, new Vector2(TX(deg), KY(phys.Kappa(sNow) * phys.kMean)), hair * 3.5f, Of(.95f));
@@ -467,7 +472,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             for (int i = 0; i < SatTeeth.Length; i++)
             {
-                int zs = SatTeeth[i]; float a = SatAt[i];
+                int zs = SatTeeth[i]; float a = Sat(i);
                 float rs = R * zs / RimTeeth; var at = Polar(c, R + rs, a);
                 float phi = MeshPhase(theta, RimTeeth, a, zs);
                 float m = 2f * R / RimTeeth;      // the module, common to the whole train: addendum 1 m, dedendum 1.25 m
@@ -485,7 +490,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 {
                     Circle(p, s.pinion, s.rb1, Of(.34f), hair);
                     Segment(p, s.T1, s.T2, Of(.22f), hair);
-                    float w = Mathf.Repeat((theta - SatAt[0]) * RimTeeth, 1f) - .5f;
+                    float w = Mathf.Repeat((theta - Sat(0)) * RimTeeth, 1f) - .5f;
                     for (int j = -2; j <= 2; j++) { float u = s.uP + (w + j) * s.pb; if (u >= s.uA && u <= s.uB) { var q = s.T1 + s.e * u; Circle(p, q, hair * 2.4f, Of(.9f), hair); } }
                 }
                 var bm = BeamFigure(F);
