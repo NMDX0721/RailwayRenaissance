@@ -97,7 +97,34 @@ public static class TabletGalleryShots
                     Capture(Plan[shot].file);
                     shot++;
                     if (shot < Plan.Length) { stage = 2; frame = Time.frameCount; return; }   // 回到“切页”阶段
-                    Debug.Log("TabletGalleryShots PASS");
+                    stage = 4; frame = Time.frameCount; return;   // 接着走「允许读取本机图片」
+                case 4:
+                    TabletGalleryLocal.ClearCache();   // 冷启动：缓存清空，才能看到同步进度
+                    TabletGalleryAppUI.ReviewShow("sec:local");
+                    Capture("14-local-before");        // 授权前的页面
+                    TabletGalleryLocal.RequestAccess(_ => { });   // 桌面上直接生效：只读系统「图片」文件夹和玩家添加的文件夹
+                    TabletGalleryLocal.Scan();
+                    TabletGalleryAppUI.ReviewShow("photos", "~top");
+                    break;
+                case 5:
+                    if (TabletGalleryLocal.Scanning || !TabletGalleryLocal.Syncing) return;
+                    break;
+                case 6:
+                    Capture("15-photos-syncing");      // 同步中途：顶部进度条
+                    TabletGalleryAppUI.ReviewShow("sec:local");
+                    break;
+                case 7:
+                    Capture("16-local-syncing");
+                    break;
+                case 8:
+                    if (TabletGalleryLocal.Syncing && EditorApplication.timeSinceStartup < deadline - 20) return;
+                    TabletGalleryAppUI.ReviewShow("sec:local");
+                    break;
+                case 9:
+                    Capture("17-local-done");
+                    Debug.Log("TabletGalleryShots cache bytes: " + TabletGalleryLocal.CacheBytes() + " files " + TabletGalleryLocal.Files.Count);
+                    TabletGalleryLocal.Revoke();   // 截完收回授权（同时清缓存），不改动编辑器里的设置
+                    Debug.Log("TabletGalleryShots PASS (cache after revoke: " + TabletGalleryLocal.CacheBytes() + ")");
                     Finish(0);
                     return;
             }

@@ -56,12 +56,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (TabletGalleryLocal.Enabled) TabletGalleryLocal.Scan();
             s_localVersion = TabletGalleryLocal.Version;
             // 本机图片扫描在后台完成后自动刷新
+            bool wasSyncing = false;
             s_localWatch = win.schedule.Execute(() =>
             {
-                if (s_localVersion == TabletGalleryLocal.Version) return;
-                s_localVersion = TabletGalleryLocal.Version;
-                if (s_win != null && s_win.Q("gallery-viewer") == null) Render();
-            }).Every(400);
+                TabletGalleryLocal.Tick(10f);   // 空闲时间片里逐张生成缩略图
+                bool syncing = TabletGalleryLocal.Syncing;
+                if (s_win != null && s_win.Q("gallery-viewer") == null)
+                {
+                    if (s_localVersion != TabletGalleryLocal.Version || (wasSyncing && !syncing)) { s_localVersion = TabletGalleryLocal.Version; wasSyncing = syncing; Render(); return; }
+                    if (syncing) UpdateSyncBanner(s_win.Q("sync-banner"));
+                }
+                wasSyncing = syncing;
+            }).Every(40);
             Render();
         }
 
@@ -70,6 +76,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             bool top = albumId == "~top" || albumId == "~topscroll";
             s_sidebarOpen = !top; s_page = page; if (albumId != null && !albumId.StartsWith("~")) s_albumId = albumId; s_searchOpen = false; s_filter = ""; Render();
+            if (albumId == "~bottom")
+            {
+                var sv2 = s_win.Q<ScrollView>("gallery-scroll");
+                if (sv2 != null) sv2.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => sv2.scrollOffset = new Vector2(0, 100000f));
+            }
             if (albumId == "~topscroll")
             {
                 var sv = s_win.Q<ScrollView>("gallery-scroll");
@@ -406,6 +417,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             var all = TabletGalleryModel.AllVisible();
             int cgs = all.Count(i => i.Kind == GalleryKind.Cg);
+            if (TabletGalleryLocal.Enabled && (TabletGalleryLocal.Scanning || TabletGalleryLocal.Syncing)) body.Add(SyncBanner(false));
             var title = L(all.Count + " 张图片" + (cgs > 0 ? " · " + cgs + " 个剧情 CG" : ""), 30, GInk, true);
             title.style.alignSelf = Align.Center; title.style.marginTop = 6; body.Add(title);
             string hint = TabletGalleryLocal.Scanning ? "正在读取本机图片…" : TabletGalleryModel.LockedCount() > 0 ? "还有 " + TabletGalleryModel.LockedCount() + " 张在剧情里等待解锁" : "全部收齐了";
@@ -709,6 +721,92 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
 
         // ---------- 本机图片 ----------
+        private static string FormatBytes(long b)
+        {
+            if (b < 1024) return b + " B";
+            if (b < 1024L * 1024) return (b / 1024f).ToString("0.#") + " KB";
+            if (b < 1024L * 1024 * 1024) return (b / 1048576f).ToString("0.#") + " MB";
+            return (b / 1073741824f).ToString("0.##") + " GB";
+        }
+
+        private static string FormatEta(float sec)
+        {
+            if (sec < 0f) return "正在估算剩余时间…";
+            int s = Mathf.Max(1, Mathf.CeilToInt(sec));
+            return s < 60 ? "预计还需约 " + s + " 秒" : "预计还需约 " + (s / 60) + " 分 " + (s % 60) + " 秒";
+        }
+
+        /// <summary>同步进度条（照片页顶部、本机图片页都用）。名字固定，定时器直接更新文字和宽度，不重画整页。</summary>
+        private static VisualElement SyncBanner(bool compact)
+        {
+            var card = new VisualElement { name = "sync-banner" };
+            card.style.backgroundColor = compact ? Color.clear : GCard; if (!compact) Round(card, 26);
+            card.style.paddingLeft = compact ? 0 : 26; card.style.paddingRight = compact ? 0 : 26; card.style.paddingTop = compact ? 14 : 18; card.style.paddingBottom = compact ? 4 : 18;
+            if (!compact) { card.style.marginTop = 10; card.style.marginBottom = 4; }
+            var top = new VisualElement(); top.style.flexDirection = FlexDirection.Row; top.style.alignItems = Align.Center;
+            var title = L("", 21, GInk, true); title.name = "sync-title"; title.style.flexGrow = 1; top.Add(title);
+            var pct = L("", 18, GInk2); pct.name = "sync-pct"; top.Add(pct);
+            card.Add(top);
+            var track = new VisualElement(); track.style.height = 8; Round(track, 4); track.style.marginTop = 12; track.style.backgroundColor = new Color(0f, 0f, 0f, 0.08f);
+            var fill = new VisualElement { name = "sync-fill" }; fill.style.height = 8; Round(fill, 4); fill.style.backgroundColor = TabletTheme.AccentOnLight; fill.style.width = Length.Percent(0);
+            track.Add(fill); card.Add(track);
+            var sub = L("", 16, GInk2); sub.name = "sync-sub"; sub.style.marginTop = 10; card.Add(sub);
+            UpdateSyncBanner(card);
+            return card;
+        }
+
+        private static void UpdateSyncBanner(VisualElement banner)
+        {
+            if (banner == null) return;
+            var title = banner.Q<Label>("sync-title"); var pct = banner.Q<Label>("sync-pct"); var sub = banner.Q<Label>("sync-sub"); var fill = banner.Q("sync-fill");
+            if (TabletGalleryLocal.Scanning)
+            {
+                title.text = "正在查找本机图片…"; pct.text = ""; sub.text = "只读取文件名和修改时间，不会复制任何图片";
+                fill.style.width = Length.Percent(4);
+                return;
+            }
+            int done = TabletGalleryLocal.SyncDone, total = Mathf.Max(1, TabletGalleryLocal.SyncTotal);
+            title.text = "正在从本机同步照片 " + done + " / " + TabletGalleryLocal.SyncTotal;
+            pct.text = Mathf.RoundToInt(100f * done / total) + "%";
+            sub.text = FormatEta(TabletGalleryLocal.SyncEtaSeconds) + " · 只生成轻量缩略图，原图不复制";
+            fill.style.width = Length.Percent(100f * done / total);
+        }
+
+        private static VisualElement Switch(bool on, Action toggle)
+        {
+            var s = new VisualElement(); s.style.width = 84; s.style.height = 48; Round(s, 24); s.style.flexShrink = 0;
+            s.style.backgroundColor = on ? TabletTheme.AccentOnLight : new Color(0.78f, 0.78f, 0.8f, 1f);
+            var k = new VisualElement { pickingMode = PickingMode.Ignore }; k.style.position = Position.Absolute; k.style.width = 40; k.style.height = 40; Round(k, 20);
+            k.style.top = 4; k.style.left = on ? 40 : 4; k.style.backgroundColor = Color.white;
+            s.Add(k); Click(s, toggle);
+            return s;
+        }
+
+        /// <summary>设置风格的说明卡：每行一个小标题 + 一段解释。</summary>
+        private static VisualElement InfoCard(params (string title, string text)[] rows)
+        {
+            var card = new VisualElement(); card.style.backgroundColor = GCard; Round(card, 28); card.style.paddingTop = 10; card.style.paddingBottom = 10;
+            foreach (var r in rows)
+            {
+                var row = new VisualElement(); row.style.paddingLeft = 26; row.style.paddingRight = 26; row.style.paddingTop = 12; row.style.paddingBottom = 12;
+                row.Add(L(r.title, 20, GInk, true));
+                var t = L(r.text, 16, GInk2); t.style.whiteSpace = WhiteSpace.Normal; t.style.marginTop = 4; row.Add(t);
+                card.Add(row);
+            }
+            return card;
+        }
+
+        private static VisualElement ValueRow(string label, string value, string note = null)
+        {
+            var row = new VisualElement(); row.style.paddingLeft = 26; row.style.paddingRight = 26; row.style.paddingTop = 14; row.style.paddingBottom = 14;
+            var line = new VisualElement(); line.style.flexDirection = FlexDirection.Row; line.style.alignItems = Align.Center;
+            var l = L(label, 21, GInk); l.style.flexGrow = 1; line.Add(l);
+            line.Add(L(value, 20, GInk, true));
+            row.Add(line);
+            if (note != null) { var n = L(note, 15, GInk2); n.style.whiteSpace = WhiteSpace.Normal; n.style.marginTop = 4; row.Add(n); }
+            return row;
+        }
+
         private static VisualElement LocalBody()
         {
             var col = new VisualElement();
@@ -717,66 +815,112 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 col.Add(EmptyCard("当前平台不支持读取本机图片", "本机图片目前支持 Windows 与 Android。", TabletIconKind.Tablet));
                 return col;
             }
-            if (!TabletGalleryLocal.Enabled)
+            bool enabled = TabletGalleryLocal.Enabled;
+            long cache = TabletGalleryLocal.CacheBytes();
+
+            void StartReading()
             {
-                // 授权前先让玩家看清并选好「要读取哪些位置」，点「开始读取」之后相册才会去读
-                col.Add(EmptyCard("允许相册读取本机图片", "只在本机显示：不会复制、上传或修改任何文件，随时可以关闭。先确认下面要读取的位置，点「开始读取」后才会开始。", TabletIconKind.Tablet));
-                var list = FolderList(true); list.style.marginTop = 14; col.Add(list);
-                var pre = new VisualElement(); pre.style.flexDirection = FlexDirection.Row; pre.style.flexWrap = Wrap.Wrap; pre.style.marginTop = 16;
-                if (TabletGalleryLocal.CanPickFolder)
-                    pre.Add(PillButton("添加文件夹…", false, () =>
-                    {
-                        string picked = TabletGalleryLocal.PickFolder();
-                        if (!string.IsNullOrEmpty(picked)) { TabletGalleryLocal.AddFolder(picked); ShowToast("已添加：" + picked); Render(); }
-                    }));
-                bool any = TabletGalleryLocal.AllFolders().Count > 0;
-                var go = PillButton("开始读取", true, () =>
+                if (TabletGalleryLocal.AllFolders().Count == 0) { ShowToast("请至少选一个位置"); return; }
+                TabletGalleryLocal.RequestAccess(ok =>
                 {
-                    if (TabletGalleryLocal.AllFolders().Count == 0) { ShowToast("请至少选一个位置"); return; }
-                    TabletGalleryLocal.RequestAccess(ok =>
-                    {
-                        if (ok) { TabletGalleryLocal.Scan(); ShowToast("已允许读取本机图片"); } else ShowToast("没有获得读取图片的权限");
-                        Render();
-                    });
+                    if (ok) { TabletGalleryLocal.Scan(); ShowToast("已允许读取本机图片"); } else ShowToast("没有获得读取图片的权限");
+                    Render();
                 });
-                go.style.opacity = any ? 1f : 0.45f;
-                pre.Add(go);
-                col.Add(pre);
-                return col;
             }
 
-            var folders = TabletGalleryLocal.AllFolders();
-            var all = TabletGalleryModel.LocalItems();
-            var wrap = new VisualElement(); wrap.style.flexDirection = FlexDirection.Row; wrap.style.flexWrap = Wrap.Wrap;
-            void Card(string id, string title, string sub, GalleryItem cover)
+            // ---- 1. 授权开关 ----
+            var status = new VisualElement(); status.style.backgroundColor = GCard; Round(status, 28); status.style.paddingLeft = 26; status.style.paddingRight = 26; status.style.paddingTop = 22; status.style.paddingBottom = 22;
+            var head = new VisualElement(); head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center;
+            head.Add(new TabletIconElement(TabletIconKind.Tablet, 40, enabled ? TabletTheme.AccentOnLight : GInk2) { pickingMode = PickingMode.Ignore });
+            var htx = new VisualElement(); htx.style.marginLeft = 20; htx.style.flexGrow = 1; htx.style.flexShrink = 1;
+            htx.Add(L("允许相册读取本机图片", 24, GInk, true));
+            int fileCount = TabletGalleryLocal.Files.Count;
+            string state = !enabled ? "未开启 · 相册不会读取这台设备上的任何图片"
+                : TabletGalleryLocal.Scanning ? "已开启 · 正在查找…"
+                : "已开启 · 读取了 " + fileCount + " 张，来自 " + TabletGalleryLocal.AllFolders().Count + " 个位置";
+            var stl = L(state, 17, enabled ? TabletTheme.AccentOnLight : GInk2); stl.style.marginTop = 4; stl.style.whiteSpace = WhiteSpace.Normal; htx.Add(stl);
+            head.Add(htx);
+            head.Add(Switch(enabled, () =>
             {
-                var c = new VisualElement(); c.style.width = Length.Percent(32); c.style.minWidth = 300; c.style.flexGrow = 1; c.style.height = 112; c.style.marginRight = 14; c.style.marginBottom = 14;
-                c.style.backgroundColor = GCard; Round(c, 26); c.style.flexDirection = FlexDirection.Row; c.style.alignItems = Align.Center; c.style.paddingLeft = 14;
-                c.Add(CoverSquare(cover, 84));
-                var tx = new VisualElement(); tx.style.marginLeft = 16; tx.style.flexShrink = 1;
-                var tl = L(title, 21, GInk); tl.style.overflow = Overflow.Hidden; tx.Add(tl);
-                var sl = L(sub, 15, GInk2); sl.style.marginTop = 4; sl.style.overflow = Overflow.Hidden; tx.Add(sl);
-                c.Add(tx); Click(c, () => GoPage("album", id)); wrap.Add(c);
-            }
-            Card("local", "全部本机图片", TabletGalleryLocal.Scanning ? "正在读取…" : all.Count + " 张", all.FirstOrDefault());
-            foreach (string f in folders)
-            {
-                var items = AlbumItems("folder:" + f);
-                Card("folder:" + f, System.IO.Path.GetFileName(f.TrimEnd('\\', '/')), items.Count + " 张 · " + f, items.FirstOrDefault());
-            }
-            col.Add(wrap);
+                if (enabled) { TabletGalleryLocal.Revoke(); ShowToast("已关闭，并清除了缩略图缓存"); Render(); }
+                else StartReading();
+            }));
+            status.Add(head);
+            if (enabled && (TabletGalleryLocal.Scanning || TabletGalleryLocal.Syncing)) status.Add(SyncBanner(true));
+            col.Add(status);
 
-            var list2 = FolderList(false); list2.style.marginTop = 6; list2.style.marginBottom = 14; col.Add(list2);
-            var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap; actions.style.marginTop = 6;
+            // ---- 2. 授权范围 ----
+            col.Add(SectionHeader("授权范围"));
+            col.Add(InfoCard(
+                ("只读，不改动", "只读取你勾选的文件夹里的 JPG / PNG 图片；不会复制、上传、修改或删除任何文件。"),
+                ("只在这台设备上", "不联网、不上传；图片只显示在相册里。"),
+                ("随时可以关闭", "关掉上面的开关，相册立刻不再读取，缩略图缓存也会一并清除。")));
+
+            // ---- 3. 读取位置 ----
+            col.Add(SectionHeader("读取位置", null, enabled ? null : "先选好位置，再打开开关"));
+            col.Add(FolderList(!enabled));
+            var acts = new VisualElement(); acts.style.flexDirection = FlexDirection.Row; acts.style.flexWrap = Wrap.Wrap; acts.style.marginTop = 14;
             if (TabletGalleryLocal.CanPickFolder)
-                actions.Add(PillButton("添加文件夹…", true, () =>
+                acts.Add(PillButton("添加文件夹…", !enabled ? false : true, () =>
                 {
                     string picked = TabletGalleryLocal.PickFolder();
-                    if (!string.IsNullOrEmpty(picked)) { TabletGalleryLocal.AddFolder(picked); TabletGalleryLocal.Scan(); ShowToast("已添加：" + picked); Render(); }
+                    if (string.IsNullOrEmpty(picked)) return;
+                    TabletGalleryLocal.AddFolder(picked); if (enabled) TabletGalleryLocal.Scan();
+                    ShowToast("已添加：" + picked); Render();
                 }));
-            actions.Add(PillButton("重新扫描", false, () => { TabletGalleryLocal.Scan(); ShowToast("正在重新读取本机图片"); Render(); }));
-            actions.Add(PillButton("关闭本机图片访问", false, () => { TabletGalleryLocal.Revoke(); ShowToast("已关闭，相册不再读取本机图片"); Render(); }));
-            col.Add(actions);
+            if (enabled) acts.Add(PillButton("重新扫描", false, () => { TabletGalleryLocal.Scan(); ShowToast("正在重新读取本机图片"); Render(); }));
+            else
+            {
+                var go = PillButton("开始读取", true, StartReading);
+                go.style.opacity = TabletGalleryLocal.AllFolders().Count > 0 ? 1f : 0.45f;
+                acts.Add(go);
+            }
+            col.Add(acts);
+
+            // ---- 4. 存储占用 ----
+            col.Add(SectionHeader("存储占用"));
+            var store = new VisualElement(); store.style.backgroundColor = GCard; Round(store, 28); store.style.paddingTop = 6; store.style.paddingBottom = 6;
+            store.Add(ValueRow("原图", "0 B", "不复制：相册只记录图片所在的位置，原图一直留在原处。"));
+            store.Add(ValueRow("缩略图缓存", enabled || cache > 0 ? FormatBytes(cache) : "尚未生成", "224 像素的压缩小图，只为让相册打开更快；上限 " + FormatBytes(TabletGalleryLocal.CacheLimitBytes) + "，超出会自动清理最旧的。"));
+            if (cache > 0)
+            {
+                var track = new VisualElement(); track.style.height = 8; Round(track, 4); track.style.marginLeft = 26; track.style.marginRight = 26; track.style.marginBottom = 8; track.style.backgroundColor = new Color(0f, 0f, 0f, 0.08f);
+                var fill = new VisualElement(); fill.style.height = 8; Round(fill, 4); fill.style.backgroundColor = TabletTheme.AccentOnLight;
+                fill.style.width = Length.Percent(Mathf.Max(1.5f, 100f * cache / TabletGalleryLocal.CacheLimitBytes)); track.Add(fill); store.Add(track);
+            }
+            store.Add(ValueRow("文件索引", "仅内存", "只在内存里记路径和修改时间，不写入磁盘。"));
+            col.Add(store);
+            if (cache > 0)
+            {
+                var clr = new VisualElement(); clr.style.flexDirection = FlexDirection.Row; clr.style.marginTop = 14;
+                clr.Add(PillButton("清除缩略图缓存（" + FormatBytes(cache) + "）", false, () => { TabletGalleryLocal.ClearCache(); ShowToast("已清除缩略图缓存，再次浏览时会按需重新生成"); Render(); }));
+                col.Add(clr);
+            }
+
+            // ---- 5. 查看（相册入口，授权后）----
+            if (enabled)
+            {
+                col.Add(SectionHeader("查看"));
+                var all = TabletGalleryModel.LocalItems();
+                var wrap = new VisualElement(); wrap.style.flexDirection = FlexDirection.Row; wrap.style.flexWrap = Wrap.Wrap;
+                void Card(string id, string title, string sub, GalleryItem cover)
+                {
+                    var c = new VisualElement(); c.style.width = Length.Percent(32); c.style.minWidth = 300; c.style.flexGrow = 1; c.style.height = 112; c.style.marginRight = 14; c.style.marginBottom = 14;
+                    c.style.backgroundColor = GCard; Round(c, 26); c.style.flexDirection = FlexDirection.Row; c.style.alignItems = Align.Center; c.style.paddingLeft = 14;
+                    c.Add(CoverSquare(cover, 84));
+                    var tx = new VisualElement(); tx.style.marginLeft = 16; tx.style.flexShrink = 1;
+                    var tl = L(title, 21, GInk); tl.style.overflow = Overflow.Hidden; tx.Add(tl);
+                    var sl = L(sub, 15, GInk2); sl.style.marginTop = 4; sl.style.overflow = Overflow.Hidden; tx.Add(sl);
+                    c.Add(tx); Click(c, () => GoPage("album", id)); wrap.Add(c);
+                }
+                Card("local", "全部本机图片", TabletGalleryLocal.Scanning ? "正在读取…" : all.Count + " 张", all.FirstOrDefault());
+                foreach (string f in TabletGalleryLocal.AllFolders())
+                {
+                    var items = AlbumItems("folder:" + f);
+                    Card("folder:" + f, System.IO.Path.GetFileName(f.TrimEnd((char)92, '/')), items.Count + " 张 · " + f, items.FirstOrDefault());
+                }
+                col.Add(wrap);
+            }
             return col;
         }
 
