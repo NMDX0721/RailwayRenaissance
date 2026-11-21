@@ -6,8 +6,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 {
     /// <summary>
     /// The clockwork behind the Pendolo lyrics: a whole movement drawn as a sheet from an engineering handbook, and driven like a real one.
-    ///  - A large wheel (Z = 132, module 5 mm) turns with the swing of the lines, inside a fixed protractor with a pointer and a live reading.
-    ///    Three satellites (Z = 20, 28, 14) mesh with its rim and turn against it at the ratio of the tooth counts, teeth in the rim's gaps.
+    ///  - A large wheel (Z = 48, module 4 mm) turns with the swing of the lines, inside a fixed protractor with a pointer and a live reading.
+    ///    Three satellites (Z = 19, 14, 10) mesh with its rim and turn against it at the ratio of the tooth counts, teeth in the rim's gaps.
     ///    Inside it: an internal ring gear, a hub gear, six spokes, lightening windows and a cam slot.
     ///  - An escapement: a 15-tooth escape wheel advances one tooth per beat while the pallet fork rocks from side to side (2 beats a second).
     ///  - A balance wheel with its hairspring, breathing in and out as it oscillates (1.25 Hz, so two crossings per beat pair).
@@ -19,10 +19,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     {
         readonly GearPairPhysics phys = new GearPairPhysics();
         const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
-        const int RimTeeth = 132, EscapeTeeth = 15, PinionTeeth = 12;
-        const float Module = 5f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
-        static readonly int[] SatTeeth = { 20, 14, 10 };
-        static readonly float[] SatAt = { -.085f, .085f, .03f };         // where each satellite sits around the rim (turns)
+        const int RimTeeth = 48, EscapeTeeth = 15, PinionTeeth = 12;
+        const float Module = 4f, EscapeHz = 2f, BalanceHz = 1.25f, PendulumHz = .5f;
+        static readonly int[] SatTeeth = { 19, 14, 10 };
+        static readonly float[] SatAt = { -.1f, .085f, .03f };         // where each satellite sits around the rim (turns)
 
         Color line = new Color(.93f, .66f, .66f, 1f);
         float strength = 1f, angle, speed, clock;                       // angle in turns
@@ -74,14 +74,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             f = default; f.W = resolvedStyle.width; f.H = resolvedStyle.height;
             if (float.IsNaN(f.W) || float.IsNaN(f.H) || f.W < 120f || f.H < 120f) return false;
-            f.R = f.H * .46f; f.hair = Mathf.Max(1f, f.H / 520f);
+            f.R = f.H * .38f; f.hair = Mathf.Max(1f, f.H / 520f);
             f.c = new Vector2(f.W * .02f, f.H * .52f);
             f.esc = new Vector2(f.W * .82f, f.H * .27f); f.bal = new Vector2(f.W * .64f, f.H * .62f); f.cam = new Vector2(f.W * .58f, f.H * .13f); f.pin = new Vector2(f.W * .52f, f.H * .94f);
             return true;
         }
 
 
-        // ---- the paper's pair on the sheet: the 20-tooth satellite (pinion) with the rim (wheel); line of action, and the pinion tooth as a cantilever (Fig. 5)
+        // ---- the paper's pair on the sheet: the 19-tooth satellite (pinion) with the rim (wheel); line of action, and the pinion tooth as a cantilever (Fig. 5)
         struct Act { public bool ok; public Vector2 pinion, pitch, e, T1, T2, A, B; public float rb1, uP, uA, uB, pb, m, rs; }
         Act Action(in Frame f)
         {
@@ -215,7 +215,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         void ShowLog()
         {
-            calc[0].text = "gearsolve 3.0  PEM + speed sweep   Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + "  m=5.0 mm  b=40 mm";
+            calc[0].text = "gearsolve 3.0  PEM + speed sweep   Z1=" + GearPairPhysics.Z1 + " Z2=" + GearPairPhysics.Z2 + "  m=4.0 mm  b=16 mm";
             bool cursor = Mathf.Repeat(clock * 2f, 1f) < .5f;
             for (int i = 1; i < calc.Length; i++)
             {
