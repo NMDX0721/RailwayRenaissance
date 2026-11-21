@@ -35,7 +35,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly List<PLine> lines = new List<PLine>();
         readonly Dictionary<int, float> previousAngles = new Dictionary<int, float>();
         MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
-        float rot, rotVelocity; int lastActive = -1;
+        float rot, rotVelocity, wheelOffset; int lastActive = -1;
         // Manual scrolling and click-to-seek, after Folia: the wheel moves an anchor line, the ring follows it and goes back to the playing line 2.5 s after the last
         // input; the chorus lines carry a marker dot only while the anchor is away from the playing line.
         const float ScrollIdleReset = 2.5f, ScrollStep = 90f;
@@ -140,7 +140,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // The ring's turn: a spring toward rest. Stiffness 360, damping 20, mass .8 (a tenth of overshoot, then still); calm settles without overshoot.
             float dt = Mathf.Clamp(c.dt, 0, 1f / 20f);
             if (prevFade > 0f) { prevFade = Mathf.Max(0f, prevFade - dt / .5f); if (prevFade <= 0f) prevActive = -1; }
-            float k = c.tuning.intensity == 0 ? 260f : c.tuning.intensity == 2 ? 470f : 360f, d = c.tuning.intensity == 0 ? 24f : c.tuning.intensity == 2 ? 17f : 20f;
+            float k = c.tuning.intensity == 0 ? 260f : c.tuning.intensity == 2 ? 470f : 360f, d = c.tuning.intensity == 0 ? 27f : c.tuning.intensity == 2 ? 19f : 23f;
             if (c.calm) { rot = 0; rotVelocity = 0; }
             else
             {
@@ -150,7 +150,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             if (gear.style.display == DisplayStyle.Flex)
             {
-                float degrees = rot * Mathf.Rad2Deg - Mathf.Max(0, lastActive) * StepDegrees + (c.calm ? 0f : (float)c.clock * 1.5f);
+                float degrees = rot * Mathf.Rad2Deg + wheelOffset + (c.calm ? 0f : (float)c.clock * 1.5f);      // the wheel turns with the ring; wheelOffset carries what each line change moved it by
                 gear.Drive(c.accent, 1f, degrees, c.calm ? 0f : 1.5f / 360f + rotVelocity / (2f * Mathf.PI), (float)c.clock, c.low, c.dt <= 0f);
             }
             Color baseColor = new Color(.93f, .9f, .8f, .7f), sungColor = Color.Lerp(Color.white, c.accent, .5f), trColor = new Color(.78f, .82f, .68f, 1f);
@@ -267,8 +267,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (centre < 0) foreach (int i in new List<int>(angles.Keys)) angles[i] += StepDegrees * Mathf.Deg2Rad * .5f;     // before the first line: just short of it
 
             // continue the spring from the new line's old place; a jump of many lines snaps.
-            if (previousCentre >= -1 && centre >= 0 && centre != previousCentre && previousAngles.TryGetValue(centre, out float was) && Mathf.Abs(was + rot) < 1.6f) rot += was;
-            else if (centre != previousCentre) { rot = 0; rotVelocity = 0; }
+            if (previousCentre >= -1 && centre >= 0 && centre != previousCentre && previousAngles.TryGetValue(centre, out float was) && Mathf.Abs(was + rot) < 1.6f) { rot += was; wheelOffset -= was * Mathf.Rad2Deg; }
+            else if (centre != previousCentre) { rot = 0; rotVelocity = 0; if (previousCentre >= 0 && centre >= 0) wheelOffset -= (centre - previousCentre) * StepDegrees; }
             lastActive = centre;
             previousAngles.Clear(); foreach (var kv in angles) previousAngles[kv.Key] = kv.Value;
 

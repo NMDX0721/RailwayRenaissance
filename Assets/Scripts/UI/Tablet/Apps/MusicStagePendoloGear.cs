@@ -18,7 +18,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     public sealed class MusicStagePendoloGear : VisualElement
     {
         readonly GearPairPhysics phys = new GearPairPhysics();
-        const bool Busy = false;        // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
+        const bool Busy = true;         // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
+        const bool ShowTitleBlock = false, ShowPendulum = false;      // the title block and the seconds pendulum would sit on the right-hand column, so they stay off
         const int RimTeeth = 48, EscapeTeeth = 15, PinionTeeth = 12;
         float bass = .15f, balancePhase, pendulumPhase, consoleClock;
         const float ColX = .70f, ColW = .265f;       // the right-hand column (console, sweep, stiffness, tooth figure) shares one left and one right edge
@@ -175,7 +176,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < 12; i++) Place(scale[i], Polar(f.c, f.R * 1.30f, i / 12f), fs * .85f, .75f, 40f, TextAnchor.MiddleCenter);
             // Title block, lower left: a drawn frame with rows of figures.
             float bw = Mathf.Min(f.W * .30f, fs * 27f), bx = f.W * .985f - bw, by = f.H * .76f, pad = fs * .6f;
-            if (!Busy) { foreach (var l in new[] { title, row1, row2, row3, row4, row5 }) l.style.display = DisplayStyle.None; } else {
+            if (!Busy || !ShowTitleBlock) { foreach (var l in new[] { title, row1, row2, row3, row4, row5 }) l.style.display = DisplayStyle.None; } else {
             Place(title, new Vector2(bx + pad, by + fs * .95f), fs * 1.1f, .95f, bw);
             Place(row1, new Vector2(bx + pad, by + fs * 2.6f), fs, .8f, bw);
             Place(row2, new Vector2(bx + pad, by + fs * 3.9f), fs, .8f, bw);
@@ -611,7 +612,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
 
             // ======== seconds pendulum at the right edge, with an arc scale
-            if (Busy)
+            if (Busy && ShowPendulum)
             {
                 var pivot = new Vector2(F.W * .93f, F.H * .02f); float len = F.H * .58f, bob = F.H * .034f;
                 float a = Mathf.Sin(pendulumPhase) * (.022f + .01f * bass);      // ±10.8°
