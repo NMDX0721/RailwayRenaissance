@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 /// <summary>相册截图：在真实平板壳里打开相册，逐页截图到 tools/compile/gallery_shots/（2560×1440）。</summary>
+[InitializeOnLoad]
 public static class TabletGalleryShots
 {
     const string Pending = "TabletGalleryShots.Pending";
@@ -23,7 +24,7 @@ public static class TabletGalleryShots
     static double deadline, nextCheck;
     static GameMainUI ui; static UIDocument document; static RenderTexture target;
 
-    static TabletGalleryShots() { if (SessionState.GetBool(Pending, false)) Start(); }
+    static TabletGalleryShots() { Directory.CreateDirectory(Output); Trace("cctor pending=" + SessionState.GetBool(Pending, false)); if (SessionState.GetBool(Pending, false)) Start(); }
 
     public static void Batch()
     {
@@ -55,10 +56,13 @@ public static class TabletGalleryShots
         UnityEngine.Object.Destroy(img);
     }
 
+    static void Trace(string m) { try { File.AppendAllText(Path.Combine(Output, "progress.txt"), DateTime.Now.ToString("HH:mm:ss") + " " + m + Environment.NewLine); } catch (Exception) { } }
+
     static void Tick()
     {
         try
         {
+            Trace("tick stage=" + stage + " playing=" + EditorApplication.isPlaying + " compiling=" + EditorApplication.isCompiling);
             if (EditorApplication.timeSinceStartup > deadline) throw new TimeoutException("gallery shots timed out");
             if (!EditorApplication.isPlaying || EditorApplication.isCompiling) return;
             if (stage > 0 && Time.frameCount - frame < 25) return;
@@ -79,6 +83,7 @@ public static class TabletGalleryShots
                     Call("Unlock");
                     break;
                 case 1:
+                    Capture("00-desktop");
                     Call("LaunchApp", "相册");
                     break;
                 case 2:

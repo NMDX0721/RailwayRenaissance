@@ -866,9 +866,9 @@ public class GameMainUI : MonoBehaviour
         if (Mathf.Abs(top - appliedSafeTop) < 0.5f && Mathf.Abs(left - appliedSafeLeft) < 0.5f && Mathf.Abs(right - appliedSafeRight) < 0.5f) return;
         appliedSafeTop = top; appliedSafeLeft = left; appliedSafeRight = right;
         RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop = top;
-        statusBar.style.height = 48 + top;
-        if (statusSpacer != null) statusSpacer.style.height = 48 + top;
-        statusBar.style.paddingTop = 8 + top;
+        statusBar.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + top;
+        if (statusSpacer != null) statusSpacer.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + top;
+        statusBar.style.paddingTop = 5 + top;
         statusBar.style.paddingLeft = 20 + left;
         statusBar.style.paddingRight = 20 + right;
     }
@@ -913,8 +913,8 @@ public class GameMainUI : MonoBehaviour
         statusBar.style.flexDirection = FlexDirection.Row;
         statusBar.style.justifyContent = Justify.SpaceBetween;
         statusBar.style.paddingLeft = 20; statusBar.style.paddingRight = 20;
-        statusBar.style.paddingTop = 8; statusBar.style.paddingBottom = 6;
-        statusBar.style.height = 48;
+        statusBar.style.paddingTop = 5; statusBar.style.paddingBottom = 3;
+        statusBar.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight;
         statusBar.style.flexShrink = 0;
         // 状态栏直接叠在壁纸上：不再有整条灰底，只在顶部铺一层很淡的渐变保证白色文字可读
         statusBar.style.backgroundImage = Background.FromTexture2D(BuildStatusBarScrim());
@@ -924,7 +924,7 @@ public class GameMainUI : MonoBehaviour
         root.Add(statusBar);
         // 桌面自己仍要让出状态栏高度
         statusSpacer = new VisualElement { name = "tablet-status-spacer", pickingMode = PickingMode.Ignore };
-        statusSpacer.style.height = 48; statusSpacer.style.flexShrink = 0;
+        statusSpacer.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight; statusSpacer.style.flexShrink = 0;
         desktop.Add(statusSpacer);
         // 状态栏跟随桌面的显隐，并保持在应用层之上、系统面板之下
         root.schedule.Execute(SyncStatusBarOverlay).Every(100);
@@ -1185,10 +1185,8 @@ public class GameMainUI : MonoBehaviour
         var dockBorder = new Color(1f, 1f, 1f, 0.22f);
         dock.style.borderTopColor = dockBorder; dock.style.borderBottomColor = dockBorder;
         dock.style.borderLeftColor = dockBorder; dock.style.borderRightColor = dockBorder;
-        // 真高斯模糊：与系统面板一致，模糊 Dock 背后的壁纸（Unity 6.6 原生 backdrop-filter）
-        var dockBlur = new FilterFunction(FilterFunctionType.Blur);
-        dockBlur.AddParameter(new FilterParameter(24f));
-        dock.style.backdropFilter = new System.Collections.Generic.List<FilterFunction> { dockBlur };
+        // Dock 背后只有纯色壁纸，真模糊看不出差别；原生 backdrop-filter 在 6.6 下还会让带圆角裁切的小组件/图标画成白块（2026-11-20 实机截图），所以不用，保持半透明磨砂底色。
+        // 需要真模糊的是系统面板（通知/控制中心）：走截屏 + TabletGaussianBlur。
         dock.style.alignSelf = Align.Center;
         dock.style.paddingLeft = 12; dock.style.paddingRight = 12;
         dock.style.marginBottom = 14;
@@ -3787,7 +3785,7 @@ public class GameMainUI : MonoBehaviour
         var win = new VisualElement { name = "app-fullscreen-window" };
         win.style.position = Position.Absolute;
         win.style.top = 0; win.style.left = 0; win.style.right = 0; win.style.bottom = 0;
-        win.style.paddingTop = 48 + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop; // 状态栏叠在窗口之上，窗口自己留出顶部
+        win.style.paddingTop = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop; // 状态栏叠在窗口之上，窗口自己留出顶部
         win.style.paddingBottom = IsThreeButtonNav ? SystemNavBarHeight : 0;   // 三键导航条常驻，内容让出一条；手势模式内容铺到底
         // 默认浅色窗口，与 HyperOS 应用一致；少数深色界面的应用保留深色窗口
         bool darkApp = appTitle == "五线态势" || appTitle == "巡线" || appTitle == "RDA" || appTitle == "岁月 · AI对话" || appTitle == "驾驶台";
@@ -3978,6 +3976,8 @@ public class GameMainUI : MonoBehaviour
     {
         tabletShellState.ClosePanel();
         if (root != null) root.style.display = DisplayStyle.None;
+        // 新版 3D 铁路（ATO 试验线：驾驶室 / 客舱 / 轨道 / 昼夜）；场景不在构建里时退回旧版像素驾驶台。
+        if (RailwayRenaissance.Cab.AtoLineLauncher.Open(() => { if (root != null) root.style.display = DisplayStyle.Flex; })) return;
         var cabUI = RailwayRenaissance.Cab.CabConsoleUI.Create();
         cabUI.OnCloseRequested = () =>
         {
