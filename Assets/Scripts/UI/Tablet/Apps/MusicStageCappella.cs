@@ -206,7 +206,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             m.avatarDisc.style.overflow = Overflow.Visible;
             shoulders.style.left = 9; shoulders.style.top = 25; shoulders.style.width = 22; shoulders.style.height = 12; shoulders.style.borderTopLeftRadius = shoulders.style.borderTopRightRadius = 11; shoulders.style.borderBottomLeftRadius = shoulders.style.borderBottomRightRadius = 5;
             head.style.left = 14; head.style.top = 8; head.style.width = 12; head.style.height = 12; head.style.borderTopLeftRadius = head.style.borderTopRightRadius = head.style.borderBottomLeftRadius = head.style.borderBottomRightRadius = 6;
-            m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head);
+            // The left-hand speaker is Suiyue: her portrait (already a round picture with clear corners) replaces the drawn head and shoulders.
+            if (!m.right) { var portrait = Resources.Load<Texture2D>("UI/Avatars/suiyue_chat"); if (portrait != null) { m.avatarDisc.style.backgroundColor = Color.clear; m.avatarDisc.style.backgroundImage = new StyleBackground(portrait); m.avatarDisc.style.unityBackgroundImageTintColor = Color.white; } else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); } }
+            else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); }
             m.bubble = new VisualElement { pickingMode = PickingMode.Ignore }; m.bubble.AddToClassList("music-stage-cappella-bubble"); m.bubble.AddToClassList(m.right ? "music-stage-cappella-bubble-right" : "music-stage-cappella-bubble-left");
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
             Color text, bubbleBg;

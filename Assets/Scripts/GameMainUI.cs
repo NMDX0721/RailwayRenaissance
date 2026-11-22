@@ -147,13 +147,18 @@ public class GameMainUI : MonoBehaviour
             statusBattFill.style.backgroundColor = fill;
             statusBattFill.style.width = Length.Percent(Mathf.Clamp(statusBattPct, 0, 100));
         }
-        if (statusBattNub != null) statusBattNub.style.backgroundColor = statusBattPct >= 99 ? fill : new Color(track.r, track.g, track.b, Mathf.Max(track.a, 0.45f));
+        if (statusBattNub != null) statusBattNub.style.backgroundColor = statusBattPct >= 99 ? fill : new Color(track.r, track.g, track.b, Mathf.Min(1f, track.a + 0.18f));
+        if (statusBattBox != null)
+        {   // 药丸 + 凸起合成一个电池：右侧圆角收小，和凸起接成一体
+            statusBattBox.style.borderTopRightRadius = statusBattBox.style.borderBottomRightRadius = 4;
+        }
         if (statusBatt != null) statusBatt.style.color = (statusBattCharging ? onTrack : (statusBattPct >= 48 || low) ? onFill : onTrack);
     }
 
     // 状态栏右侧的真实状态图标：静音 / 蓝牙 / Wi-Fi / 飞行模式，跟控制中心的开关联动
     private RailwayRenaissance.UI.Tablet.TabletIconElement statusMuteIcon, statusBtIcon, statusWifiIcon, statusAirIcon;
-    private VisualElement statusBattFill, statusBattNub;
+    private VisualElement statusBattFill, statusBattNub, statusSpeedBox, statusVpnBox;
+    private Label statusSpeedNum, statusSpeedUnit, statusVpnLabel;
     private Color statusGlyphInk = GlassText;
 
     private RailwayRenaissance.UI.Tablet.TabletIconElement MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind kind, string name, VisualElement parent)
@@ -172,6 +177,19 @@ public class GameMainUI : MonoBehaviour
         statusMuteIcon.style.display = GameData.MasterVolume <= 0.001f ? DisplayStyle.Flex : DisplayStyle.None;
         statusBtIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.BluetoothOn ? DisplayStyle.Flex : DisplayStyle.None;
         statusWifiIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.WifiOn ? DisplayStyle.Flex : DisplayStyle.None;
+        bool online = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.WifiOn || RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.MobileOn;
+        if (statusSpeedBox != null)
+        {
+            statusSpeedBox.style.display = online ? DisplayStyle.Flex : DisplayStyle.None;
+            float t = Time.unscaledTime;
+            float kb = 6f + 180f * Mathf.Pow(Mathf.PerlinNoise(t * 0.35f, 3.1f), 2.2f) + 20f * Mathf.PerlinNoise(t * 1.7f, 9.4f);
+            if (kb >= 1000f) { statusSpeedNum.text = (kb / 1024f).ToString("0.0"); statusSpeedUnit.text = "MB/s"; }
+            else { statusSpeedNum.text = kb.ToString("0.0"); statusSpeedUnit.text = "KB/s"; }
+            statusSpeedNum.style.color = statusSpeedUnit.style.color = statusGlyphInk;
+            statusVpnBox.style.display = online ? DisplayStyle.Flex : DisplayStyle.None;
+            statusVpnBox.style.backgroundColor = statusGlyphInk;
+            statusVpnLabel.style.color = statusGlyphInk.r > 0.5f ? new Color(0.12f, 0.12f, 0.14f, 1f) : Color.white;
+        }
         statusMuteIcon.IconColor = statusBtIcon.IconColor = statusWifiIcon.IconColor = statusAirIcon.IconColor = statusGlyphInk;
     }
 
@@ -1042,9 +1060,33 @@ public class GameMainUI : MonoBehaviour
         statusQuiet.style.marginRight = 10;
         statusQuiet.style.display = DisplayStyle.None;
         rightInfo.Add(statusQuiet);
+        // 网速（假数据，随时间起伏）+ VPN 角标，对照 HyperOS：网速 → VPN → 蓝牙 → 静音 → Wi-Fi → 电池
+        statusSpeedBox = new VisualElement { name = "tablet-status-speed", pickingMode = PickingMode.Ignore };
+        statusSpeedBox.style.marginRight = 8; statusSpeedBox.style.alignItems = Align.FlexEnd;
+        statusSpeedNum = new Label("0.0"); statusSpeedUnit = new Label("KB/s");
+        foreach (var l in new[] { statusSpeedNum, statusSpeedUnit })
+        {
+            l.style.fontSize = 10; l.style.unityFontDefinition = Fd(); l.style.unityFontStyleAndWeight = FontStyle.Bold;
+            l.style.marginTop = l.style.marginBottom = l.style.marginLeft = l.style.marginRight = 0;
+            l.style.paddingTop = l.style.paddingBottom = l.style.paddingLeft = l.style.paddingRight = 0;
+            l.style.unityTextAlign = TextAnchor.MiddleRight; l.style.color = GlassText; l.pickingMode = PickingMode.Ignore;
+            statusSpeedBox.Add(l);
+        }
+        rightInfo.Add(statusSpeedBox);
+        statusVpnBox = new VisualElement { name = "tablet-status-vpn", pickingMode = PickingMode.Ignore };
+        statusVpnBox.style.height = 17; statusVpnBox.style.paddingLeft = 4; statusVpnBox.style.paddingRight = 4; statusVpnBox.style.marginRight = 9;
+        statusVpnBox.style.justifyContent = Justify.Center; statusVpnBox.style.alignItems = Align.Center;
+        statusVpnBox.style.borderTopLeftRadius = statusVpnBox.style.borderTopRightRadius = statusVpnBox.style.borderBottomLeftRadius = statusVpnBox.style.borderBottomRightRadius = 5;
+        statusVpnLabel = new Label("VPN");
+        statusVpnLabel.style.fontSize = 11; statusVpnLabel.style.unityFontDefinition = Fd(); statusVpnLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        statusVpnLabel.style.marginTop = statusVpnLabel.style.marginBottom = statusVpnLabel.style.marginLeft = statusVpnLabel.style.marginRight = 0;
+        statusVpnLabel.style.paddingTop = statusVpnLabel.style.paddingBottom = statusVpnLabel.style.paddingLeft = statusVpnLabel.style.paddingRight = 0;
+        statusVpnLabel.pickingMode = PickingMode.Ignore;
+        statusVpnBox.Add(statusVpnLabel);
+        rightInfo.Add(statusVpnBox);
         statusAirIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Airplane, "tablet-status-airplane", rightInfo);
-        statusMuteIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.SpeakerMuted, "tablet-status-mute", rightInfo);
         statusBtIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Bluetooth, "tablet-status-bluetooth", rightInfo);
+        statusMuteIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.SpeakerMuted, "tablet-status-mute", rightInfo);
         statusWifiIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Wifi, "tablet-status-wifi", rightInfo);
         RefreshStatusGlyphs();
 
@@ -1081,7 +1123,7 @@ public class GameMainUI : MonoBehaviour
         statusBattBox.Add(batt);
         rightInfo.Add(statusBattBox);
         statusBattNub = new VisualElement { name = "tablet-status-battery-nub", pickingMode = PickingMode.Ignore };
-        statusBattNub.style.width = 3; statusBattNub.style.height = 9; statusBattNub.style.marginLeft = 2;
+        statusBattNub.style.width = 3; statusBattNub.style.height = 10; statusBattNub.style.marginLeft = 0;
         statusBattNub.style.borderTopRightRadius = statusBattNub.style.borderBottomRightRadius = 2;
         rightInfo.Add(statusBattNub);
         rightInfo.Add(statusBattBolt);
