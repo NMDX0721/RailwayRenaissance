@@ -243,11 +243,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float lineW = block.textW;
             block.sungClip.style.width = Mathf.Max(0f, frac * lineW);
             block.sung.style.color = Color.Lerp(Color.white, c.accent, .22f);
+            block.sung.style.textShadow = new TextShadow { color = new Color(c.accent.r, c.accent.g, c.accent.b, .5f), blurRadius = (2f + block.font * .1f) * .65f * 2.6f, offset = Vector2.zero };
             // the block over the character being sung, as in Folia: it drops in from above and brightens as the character starts, then fades out over a short trail once it is sung
             cursor.style.display = DisplayStyle.None; trail.style.display = DisplayStyle.None;
             if (!c.calm && block.glyphs != null && c.active == centre)
             {
-                var hue = Color.Lerp(c.accent, Color.white, .35f); float fontH = block.font, boxH = fontH * (block.hero ? .72f : .62f), pad = fontH * (block.hero ? .18f : .12f), drop = block.lineH * (block.hero ? .24f : .2f);
+                var hue = Color.Lerp(c.accent, Color.white, .35f); float fontH = block.font, boxH = fontH * (block.hero ? 1.02f : 1.0f), pad = fontH * (block.hero ? .16f : .12f), drop = block.lineH * (block.hero ? .24f : .2f);
                 void Box(VisualElement e, int gi, float dropProgress, float pulse)
                 {
                     float a0 = block.cumulative[gi] / block.totalAdvance * lineW, a1 = block.cumulative[gi + 1] / block.totalAdvance * lineW, w = Mathf.Max(fontH * .56f, a1 - a0) * .88f + pad;
@@ -310,6 +311,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     // as in Folia: lines to come are barely there, lines already sung stay clearly readable, the line being sung is nearly opaque; only the line being sung shows its translation
                     b.shownPass = pass; float a = pass == 2f ? (b.hero ? .985f : .92f) : pass == 1f ? (b.hero ? .74f : .58f) : (b.hero ? .075f : .05f);
                     b.text.style.color = new Color(unsungColor.r, unsungColor.g, unsungColor.b, a);
+                    // a soft glow like Folia's: strongest on the line being sung, a faint one on lines already sung, none on lines to come
+                    float glowAlpha = pass == 2f ? .34f : pass == 1f ? .1f : 0f, blur = (2f + b.font * .1f) * .65f * (pass == 2f ? 2.2f : 1f);
+                    b.text.style.textShadow = pass == 0f ? new TextShadow { color = Color.clear, blurRadius = 0f, offset = Vector2.zero } : new TextShadow { color = new Color(unsungColor.r, unsungColor.g, unsungColor.b, glowAlpha), blurRadius = blur, offset = Vector2.zero };
                     if (b.translation != null) { b.translation.style.display = pass == 2f ? DisplayStyle.Flex : DisplayStyle.None; b.translation.style.color = new Color(trColor.r, trColor.g, trColor.b, .95f); }
                 }
             }
