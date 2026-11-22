@@ -24,7 +24,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         sealed class Shape { public int kind; public float x, y, size, rot, rotSpeed, stroke, opacity, depth, gapStart, gapSize; public bool accent; public int band; }
         readonly List<Shape> shapes = new List<Shape>(); float paperW = 1f, paperH = 1f, bgTime; Color bgAccent = Color.white; float bgLow, bgMid, bgHigh;
         readonly VisualElement backdrop = new VisualElement();
-        readonly VisualElement root = new VisualElement(), world = new VisualElement(), cursor = new VisualElement();
+        readonly VisualElement root = new VisualElement(), world = new VisualElement(), cursor = new VisualElement(), trail = new VisualElement();
         readonly List<Block> blocks = new List<Block>(); readonly Dictionary<int, Block> byLine = new Dictionary<int, Block>();
         MusicTimedDocument shownDocument; float shownWidth, shownHeight, shownScale; bool shownEstimate, shownTranslation, shownCalm; int shownCentre = -2;
         float viewW = 760f, viewH = 420f, unit = 1f;
@@ -43,7 +43,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.AddToClassList("music-stage-fume"); root.pickingMode = PickingMode.Position; root.RegisterCallback<ClickEvent>(OnClick);
             world.pickingMode = PickingMode.Ignore; world.style.position = Position.Absolute; world.style.left = 0; world.style.top = 0; world.style.width = 1; world.style.height = 1;
             world.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(0));
-            cursor.pickingMode = PickingMode.Ignore; cursor.style.position = Position.Absolute; cursor.style.display = DisplayStyle.None;
+            foreach (var e in new[] { cursor, trail }) { e.pickingMode = PickingMode.Ignore; e.style.position = Position.Absolute; e.style.display = DisplayStyle.None; }
             backdrop.pickingMode = PickingMode.Ignore; backdrop.style.position = Position.Absolute; backdrop.style.left = 0; backdrop.style.top = 0; backdrop.style.right = 0; backdrop.style.bottom = 0;
             backdrop.generateVisualContent += DrawBackdrop;
             root.Add(backdrop); root.Add(world);
@@ -61,7 +61,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void Layout(in StageContext c, float width, float height)
         {
             foreach (var b in blocks) b.holder?.RemoveFromHierarchy();
-            blocks.Clear(); byLine.Clear(); world.Clear(); cursor.style.display = DisplayStyle.None; activeBlock = -1;
+            blocks.Clear(); byLine.Clear(); world.Clear(); cursor.style.display = DisplayStyle.None; trail.style.display = DisplayStyle.None; activeBlock = -1;
             var document = c.document; if (document == null) return;
             viewW = width < 120 ? 760f : width; viewH = height < 120 ? 420f : height; unit = viewH / 720f * 3.4f;      // world units: the body type on the sheet is about the size it is read at
             const int columns = 3; float colW = 340f * unit, gap = 40f * unit, heroW = colW * 2f + gap;
@@ -105,7 +105,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 }
                 world.Add(b.holder); blocks.Add(b); byLine[index] = b;
             }
-            world.Add(cursor);
+            world.Add(trail); world.Add(cursor);
             paperW = columns * colW + (columns - 1) * gap; paperH = 1f; foreach (float h in heights) paperH = Mathf.Max(paperH, h);
             BuildShapes(c.title ?? "fume"); camPlaced = false; cameraBlock = -1;
         }
@@ -243,13 +243,36 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float lineW = block.textW;
             block.sungClip.style.width = Mathf.Max(0f, frac * lineW);
             block.sung.style.color = Color.Lerp(Color.white, c.accent, .22f);
-            if (singing && !c.calm)
+            // the block over the character being sung, as in Folia: it drops in from above and brightens as the character starts, then fades out over a short trail once it is sung
+            cursor.style.display = DisplayStyle.None; trail.style.display = DisplayStyle.None;
+            if (!c.calm && block.glyphs != null && c.active == centre)
             {
-                cursor.style.display = DisplayStyle.Flex; cursor.style.left = block.x + cursorStart * lineW; cursor.style.top = block.y + block.lineH * .08f;
-                cursor.style.width = Mathf.Max(block.font * .5f, (cursorEnd - cursorStart) * lineW); cursor.style.height = block.lineH * .84f;
-                cursor.style.backgroundColor = new Color(.92f, .95f, 1f, .26f + .06f * Mathf.Sin(now * 9f));
+                var hue = Color.Lerp(c.accent, Color.white, .35f); float fontH = block.font, boxH = fontH * (block.hero ? .72f : .62f), pad = fontH * (block.hero ? .18f : .12f), drop = block.lineH * (block.hero ? .24f : .2f);
+                void Box(VisualElement e, int gi, float dropProgress, float pulse)
+                {
+                    float a0 = block.cumulative[gi] / block.totalAdvance * lineW, a1 = block.cumulative[gi + 1] / block.totalAdvance * lineW, w = Mathf.Max(fontH * .56f, a1 - a0) * .88f + pad;
+                    e.style.display = DisplayStyle.Flex; e.style.left = (a0 + a1) * .5f - w * .5f + block.x; e.style.width = w; e.style.height = boxH;
+                    e.style.top = block.y + block.lineH * .5f - boxH * .5f - Mathf.Lerp(drop, 0f, dropProgress);
+                    e.style.backgroundColor = new Color(hue.r, hue.g, hue.b, pulse * (block.hero ? .82f : .72f) * .62f);
+                }
+                int cur = -1; for (int i = 0; i < block.glyphs.Count; i++) if (c.clock >= block.glyphs[i].start) cur = i;
+                if (cur >= 0)
+                {
+                    var gl = block.glyphs[cur]; float span = Mathf.Max(.05f, (float)(gl.end - gl.start)), since = (float)(c.clock - gl.start);
+                    float dropT = 1f - Mathf.Pow(1f - Mathf.Clamp01(since / Mathf.Min(.22f, span * .6f)), 3f);
+                    if (since <= span + .45f)
+                    {
+                        float fade = since <= span ? 0f : Mathf.Clamp01((since - span) / .45f);
+                        float pulse = since <= span ? Mathf.Lerp(.18f, 1f, Mathf.Pow(dropT, .78f)) : Mathf.Pow(1f - fade, 1.2f);
+                        Box(cursor, cur, dropT, pulse);
+                    }
+                    if (cur > 0)
+                    {   // the one before keeps fading out
+                        var pv = block.glyphs[cur - 1]; float after = (float)(c.clock - pv.end);
+                        if (after >= -.2f && after < .45f) Box(trail, cur - 1, 1f, Mathf.Pow(1f - Mathf.Clamp01(Mathf.Max(0f, after) / .45f), 1.2f));
+                    }
+                }
             }
-            else cursor.style.display = DisplayStyle.None;
 
             // the camera: closer for small type so the line you read is always about the same size on screen; centred when the line fits, following the character when not
             float targetScale = Mathf.Clamp((block.hero ? .13f : .10f) * viewH / block.font, .55f, 1.7f);
