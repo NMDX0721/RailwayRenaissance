@@ -21,6 +21,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             public List<LyricGlyph> glyphs; public float[] cumulative; public float totalAdvance; public bool shown = true; public float shownPass = -1f;
         }
 
+        sealed class Shape { public int kind; public float x, y, size, rot, rotSpeed, stroke, opacity, depth, gapStart, gapSize; public bool accent; public int band; }
+        readonly List<Shape> shapes = new List<Shape>(); float paperW = 1f, paperH = 1f, bgTime; Color bgAccent = Color.white; float bgLow, bgMid, bgHigh;
+        readonly VisualElement backdrop = new VisualElement();
         readonly VisualElement root = new VisualElement(), world = new VisualElement(), cursor = new VisualElement();
         readonly List<Block> blocks = new List<Block>(); readonly Dictionary<int, Block> byLine = new Dictionary<int, Block>();
         MusicTimedDocument shownDocument; float shownWidth, shownHeight, shownScale; bool shownEstimate, shownTranslation, shownCalm; int shownCentre = -2;
@@ -41,7 +44,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             world.pickingMode = PickingMode.Ignore; world.style.position = Position.Absolute; world.style.left = 0; world.style.top = 0; world.style.width = 1; world.style.height = 1;
             world.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(0));
             cursor.pickingMode = PickingMode.Ignore; cursor.style.position = Position.Absolute; cursor.style.display = DisplayStyle.None;
-            root.Add(world);
+            backdrop.pickingMode = PickingMode.Ignore; backdrop.style.position = Position.Absolute; backdrop.style.left = 0; backdrop.style.top = 0; backdrop.style.right = 0; backdrop.style.bottom = 0;
+            backdrop.generateVisualContent += DrawBackdrop;
+            root.Add(backdrop); root.Add(world);
         }
 
         public void Invalidate() { shownDocument = null; shownCentre = -3; }
@@ -101,7 +106,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 world.Add(b.holder); blocks.Add(b); byLine[index] = b;
             }
             world.Add(cursor);
-            camPlaced = false; cameraBlock = -1;
+            paperW = columns * colW + (columns - 1) * gap; paperH = 1f; foreach (float h in heights) paperH = Mathf.Max(paperH, h);
+            BuildShapes(c.title ?? "fume"); camPlaced = false; cameraBlock = -1;
         }
 
         static Label NewLabel(string text, float size)
@@ -125,6 +131,68 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var cs = b.sungClip.style; cs.position = Position.Absolute; cs.left = 0; cs.top = 0; cs.height = b.lineH; cs.width = 0; cs.overflow = Overflow.Hidden;
             b.sung = NewLabel(data.text.Trim(), b.font); b.sung.style.height = b.lineH; b.sungClip.Add(b.sung);
             b.holder.Insert(1, b.sungClip);
+        }
+
+        // ---- the sheet's own background: thin line figures (open rings, squares, crosses, four-point sparks) scattered round and over the paper, each on its own depth so they drift
+        // against the lyrics when the camera moves; the sparks answer to the music. Not shared with the other stages.
+        void BuildShapes(string seed)
+        {
+            shapes.Clear(); float baseUnit = Mathf.Clamp(Mathf.Min(viewW, viewH) * .72f, 320f, 760f) * unit;
+            float L = 0f, T = 0f, R = paperW, B = paperH;
+            for (int i = 0; i < 8; i++)
+            {
+                string k = seed + ":" + i; int kind = i % 3; float size = baseUnit * Mathf.Lerp(.82f, 1.36f, Seeded(k, 1));
+                float x, y;
+                if (Seeded(k, 2) < .22f) { x = Mathf.Lerp(L + size * .12f, R - size * .12f, Seeded(k, 3)); y = Mathf.Lerp(T + size * .12f, B - size * .12f, Seeded(k, 4)); }
+                else
+                {
+                    int side = (int)(Seeded(k, 5) * 4f) % 4; float ox = size * Mathf.Lerp(.16f, .24f, Seeded(k, 6)), oy = size * Mathf.Lerp(.16f, .24f, Seeded(k, 7));
+                    float ax = Mathf.Lerp(L - size * .12f, R + size * .12f, Seeded(k, 8)), ay = Mathf.Lerp(T - size * .12f, B + size * .12f, Seeded(k, 9));
+                    x = side == 0 ? L - ox : side == 1 ? R + ox : ax; y = side == 2 ? T - oy : side == 3 ? B + oy : ay;
+                }
+                shapes.Add(new Shape { kind = kind, x = x, y = y, size = size, rot = Mathf.Lerp(-.63f, .63f, Seeded(k, 10)), rotSpeed = Mathf.Lerp(-.045f, .045f, Seeded(k, 11)), stroke = Mathf.Lerp(.25f, 2.1f, Seeded(k, 12)),
+                    opacity = Mathf.Lerp(.01f, .16f, Seeded(k, 13)), accent = Seeded(k, 14) > .5f, depth = Seeded(k, 15), gapStart = Mathf.Lerp(-3.14f, 3.14f, Seeded(k, 16)), gapSize = Mathf.Lerp(.38f, .75f, Seeded(k, 17)), band = -1 });
+            }
+            int sparks = 12; int cols = Mathf.CeilToInt(Mathf.Sqrt(sparks * paperW / Mathf.Max(1f, paperH))), rows = Mathf.CeilToInt(sparks / (float)cols);
+            for (int i = 0; i < sparks; i++)
+            {
+                string k = seed + ":sp:" + i; float cw = paperW / cols, ch = paperH / rows;
+                shapes.Add(new Shape { kind = 3, x = (i % cols + .5f) * cw + Mathf.Lerp(-.32f, .32f, Seeded(k, 1)) * cw, y = (i / cols + .5f) * ch + Mathf.Lerp(-.32f, .32f, Seeded(k, 2)) * ch, size = baseUnit * Mathf.Lerp(.06f, .15f, Seeded(k, 3)),
+                    rot = Mathf.Lerp(-3.14f, 3.14f, Seeded(k, 4)), rotSpeed = Mathf.Lerp(-.18f, .18f, Seeded(k, 5)), stroke = Mathf.Lerp(.75f, 1.7f, Seeded(k, 6)), opacity = Mathf.Lerp(.08f, .22f, Seeded(k, 7)), accent = Seeded(k, 8) > .5f, depth = Seeded(k, 9), band = i % 4 });
+            }
+            shapes.Sort((a, b) => a.depth.CompareTo(b.depth));
+        }
+
+        static readonly Vector2[] CrossPts = { new Vector2(-.3f, -.5f), new Vector2(.3f, -.5f), new Vector2(.3f, -.3f), new Vector2(.5f, -.3f), new Vector2(.5f, .3f), new Vector2(.3f, .3f), new Vector2(.3f, .5f), new Vector2(-.3f, .5f), new Vector2(-.3f, .3f), new Vector2(-.5f, .3f), new Vector2(-.5f, -.3f), new Vector2(-.3f, -.3f) };
+        static readonly Vector2[] SparkPts = { new Vector2(0, -.5f), new Vector2(.13f, -.13f), new Vector2(.5f, 0), new Vector2(.13f, .13f), new Vector2(0, .5f), new Vector2(-.13f, .13f), new Vector2(-.5f, 0), new Vector2(-.13f, -.13f) };
+
+        void DrawBackdrop(MeshGenerationContext ctx)
+        {
+            if (shapes.Count == 0) return;
+            var p = ctx.painter2D; var secondary = Color.Lerp(bgAccent, Color.white, .6f); float s = camS; var centre = new Vector2(viewW * .5f, viewH * .5f);
+            foreach (var sh in shapes)
+            {
+                float level = sh.band == 0 ? bgHigh : sh.band == 1 || sh.band == 2 ? bgMid : sh.band == 3 ? bgLow : -1f;
+                float audioScale = level < 0 ? 1f : Mathf.Lerp(.95f, 1.45f, Mathf.Clamp01(level)), boost = level < 0 ? 1f : Mathf.Lerp(.85f, 1.55f, Mathf.Clamp01(level));
+                float layer = Mathf.Lerp(.58f, 1.16f, sh.depth), size = sh.size * audioScale * s;
+                var at = centre + (new Vector2(sh.x, sh.y) - new Vector2(camX, camY) * layer - new Vector2(paperW, paperH) * .5f * (1f - layer)) * s;
+                float rot = sh.rot + bgTime * sh.rotSpeed, alpha = Mathf.Clamp(sh.opacity * boost * 2.4f, 0f, .5f);
+                if (at.x < -size || at.x > viewW + size || at.y < -size || at.y > viewH + size) continue;
+                var col = sh.accent ? bgAccent : secondary; float cs = Mathf.Cos(rot), sn = Mathf.Sin(rot);
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    var c2 = col; c2.a = alpha * (pass == 0 ? .56f : 1f); p.strokeColor = c2; p.lineWidth = Mathf.Max(pass == 0 ? sh.stroke * .28f : sh.stroke * .92f, pass == 0 ? .14f : .78f) * 2.2f; p.lineCap = LineCap.Round; p.BeginPath();
+                    if (sh.kind == 0) p.Arc(at, size * .5f, Angle.Radians(sh.gapStart + sh.gapSize + rot), Angle.Radians(sh.gapStart + Mathf.PI * 2f + rot));
+                    else
+                    {
+                        Vector2[] pts = sh.kind == 2 ? CrossPts : sh.kind == 3 ? SparkPts : null;
+                        if (pts == null) { var sq = new[] { new Vector2(-.5f, -.5f), new Vector2(.5f, -.5f), new Vector2(.5f, .5f), new Vector2(-.5f, .5f) }; pts = sq; }
+                        for (int i = 0; i < pts.Length; i++) { var v = pts[i]; var q = at + new Vector2(v.x * cs - v.y * sn, v.x * sn + v.y * cs) * size; if (i == 0) p.MoveTo(q); else p.LineTo(q); }
+                        p.ClosePath();
+                    }
+                    p.Stroke();
+                }
+            }
         }
 
         // ---- per frame
@@ -202,6 +270,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float floatX = c.calm ? 0f : Mathf.Sin(now * .7f) * 3f / Mathf.Max(.3f, s), floatY = c.calm ? 0f : Mathf.Cos(now * .53f) * 2.4f / Mathf.Max(.3f, s);
             world.style.translate = new Translate(viewW * .5f - (camX + floatX) * s, viewH * .5f - (camY + floatY) * s);
             world.style.scale = new Scale(new Vector3(s, s, 1f));
+            bgAccent = c.accent; bgLow = c.low; bgMid = c.mid; bgHigh = c.high; bgTime = c.calm ? 0f : now * .1f + (float)c.clock;
+            backdrop.MarkDirtyRepaint();
 
             // type: sung lines a little brighter than lines to come; the line being sung brightest; blocks far outside the view are not drawn
             float left = camX - viewW * .5f / s - 200f, right = camX + viewW * .5f / s + 200f, top = camY - viewH * .5f / s - 200f, bottom = camY + viewH * .5f / s + 200f;
@@ -214,9 +284,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 float pass = b.index == centre ? 2f : b.index < centre ? 1f : 0f;
                 if (!Mathf.Approximately(pass, b.shownPass) || pass == 2f)
                 {
-                    b.shownPass = pass; float a = pass == 2f ? .62f : pass == 1f ? .42f : .26f;
-                    b.text.style.color = new Color(unsungColor.r, unsungColor.g, unsungColor.b, a * (b.hero ? 1.15f : 1f));
-                    if (b.translation != null) b.translation.style.color = new Color(trColor.r, trColor.g, trColor.b, pass == 2f ? .95f : .38f);
+                    // as in Folia: lines to come are barely there, lines already sung stay clearly readable, the line being sung is nearly opaque; only the line being sung shows its translation
+                    b.shownPass = pass; float a = pass == 2f ? (b.hero ? .985f : .92f) : pass == 1f ? (b.hero ? .74f : .58f) : (b.hero ? .075f : .05f);
+                    b.text.style.color = new Color(unsungColor.r, unsungColor.g, unsungColor.b, a);
+                    if (b.translation != null) { b.translation.style.display = pass == 2f ? DisplayStyle.Flex : DisplayStyle.None; b.translation.style.color = new Color(trColor.r, trColor.g, trColor.b, .95f); }
                 }
             }
         }
