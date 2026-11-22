@@ -127,12 +127,52 @@ public class GameMainUI : MonoBehaviour
     {
         if (statusBattBox == null) return;
         bool low = statusBattPct >= 0 && !statusBattCharging && statusBattPct <= 15;
-        Color bg, fg;
-        if (low) { bg = BatteryLowColor; fg = Color.white; }
-        else if (statusInkDark) { bg = new Color(0.10f, 0.10f, 0.12f, 0.88f); fg = Color.white; }
-        else { bg = new Color(1f, 1f, 1f, 0.92f); fg = new Color(0.12f, 0.12f, 0.14f, 1f); }
-        statusBattBox.style.backgroundColor = bg;
-        if (statusBatt != null) statusBatt.style.color = fg;
+        // 药丸形电池：底槽半透明，电量部分实心；数字压在实心上用反色，电量少时数字落在底槽上用字色
+        Color track, fill, onFill, onTrack;
+        if (statusInkDark)
+        {
+            track = new Color(0.10f, 0.10f, 0.12f, 0.22f); fill = new Color(0.10f, 0.10f, 0.12f, 0.90f);
+            onFill = Color.white; onTrack = new Color(0.10f, 0.10f, 0.12f, 1f);
+        }
+        else
+        {
+            track = new Color(1f, 1f, 1f, 0.30f); fill = new Color(1f, 1f, 1f, 0.94f);
+            onFill = new Color(0.12f, 0.12f, 0.14f, 1f); onTrack = Color.white;
+        }
+        if (low) { fill = BatteryLowColor; onFill = Color.white; }
+        else if (statusBattCharging) { fill = BatteryChargeColor; onFill = Color.white; }
+        statusBattBox.style.backgroundColor = track;
+        if (statusBattFill != null)
+        {
+            statusBattFill.style.backgroundColor = fill;
+            statusBattFill.style.width = Length.Percent(Mathf.Clamp(statusBattPct, 0, 100));
+        }
+        if (statusBattNub != null) statusBattNub.style.backgroundColor = statusBattPct >= 99 ? fill : new Color(track.r, track.g, track.b, Mathf.Max(track.a, 0.45f));
+        if (statusBatt != null) statusBatt.style.color = (statusBattPct >= 48 || low || statusBattCharging) ? onFill : onTrack;
+    }
+
+    // 状态栏右侧的真实状态图标：静音 / 蓝牙 / Wi-Fi / 飞行模式，跟控制中心的开关联动
+    private RailwayRenaissance.UI.Tablet.TabletIconElement statusMuteIcon, statusBtIcon, statusWifiIcon, statusAirIcon;
+    private VisualElement statusBattFill, statusBattNub;
+    private Color statusGlyphInk = GlassText;
+
+    private RailwayRenaissance.UI.Tablet.TabletIconElement MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind kind, string name, VisualElement parent)
+    {
+        var g = new RailwayRenaissance.UI.Tablet.TabletIconElement(kind, 18, statusGlyphInk) { name = name, pickingMode = PickingMode.Ignore };
+        g.style.marginRight = 9;
+        g.style.display = DisplayStyle.None;
+        parent.Add(g);
+        return g;
+    }
+
+    private void RefreshStatusGlyphs()
+    {
+        if (statusWifiIcon == null) return;
+        statusAirIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.Airplane ? DisplayStyle.Flex : DisplayStyle.None;
+        statusMuteIcon.style.display = GameData.MasterVolume <= 0.001f ? DisplayStyle.Flex : DisplayStyle.None;
+        statusBtIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.BluetoothOn ? DisplayStyle.Flex : DisplayStyle.None;
+        statusWifiIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.WifiOn ? DisplayStyle.Flex : DisplayStyle.None;
+        statusMuteIcon.IconColor = statusBtIcon.IconColor = statusWifiIcon.IconColor = statusAirIcon.IconColor = statusGlyphInk;
     }
 
     private void ApplyBatteryBadge(int pct)
@@ -141,6 +181,7 @@ public class GameMainUI : MonoBehaviour
         statusBattCharging = pct >= 0 && GetDeviceCharging();
         if (statusBatt != null) statusBatt.text = FormatBattBadge(pct);
         if (statusBattBox != null) statusBattBox.style.display = pct < 0 ? DisplayStyle.None : DisplayStyle.Flex;
+        if (statusBattNub != null) statusBattNub.style.display = pct < 0 ? DisplayStyle.None : DisplayStyle.Flex;
         if (statusBattBolt != null) statusBattBolt.style.display = (pct < 0 || statusBattCharging) ? DisplayStyle.Flex : DisplayStyle.None;
         RefreshBatteryColors();
     }
@@ -845,6 +886,7 @@ public class GameMainUI : MonoBehaviour
         statusBar.style.backgroundColor = Color.clear;
         if (statusClock != null) statusClock.style.color = ink;
         if (statusQuiet != null) statusQuiet.IconColor = ink;
+        statusGlyphInk = ink; RefreshStatusGlyphs();
         if (statusDate != null) statusDate.style.color = ink;
         statusInkDark = lightApp;
         RefreshBatteryColors();
@@ -1000,6 +1042,11 @@ public class GameMainUI : MonoBehaviour
         statusQuiet.style.marginRight = 10;
         statusQuiet.style.display = DisplayStyle.None;
         rightInfo.Add(statusQuiet);
+        statusAirIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Airplane, "tablet-status-airplane", rightInfo);
+        statusMuteIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.SpeakerMuted, "tablet-status-mute", rightInfo);
+        statusBtIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Bluetooth, "tablet-status-bluetooth", rightInfo);
+        statusWifiIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Wifi, "tablet-status-wifi", rightInfo);
+        RefreshStatusGlyphs();
 
         int battPct = -1;
         try { battPct = GetDeviceBatteryPercent(); }
@@ -1017,6 +1064,12 @@ public class GameMainUI : MonoBehaviour
         statusBattBox.style.borderBottomLeftRadius = statusBattBox.style.borderBottomRightRadius = 8;
         statusBattBox.style.justifyContent = Justify.Center;
         statusBattBox.style.alignItems = Align.Center;
+        statusBattBox.style.overflow = Overflow.Hidden;
+        statusBattBox.style.minWidth = 44; statusBattBox.style.height = 24;
+        statusBattFill = new VisualElement { name = "tablet-status-battery-fill", pickingMode = PickingMode.Ignore };
+        statusBattFill.style.position = Position.Absolute;
+        statusBattFill.style.left = 0; statusBattFill.style.top = 0; statusBattFill.style.bottom = 0;
+        statusBattBox.Add(statusBattFill);
         var batt = new Label(FormatBattBadge(battPct)) { name = "tablet-status-battery" };
         batt.style.fontSize = RailwayRenaissance.UI.Tablet.TabletType.StatusText - 2;
         batt.style.unityFontDefinition = Fd();
@@ -1028,6 +1081,10 @@ public class GameMainUI : MonoBehaviour
         statusBatt = batt;
         statusBattBox.Add(batt);
         rightInfo.Add(statusBattBox);
+        statusBattNub = new VisualElement { name = "tablet-status-battery-nub", pickingMode = PickingMode.Ignore };
+        statusBattNub.style.width = 3; statusBattNub.style.height = 9; statusBattNub.style.marginLeft = 2;
+        statusBattNub.style.borderTopRightRadius = statusBattNub.style.borderBottomRightRadius = 2;
+        rightInfo.Add(statusBattNub);
         ApplyBatteryBadge(battPct); // 首次构建就按真实电量与充电状态着色、显示闪电
 
         // ---- 底部小指示条（HyperOS 全面屏手势提示） ----
@@ -2347,7 +2404,23 @@ public class GameMainUI : MonoBehaviour
         bubble.style.borderBottomLeftRadius = 8; bubble.style.borderBottomRightRadius = 8;
         bubble.style.paddingLeft = 10; bubble.style.paddingRight = 10;
         bubble.style.paddingTop = 6; bubble.style.paddingBottom = 6;
-        parent.Add(bubble);
+        // 岁月的消息在左侧带圆形头像，其他发言人保持原样
+        bool suiyue = sender == "岁月";
+        if (suiyue)
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.FlexStart; row.style.marginTop = 6;
+            var avatar = new VisualElement { name = "suiyue-avatar", pickingMode = PickingMode.Ignore };
+            avatar.style.width = 36; avatar.style.height = 36; avatar.style.flexShrink = 0; avatar.style.marginRight = 8;
+            avatar.style.borderTopLeftRadius = 18; avatar.style.borderTopRightRadius = 18; avatar.style.borderBottomLeftRadius = 18; avatar.style.borderBottomRightRadius = 18;
+            var tex = Resources.Load<Texture2D>("UI/Avatars/suiyue_chat");
+            if (tex != null) avatar.style.backgroundImage = new StyleBackground(tex);
+            row.Add(avatar);
+            bubble.style.marginTop = 0; bubble.style.flexGrow = 1; bubble.style.flexShrink = 1;
+            row.Add(bubble);
+            parent.Add(row);
+        }
+        else parent.Add(bubble);
 
         var name = new Label(sender);
         name.style.fontSize = 12; name.style.color = senderColor; name.style.unityFontDefinition = Fd();
@@ -4332,6 +4405,7 @@ public class GameMainUI : MonoBehaviour
                 statusDate.text = FormatStatusDate(RailwayRenaissance.UI.Tablet.TabletDateTime.Now);
                 UpdateStatusDateCover();
             }
+            RefreshStatusGlyphs();
             if (statusQuiet != null && tabletShellState != null)
                 statusQuiet.style.display = tabletShellState.QuietMode ? DisplayStyle.Flex : DisplayStyle.None;
         }

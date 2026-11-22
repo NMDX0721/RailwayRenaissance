@@ -1016,7 +1016,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (owned != null) { UnityEngine.Object.Destroy(owned); owned = null; }
                 var it = list[index];
                 Texture tex;
-                if (it.Kind == GalleryKind.Local) { owned = TabletGalleryLocal.LoadFull(it.FilePath, 2560); tex = owned; }
+                if (it.Kind == GalleryKind.Local) { owned = TabletGalleryLocal.LoadFull(it.FilePath, 4096); tex = owned; }
                 else tex = ItemTexture(it);
 
                 var img = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
