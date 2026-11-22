@@ -206,8 +206,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             m.avatarDisc.style.overflow = Overflow.Visible;
             shoulders.style.left = 9; shoulders.style.top = 25; shoulders.style.width = 22; shoulders.style.height = 12; shoulders.style.borderTopLeftRadius = shoulders.style.borderTopRightRadius = 11; shoulders.style.borderBottomLeftRadius = shoulders.style.borderBottomRightRadius = 5;
             head.style.left = 14; head.style.top = 8; head.style.width = 12; head.style.height = 12; head.style.borderTopLeftRadius = head.style.borderTopRightRadius = head.style.borderBottomLeftRadius = head.style.borderBottomRightRadius = 6;
-            // The left-hand speaker is Suiyue: her portrait (already a round picture with clear corners) replaces the drawn head and shoulders.
-            if (!m.right) { var portrait = Resources.Load<Texture2D>("UI/Avatars/suiyue_chat"); if (portrait != null) { m.avatarDisc.style.backgroundColor = Color.clear; m.avatarDisc.style.backgroundImage = new StyleBackground(portrait); m.avatarDisc.style.unityBackgroundImageTintColor = Color.white; } else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); } }
+            // Both speakers have a portrait (round pictures with clear corners) in place of the drawn head and shoulders: the left-hand speaker is the woman in the suit, the right-hand one ("you") is Suiyue.
+            var portrait = Resources.Load<Texture2D>(m.right ? "UI/Avatars/suiyue_chat" : "UI/Avatars/cappella_left");
+            if (portrait != null) { m.avatarDisc.style.backgroundColor = Color.clear; m.avatarDisc.style.backgroundImage = new StyleBackground(portrait); m.avatarDisc.style.unityBackgroundImageTintColor = Color.white; }
             else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); }
             m.bubble = new VisualElement { pickingMode = PickingMode.Ignore }; m.bubble.AddToClassList("music-stage-cappella-bubble"); m.bubble.AddToClassList(m.right ? "music-stage-cappella-bubble-right" : "music-stage-cappella-bubble-left");
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
