@@ -13,6 +13,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class MusicVideoExportReview
 {
+    static int StillWidth() { return int.TryParse(Environment.GetEnvironmentVariable("MUSIC_VIDEO_WIDTH"), out int w) && w >= 640 ? w : 1280; }
     const string Pending = "MusicVideoExportReview.Pending";
     static MusicVideoJob job; static double started, timeout, lastLog; static int stage; static string output; static AudioClip clip; static string trackId = "platform";
     // MUSIC_VIDEO_STYLES=all (or comma list) renders MUSIC_VIDEO_SECONDS from MUSIC_VIDEO_START once per style; the user's own style is restored after
@@ -23,7 +24,7 @@ public static class MusicVideoExportReview
         output = Path.Combine(Directory.GetCurrentDirectory(), "tools", "compile", "music_video", "export-" + (Environment.GetEnvironmentVariable("MUSIC_VIDEO_SOURCE") == "netease" ? "netease" : trackId) + suffix + ".mp4");
         double[] stills = null; string st = Environment.GetEnvironmentVariable("MUSIC_VIDEO_STILLS");
         if (!string.IsNullOrWhiteSpace(st)) { var list = new System.Collections.Generic.List<double>(); foreach (var x in st.Split(',')) if (double.TryParse(x.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v)) list.Add(v); stills = list.ToArray(); }
-        return MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = start, durationSeconds = seconds, width = 1280, height = 720, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = null, stills = stills, stillsPrefix = Environment.GetEnvironmentVariable("MUSIC_VIDEO_PREFIX") ?? "still" });
+        return MusicVideoExporter.Start(new MusicVideoOptions { trackId = trackId, clip = clip, startSeconds = start, durationSeconds = seconds, width = StillWidth(), height = StillWidth() * 9 / 16, fps = 30, bitrateKbps = 8000, outputPath = output, galleryTitle = null, stills = stills, stillsPrefix = Environment.GetEnvironmentVariable("MUSIC_VIDEO_PREFIX") ?? "still" });
     }
     // NetEase path: MUSIC_VIDEO_SOURCE=netease MUSIC_VIDEO_QUERY=<title>; uses the editor's own saved login (persistentDataPath/MusicAuth)
     static NeteaseLocalBridge.Response reply; static bool replied; static NeteaseLocalBridge.RemoteTrack remote; static string lyricPath, translationPath; static UnityEngine.Networking.UnityWebRequest web;

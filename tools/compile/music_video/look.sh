@@ -8,7 +8,7 @@ for i in $(seq 1 90); do [ -f "$dir/state.txt" ] && break; sleep 2; done
 until grep -qE "^(ready|done|fail)$" "$dir/state.txt" 2>/dev/null; do sleep 2; done
 stills=$(IFS=,; echo "$*")
 rm -f "$dir/state.txt"
-printf 'MUSIC_VIDEO_SOURCE=netease\nMUSIC_VIDEO_STYLES=%s\nMUSIC_VIDEO_START=%s\nMUSIC_VIDEO_SECONDS=%s\nMUSIC_VIDEO_STILLS=%s\nMUSIC_VIDEO_PREFIX=%s\n' "$style" "$start" "$(( ${@: -1} + 2 ))" "$stills" "$prefix" > "$dir/job.txt.tmp"
+printf 'MUSIC_VIDEO_SOURCE=netease\nMUSIC_VIDEO_STYLES=%s\nMUSIC_VIDEO_START=%s\nMUSIC_VIDEO_SECONDS=%s\nMUSIC_VIDEO_STILLS=%s\nMUSIC_VIDEO_PREFIX=%s\nMUSIC_VIDEO_WIDTH=%s\n' "$style" "$start" "$(( ${@: -1} + 2 ))" "$stills" "$prefix" "${LOOK_WIDTH:-1280}" > "$dir/job.txt.tmp"
 mv "$dir/job.txt.tmp" "$dir/job.txt"
 for i in $(seq 1 400); do
   st=$(cat "$dir/state.txt" 2>/dev/null)

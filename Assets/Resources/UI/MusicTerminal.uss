@@ -580,7 +580,7 @@
 .music-stage-cappella-list { align-self: center; width: 52%; padding: 0 24px; justify-content: flex-start; }
 .music-stage-cappella-row { flex-direction: row; align-items: flex-end; margin-bottom: 18px; }
 .music-stage-cappella-right { flex-direction: row-reverse; }
-.music-stage-cappella-avatar { width: 40px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin: 0 10px; }
+.music-stage-cappella-avatar { width: 48px; height: 48px; border-radius: 24px; overflow: hidden; flex-shrink: 0; margin: 0 10px; }
 .music-stage-cappella-shoulders { position: absolute; left: 6px; top: 26px; width: 28px; height: 28px; border-radius: 14px; }
 .music-stage-cappella-head { position: absolute; left: 13px; top: 8px; width: 14px; height: 14px; border-radius: 7px; }
 .music-stage-cappella-bubble { max-width: 68%; border-radius: 22px; flex-shrink: 1; border-width: 1px; border-color: rgba(255, 255, 255, 0.12); }
