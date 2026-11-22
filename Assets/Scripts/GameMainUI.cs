@@ -140,7 +140,7 @@ public class GameMainUI : MonoBehaviour
             onFill = new Color(0.12f, 0.12f, 0.14f, 1f); onTrack = Color.white;
         }
         if (low) { fill = BatteryLowColor; onFill = Color.white; }
-        else if (statusBattCharging) { fill = BatteryChargeColor; onFill = Color.white; }
+        else if (statusBattCharging) { fill = BatteryChargeColor; onFill = Color.white; onTrack = Color.white; track = new Color(0.10f, 0.12f, 0.11f, 0.72f); }
         statusBattBox.style.backgroundColor = track;
         if (statusBattFill != null)
         {
@@ -148,7 +148,7 @@ public class GameMainUI : MonoBehaviour
             statusBattFill.style.width = Length.Percent(Mathf.Clamp(statusBattPct, 0, 100));
         }
         if (statusBattNub != null) statusBattNub.style.backgroundColor = statusBattPct >= 99 ? fill : new Color(track.r, track.g, track.b, Mathf.Max(track.a, 0.45f));
-        if (statusBatt != null) statusBatt.style.color = (statusBattPct >= 48 || low || statusBattCharging) ? onFill : onTrack;
+        if (statusBatt != null) statusBatt.style.color = (statusBattCharging ? onTrack : (statusBattPct >= 48 || low) ? onFill : onTrack);
     }
 
     // 状态栏右侧的真实状态图标：静音 / 蓝牙 / Wi-Fi / 飞行模式，跟控制中心的开关联动
@@ -1054,9 +1054,8 @@ public class GameMainUI : MonoBehaviour
         TraceLog.L("[GameMainUI] Desktop: battery ok pct=" + battPct);
         // 电量徽标（对照参考图）：圆角实心块 + 电量数字；充电时数字左侧显示绿色闪电
         statusBattBolt = new RailwayRenaissance.UI.Tablet.TabletIconElement(RailwayRenaissance.UI.Tablet.TabletIconKind.Bolt, 16, BatteryChargeColor) { pickingMode = PickingMode.Ignore };
-        statusBattBolt.style.marginRight = 5;
+        statusBattBolt.style.marginLeft = 3;
         statusBattBolt.style.display = DisplayStyle.None;
-        rightInfo.Add(statusBattBolt);
         statusBattBox = new VisualElement { name = "tablet-status-battery-box" };
         statusBattBox.style.minWidth = 40; statusBattBox.style.height = 23;
         statusBattBox.style.paddingLeft = 7; statusBattBox.style.paddingRight = 7;
@@ -1085,6 +1084,7 @@ public class GameMainUI : MonoBehaviour
         statusBattNub.style.width = 3; statusBattNub.style.height = 9; statusBattNub.style.marginLeft = 2;
         statusBattNub.style.borderTopRightRadius = statusBattNub.style.borderBottomRightRadius = 2;
         rightInfo.Add(statusBattNub);
+        rightInfo.Add(statusBattBolt);
         ApplyBatteryBadge(battPct); // 首次构建就按真实电量与充电状态着色、显示闪电
 
         // ---- 底部小指示条（HyperOS 全面屏手势提示） ----
