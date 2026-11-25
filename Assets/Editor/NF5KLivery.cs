@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,24 +10,14 @@ public static class NF5KLivery
     public static void Build(Transform parent,Material blue,Material cream,Material red)
     {
         root=new GameObject("Reference_Livery").transform;root.SetParent(parent,false);
-        pink=Mat("Livery_Sakura_Pink",new Color(.88f,.43f,.55f));
-        pale=Mat("Livery_Sakura_Pale",new Color(.97f,.69f,.75f));
-        pollen=Mat("Livery_Sakura_Pollen",new Color(.82f,.63f,.32f));
-        branch=Mat("Livery_Branch",new Color(.32f,.13f,.16f));
+        LoadSakuraMats();
         blue.SetFloat("_Metallic",.22f);blue.SetFloat("_Smoothness",.32f);EditorUtility.SetDirty(blue);
         cream.SetFloat("_Metallic",.10f);cream.SetFloat("_Smoothness",.27f);EditorUtility.SetDirty(cream);
         var seam=Mat("Livery_Panel_Seam",new Color(.035f,.075f,.14f));
         foreach(int side in new[]{-1,1})
         {
-            foreach(float centre in new[]{3.3f,6.4f,10.8f,14.0f})
-            {
-                var path=new[]{new Vector2(centre-.75f,.43f),new Vector2(centre-.36f,.48f),new Vector2(centre+.04f,.61f),new Vector2(centre+.38f,.80f),new Vector2(centre+.65f,.89f)};
-                Branch(path,side,.009f);
-                Branch(new[]{path[1],new Vector2(centre-.16f,.75f),new Vector2(centre-.27f,.91f)},side,.005f);
-                Branch(new[]{path[2],new Vector2(centre+.38f,.45f),new Vector2(centre+.64f,.44f)},side,.005f);
-                var flowers=new[]{new Vector3(-.65f,.44f,.060f),new Vector3(-.29f,.88f,.073f),new Vector3(-.11f,.72f,.10f),new Vector3(.06f,.61f,.083f),new Vector3(.40f,.79f,.11f),new Vector3(.63f,.88f,.058f),new Vector3(.60f,.44f,.078f)};
-                foreach(var f in flowers)Flower(new Vector3(side*1.468f,f.y,centre+f.x),side,f.z);
-            }
+            SideSakura(side);
+            SideDetails(side);
             // The supplied illustration shows this flag; the opposite side is a symmetric design assumption.
             SideRect("Flag_White_Base",side,.76f,.39f,.80f,.34f,cream);
             SideRect("Flag_Red_Field",side,.76f,.39f,.80f,.22f,red,.003f);
@@ -45,6 +36,123 @@ public static class NF5KLivery
         }
         Text("Front_Number_Text","NF-5K",new Vector3(0,.53f,-.710f),Quaternion.identity,.13f,cream);
         Debug.Log("NF5K_LIVERY_OK: geometric sakura, flags, lettering; no baked illustration pasted onto body");
+    }
+    static Material hatch,louver,seamDark;
+    static void LoadSakuraMats()
+    {
+        pink=Mat("Livery_Sakura_Pink",new Color(.88f,.43f,.55f),1.1f);
+        pale=Mat("Livery_Sakura_Pale",new Color(.97f,.69f,.75f),1.2f);
+        pollen=Mat("Livery_Sakura_Pollen",new Color(.82f,.63f,.32f),1.0f);
+        branch=Mat("Livery_Branch",new Color(.32f,.13f,.16f));
+        hatch=Mat("Livery_Hatch",new Color(.50f,.54f,.58f));
+        louver=Mat("Livery_Louver",new Color(.045f,.07f,.11f));
+        seamDark=Mat("Livery_Panel_Seam",new Color(.035f,.075f,.14f));
+    }
+    // Standalone refresh: replaces the side sakura and body details of an existing Reference_Livery (front blossoms and flags stay).
+    public static void RebuildExterior(Transform liveryRoot)
+    {
+        root=liveryRoot;LoadSakuraMats();
+        foreach(Transform t in new List<Transform>(liveryRoot.Cast<Transform>()))
+        {
+            bool sakura=t.name.StartsWith("Painted_Sakura")||t.name=="Sakura_Petal_Drift"||t.name=="Sakura_Sparkle";
+            if(t.name=="Body_Detail"||(sakura&&Mathf.Abs(t.localPosition.x)>1.3f))Object.DestroyImmediate(t.gameObject);
+        }
+        foreach(int side in new[]{-1,1}){SideSakura(side);SideDetails(side);}
+    }
+    static Quaternion SideRot(int side){return side>0?Quaternion.Euler(0,-90,0):Quaternion.Euler(0,90,0);}
+    static void SideSakura(int side)
+    {
+        var rng=new System.Random(side>0?1701:4242);
+        System.Func<float,float,float> R=(lo,hi)=>lo+(float)rng.NextDouble()*(hi-lo);
+        float z=R(2.55f,3.1f);int cluster=0;
+        while(z<14.4f)
+        {
+            float len=R(.8f,1.9f);if(z+len>15.1f)len=15.1f-z;if(len<.5f)break;
+            int n=5;float y0=R(.43f,.56f),rise=R(.12f,.50f)*(cluster%2==0?1f:.8f),bow=R(-.06f,.06f);
+            var path=new Vector2[n];
+            for(int i=0;i<n;i++){float k=i/(float)(n-1);path[i]=new Vector2(z+k*len,Mathf.Clamp(y0+rise*Mathf.Pow(k,1.35f)+bow*Mathf.Sin(k*6.2f),.42f,.96f));}
+            Branch(path,side,R(.012f,.018f));
+            var tips=new List<Vector2>{path[n-1],path[n-2]};
+            int twigs=rng.Next(2,5);
+            for(int tw=0;tw<twigs;tw++)
+            {
+                int pi=rng.Next(1,n-1);float up=rng.Next(2)==0?1f:-1f,tl=R(.18f,.45f);
+                var a=path[pi];var m=a+new Vector2(R(.06f,.2f)*(rng.Next(2)*2-1),up*tl*.5f);var e=m+new Vector2(R(-.14f,.14f),up*tl*.5f);
+                e.y=Mathf.Clamp(e.y,.40f,.99f);m.y=Mathf.Clamp(m.y,.40f,.99f);
+                Branch(new[]{a,m,e},side,R(.006f,.01f));tips.Add(e);tips.Add(m);
+            }
+            int blooms=rng.Next(9,16);
+            for(int f=0;f<blooms;f++)
+            {
+                Vector2 b=tips[rng.Next(tips.Count)];if(rng.Next(3)==0){float k=(float)rng.NextDouble();b=path[(int)(k*(n-1))];}
+                b+=new Vector2(R(-.14f,.14f),R(-.09f,.09f));b.y=Mathf.Clamp(b.y,.44f,.97f);
+                float rad=rng.Next(5)==0?R(.04f,.06f):R(.075f,.165f);
+                FlowerAt(new Vector3(side*1.468f,b.y,b.x),side,rad,f);
+            }
+            int drift=rng.Next(3,8);
+            for(int d=0;d<drift;d++)
+            {
+                float dz=z+R(-.35f,len+.45f),dy=R(.42f,.99f),pr=R(.035f,.07f);
+                var g=new GameObject("Sakura_Petal_Drift");g.transform.SetParent(root,false);g.transform.localPosition=new Vector3(side*1.468f,dy,dz);
+                g.transform.localRotation=SideRot(side)*Quaternion.Euler(0,0,R(0f,360f));g.transform.localScale=Vector3.one*pr;
+                var mf=g.AddComponent<MeshFilter>();mf.sharedMesh=PetalMesh();g.AddComponent<MeshRenderer>().sharedMaterial=rng.Next(2)==0?pale:pink;
+            }
+            if(rng.Next(2)==0)
+            {
+                float sz=z+R(0f,len),sy=R(.5f,.98f),sr=R(.025f,.05f);
+                var sp=new GameObject("Sakura_Sparkle").transform;sp.SetParent(root,false);sp.localPosition=new Vector3(side*1.468f,sy,sz);
+                sp.localRotation=SideRot(side)*Quaternion.Euler(0,0,45f);
+                Stroke("Sparkle_A",sp,new Vector3(-sr,0,0),new Vector3(sr,0,0),sr*.18f,pale);Stroke("Sparkle_B",sp,new Vector3(0,-sr,0),new Vector3(0,sr,0),sr*.18f,pale);
+            }
+            z+=len+R(.45f,1.9f);cluster++;
+        }
+    }
+    static void FlowerAt(Vector3 p,int side,float radius,int seed)
+    {
+        var flower=new GameObject("Painted_Sakura_Blossom").transform;flower.SetParent(root,false);flower.localPosition=p;
+        flower.localRotation=SideRot(side)*Quaternion.Euler(0,0,(seed*37.7f+p.z*53f)%360f);
+        int petals=radius<.045f?4:5;
+        for(int i=0;i<petals;i++)
+        {
+            var petal=new GameObject("Notched_Petal",typeof(MeshFilter),typeof(MeshRenderer));petal.transform.SetParent(flower,false);
+            petal.transform.localPosition=new Vector3(0,0,-i*.00015f);
+            petal.transform.localRotation=Quaternion.Euler(0,0,i*(360f/petals)+Mathf.Sin(seed*1.9f+p.y*17)*14f);
+            petal.transform.localScale=Vector3.one*radius*(.90f+.14f*Mathf.Sin(i*2.3f+p.y*21+seed));
+            petal.GetComponent<MeshFilter>().sharedMesh=PetalMesh();petal.GetComponent<Renderer>().sharedMaterial=(i+seed)%3==0?pale:pink;
+        }
+        if(radius>.05f)for(int i=0;i<6;i++)
+        {
+            float a=i*Mathf.PI/3+seed;Vector3 tip=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*radius*.24f;
+            Stroke("Sakura_Stamen",flower,new Vector3(0,0,-.001f),tip+Vector3.back*.001f,radius*.014f,pollen);
+        }
+    }
+    // Body details: lower-shell access hatches with handles, vent louvers and joints, irregularly spaced
+    static void SideDetails(int side)
+    {
+        var rng=new System.Random(side>0?77:991);
+        System.Func<float,float,float> R=(lo,hi)=>lo+(float)rng.NextDouble()*(hi-lo);
+        var holder=new GameObject("Body_Detail").transform;holder.SetParent(root,false);
+        float z=R(2.6f,3.4f);
+        while(z<15.2f)
+        {
+            int kind=rng.Next(4);float w=kind==0?R(.9f,1.4f):kind==1?R(.5f,.8f):R(.3f,.55f);
+            if(kind==0||kind==1)
+            {
+                Rect(holder,side,.150f,z+w/2,w,.17f,hatch,.002f);
+                Rect(holder,side,.150f,z+w/2,w-.03f,.14f,seamDark,.0035f);
+                Rect(holder,side,.150f,z+w/2,w-.07f,.11f,hatch,.0045f);
+                Rect(holder,side,.150f,z+w*.78f,.08f,.02f,louver,.0065f);
+            }
+            else if(kind==2){for(int i=0;i<4;i++)Rect(holder,side,.095f+i*.034f,z+w/2,w,.014f,louver,.002f);}
+            else Rect(holder,side,.150f,z+w/2,.006f,.22f,louver,.002f);
+            z+=w+R(.35f,1.6f);
+        }
+    }
+    static void Rect(Transform parent,int side,float y,float zc,float width,float height,Material m,float extra)
+    {
+        var obj=GameObject.CreatePrimitive(PrimitiveType.Cube);obj.name="Detail_Plate";obj.transform.SetParent(parent,false);
+        obj.transform.localPosition=new Vector3(side*(1.464f+extra),y,zc);obj.transform.localScale=new Vector3(.003f,height,width);
+        obj.GetComponent<Renderer>().sharedMaterial=m;Object.DestroyImmediate(obj.GetComponent<Collider>());
     }
     static float FrontZ(float x)
     {
@@ -178,10 +286,12 @@ public static class NF5KLivery
     }
     static float Cross(Vector2 a,Vector2 b){return a.x*b.y-a.y*b.x;}
 
-    static Material Mat(string name,Color color)
+    static Material Mat(string name,Color color,float glow=0f)
     {
         string path="Assets/Resources/Cab/"+name+".mat";var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
         if(mat==null){mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(mat,path);}
-        mat.SetColor("_BaseColor",color);mat.SetFloat("_Smoothness",.29f);EditorUtility.SetDirty(mat);return mat;
+        mat.SetColor("_BaseColor",color);mat.SetFloat("_Smoothness",.29f);
+        if(glow>0f){mat.SetColor("_EmissionColor",color*glow);mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;mat.EnableKeyword("_EMISSION");Debug.Log("EXT kw "+name+" "+mat.IsKeywordEnabled("_EMISSION"));}
+        EditorUtility.SetDirty(mat);return mat;
     }
 }

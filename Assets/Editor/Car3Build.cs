@@ -18,7 +18,7 @@ public static class Car3Build
     static readonly HashSet<string> Strip = new HashSet<string>
     {
         "AtoTrackVibration", "CabAtoResearchDriver", "CabContextInteraction", "CabDiffuseFill", "CabEngineState", "CabInteriorLighting", "CabInteriorReflections", "CabSimulationDriver",
-        "CabStartupPointer", "GangwayLink", "GangwayWormholeFX", "PlanarMirror", "Volume", "SaloonCeilingSwitch", "HoloAction", "HoloLabelTarget", "CabChangeover", "CabConsistFollower",
+        "CabStartupPointer", "GangwayLink", "GangwayWormholeFX", "PlanarMirror", "Volume", "SaloonCeilingSwitch", "HoloAction", "HoloLabelTarget", "CabChangeover", "CabConsistFollower", "SakuraGlow",
     };
 
     public static void Build()
