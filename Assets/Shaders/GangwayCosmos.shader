@@ -59,7 +59,7 @@ Shader "RailwayRenaissance/GangwayCosmos"
 
                 // starfield: many small point stars on depth layers, drifting outwards (1/r mapping); they stretch into short streaks only as the speed rises
                 float3 stars = 0;
-                float slen = lerp(.035, .55, _Speed * _Speed);                       // streak half-length along the flight direction (in cell units)
+                float slen = lerp(.035, .30, _Speed * _Speed);                       // streak half-length along the flight direction (in cell units)
                 for (int L = 0; L < 4; L++)
                 {
                     float dens = 70.0 + L * 38.0, sp = .30 + L * .34;
@@ -67,14 +67,14 @@ Shader "RailwayRenaissance/GangwayCosmos"
                     float2 cell = float2(u * dens, dpt * (dens / 120.0) * 3.0);
                     float2 id = floor(cell), f = frac(cell);
                     float h = H21(id + L * 17.3);
-                    float on = step(.78, h);
+                    float on = step(.80, h);
                     float2 c = float2(.25 + .5 * H21(id + 5.1), .25 + .5 * H21(id + 9.7));
-                    float across = (f.x - c.x) / .16, along = (f.y - c.y) / max(.05, slen * (.6 + .8 * H21(id + 2.2)));
+                    float across = (f.x - c.x) / .085, along = (f.y - c.y) / max(.05, slen * (.6 + .8 * H21(id + 2.2)));
                     float pt = exp(-(across * across)) * exp(-(along * along));
                     float tw = .75 + .25 * sin(_Warp * 6.0 + h * 50.0);
                     float3 sc = lerp(float3(.75, .88, 1.0), float3(1.0, .86, .62), H21(id + 1.3) * (.4 + _Gold * .6));
                     float fade = smoothstep(.04, .30, r) * (1.0 - .35 * smoothstep(.9, 1.7, r));
-                    stars += sc * on * pt * tw * fade * (.7 + 2.4 * pow(H21(id + 3.3), 3.0)) / (1.0 + L * .35);
+                    stars += sc * on * pt * tw * fade * (.6 + 1.5 * pow(H21(id + 3.3), 3.0)) / (1.0 + L * .35);
                 }
 
                 // nebula: two warped noise layers swirling slowly around the axis; deep blue and violet clouds with gold-lit ridges

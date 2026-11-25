@@ -211,6 +211,16 @@ public static class EndStructures
         { s.cam.transform.position = p; s.cam.transform.rotation = Quaternion.LookRotation(l - p); s.cam.fieldOfView = f; AtoLightReview.Shoot(s.cam, Dir + "/" + tag + "_" + n + ".png"); }
         AtoRenderQualityAccessPublic.Set(false); EditorApplication.Exit(0);
     }
+    public static void DiagPartition()
+    {
+        Setup();
+        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (r.name.StartsWith("Rear_Passenger_Partition") || r.name.StartsWith("Rear_Passenger_Door_Header"))
+            {
+                var m = r.sharedMaterial; Debug.Log("PART " + HPath(r.transform) + " mat=" + (m != null ? m.name + " sh=" + m.shader.name + " col=" + (m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString() : "-") : "null") + " b=" + r.bounds.center.ToString("F2") + " s=" + r.bounds.size.ToString("F2") + " layer=" + r.gameObject.layer + " shadow=" + r.shadowCastingMode + " mesh=" + (r.GetComponent<MeshFilter>() != null && r.GetComponent<MeshFilter>().sharedMesh != null ? r.GetComponent<MeshFilter>().sharedMesh.name + " nrm=" + r.GetComponent<MeshFilter>().sharedMesh.normals.Length + " tan=" + r.GetComponent<MeshFilter>().sharedMesh.tangents.Length + " n0=" + r.GetComponent<MeshFilter>().sharedMesh.normals[0].ToString("F2") : "-") + " scale=" + r.transform.lossyScale.ToString("F2"));
+            }
+        EditorApplication.Exit(0);
+    }
     public static void DiagFrontEnd()
     {
         Setup();

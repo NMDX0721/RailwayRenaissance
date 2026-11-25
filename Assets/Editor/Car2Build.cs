@@ -232,9 +232,13 @@ public static class Car2Build
         foreach (var t in src.GetComponentsInChildren<Transform>(true))
             if ((t.name == "Rear_Passenger_Partition" || t.name == "Rear_Passenger_Door_Header") && t.GetComponent<Renderer>() != null)
             {
-                var pc = Object.Instantiate(t.gameObject); pc.name = t.name + "_Car2"; pc.transform.SetParent(car2.transform, true); pc.transform.position += new Vector3(0, 0, Shift); pc.layer = 30;
+                var pc = Object.Instantiate(t.gameObject); pc.name = t.name + "_Car2"; pc.transform.SetParent(car2.transform, true); pc.transform.position += new Vector3(0, 0, Shift); pc.layer = 30; { var pr = pc.GetComponent<Renderer>(); var pm = new Material(pr.sharedMaterial); pm.name = "Partition_Lobby_Lit"; pm.EnableKeyword("_EMISSION"); pm.SetColor("_EmissionColor", new Color(.26f, .23f, .17f)); pm.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; pr.sharedMaterial = pm; }
                 log.AppendLine("PARTITION cloned " + t.name + " at z " + pc.transform.position.z.ToString("F2"));
             }
+        {   // the partition faces the front lobby and gets no light there (it read as a black slab): one soft warm wash from the lobby ceiling
+            var wl = new GameObject("Lobby_Wall_Wash"); wl.layer = 30; wl.transform.SetParent(car2.transform, true); wl.transform.position = new Vector3(0f, 1.6f, 21.45f);
+            var lt = wl.AddComponent<Light>(); lt.type = LightType.Point; lt.color = new Color(1f, .84f, .62f); lt.intensity = 2.0f; lt.range = 4.0f; lt.shadows = LightShadows.None;
+        }
         // bogies: copies of car 1's rear bogie, 4.54 m from each end (as on car 1)
         var rear = src.transform.Find("Running_Gear/Powered_Bogie_14.7");
         if (rear != null)
