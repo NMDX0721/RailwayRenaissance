@@ -20,7 +20,7 @@ namespace RailwayRenaissance.Cab
             renderers.Clear(); baseColors.Clear(); last = -1f;
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Include))
             {
-                var m = r.sharedMaterial; if (m == null || !m.name.StartsWith("Livery_Sakura")) continue;
+                var m = r.sharedMaterial; if (m == null || !(m.name.StartsWith("Livery_Sakura") || m.name == "Livery_Branch")) continue;
                 renderers.Add(r); baseColors.Add(m.GetColor("_BaseColor"));
             }
         }

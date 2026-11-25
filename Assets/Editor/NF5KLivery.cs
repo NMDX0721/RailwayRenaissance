@@ -43,7 +43,7 @@ public static class NF5KLivery
         pink=Mat("Livery_Sakura_Pink",new Color(.88f,.43f,.55f),1.1f);
         pale=Mat("Livery_Sakura_Pale",new Color(.97f,.69f,.75f),1.2f);
         pollen=Mat("Livery_Sakura_Pollen",new Color(.82f,.63f,.32f),1.0f);
-        branch=Mat("Livery_Branch",new Color(.32f,.13f,.16f));
+        branch=Mat("Livery_Branch",new Color(.66f,.26f,.36f),.9f);
         hatch=Mat("Livery_Hatch",new Color(.50f,.54f,.58f));
         louver=Mat("Livery_Louver",new Color(.045f,.07f,.11f));
         seamDark=Mat("Livery_Panel_Seam",new Color(.035f,.075f,.14f));
