@@ -239,6 +239,7 @@ public static class Car2Build
             var wl = new GameObject("Lobby_Wall_Wash"); wl.layer = 30; wl.transform.SetParent(car2.transform, true); wl.transform.position = new Vector3(0f, 1.6f, 21.45f);
             var lt = wl.AddComponent<Light>(); lt.type = LightType.Point; lt.color = new Color(1f, .84f, .62f); lt.intensity = 2.0f; lt.range = 4.0f; lt.shadows = LightShadows.None;
         }
+        foreach (var tm in car2.GetComponentsInChildren<TextMesh>(true)) if (tm.text.StartsWith("1-")) tm.text = "2-" + tm.text.Substring(2);   // seat-row plates read car-row
         // bogies: copies of car 1's rear bogie, 4.54 m from each end (as on car 1)
         var rear = src.transform.Find("Running_Gear/Powered_Bogie_14.7");
         if (rear != null)

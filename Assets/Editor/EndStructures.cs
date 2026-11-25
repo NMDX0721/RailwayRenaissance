@@ -221,6 +221,14 @@ public static class EndStructures
             }
         EditorApplication.Exit(0);
     }
+    public static void DiagText()
+    {
+        Setup(); int n1 = 0, n2 = 0; string a = "", b = "";
+        foreach (var tm in Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        { if (!tm.text.Contains((char)10 + "") || !(tm.text.EndsWith("AB") || tm.text.EndsWith("CD"))) continue; if (HPath(tm.transform).Contains("Car2_Intermediate")) { n2++; if (b.Length < 60) b += tm.text.Replace((char)10 + "", "/") + " "; } else { n1++; if (a.Length < 60) a += tm.text.Replace((char)10 + "", "/") + " "; } }
+        Debug.Log("SEATTXT car1=" + n1 + " [" + a + "] car2=" + n2 + " [" + b + "]");
+        EditorApplication.Exit(0);
+    }
     public static void DiagFrontEnd()
     {
         Setup();

@@ -337,8 +337,8 @@ public static class AtoSaloonCarpentry
                 var rot = Quaternion.Euler(0, side > 0 ? 90 : -90, 0);          // plate faces the aisle
                 // On the window pillar just behind this row's window (pillars sit half a window pitch from the blind centres), not on the blind.
                 float pz = 2.8f + row * 1.1f + .55f;
-                Cube("Row_Plate", group, new Vector3(side * 1.385f, 1.50f, pz), new Vector3(.012f, .11f, .085f), plateMat);
-                Label(group, (row + 1) + "\n" + (side > 0 ? "AB" : "CD"), new Vector3(side * 1.377f, 1.50f, pz), .034f, new Color(.08f, .08f, .09f), rot);
+                Cube("Row_Plate", group, new Vector3(side * 1.385f, 1.50f, pz), new Vector3(.012f, .11f, .105f), plateMat);
+                Label(group, "1-" + (row + 1) + "\n" + (side > 0 ? "AB" : "CD"), new Vector3(side * 1.377f, 1.50f, pz), .034f, new Color(.08f, .08f, .09f), rot);
             }
             if (row % 2 == 1)   // ceiling air grilles (kept)
                 foreach (int side in new[] { -1, 1 })
