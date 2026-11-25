@@ -77,6 +77,8 @@ namespace RailwayRenaissance.Cab
                 candidates.AddRange(t.GetComponents<Collider>());
             foreach (var t in transform.root.GetComponentsInChildren<CabPassageDoor>())
                 candidates.AddRange(t.GetComponentsInChildren<Collider>());
+            foreach (var t in transform.root.GetComponentsInChildren<GangwayWormholeFX>(true))
+                candidates.AddRange(t.GetComponentsInChildren<Collider>(true));
         }
         void OnDisable() { primary?.Dispose(); primary=null; }
         public bool SetPrimaryPath(string path, bool persist = true)
@@ -201,6 +203,8 @@ namespace RailwayRenaissance.Cab
         {
             var door=collider.GetComponentInParent<CabPassageDoor>();
             if(door!=null)return door;
+            var worm=collider.GetComponentInParent<GangwayWormholeFX>();
+            if(worm!=null)return worm;
             var equipment=collider.GetComponentInParent<CabSafetyEquipment>();
             if(equipment!=null)return equipment;
             var startup=collider.GetComponent<CabStartupClickTarget>();
@@ -211,6 +215,8 @@ namespace RailwayRenaissance.Cab
             choices.Clear();
             if(focused is CabPassageDoor door)
                 choices.Add(new Choice(door.OpenFraction>.5f?"关闭客舱隔门":"打开客舱隔门",()=>door.Toggle()));
+            else if(focused is GangwayWormholeFX worm)
+                choices.Add(new Choice(worm.CooldownLeft>0f?"风挡光效冷却中 "+Mathf.CeilToInt(worm.CooldownLeft)+" 秒":"触发风挡光效",()=>worm.TriggerManual()));
             else if(focused is CabSafetyEquipment equipment)
             {
                 choices.Add(new Choice(equipment.IsManual?"阅读手册 / READ MANUAL":"设备资料 / EQUIPMENT DETAILS",()=>ShowEquipmentInfo(equipment)));
