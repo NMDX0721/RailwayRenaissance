@@ -16,6 +16,7 @@ public static class AtoRebuildFlow
         AtoToiletModule.Build();                 // opens the scene itself and saves
         {   // car 2 is generated from car 1 (Car2Build) and carries same-named clones that the name lookups below would hit: remove it first, rebuild it after
             var c2 = GameObject.Find("Car2_Intermediate"); if (c2 != null) Object.DestroyImmediate(c2);
+            var c3x = GameObject.Find("Car3_Tail"); if (c3x != null) Object.DestroyImmediate(c3x);
             var lamps = Object.FindAnyObjectByType<CabInteriorLighting>(); if (lamps != null) Debug.Log("REBUILD pruned fixtures: " + lamps.PruneDestroyedFixtures());
         }
         AtoSaloonRelight.Apply();
@@ -160,7 +161,7 @@ public static class AtoRebuildFlow
     public static void BuildGangwayLink()
     {
         foreach (var old in new System.Collections.Generic.List<GameObject>(Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None)))
-            if (old != null && (old.name == "Gangway_Link_Rig" || old.name == "Gangway_Stub_Door")) Object.DestroyImmediate(old);
+            if (old != null && (old.name.StartsWith("Gangway_Link_Rig") || old.name == "Gangway_Stub_Door")) Object.DestroyImmediate(old);
         // the early placeholder bellows (two side blocks and a top block) overlap the real bellows and hide its near wall: drop them (scene objects only)
         foreach (var old in new System.Collections.Generic.List<GameObject>(Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None)))
             if (old != null && (old.name == "Rear_Gangway_Bellows" || old.name == "Rear_Gangway_Bellows_Top" || old.name == "Rear_Gangway_Plate")) Object.DestroyImmediate(old);
@@ -186,12 +187,13 @@ public static class AtoRebuildFlow
         rubber.SetColor("_BaseColor", new Color(.62f, .64f, .70f)); rubber.SetFloat("_Smoothness", .22f); rubber.SetFloat("_Metallic", 0f); rubber.SetFloat("_Cull", 0f); EditorUtility.SetDirty(rubber);
         var steel = Unlit("Gangway_Steel", new Color(.27f, .285f, .31f));
         var brown = Unlit("Gangway_Brown", new Color(.42f, .30f, .18f)); var yellow = Unlit("Gangway_Yellow", new Color(.95f, .74f, .04f));
+        void MakeLink(GameObject door, Transform door2, string rigName)
+        {
         var parent = door.transform.parent; int layer = door.layer;
         float zFace = 19.24f, zm = zFace + GangGap / 2f;                           // outer face of the leaf, middle of the gap
-        Transform door2 = null; { var fl = GameObject.Find("Car2_FrontLobby"); if (fl != null) foreach (var t in fl.GetComponentsInChildren<Transform>(true)) if (t.name == "Rear_Door_Parts") { door2 = t; break; } }   // car 2's real front door, if car 2 exists
         GameObject stub = null;
         if (door2 == null) { stub = Object.Instantiate(door, parent); stub.name = "Gangway_Stub_Door"; stub.transform.localPosition = new Vector3(0f, 0f, 2f * zm); stub.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); }
-        var rig = new GameObject("Gangway_Link_Rig"); rig.layer = layer; rig.transform.SetParent(parent, false);
+        var rig = new GameObject(rigName); rig.layer = layer; rig.transform.SetParent(parent, false);
         Transform End(string nm, Transform p) { var e = new GameObject(nm); e.layer = layer; e.transform.SetParent(p, false); e.transform.localPosition = new Vector3(0f, 0f, zFace); e.transform.localRotation = Quaternion.identity; return e.transform; }
         var endA = End("End_A", door.transform); endA.SetParent(rig.transform, true);
         var endB = End("End_B", door2 != null ? door2 : stub.transform); endB.SetParent(rig.transform, true);
@@ -267,7 +269,16 @@ public static class AtoRebuildFlow
         var er = edge.AddComponent<MeshRenderer>(); er.sharedMaterial = yellow; er.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Object.DestroyImmediate(inst);
         link.Pose();
-        Debug.Log("GANGWAY link built: rings " + link.rings.Length + " gap " + GangGap);
+        Debug.Log("GANGWAY link built: rings " + link.rings.Length + " gap " + GangGap + " " + rigName);
+        }
+        Transform door2a = null; { var fl = GameObject.Find("Car2_FrontLobby"); if (fl != null) foreach (var t in fl.GetComponentsInChildren<Transform>(true)) if (t.name == "Rear_Door_Parts") { door2a = t; break; } }   // car 2's real front door, if car 2 exists
+        MakeLink(door, door2a, "Gangway_Link_Rig");
+        {   // second link: car 2 rear door <-> car 3 (tail car, car 1 turned about the vertical axis) rear door
+            Transform d2 = null, d3 = null;
+            var rl = GameObject.Find("Car2_RearLobby"); if (rl != null) foreach (var t in rl.GetComponentsInChildren<Transform>(true)) if (t.name == "Rear_Door_Parts") { d2 = t; break; }
+            var c3 = GameObject.Find("Car3_Tail"); if (c3 != null) foreach (var t in c3.GetComponentsInChildren<Transform>(true)) if (t.name == "Rear_Door_Parts") { d3 = t; break; }
+            if (d2 != null && d3 != null) MakeLink(d2.gameObject, d3, "Gangway_Link_Rig_2");
+        }
         EditorSceneManager.SaveOpenScenes();
     }
 

@@ -229,6 +229,27 @@ public static class EndStructures
         Debug.Log("SEATTXT car1=" + n1 + " [" + a + "] car2=" + n2 + " [" + b + "]");
         EditorApplication.Exit(0);
     }
+    public static void DiagRoots()
+    {
+        Setup();
+        foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            var rs = go.GetComponentsInChildren<Renderer>(true); var b = new Bounds(go.transform.position, Vector3.zero); bool any = false; foreach (var r in rs) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+            int mb = 0; foreach (var c in go.GetComponentsInChildren<MonoBehaviour>(true)) mb++;
+            Debug.Log("ROOT " + go.name + " children=" + go.transform.childCount + " rend=" + rs.Length + " mono=" + mb + " bz=[" + (any ? b.min.z.ToString("F1") + "," + b.max.z.ToString("F1") : "-") + "] bx=" + (any ? b.min.x.ToString("F1") + "," + b.max.x.ToString("F1") : "-") + " pos=" + go.transform.position.ToString("F1"));
+        }
+        var cb = GameObject.Find("CabInterior_Blockout");
+        foreach (Transform c in cb.transform) { var rs = c.GetComponentsInChildren<Renderer>(true); var b = new Bounds(); bool any = false; foreach (var r in rs) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); } int mb = c.GetComponentsInChildren<MonoBehaviour>(true).Length; Debug.Log("CB " + c.name + " rend=" + rs.Length + " mono=" + mb + " bz=[" + (any ? b.min.z.ToString("F1") + "," + b.max.z.ToString("F1") : "-") + "]"); }
+        foreach (var c in cb.GetComponents<MonoBehaviour>()) Debug.Log("CBCOMP " + c.GetType().Name);
+        EditorApplication.Exit(0);
+    }
+    public static void DiagMonos()
+    {
+        Setup(); var cb = GameObject.Find("CabInterior_Blockout"); var cnt = new System.Collections.Generic.SortedDictionary<string, int>();
+        foreach (var m in cb.GetComponentsInChildren<MonoBehaviour>(true)) { string k = m == null ? "NULL" : m.GetType().Name; cnt[k] = cnt.TryGetValue(k, out var v) ? v + 1 : 1; }
+        var sb = new System.Text.StringBuilder(); foreach (var kv in cnt) sb.Append(kv.Key + "=" + kv.Value + " "); Debug.Log("MONOS " + sb);
+        EditorApplication.Exit(0);
+    }
     public static void DiagFrontEnd()
     {
         Setup();
@@ -280,6 +301,25 @@ public static class EndStructures
         bool flip = System.Environment.GetEnvironmentVariable("SEAT") == "flip";
         foreach (var r in Object.FindObjectsByType<RailwayRenaissance.Cab.RotatingSeat>(FindObjectsInactive.Include, FindObjectsSortMode.None)) r.Snap(flip);
         foreach (var v in Views) if (v.n.StartsWith("seat_")) { s.cam.transform.position = v.p; s.cam.transform.rotation = Quaternion.LookRotation(v.look - v.p); s.cam.fieldOfView = v.fov; AtoLightReview.Shoot(s.cam, Dir + "/seat" + (flip ? "F" : "N") + "_" + v.n.Substring(5) + ".png"); }
+        AtoRenderQualityAccessPublic.Set(false); EditorApplication.Exit(0);
+    }
+    public static void ShotsCar3()
+    {
+        var s = Setup();
+        var views = new (string n, Vector3 p, Vector3 look, float fov)[] {
+            ("out_side", new Vector3(7.5f, 2.4f, 51f), new Vector3(0f, 1.3f, 51f), 55),
+            ("out_tail", new Vector3(6.5f, 2.2f, 64.5f), new Vector3(0f, 1.4f, 61f), 55),
+            ("out_join", new Vector3(5.5f, 2.2f, 36f), new Vector3(0f, 1.4f, 42.5f), 55),
+            ("cab_in", new Vector3(0f, 1.5f, 57.2f), new Vector3(0f, 1.3f, 60.5f), 70),
+            ("in_back", new Vector3(0f, 1.45f, 44.2f), new Vector3(0f, 1.35f, 57f), 62),
+            ("gap2", new Vector3(0f, 1.5f, 38.8f), new Vector3(0f, 1.2f, 42.5f), 60),
+            ("cab_front", new Vector3(0f, 1.5f, 59.0f), new Vector3(0f, 1.35f, 61f), 75),
+            ("cab_side", new Vector3(0.2f, 1.4f, 59.9f), new Vector3(-.9f, 1.0f, 59.2f), 75),
+            ("numzoom", new Vector3(4.2f, 1.2f, 58.3f), new Vector3(1.47f, .65f, 58.33f), 40),
+            ("lobby3", new Vector3(0f, 1.5f, 43.8f), new Vector3(0f, 1.15f, 41.3f), 60),
+        };
+        string only = System.Environment.GetEnvironmentVariable("C3VIEW");
+        foreach (var v in views) { if (!string.IsNullOrEmpty(only) && v.n != only) continue; s.cam.transform.position = v.p; s.cam.transform.rotation = Quaternion.LookRotation(v.look - v.p); s.cam.fieldOfView = v.fov; AtoLightReview.Shoot(s.cam, Dir + "/c3_" + v.n + ".png"); }
         AtoRenderQualityAccessPublic.Set(false); EditorApplication.Exit(0);
     }
     public static void ShotsCar2()

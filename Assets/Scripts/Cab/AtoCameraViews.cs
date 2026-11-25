@@ -14,7 +14,7 @@ namespace RailwayRenaissance.Cab
         CabRailMotion motion;
         Font font;
         float savedFar;
-        const float maxWalkZ = 37f;   // saloon end wall now sits at z 19.2 after the toilet extension; walking may enter the toilet
+        const float maxWalkZ = 58.4f;   // car 3 (tail car) cab rear partition; saloon end wall of car 1 at 19.2, cars 2 and 3 follow through the gangways
 
         void Start()
         {
