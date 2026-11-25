@@ -14,12 +14,11 @@ public static class Car3Build
 {
     public const float PivotZ = 30.29f;   // 2 * PivotZ = 60.58
 
+    // behaviours that own a singleton / global role (the head car already has them); everything else of the cab stays live and is rebound to the head car's engine state
     static readonly HashSet<string> Strip = new HashSet<string>
     {
-        "AtoTrackVibration", "CabAtoResearchDriver", "CabContextInteraction", "CabDieselTachometer", "CabDiffuseFill", "CabDrivingTarget", "CabDuplexPressureGauges", "CabEngineState",
-        "CabExteriorLighting", "CabFlexibleHose", "CabFoldSeat", "CabInteriorLighting", "CabInteriorReflections", "CabLinearCurrentGauge", "CabOilPressureGauge", "CabRearSwitch",
-        "CabSafetyEquipment", "CabSeatSlide", "CabSimulationDriver", "CabStartupClickTarget", "CabStartupControls", "CabStartupPointer", "CabTemperatureGauge", "CabWorldLabel",
-        "GangwayLink", "GangwayWormholeFX", "PlanarMirror", "Volume", "SaloonCeilingSwitch", "HoloAction", "HoloLabelTarget",
+        "AtoTrackVibration", "CabAtoResearchDriver", "CabContextInteraction", "CabDiffuseFill", "CabEngineState", "CabInteriorLighting", "CabInteriorReflections", "CabSimulationDriver",
+        "CabStartupPointer", "GangwayLink", "GangwayWormholeFX", "PlanarMirror", "Volume", "SaloonCeilingSwitch", "HoloAction", "HoloLabelTarget", "CabChangeover", "CabConsistFollower",
     };
 
     public static void Build()
@@ -77,6 +76,33 @@ public static class Car3Build
         lighting.AddFixtures(list.ToArray());
         if (fill != null) { var rc = new List<Renderer>(); foreach (var arr in new[] { fill.Receivers, fill.CellReceivers }) if (arr != null) foreach (var r0 in arr) { var r1 = M(map, r0); if (r1 != null && !rc.Contains(r1)) rc.Add(r1); } fill.AddReceivers(rc.ToArray()); }
 
+        // rebind: serialized references of the kept scripts that point at the clone's own root controllers (about to be stripped) go to the head car's controllers
+        var inv = new Dictionary<Transform, Transform>(); foreach (var kv in map) inv[kv.Value] = kv.Key;
+        int rebound = 0;
+        foreach (var mb in clone.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mb == null || Strip.Contains(mb.GetType().Name)) continue;
+            var so = new SerializedObject(mb); var it = so.GetIterator(); bool dirty = false;
+            while (it.NextVisible(true))
+            {
+                if (it.propertyType != SerializedPropertyType.ObjectReference || it.objectReferenceValue == null) continue;
+                var c = it.objectReferenceValue as Component; if (c == null || !Strip.Contains(c.GetType().Name) || !inv.TryGetValue(c.transform, out var o)) continue;
+                var target = o.GetComponent(c.GetType()); it.objectReferenceValue = target; dirty = true; rebound++;
+            }
+            if (dirty) so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        log.AppendLine("CAR3 rebound " + rebound + " references");
+        // the tail nose lights: a second exterior-lighting controller (no engine link, no review panel), driven by CabChangeover
+        var rearLights = clone.GetComponent<CabExteriorLighting>();
+        if (rearLights != null) { var so = new SerializedObject(rearLights); so.FindProperty("engineState").objectReferenceValue = null; so.FindProperty("reviewControls").boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); }
+        foreach (var t in clone.GetComponentsInChildren<CabDrivingTarget>(true)) t.SetCabEnd(3);
+        foreach (var c in clone.GetComponentsInChildren<CabStartupControls>(true)) c.PrepareInactive();
+        // head car side: the changeover coordinator
+        var co = src.GetComponent<CabChangeover>(); if (co == null) co = src.AddComponent<CabChangeover>();
+        co.Bind(src.GetComponent<CabEngineState>(), src.GetComponent<CabExteriorLighting>(), rearLights);
+        EditorUtility.SetDirty(co);
+        foreach (var n in new[] { "Car2_Intermediate" }) { var g = GameObject.Find(n); if (g != null && g.GetComponent<CabConsistFollower>() == null) g.AddComponent<CabConsistFollower>(); }
+        clone.AddComponent<CabConsistFollower>();
         // strip the controllers / cab logic (several passes: components may depend on each other)
         int stripped = 0;
         for (int pass = 0; pass < 4; pass++)

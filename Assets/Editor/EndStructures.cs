@@ -276,6 +276,42 @@ public static class EndStructures
         RailwayRenaissance.Cab.CabDoorInterlock.SpeedOverrideKmh = -1f;
         Debug.Log("INTERLOCK " + sb + (ok ? "ALL_OK" : "HAS_FAIL")); EditorApplication.Exit(ok ? 0 : 5);
     }
+    public static void TestChangeover()
+    {
+        Setup(); var sb = new System.Text.StringBuilder(); bool ok = true;
+        void Check(string n, bool c) { sb.Append(n + "=" + (c ? "ok" : "FAIL") + " "); if (!c) ok = false; }
+        var co = Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabChangeover>(); Check("changeover_exists", co != null);
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        typeof(RailwayRenaissance.Cab.CabChangeover).GetProperty("Instance").GetSetMethod(true).Invoke(null, null == co ? null : new object[] { co });
+        typeof(RailwayRenaissance.Cab.CabChangeover).GetMethod("Start", flags).Invoke(co, null);
+        var ctrls = Object.FindObjectsByType<RailwayRenaissance.Cab.CabStartupControls>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        RailwayRenaissance.Cab.CabStartupControls c1 = null, c3 = null; foreach (var c in ctrls) { var rn = c.transform.root.name; if (rn == "Car3_Tail") c3 = c; else if (!rn.StartsWith("Car2")) c1 = c; }
+        Check("two_cabs", c1 != null && c3 != null); sb.Append("ctrls=" + ctrls.Length + " "); foreach (var cc in ctrls) Debug.Log("CTRL " + HPath(cc.transform) + " z=" + cc.transform.position.z.ToString("F2"));
+        var es = Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabEngineState>();
+        sb.Append("key1=" + c1.KeyInserted + " key3=" + c3.KeyInserted + " end=" + RailwayRenaissance.Cab.CabChangeover.ActiveEnd + " ");
+        if (!c1.KeyInserted) c1.InsertKey();
+        Check("start_end1", RailwayRenaissance.Cab.CabChangeover.ActiveEnd == 1 && !c3.KeyInserted);
+        Check("key3_refused_while_key1_in", !c3.InsertKey() && !c3.KeyInserted);
+        var t3 = new System.Collections.Generic.List<RailwayRenaissance.Cab.CabDrivingTarget>(); foreach (var t in Object.FindObjectsByType<RailwayRenaissance.Cab.CabDrivingTarget>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.transform.root.name == "Car3_Tail") t3.Add(t);
+        Check("tail_driving_targets", t3.Count >= 4);
+        Check("tail_targets_locked_end1", !RailwayRenaissance.Cab.CabChangeover.Allows(3) && RailwayRenaissance.Cab.CabChangeover.Allows(1));
+        Check("tail_throttle_refused", t3.Count > 0 && !t3.Find(t => t.Action == RailwayRenaissance.Cab.CabDrivingAction.Throttle).Activate());
+        Check("remove_key1", c1.RemoveKey() && RailwayRenaissance.Cab.CabChangeover.ActiveEnd == 0);
+        Check("insert_key3", c3.InsertKey() && RailwayRenaissance.Cab.CabChangeover.ActiveEnd == 3);
+        Check("key1_refused_while_key3_in", !c1.InsertKey());
+        Check("allow_flips", RailwayRenaissance.Cab.CabChangeover.Allows(3) && !RailwayRenaissance.Cab.CabChangeover.Allows(1));
+        var lm = typeof(RailwayRenaissance.Cab.CabChangeover).GetMethod("LateUpdate", flags); lm.Invoke(co, null);
+        var lights = Object.FindObjectsByType<RailwayRenaissance.Cab.CabExteriorLighting>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        RailwayRenaissance.Cab.CabExteriorLighting fl = null, rl = null; foreach (var l in lights) { if (l.transform.root.name == "Car3_Tail") rl = l; else fl = l; }
+        Check("two_light_controllers", fl != null && rl != null);
+        Check("front_is_tail_when_end3_leads", fl.Mode == RailwayRenaissance.Cab.ExteriorLightMode.Tail);
+        Check("driving_end3", es.DrivingEnd == 3);
+        Check("reverser_label_flipped", es.GetReverserString() == "中立");
+        Check("remove_key3", c3.RemoveKey() && RailwayRenaissance.Cab.CabChangeover.ActiveEnd == 0);
+        lm.Invoke(co, null); Check("left_end_tail", rl.Mode == RailwayRenaissance.Cab.ExteriorLightMode.Tail);
+        c1.InsertKey(); lm.Invoke(co, null); Check("back_to_end1_rear_tail", rl.Mode == RailwayRenaissance.Cab.ExteriorLightMode.Tail && es.DrivingEnd == 1);
+        Debug.Log("CHANGEOVER " + sb + (ok ? "ALL_OK" : "HAS_FAIL")); EditorApplication.Exit(ok ? 0 : 5);
+    }
     public static void DiagFrontEnd()
     {
         Setup();

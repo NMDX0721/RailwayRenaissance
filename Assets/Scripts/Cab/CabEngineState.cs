@@ -50,6 +50,7 @@ namespace RailwayRenaissance.Cab
         internal CabSimulationDriver DetailedSimulation {get;set;}
         public bool IsEngineRunning => DetailedSimulation!=null&&DetailedSimulation.isActiveAndEnabled ? DetailedSimulation.Model!=null&&DetailedSimulation.Model.State.Running : IsEngineStarted;
 
+        public int DrivingEnd { get; set; } = 1;   // 1 = head car cab, 3 = tail car cab (CabChangeover): in the tail cab "forward" is the reverse direction of the model
         public ReverserPosition Reverser { get; private set; } = ReverserPosition.Neutral;
         public ReverserPosition CurrentReverser => Reverser;
 
@@ -159,6 +160,8 @@ namespace RailwayRenaissance.Cab
             return true;
         }
 
+        public void NotifyWarning(string text) { LastProcedureWarning = text; }
+
         public bool SetThrottle(int notch)
         {
             notch = Mathf.Clamp(notch, 0, 8);
@@ -260,8 +263,8 @@ namespace RailwayRenaissance.Cab
 
         public string GetReverserString() => Reverser switch
         {
-            ReverserPosition.Forward => "前进",
-            ReverserPosition.Reverse => "后退",
+            ReverserPosition.Forward => DrivingEnd == 3 ? "后退" : "前进",
+            ReverserPosition.Reverse => DrivingEnd == 3 ? "前进" : "后退",
             _ => "中立"
         };
 
@@ -347,7 +350,7 @@ namespace RailwayRenaissance.Cab
                 AccelerationMps2 = 0f;
             }
 
-            CurrentSpeedKmh = Mathf.Clamp(newSpeedMps * 3.6f, -25f, 105f); // 倒车限速25，最高105
+            CurrentSpeedKmh = Mathf.Clamp(newSpeedMps * 3.6f, DrivingEnd == 3 ? -105f : -25f, 105f); // 倒车限速25，最高105（尾端驾驶室反向即前进）
 
             // 5. 里程与车站距离推移
             float moveMeters = (CurrentSpeedKmh / 3.6f) * dt;

@@ -77,6 +77,13 @@ namespace RailwayRenaissance.Cab
                 candidates.AddRange(t.GetComponents<Collider>());
             foreach (var t in transform.root.GetComponentsInChildren<CabPassageDoor>())
                 candidates.AddRange(t.GetComponentsInChildren<Collider>());
+            var tail = GameObject.Find("Car3_Tail");   // the tail cab's controls live in the car 3 copy
+            if (tail != null)
+            {
+                foreach (var t in tail.GetComponentsInChildren<CabStartupClickTarget>(true)) candidates.AddRange(t.GetComponents<Collider>());
+                foreach (var t in tail.GetComponentsInChildren<CabDrivingTarget>(true)) candidates.AddRange(t.GetComponentsInChildren<Collider>());
+                foreach (var t in tail.GetComponentsInChildren<CabSafetyEquipment>(true)) candidates.AddRange(t.GetComponents<Collider>());
+            }
             foreach (var t in transform.root.GetComponentsInChildren<CabSideDoor>(true))
                 candidates.AddRange(t.GetComponentsInChildren<Collider>(true));
             foreach (var t in transform.root.GetComponentsInChildren<GangwayWormholeFX>(true))

@@ -31,6 +31,7 @@ namespace RailwayRenaissance.Cab
                 new View{name="轨道特写",   position=new Vector3(1.95f,rail+.45f,2.5f),   look=new Vector3(.75f,rail,-2.5f)},
                 new View{name="高空俯瞰",   position=new Vector3(8f,22f,8.6f+26f),        look=new Vector3(0f,0f,8.6f-8f)},
                 new View{name="客舱漫步",   position=new Vector3(0f,1.42f,3.3f),          look=new Vector3(0f,1.30f,15f)},
+                new View{name="尾端驾驶室", position=new Vector3(-.65f,1.38f,59.80f),     look=new Vector3(-.60f,1.22f,61.38f)},   // car 3 cab: car 1 driver eye turned 180 degrees about z = 30.29
             };
             savedFar = cam.farClipPlane;
             if (cam.farClipPlane < 3000f) cam.farClipPlane = 3000f;
@@ -49,6 +50,7 @@ namespace RailwayRenaissance.Cab
             else if (k.digit4Key.wasPressedThisFrame) Apply(3);
             else if (k.digit5Key.wasPressedThisFrame) Apply(4);
             else if (k.digit6Key.wasPressedThisFrame) Apply(5);
+            else if (k.digit7Key.wasPressedThisFrame) Apply(6);
             else if (k.tabKey.wasPressedThisFrame) Apply((current + 1) % views.Length);
             if (current == 5) Walk();
         }
@@ -91,7 +93,7 @@ namespace RailwayRenaissance.Cab
             if (font != null) GUI.skin.font = font;
             string line = "视角：";
             for (int i = 0; i < views.Length; i++) line += (i == current ? "【" : "[") + (i + 1) + " " + views[i].name + (i == current ? "】" : "]") + " ";
-            GUI.Box(new Rect(16, Screen.height - 44, current == 5 ? 900 : 700, 28), line + "· Tab 切换" + (current == 5 ? " · WASD 走动 Shift 快走 右键转头 · 靠近光点展开面板" : ""));
+            GUI.Box(new Rect(16, Screen.height - 44, current == 5 ? 900 : 760, 28), line + "· Tab 切换" + (current == 5 ? " · WASD 走动 Shift 快走 右键转头 · 靠近光点展开面板" : ""));
             if (current == 5 && cam != null && cam.transform.localPosition.z > 17.2f)
                 GUI.Box(new Rect(Screen.width / 2 - 150, 24, 300, 30), cam.transform.localPosition.z > 18.2f ? "车尾端 · 洗手间在右侧（+x）" : "通往车尾洗手间");
             GUI.skin.font = previous;

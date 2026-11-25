@@ -41,6 +41,7 @@ namespace RailwayRenaissance.Cab
         public bool InsertKey()
         {
             if (keyInserted) return false;
+            if (!CabChangeover.KeyFreeFor(this)) { LastWarning = "钥匙在另一端驾驶室：先在那边停机、拔钥匙"; return false; }
             if (keyVisual == null && looseKeyPrefab != null)
             {
                 var spawned = Instantiate(looseKeyPrefab, transform);
@@ -59,6 +60,8 @@ namespace RailwayRenaissance.Cab
         {
             if (!keyInserted || masterEnabled || (engineState != null && engineState.IsEngineStarted))
             { LastWarning = "关闭主控并停机后才能拔钥匙"; return false; }
+            if (engineState != null && (engineState.Reverser != ReverserPosition.Neutral || Mathf.Abs(engineState.CurrentSpeedKmh) > .5f))
+            { LastWarning = "拔钥匙前：列车停稳，换向手柄置中立位"; return false; }
             keyInserted = false; ApplyVisual(); return true;
         }
         public bool SetMaster(bool enabled)
@@ -79,7 +82,8 @@ namespace RailwayRenaissance.Cab
             { LastWarning = "启动条件不满足：检查钥匙、主控与燃油泵"; return false; }
             engineState.StartEngine(); ApplyVisual(); return true;
         }
-        public void StopEngine() { if (engineState != null) engineState.StopEngine(); ApplyVisual(); }
+        public void StopEngine() { if (!keyInserted) { LastWarning = "本端驾驶室未启用（无钥匙）"; return; } if (engineState != null) engineState.StopEngine(); ApplyVisual(); }
+        public void PrepareInactive() { keyInserted = false; masterEnabled = false; ApplyVisual(); }   // tail cab at the start: key is in the head cab
         void ApplyVisual()
         {
             if (keyVisual != null) keyVisual.SetActive(keyInserted);
