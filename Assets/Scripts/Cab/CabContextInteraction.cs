@@ -77,6 +77,8 @@ namespace RailwayRenaissance.Cab
                 candidates.AddRange(t.GetComponents<Collider>());
             foreach (var t in transform.root.GetComponentsInChildren<CabPassageDoor>())
                 candidates.AddRange(t.GetComponentsInChildren<Collider>());
+            foreach (var t in transform.root.GetComponentsInChildren<CabSideDoor>(true))
+                candidates.AddRange(t.GetComponentsInChildren<Collider>(true));
             foreach (var t in transform.root.GetComponentsInChildren<GangwayWormholeFX>(true))
                 candidates.AddRange(t.GetComponentsInChildren<Collider>(true));
         }
@@ -205,6 +207,8 @@ namespace RailwayRenaissance.Cab
             if(door!=null)return door;
             var worm=collider.GetComponentInParent<GangwayWormholeFX>();
             if(worm!=null)return worm;
+            var side=collider.GetComponentInParent<CabSideDoor>();
+            if(side!=null)return side;
             var equipment=collider.GetComponentInParent<CabSafetyEquipment>();
             if(equipment!=null)return equipment;
             var startup=collider.GetComponent<CabStartupClickTarget>();
@@ -215,6 +219,8 @@ namespace RailwayRenaissance.Cab
             choices.Clear();
             if(focused is CabPassageDoor door)
                 choices.Add(new Choice(door.OpenFraction>.5f?"关闭客舱隔门":"打开客舱隔门",()=>door.Toggle()));
+            else if(focused is CabSideDoor side)
+                choices.Add(new Choice(CabDoorInterlock.SpeedLocked?"车门行车中锁闭":side.OpenFraction>.5f?"关闭车门":"打开车门",()=>side.Toggle()));
             else if(focused is GangwayWormholeFX worm)
                 choices.Add(new Choice(worm.CooldownLeft>0f?"风挡光效冷却中 "+Mathf.CeilToInt(worm.CooldownLeft)+" 秒":"触发风挡光效",()=>worm.TriggerManual()));
             else if(focused is CabSafetyEquipment equipment)
@@ -374,7 +380,7 @@ namespace RailwayRenaissance.Cab
                 float h=80+choices.Count*29;
                 actionRect=new Rect(Mathf.Clamp(p.x+24,8,Mathf.Max(8,Screen.width-308)),Mathf.Clamp(Screen.height-p.y-h/2,52,Mathf.Max(52,Screen.height-h-118)),300,h);
                 GUI.Box(actionRect,GUIContent.none);
-                GUI.Label(new Rect(actionRect.x+10,actionRect.y+6,280,24),focused is CabPassageDoor door?door.Hint:focused is CabDrivingTarget d?d.Hint:focused is CabSafetyEquipment equipment?equipment.Hint:"驾驶台操作");
+                GUI.Label(new Rect(actionRect.x+10,actionRect.y+6,280,24),focused is CabPassageDoor door?door.Hint:focused is CabSideDoor sd?sd.Hint:focused is CabDrivingTarget d?d.Hint:focused is CabSafetyEquipment equipment?equipment.Hint:"驾驶台操作");
                 for(int i=0;i<choices.Count;i++)
                 {
                     string prefix=i==selected?"› ":"  ";

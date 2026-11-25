@@ -81,6 +81,8 @@ namespace RailwayRenaissance.Cab
         public float TotalTraveledMeters { get; private set; } = 0f;
         public float DistanceToNextStation { get; set; } = 1200f; // 默认距离下个站 1200m
         public float DistanceToStationMeters => DistanceToNextStation;
+        public string NextStationName { get; set; } = "";   // set by the route system; empty = displays fall back to their own sequence
+        public string NextStationNameEn { get; set; } = "";   // English name of the next station, set together with NextStationName
         public bool SignalIsGreen => CurrentSignalAspect == CabSignalAspect.Green;
         public CabSignalAspect CurrentSignalAspect
         {
@@ -162,6 +164,7 @@ namespace RailwayRenaissance.Cab
             notch = Mathf.Clamp(notch, 0, 8);
             if (notch > ThrottleNotch)
             {
+                var doorBlock = CabDoorInterlock.TractionBlockReason; if (doorBlock != null) { LastProcedureWarning = doorBlock; return false; }
                 if(DetailedSimulation!=null&&(!IsEngineRunning||DetailedSimulation.ParkingBrake||MainReservoirKpa<600||BrakePipeKpa<470||BrakeCylinderKpa>=20))
                 {LastProcedureWarning="牵引闭锁：等待启机、充风，并缓解空气制动与停放制动";return false;}
                 if (!IsEngineStarted)
@@ -408,13 +411,19 @@ namespace RailwayRenaissance.Cab
         {
             IndependentBrakeNotch = Mathf.Clamp01(val);
         }
+        // The route's stop list (Wufeng line). The simulation only knows the distance to the next stop, so this is the one place that names it.
+        static readonly (string cn, string en)[] RouteStops = { ("雾峰", "Wufeng"), ("分水岭", "Fenshuiling"), ("茶山", "Chashan") };
+        int routeIndex = -1;
+        void AdvanceRouteStation() { routeIndex = (routeIndex + 1) % RouteStops.Length; NextStationName = RouteStops[routeIndex].cn; NextStationNameEn = RouteStops[routeIndex].en; }
         internal void ApplySimulation(Simulation.SimulationState s)
         {
             CurrentSpeedKmh=(float)(s.SpeedMps*3.6);AccelerationMps2=(float)s.Acceleration;
             EngineRpm=(float)s.Rpm;WaterTempCelsius=(float)s.CoolantC;OilPressureMpa=(float)s.OilMpa;
             BrakeCylinderKpa=(float)s.LocoCylinderKpa;BrakePipeKpa=(float)s.PipeKpa;MainReservoirKpa=(float)s.MainKpa;
             TractionCurrentAmps=(float)s.CurrentA;TotalTraveledMeters=(float)s.PositionM;
+            float prevDist = DistanceToNextStation;
             DistanceToNextStation=(float)Math.Max(0,s.StopPositionM-s.PositionM);
+            if (string.IsNullOrEmpty(NextStationName) || DistanceToNextStation > prevDist + 200f) AdvanceRouteStation();
             TargetPitchAngle=Mathf.Clamp(-AccelerationMps2*2.2f,-1.8f,1.8f);
             CurrentStartupStep=s.Running?(s.PipeKpa>=470&&s.MainKpa>=600&&s.LocoCylinderKpa<20?3:2):s.Cranking?1:0;
         }

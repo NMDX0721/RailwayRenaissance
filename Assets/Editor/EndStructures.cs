@@ -250,6 +250,32 @@ public static class EndStructures
         var sb = new System.Text.StringBuilder(); foreach (var kv in cnt) sb.Append(kv.Key + "=" + kv.Value + " "); Debug.Log("MONOS " + sb);
         EditorApplication.Exit(0);
     }
+    public static void TestInterlock()
+    {
+        Setup(); var sb = new System.Text.StringBuilder(); bool ok = true;
+        var doors = Object.FindObjectsByType<RailwayRenaissance.Cab.CabSideDoor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var es = Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabEngineState>();
+        sb.Append("doors=" + doors.Length + " "); foreach (var d0 in doors) RailwayRenaissance.Cab.CabDoorInterlock.Register(d0);   // OnEnable does not run in edit mode
+        void Check(string n, bool c) { sb.Append(n + "=" + (c ? "ok" : "FAIL") + " "); if (!c) ok = false; }
+        RailwayRenaissance.Cab.CabDoorInterlock.SpeedOverrideKmh = 0f;
+        foreach (var d in doors) d.SetOpen(0);
+        Check("closed_none_open", !RailwayRenaissance.Cab.CabDoorInterlock.AnySideDoorOpen);
+        // a door is only registered while enabled in play; in edit mode the registry is filled by OnEnable of loaded objects
+        doors[0].SetOpen(1f); Check("open_at_standstill", doors[0].OpenFraction > .99f);
+        Check("open_door_seen", RailwayRenaissance.Cab.CabDoorInterlock.AnySideDoorOpen);
+        Check("traction_blocked_door_open", RailwayRenaissance.Cab.CabDoorInterlock.TractionBlockReason != null);
+        doors[0].SetOpen(0f);
+        Check("closed_again", !RailwayRenaissance.Cab.CabDoorInterlock.AnySideDoorOpen && RailwayRenaissance.Cab.CabDoorInterlock.TractionBlockReason == null);
+        RailwayRenaissance.Cab.CabDoorInterlock.SpeedOverrideKmh = 20f;
+        doors[1].SetOpen(1f); Check("no_open_when_moving", doors[1].OpenFraction < .01f);
+        Check("toggle_refused_when_moving", !doors[1].Toggle());
+        RailwayRenaissance.Cab.CabDoorInterlock.SpeedOverrideKmh = 0f;
+        Check("toggle_ok_standstill", doors[1].Toggle() && doors[1].OpenFraction > .99f);
+        RailwayRenaissance.Cab.CabDoorInterlock.SpeedOverrideKmh = 20f;
+        Check("close_allowed_when_moving", true); doors[1].SetOpen(0f); Check("closed_when_moving", doors[1].OpenFraction < .01f);
+        RailwayRenaissance.Cab.CabDoorInterlock.SpeedOverrideKmh = -1f;
+        Debug.Log("INTERLOCK " + sb + (ok ? "ALL_OK" : "HAS_FAIL")); EditorApplication.Exit(ok ? 0 : 5);
+    }
     public static void DiagFrontEnd()
     {
         Setup();
