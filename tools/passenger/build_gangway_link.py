@@ -119,10 +119,10 @@ for f in ring.bm.faces:
         zz = lp.vert.co.z / PITCH
         lp[uvl].uv = (0.5, max(0.0, min(1.0, zz)))
 # the floor segment of the tunnel is left out: the tread plates are the floor (the lowest pleat crests used to cut through them as stripes, then as a sawtooth)
-for v in ring.bm.verts:   # the lower corner arcs run straight down instead: the side walls end vertically on the floor, so every pleat bottom is a level line (the tilted arc ends read as a sawtooth)
-    if v.co.y < CY - HY + R + .001:
+for v in ring.bm.verts:   # below 0.35 m every pleat bulge fades to zero (zero under the steel kerb), so all pleat bottoms end on one straight line at x = HX
+    if v.co.y < .35:
         dd = AMP * (1 - abs(2 * v.co.z / PITCH - 1))
-        tp = max(0.0, min(1.0, (v.co.y - (CY - HY)) / R)); tp = tp * tp * (3 - 2 * tp)   # the pleat bulge fades out towards the floor: every pleat meets the floor on the same straight line
+        tp = max(0.0, min(1.0, (v.co.y - .07) / .28)); tp = tp * tp * (3 - 2 * tp)
         v.co.x = (HX + dd * tp) if v.co.x > 0 else -(HX + dd * tp)
         v.co.y = max(v.co.y, .0)
 low = [f for f in ring.bm.faces if sum(v.co.y for v in f.verts) / len(f.verts) < .09 and max(v.co.y for v in f.verts) < .12]
@@ -134,7 +134,7 @@ tri += ring.finish(double=True)
 # steel kerb on each side of every ring where the pleats meet the floor: the bellows bottom edge ends behind a straight metal bar (as on the real cars, where the fabric is tucked under the bridge-plate frame)
 kerb = Part('Bellows_Kerb', 'Door_Steel')
 for sgn in (-1, 1):
-    kerb.box((sgn * (HX + .012), .036, PITCH / 2), (.085, .072, PITCH + .02), bevel=0.0)
+    kerb.box((sgn * (HX + .012), .085, PITCH / 2), (.11, .17, PITCH + .02), bevel=0.0)
 tri += kerb.finish()
 
 
