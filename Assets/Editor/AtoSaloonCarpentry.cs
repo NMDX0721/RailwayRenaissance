@@ -898,7 +898,7 @@ public static class AtoSaloonCarpentry
                     var dr = disc.GetComponent<Renderer>(); dr.sharedMaterial = discMat; dr.shadowCastingMode = ShadowCastingMode.Off; Object.DestroyImmediate(disc.GetComponent<Collider>()); rDiscs.Add(dr);
                     var lo = new GameObject("Reading_Spot"); lo.transform.SetParent(lamp.transform, false); lo.layer = 30;
                     lo.transform.localPosition = head + Vector3.down * .02f; lo.transform.localRotation = Quaternion.LookRotation(dir);
-                    var ll = lo.AddComponent<Light>(); ll.type = LightType.Spot; ll.spotAngle = 34; ll.innerSpotAngle = 6; ll.range = 1.9f; RailwayRenaissance.Cab.CabLightPalette.Apply(ll);
+                    var ll = lo.AddComponent<Light>(); ll.type = LightType.Spot; ll.spotAngle = 70; ll.innerSpotAngle = 30; ll.range = 2.4f; RailwayRenaissance.Cab.CabLightPalette.Apply(ll);
                     ll.shadows = LightShadows.None; ll.intensity = 0; ll.enabled = false; ll.cullingMask = ~0; rSpots.Add(ll);
                     var lc = lamp.AddComponent<RailwayRenaissance.Cab.SaloonReadingLamp>(); lc.owner = rl; lc.index = rSpots.Count - 1;
                     // the button sits directly behind its lamp along the row, with a small light-symbol dot; pressing toggles that lamp only
@@ -914,7 +914,7 @@ public static class AtoSaloonCarpentry
                     UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(act.onSuccess, lc.Toggle);
                 }
             }
-        rl.spotIntensity = 4.5f; rl.spots = rSpots.ToArray(); rl.discs = rDiscs.ToArray(); rl.leds = rLeds.ToArray(); rl.lighting = Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabInteriorLighting>();
+        rl.spotIntensity = 1.6f; rl.spots = rSpots.ToArray(); rl.discs = rDiscs.ToArray(); rl.leds = rLeds.ToArray(); rl.lighting = Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabInteriorLighting>();
         // Ceiling strip switch (both passenger circuits together), two hologram cards under the roof.
         var sw = new GameObject("Saloon_Ceiling_Switch"); sw.transform.SetParent(group, false); var swc = sw.AddComponent<RailwayRenaissance.Cab.SaloonCeilingSwitch>(); swc.lighting = rl.lighting;
         foreach (float cz in new[] { 5.0f, 12.6f })
