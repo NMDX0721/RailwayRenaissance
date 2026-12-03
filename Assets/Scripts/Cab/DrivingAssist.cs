@@ -15,6 +15,7 @@ namespace RailwayRenaissance.Cab
         public bool key, master, pump, started, running, forward, reverserSet, parking, doorsOpen, autoActive;
         public float speedKmh, limitKmh, pipeKpa, mainKpa, cylinderKpa, independent;
         public int throttle, brake;          // brake: 0 缓解, 1 运转, 2 初制, 3 全制, 4 紧急
+        public bool noAuto;                  // the automatic run cannot drive from here (tail cab)
     }
 
     // How the driver has handled one job so far.
@@ -68,6 +69,7 @@ namespace RailwayRenaissance.Cab
         bool Due(Chore c, in CabSnapshot s)
         {
             bool still = Mathf.Abs(s.speedKmh) < .36f, ready = s.running && s.reverserSet && still && s.throttle == 0;
+            bool stay = s.noAuto && mode == DriveMode.Auto;      // nothing to drive off with: leave the train held
             switch (c)
             {
                 case Chore.SafeBrake: return s.limitKmh > 0f && s.speedKmh > s.limitKmh + 8f && s.brake < 2;
@@ -78,10 +80,10 @@ namespace RailwayRenaissance.Cab
                 case Chore.StartEngine: return s.key && s.master && s.pump && !s.started && !ran && !s.reverserSet && s.throttle == 0 && still;
                 case Chore.CloseDoors: return s.doorsOpen && ready && s.brake <= 1;
                 case Chore.SetForward: return s.running && !s.reverserSet && !moved && still && s.throttle == 0;
-                case Chore.ReleaseParking: return ready && s.parking && s.brake <= 1 && s.pipeKpa >= 470f && s.mainKpa >= 600f;
+                case Chore.ReleaseParking: return ready && !stay && s.parking && s.brake <= 1 && s.pipeKpa >= 470f && s.mainKpa >= 600f;
                 case Chore.ReleaseIndependent: return ready && !s.parking && s.brake <= 1 && s.independent > .01f;
-                case Chore.ReleaseBrake: return ready && !finished && !s.parking && s.forward && s.brake > 1;
-                case Chore.EngageAuto: return ready && !finished && !s.parking && s.forward && s.brake <= 1 && !s.autoActive && !s.doorsOpen && s.independent <= .01f && s.pipeKpa >= 470f && s.mainKpa >= 600f && s.cylinderKpa < 20f;
+                case Chore.ReleaseBrake: return ready && !finished && !stay && s.forward && s.brake > 1;      // the parking brake may still be holding
+                case Chore.EngageAuto: return ready && !finished && !s.noAuto && !s.parking && s.forward && s.brake <= 1 && !s.autoActive && !s.doorsOpen && s.independent <= .01f && s.pipeKpa >= 470f && s.mainKpa >= 600f && s.cylinderKpa < 20f;
                 default: return moved && standing >= SecureAfter && !s.parking && s.brake >= 3 && s.running && s.throttle == 0 && !s.autoActive;
             }
         }

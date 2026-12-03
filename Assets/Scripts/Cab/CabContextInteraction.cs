@@ -37,6 +37,7 @@ namespace RailwayRenaissance.Cab
         CabSafetyEquipment equipmentInfo;
         public string PrimaryPath => primary == null ? "<Keyboard>/e" : primary.bindings[0].effectivePath;
         public string PrimaryLabel => primary == null ? "E" : primary.GetBindingDisplayString();
+        public bool PrimaryPressed => primary != null && primary.WasPressedThisFrame();
         public bool ModalOpen => settings || equipmentInfo!=null;
         public bool ShowEquipmentInfo(CabSafetyEquipment equipment)
         {

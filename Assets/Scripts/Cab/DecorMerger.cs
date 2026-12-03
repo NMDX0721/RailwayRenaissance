@@ -44,6 +44,13 @@ namespace RailwayRenaissance.Cab
             return before - after;
         }
 
+        // moved, hidden or swapped by a controller higher up (the same set AtoBake leaves out)
+        static bool Dynamic(Renderer r) =>
+            r.GetComponentInParent<ToiletSlidingDoor>(true) != null || r.GetComponentInParent<ToiletTap>(true) != null
+            || r.GetComponentInParent<ToiletSoap>(true) != null || r.GetComponentInParent<SaloonBinStow>(true) != null
+            || r.GetComponentInParent<PlanarMirror>(true) != null || r.GetComponentInParent<HoloAction>(true) != null
+            || r.GetComponentInParent<MouseToy>(true) != null || r.GetComponentInParent<CabHatch>(true) != null;
+
         /// <summary>Returns the number of renderers that now stand for the group.</summary>
         static int Merge(Transform group)
         {
@@ -55,6 +62,7 @@ namespace RailwayRenaissance.Cab
                 var go = r.gameObject; var mf = go.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || !r.enabled || !go.activeInHierarchy) continue;
                 if (go.GetComponents<Component>().Length != 3) continue;           // transform, filter, renderer and nothing else
+                if (Dynamic(r)) continue;
                 if (r.GetComponentInParent<LODGroup>() != null) continue;
                 var mats = r.sharedMaterials; var mesh = mf.sharedMesh; if (mats.Length > mesh.subMeshCount) continue;
                 for (int s = 0; s < mats.Length; s++)

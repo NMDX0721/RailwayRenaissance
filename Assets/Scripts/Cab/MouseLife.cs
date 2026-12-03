@@ -8,7 +8,9 @@ namespace RailwayRenaissance.Cab
     // A morsel on the floor by a nest: nibble it where it lies, or take it in the mouth and carry it home.
     public sealed class MouseCrumb : MouseToy
     {
-        public MouseLife owner; public Transform morsel; public Transform home; public Vector3 straw;
+        public MouseLife owner; public Transform morsel; public Transform home; public Vector3 strawLocal;
+        // the nest's straw, wherever the train has carried it
+        public Vector3 straw => home.TransformPoint(strawLocal);
         public GameObject eat, carry;
         int bites; Vector3 lay; Quaternion lain; float shake, borne;
         public bool Carried { get; private set; }
@@ -100,7 +102,7 @@ namespace RailwayRenaissance.Cab
             var like = look.sharedMaterial;
             CabCrewService.Solid(PrimitiveType.Cube, "Biscuit", morsel, at, frame.rotation * Quaternion.Euler(0f, 24f, 4f), new Vector3(.032f, .014f, .026f), like, new Color(.86f, .62f, .25f), .1f);
             CabCrewService.Solid(PrimitiveType.Sphere, "Seed", morsel, at + frame.TransformDirection(new Vector3(.014f, .004f, .012f)), frame.rotation, new Vector3(.016f, .011f, .012f), like, new Color(.45f, .28f, .13f), .2f);
-            var toy = root.AddComponent<MouseCrumb>(); toy.title = "碎饼干"; toy.owner = this; toy.morsel = morsel; toy.home = nest.transform; toy.straw = straw;
+            var toy = root.AddComponent<MouseCrumb>(); toy.title = "碎饼干"; toy.owner = this; toy.morsel = morsel; toy.home = nest.transform; toy.strawLocal = nest.transform.InverseTransformPoint(straw);
             GameObject Hold(string word, int part, Vector3 centre, Vector3 size)
             {
                 var g = new GameObject("Grip_Crumb_" + part) { layer = layer }; g.SetActive(false); g.transform.SetPositionAndRotation(at, frame.rotation); g.transform.SetParent(root.transform, true);

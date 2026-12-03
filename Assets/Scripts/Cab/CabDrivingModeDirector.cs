@@ -109,13 +109,16 @@ namespace RailwayRenaissance.Cab
             return keyed ? null : head != null ? head : cabs.Length > 0 ? cabs[0] : null;
         }
 
+        // in the tail cab, forward for the driver is the model's reverse
+        ReverserPosition CabForward => facade.DrivingEnd == 3 ? ReverserPosition.Reverse : ReverserPosition.Forward;
+
         public CabSnapshot Read()
         {
             var cab = Cab(true); var hud = AtoHud.Instance;
             return new CabSnapshot
             {
                 key = cab != null, master = cab != null && cab.MasterEnabled, pump = facade.FuelPumpOn, started = facade.IsEngineStarted, running = facade.IsEngineRunning,
-                forward = facade.Reverser == ReverserPosition.Forward, reverserSet = facade.Reverser != ReverserPosition.Neutral, parking = driver.ParkingBrake,
+                forward = facade.Reverser == CabForward, noAuto = facade.DrivingEnd == 3, reverserSet = facade.Reverser != ReverserPosition.Neutral, parking = driver.ParkingBrake,
                 doorsOpen = CabDoorInterlock.AnySideDoorOpen, autoActive = ato != null && ato.Active,
                 speedKmh = Mathf.Abs(facade.CurrentSpeedKmh), limitKmh = hud != null ? hud.speedLimitKmh : 0f,
                 pipeKpa = facade.BrakePipeKpa, mainKpa = facade.MainReservoirKpa, cylinderKpa = facade.BrakeCylinderKpa, independent = facade.IndependentBrakeNotch,
@@ -135,7 +138,7 @@ namespace RailwayRenaissance.Cab
                 case Chore.FuelPump: return cab != null && cab.SetFuelPump(true);
                 case Chore.StartEngine: return cab != null && cab.TryStartEngine();
                 case Chore.CloseDoors: CabDoorInterlock.CloseAll(); return true;
-                case Chore.SetForward: return facade.SetReverser(ReverserPosition.Forward);
+                case Chore.SetForward: return facade.SetReverser(CabForward);
                 case Chore.ReleaseParking: driver.ParkingBrake = false; return true;
                 case Chore.ReleaseIndependent: facade.SetIndependentBrake(0f); return true;
                 case Chore.ReleaseBrake: facade.SetBrakeNotch(BrakeNotch.Run); return true;

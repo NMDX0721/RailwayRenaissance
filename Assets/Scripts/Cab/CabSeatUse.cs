@@ -116,15 +116,18 @@ namespace RailwayRenaissance.Cab
             var keys = Keyboard.current; var mouse = Mouse.current;
             bool free = cam != null && keys != null && views != null && views.Walking && !views.Seated && !AimInput.Suspended && !CabGaugeZoom.Active && (cab == null || !cab.Offering)
                 && !HoloAction.Focusing && !PromptFocus.Taken(this);          // a part of a seat under the aim has the floor
-            // sitting stays on the interact key; the mouse turns a swivel seat round: a plain click (press and release in place) or a sideways drag
+            // sitting stays on the interact key; the mouse turns a swivel seat round: a plain click (press and release in place) or a sideways drag.
+            // With the left button bound as the interact key, the plain click does the chosen item and a drag still turns the seat.
+            bool leftBound = cab != null && cab.PrimaryPath == "<Mouse>/leftButton"; Seat tapped = null;
             if (taken != null && free && mouse != null && mouse.leftButton.wasReleasedThisFrame
                 && (AimInput.Position - takenAt).magnitude < 25f * Mathf.Max(.5f, Screen.height / 1080f))
             {
                 var clicked = taken; taken = null;
-                if (clicked.swivel != null) { CabHands.Do(RailwayRenaissance.Characters.HandGesture.Palm, Whole(clicked).center, cam.transform.right * .12f); clicked.swivel.Set(!clicked.swivel.Reversed); CabFeel.Sound(CabNoise.Click, Whole(clicked).center, .6f); return; }
+                if (leftBound) tapped = clicked;
+                else if (clicked.swivel != null) { CabHands.Do(RailwayRenaissance.Characters.HandGesture.Palm, Whole(clicked).center, cam.transform.right * .12f); clicked.swivel.Set(!clicked.swivel.Reversed); CabFeel.Sound(CabNoise.Click, Whole(clicked).center, .6f); return; }
             }
             if (taken != null && (!free || mouse == null || !mouse.leftButton.isPressed)) taken = null;
-            focus = taken ?? (free ? Under(cam.ScreenPointToRay(AimInput.Position)) : null);      // a seat in hand stays chosen while it is drawn
+            focus = tapped ?? taken ?? (free ? Under(cam.ScreenPointToRay(AimInput.Position)) : null);      // a seat in hand stays chosen while it is drawn
             if (focus == null) { card.Hide(); return; }
             var anchor = Whole(focus).center;
             // a seat behind a partition or a wall is not on offer
@@ -139,7 +142,7 @@ namespace RailwayRenaissance.Cab
             string title = focus.swivel != null ? Place(focus.swivel) + "座" : focus.title;
             var items = new List<CabContextCard.Item> { new CabContextCard.Item { label = (focus.swivel != null ? "坐这里（" + Place(focus.swivel) + "）" : title == "司机座" ? "坐下驾驶" : "坐下") } };
             if (beside != null) items.Add(new CabContextCard.Item { label = "坐旁边（" + Place(beside.swivel) + "）" });
-            if (focus.swivel != null) items.Add(new CabContextCard.Item { label = "座椅转向 · 鼠标点击或左右拖" });
+            if (focus.swivel != null) items.Add(new CabContextCard.Item { label = leftBound ? "座椅转向 · 左右拖" : "座椅转向 · 鼠标点击或左右拖" });
             if (taken != null)
             {
                 AimInput.Hold(); PromptFocus.Grip(this);
@@ -152,10 +155,7 @@ namespace RailwayRenaissance.Cab
             if (down || up) selected = (selected + (down ? 1 : items.Count - 1)) % items.Count;
             string key = cab != null ? cab.PrimaryLabel : "E";
             card.Show(cam, anchor, title, items, selected, 0f, key, i => selected = i);
-            var primary = cab != null ? cab.PrimaryPath : "<Keyboard>/e";
-            bool pressed = primary == "<Mouse>/leftButton" ? false      // the left button draws the seat instead of clicking it
-                : primary == "<Mouse>/rightButton" ? mouse != null && mouse.rightButton.wasPressedThisFrame
-                : keys.eKey.wasPressedThisFrame;
+            bool pressed = leftBound ? tapped != null : cab != null ? cab.PrimaryPressed : keys.eKey.wasPressedThisFrame;
             if (!pressed || !PromptFocus.Leads(this)) return;
             if (focus.cab != null) SitInCab(focus.cab);
             else if (selected == 0) Sit(focus.swivel);
