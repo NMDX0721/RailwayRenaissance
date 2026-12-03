@@ -71,14 +71,17 @@ compile*.txt
 build_log.txt
 validate_json.py
 
-# µÍ¿ÅÁ£ÅÉÉúÍ¼£¨tools/pixelate_bg.py ËæÊ±ÖØÉú³É£©
+# ï¿½Í¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¼ï¿½ï¿½tools/pixelate_bg.py ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½É£ï¿½
 Assets/Resources/bg_low/
 
 # Release output
-·¢ÐÐ/
+ï¿½ï¿½ï¿½ï¿½/
 
 # Antigravity skills junction
 /.agents/skills
 
 # Colab upload pack (contains song audio)
 tools/music/colab/*.zip
+
+# Live2D Cubism Core is proprietary: import it locally, never commit it
+Assets/Live2D/**/*Live2DCubismCore*
