@@ -27,6 +27,12 @@ namespace RailwayRenaissance.Cab.Research
         string CheckpointPath=>Path.Combine(Application.persistentDataPath,"AtoResearch","checkpoint-v2.json");
         public void SaveResearchFile(string path){string json=CaptureResearchCheckpoint();Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));string temporary=path+".tmp";File.WriteAllText(temporary,json);if(File.Exists(path))File.Replace(temporary,path,path+".bak");else File.Move(temporary,path);}
         public void LoadResearchFile(string path){RestoreResearchCheckpoint(File.ReadAllText(path));}
+        // the panel's buttons: a full disk or an old or damaged checkpoint is said in the status line, not thrown
+        void Try(string what, Action action)
+        {
+            try { action(); }
+            catch (Exception e) { Status = what + "失败：" + e.Message; Debug.LogWarning("[ATO] " + what + " failed: " + e); }
+        }
         public void SelectMode(AtoObjective mode){Objective=mode;routeController?.RequestMode(mode);v3Controller?.RequestMode(mode);}
         public bool Active {get;private set;}
         public string Status {get;private set;}="研究自动驾驶未接管";
@@ -164,8 +170,8 @@ namespace RailwayRenaissance.Cab.Research
             p.Text(()=>$"V3 估计制动响应 {v3Controller.Snapshot.BrakeGain:F2} · 到达 {v3Controller.Snapshot.Arrival:F1}s",InteractTheme.Small,visible:()=>research&&UseV3&&v3Controller!=null);
             p.Text(()=>$"目标误差 {SignedErrorMeters:F2}m · 估计减速度 {(UseRouteController&&routeController!=null?routeController.Snapshot.Gain:controller.EstimatedDeceleration):F2}m/s²",InteractTheme.Small,visible:()=>research&&controller!=null);
             p.Chips(new InteractPanel.Chip(()=>driver.SimulationPaused?"继续":"暂停",()=>SetPaused(!driver.SimulationPaused),null,()=>research),
-                new InteractPanel.Chip("保存研究检查点",()=>SaveResearchFile(CheckpointPath),null,()=>research&&driver.SimulationPaused),
-                new InteractPanel.Chip("恢复",()=>LoadResearchFile(CheckpointPath),null,()=>research&&driver.SimulationPaused&&File.Exists(CheckpointPath)));
+                new InteractPanel.Chip("保存研究检查点",()=>Try("保存检查点",()=>SaveResearchFile(CheckpointPath)),null,()=>research&&driver.SimulationPaused),
+                new InteractPanel.Chip("恢复",()=>Try("恢复检查点",()=>LoadResearchFile(CheckpointPath)),null,()=>research&&driver.SimulationPaused&&File.Exists(CheckpointPath)));
         }
     }
 }

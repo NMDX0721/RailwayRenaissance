@@ -13,6 +13,7 @@ public class VNAudioManager : MonoBehaviour
     private AudioSource sfxSource;
     private string currentBGM;
     private Coroutine bgmFadeCoroutine;
+    private string targetBGM;      // the track being faded to, until it takes over from currentBGM
     private float bgmTargetVolume = 0.6f;
     private const float DefaultFadeDuration = 1.0f;
     // 缓存已加载的音频资源，避免高频播放时重复Resources.Load。
@@ -117,6 +118,20 @@ public class VNAudioManager : MonoBehaviour
         name = MapBgmName(name);
 
         // 规则2 同曲继承：相邻场景同曲不重播，进度延续（若曾切到自然播完尾奏，恢复循环）
+        if (targetBGM != null)
+        {
+            if (name == targetBGM) { pendingBgm = null; return; }      // already on its way: do not start the fade over
+            if (name == currentBGM && bgmSource.isPlaying)             // back to what is still playing: call the change off
+            {
+                pendingBgm = null;
+                if (bgmFadeCoroutine != null) { StopCoroutine(bgmFadeCoroutine); bgmFadeCoroutine = null; }
+                targetBGM = null;
+                bgmSource.loop = true;
+                bgmSource.volume = bgmTargetVolume;
+                OnBGMStarted?.Invoke(name);
+                return;
+            }
+        }
         if (currentBGM == name && bgmSource.isPlaying)
         {
             pendingBgm = null;
@@ -154,6 +169,7 @@ public class VNAudioManager : MonoBehaviour
         if (bgmFadeCoroutine != null)
             StopCoroutine(bgmFadeCoroutine);
 
+        targetBGM = name;      // set first: with nothing to fade out the switch happens inside StartCoroutine
         bgmFadeCoroutine = StartCoroutine(CrossfadeBGM(clip, name, fadeDuration));
         OnBGMStarted?.Invoke(name);
 
@@ -171,6 +187,7 @@ public class VNAudioManager : MonoBehaviour
     public void LetCurrentBgmFinishNaturally()
     {
         pendingBgm = null;
+        targetBGM = null;
         charsSinceBgmStart = 0;
         if (bgmFadeCoroutine != null)
         {
@@ -229,6 +246,7 @@ public class VNAudioManager : MonoBehaviour
     public void StopBGM(float fadeDuration)
     {
         pendingBgm = null;
+        targetBGM = null;
         charsSinceBgmStart = 0;
         if (bgmFadeCoroutine != null)
             StopCoroutine(bgmFadeCoroutine);
@@ -259,6 +277,7 @@ public class VNAudioManager : MonoBehaviour
         bgmSource.clip = newClip;
         bgmSource.Play();
         currentBGM = newName;
+        targetBGM = null;
         TrimBgmCache(newName);
 
         // Fade in new

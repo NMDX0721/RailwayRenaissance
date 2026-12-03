@@ -424,7 +424,7 @@ namespace RailwayRenaissance.Cab
             // "forwards" as the driver in the live cab means it
             t.cab.forward = state.Reverser == (state.DrivingEnd == 3 ? ReverserPosition.Reverse : ReverserPosition.Forward);
             var model = driver != null ? driver.Model : null;
-            t.overshot = model != null && model.State.PositionM - model.State.StopPositionM > DriveTutor.StopWindow;
+            t.overshot = model != null && !state.OnOwnRoute && model.State.PositionM - model.State.StopPositionM > DriveTutor.StopWindow;
             return t;
         }
 

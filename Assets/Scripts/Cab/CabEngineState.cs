@@ -419,6 +419,9 @@ namespace RailwayRenaissance.Cab
         static readonly (string cn, string en)[] RouteStops = { ("雾峰", "Wufeng"), ("分水岭", "Fenshuiling"), ("茶山", "Chashan") };
         int routeIndex = -1;
         void AdvanceRouteStation() { routeIndex = (routeIndex + 1) % RouteStops.Length; NextStationName = RouteStops[routeIndex].cn; NextStationNameEn = RouteStops[routeIndex].en; }
+        CabRailMotion rail;
+        // a route of its own (the corridor) says how far the next station is; the simulation's test-line stop does not apply there
+        public bool OnOwnRoute { get { if (rail == null) rail = FindAnyObjectByType<CabRailMotion>(); return rail != null && rail.Track != null && rail.Track.IsCustom; } }
         internal void ApplySimulation(Simulation.SimulationState s)
         {
             CurrentSpeedKmh=(float)(s.SpeedMps*3.6);AccelerationMps2=(float)s.Acceleration;
@@ -426,8 +429,11 @@ namespace RailwayRenaissance.Cab
             BrakeCylinderKpa=(float)s.LocoCylinderKpa;BrakePipeKpa=(float)s.PipeKpa;MainReservoirKpa=(float)s.MainKpa;
             TractionCurrentAmps=(float)s.CurrentA;TotalTraveledMeters=(float)s.PositionM;
             float prevDist = DistanceToNextStation;
-            DistanceToNextStation=(float)Math.Max(0,s.StopPositionM-s.PositionM);
-            if (string.IsNullOrEmpty(NextStationName) || DistanceToNextStation > prevDist + 200f) AdvanceRouteStation();
+            if (!OnOwnRoute)
+            {
+                DistanceToNextStation=(float)Math.Max(0,s.StopPositionM-s.PositionM);
+                if (string.IsNullOrEmpty(NextStationName) || DistanceToNextStation > prevDist + 200f) AdvanceRouteStation();
+            }
             TargetPitchAngle=Mathf.Clamp(-AccelerationMps2*2.2f,-1.8f,1.8f);
             CurrentStartupStep=s.Running?(s.PipeKpa>=470&&s.MainKpa>=600&&s.LocoCylinderKpa<20?3:2):s.Cranking?1:0;
         }

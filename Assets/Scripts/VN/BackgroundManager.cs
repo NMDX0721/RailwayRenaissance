@@ -56,6 +56,13 @@ public class BackgroundManager : MonoBehaviour
     /// 未预渲染的新图回退到动态降采样兜底。</summary>
     private static readonly System.Collections.Generic.Dictionary<string, Texture2D> _retroCache = new();
 
+    // the made textures are kept from unloading (HideAndDontSave): they go with the stage that showed them
+    void OnDestroy()
+    {
+        foreach (var made in _retroCache.Values) if (made != null) Destroy(made);
+        _retroCache.Clear();
+    }
+
     private static string ResolveAssetName(string name)
     {
         // Legacy source filenames are reversed; keep script/save background IDs semantic.
