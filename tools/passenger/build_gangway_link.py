@@ -101,11 +101,11 @@ def octagon(cx, cz, hx, hz, ch):
 tri = 0
 # one pleat of the bellows: open tube whose radial offset follows a triangular wave along z (valley - peak - valley)
 ring = Part('Bellows_Ring', 'Door_Dark')
-S = 8
+S = 16
 loops = []
 for k in range(S + 1):
     t = k / S
-    d = AMP * (1 - abs(2 * t - 1))
+    d = AMP * (.5 - .5 * math.cos(2 * math.pi * t))   # rounded sine pleat (was a sharp triangular wave that read as louvres)
     base = rrect_loop(0, CY, HX + d, HY + d, R + d)
     loops.append([ring.bm.verts.new((x, y, t * PITCH)) for (x, y) in base])
 n = len(loops[0])
@@ -121,7 +121,7 @@ for f in ring.bm.faces:
 # the floor segment of the tunnel is left out: the tread plates are the floor (the lowest pleat crests used to cut through them as stripes, then as a sawtooth)
 for v in ring.bm.verts:   # below 0.35 m every pleat bulge fades to zero (zero under the steel kerb), so all pleat bottoms end on one straight line at x = HX
     if v.co.y < .35:
-        dd = AMP * (1 - abs(2 * v.co.z / PITCH - 1))
+        dd = AMP * (.5 - .5 * math.cos(2 * math.pi * v.co.z / PITCH))
         tp = max(0.0, min(1.0, (v.co.y - .07) / .28)); tp = tp * tp * (3 - 2 * tp)
         v.co.x = (HX + dd * tp) if v.co.x > 0 else -(HX + dd * tp)
         v.co.y = max(v.co.y, .0)

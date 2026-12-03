@@ -2,7 +2,47 @@
 
 当前 cmo3 为实验候选，不能作为美术完成版。用户指出画面右侧眼珠仍与眼眶不协调。
 
+## PSD2Live 与 MCP 修订
+
+眨眼复修集中在开眼值 0.50。左右上睑略降，眼白纵向再收拢，下睑该帧透明度调低。保存重开后复现九档开合，正视、三个扫视姿态与全闭对照逐像素一致。半闭仍可见淡的下缘。[半闭前后对照](psd2live_polish/blink_comparison.png) · [九档开合](psd2live_polish/blink_steps.png)。
+
+表情复修压低眼白亮度，柔化虹膜与上睑颜色。闭口沿原嘴线减轻嘴角和下唇阴影，在中间接上浅线。保存重开后核对脸部与背标渲染，刷新导出文件和扫视开合图。[表情前后对照](psd2live_polish/face_comparison.png)。
+
+后续[脸部打磨版](psd2live_polish/suiyue_polished.psd2live)另存于同一模型的历史分支。逐眼同步平移虹膜、瞳孔和高光，收窄左右扫视端点，微抬画面右眼完全睁开时的上睑，保留全闭关键形。复查立绘尺寸后，将正视的两眼落点略往画面左侧移，并让瞳孔略宽、略短。微调鼻口中轴，压低下颌反光、眉侧亮屑和领口内的肤色断层。平板独立背标采用用户参考图的小米字形，与机身底层统一局部灰度，消除字标四周的矩形色差。
+
+[脸部前后对照](psd2live_polish/face_comparison.png) · [全身正视](psd2live_polish/fullbody.png) · [扫视与开合](psd2live_polish/eye_motion.png) · [平板背标](psd2live_polish/tablet_xiaomi.png)。保存重开后核对参数、网格和变形器，并比较脸部与背标渲染。眼周仍有少量分层轮廓可见。现版导出供 Cubism 和 Unity 后续验收。
+
+PSD2Live 3.8.3 通过本机 MCP 导入内眼角淡描边版 CMO3。`redraw_suiyue_eye_details.py --review-detail` 生成修订 PSD，重开后核对 84 个图层项。只提取左右上眼睑和眼白共四层，按导入图层的画布矩形各保留一像素边距，再通过 `workspace_apply_edits` 替换图像。保留原网格、参数和变形器。
+
+两侧眼白在开眼值 0.50 压缩垂直关键形，在 0.25 将本侧眼白及下睑的透明度设为零，收掉近闭时脱离上睑的浅色边。原工程保留半闭修订的历史。正视、全闭和三个扫视姿态与半闭修订前逐像素一致。修订工程保存重开后六姿态图逐字节一致。接近闭眼的一段仍可见浅淡下缘。
+
+[可编辑 PSD2Live 工程](psd2live_review/suiyue_eye_review.psd2live) · [眼睛开合](psd2live_review/blink_review.png) · [扫视和半闭](psd2live_review/eye_motion_review.png) · [CMO3 导出](psd2live_review/cmo3/suiyue_eye_soft_edge_candidate.cmo3) · [MOC3 模型入口](psd2live_review/moc3/suiyue_eye_soft_edge_candidate.model3.json)。导出 CMO3 重导入 PSD2Live 后保有 27 个参数、76 个图层、76 个网格及 5 个变形器。导出时重建了一页纹理，重导入预览可见放大后的边缘差异。MOC3 的模型 JSON、二进制签名和 4096 贴图文件引用已核对。Cubism 与 Unity 中的导出效果待验收。
+
 ## 高清效果候选
+
+内眼角淡描边版为 `suiyue_eye_soft_edge_candidate.cmo3`。`tools/vn/redraw_suiyue_eye_details.py --soft-inner-edge` 仅对参考眼形版的四个上下睑图层做鼻侧墨线渐淡和暖色过渡。保留眼白轮廓和虹膜剪贴。已在 Cubism 检查正视、左右扫视、半闭、全闭和恢复睁眼。半闭仍可见浅色眼白边。[Cubism 描边对照](../../cubism_eye_rig_review/eye_soft_edge_cubism_comparison.png)、[动作对照](../../cubism_eye_rig_review/eye_soft_edge_motion_review.png)。
+
+参考眼形版在最终调整下睫毛后再次保存，已复查正视、左右扫视、半闭、全闭和恢复睁眼。半闭仍有浅色眼白边。[动作对照](../../cubism_eye_rig_review/eye_profile_motion_review.png)。
+
+参考眼形版为 `suiyue_eye_profile_candidate.cmo3`。`tools/vn/redraw_suiyue_eye_details.py --reference-profile` 独立重画两眼的上沿、内侧短转折和下沿。画面左眼下睑中段较平，鼻梁侧收口更短。画面右眼的下沿保持斜势，转向眼尾时抬起。下睫毛根部随新下沿定位。PSD 重开后只有六个眼白及上下睑图层像素变化，重新导入眼裂外轮廓版 Cubism 模型以保留眼部尺寸和瞳孔比例。[参考与 Cubism 前后对照](../../cubism_eye_rig_review/eye_profile_cubism_comparison.png)、[PSD 前后](../../cubism_eye_rig_review/eye_profile_psd_comparison.png)。
+
+眼裂外轮廓版为 `suiyue_eye_outline_candidate.cmo3`。保留双眼加高版的眼睑和眼白外形，双眼 `Eye_L_IrisTilt`、`Eye_R_IrisTilt` 倍率设为 90.5%，让虹膜、瞳孔、高光随同一组变形回到接近加高前的面积。已复查左右扫视、半闭、全闭和恢复睁眼。全闭时只见睫毛和褶线，半闭仍可见浅色眼白边。[外轮廓前后对照](../../cubism_eye_rig_review/eye_outline_comparison.png)、[眼部动作](../../cubism_eye_rig_review/eye_outline_motion_review.png)。
+
+双眼加高版为 `suiyue_eye_taller_candidate.cmo3`。在 Cubism 中分别围绕原中心扩大 `Eye_R_Proportion` 和 `Eye_L_Proportion` 的外框，操作量约为垂直 16% 和水平 5–6%。复查了正视、左右扫视、半闭、全闭和恢复睁眼。全闭时仅见睫毛和褶线，半闭仍可见浅色眼白边。[正视前后对照](../../cubism_eye_rig_review/eye_taller_comparison.png)、[眼部动作对照](../../cubism_eye_rig_review/eye_taller_motion_review.png)。
+
+内眼角修整版为 `suiyue_eye_smooth_candidate.cmo3`。使用 `tools/vn/redraw_suiyue_eye_details.py --smooth-inner`，在鼻梁侧把短折线和局部色块替换为切向连续的平缓弧线。两眼分别调整，眼白和上下睑共享新的交点。PSD 重开核对仅六个轮廓图层的像素发生变化，原虹膜、瞳孔和高光仍沿用。[参考与 Cubism 修整前后](../../cubism_eye_rig_review/eye_smooth_cubism_comparison.png)。
+
+在另存后的 Cubism 模型里复查左右扫视、半闭、全闭和重新睁眼。扫视时虹膜由眼眶剪贴，闭眼时仅见眼睑与睫毛。半闭仍可见浅色眼白边。[内眼角修整版动作对照](../../cubism_eye_rig_review/eye_smooth_motion_review.png)。
+
+眼部重画版为 `suiyue_eye_redraw_candidate.cmo3`。`tools/vn/redraw_suiyue_eye_details.py` 沿用已定位的图层范围，按两眼分别绘制上睑、下睑和眼白轮廓。靠鼻侧先转折，再经短弧接入下睑，并用淡暖色标出内眼角。画面右眼的眼裂较低，外眼角抬起。上睑增加一层淡褶线，上睫毛根部贴合眼睑，外侧下睫毛画成细尖笔触。主高光延续独立层，虹膜层重画同方向的次高光。重开 PSD 核对仅十个目标层像素变化，其他层、剪贴和坐标保持一致。将修订 PSD 替换进现有模型并另存。[参考图与 Cubism 重画前后](../../cubism_eye_rig_review/eye_redraw_cubism_comparison.png)、[PSD 前后](../../cubism_eye_rig_review/eye_redraw_psd_comparison.png)。
+
+Cubism 已复查中性、左右扫视、半闭、全闭和重新睁眼。全闭未见虹膜残留，半闭时眼白仍有一道较亮的边。[重画版动作对照](../../cubism_eye_rig_review/eye_redraw_motion_review.png)。
+
+眼形对照版为 `suiyue_eye_shape_candidate.cmo3`。`tools/vn/shape_suiyue_eye_contours.py` 以精修参考图为眼形依据，修圆画面左眼内眼角，调整下睑弧线，微抬画面右眼外眼角并降低眼裂外侧高度。眼白、上眼睑和下眼睑使用同一套轮廓变换，PSD 重开核对仅这六个图层有像素变化。虹膜、瞳孔、高光的纹理和坐标保持原值。替换 PSD 后在 Cubism 另存，复查正视、左右扫视、半闭、全闭和重新睁眼。扫视时眼珠留在眼眶内，全闭未见虹膜残留。半闭时下眼睑仍略显生硬。[参考与 Cubism 前后对照](../../cubism_eye_rig_review/eye_shape_cubism_comparison.png)、[眼形版动态参数截图](../../cubism_eye_rig_review/eye_shape_motion_review.png)。
+
+面部补缝版保存为 `suiyue_face_seams_candidate.cmo3`。`tools/vn/repair_suiyue_face_seams.py` 以面部精修版为输入，对照原立绘定位眉区、下颌、颈部、领口及周边发丝和上衣的断层。修补分配给已有切片，保护眼周和鼻口，颜色取相邻区域校准后的原画色。分层稿重新读取后核对了层位置、顺序和剪贴标记，眼白、虹膜、瞳孔、眼睑和鼻口层像素仍相同。检查区域内原画连续处的弱覆盖像素由 27,830 降至 2,528。部分细边仍可在放大时看到。[Cubism 补缝前后](../../cubism_eye_rig_review/face_seams_cubism_comparison.png)、[PSD 补缝前后](../../cubism_eye_rig_review/face_seams_psd_comparison.png)。
+
+在 Cubism 重新导入素材并另存后，检查了左看、右看、半闭、全闭和恢复睁眼，未见虹膜越出眼睑或闭眼残留。旧精修版 CMO3 的 SHA-256 在另存前后相同。[补缝版动作复查](../../cubism_eye_rig_review/face_seams_motion_review.png)。
 
 面部精修版为 `suiyue_face_polish_candidate.cmo3`。`tools/vn/polish_suiyue_face_layers.py` 在虹膜比例版的 1984×3172 画布上修改 18 个现有层。鼻口重画后在底脸补齐旧切片边缘，采用小鼻尖暗面、淡鼻梁侧影、断开的闭口笑线和下唇浅色。保留原面部比例，增加刘海投影、暖色腮红、更明确的颈部暗面、下睫毛、虹膜上方暗部和次高光。画面右眼的眼白与上下眼睑横向收窄约 5%，眉色调整为暗灰紫。PSD 重新打开后验证了层位置、顺序、剪贴、可见性和透明度。将 PSD 替换到已有 Cubism 模型并另存，现有眼睛参数和变形器继续使用。眉区、下颌和领口仍可见部分来自拍摄前就存在的素材拼接细边。[Cubism 精修前后](../../cubism_eye_rig_review/face_polish_cubism_comparison.png)、[PSD 精修对照](../../cubism_eye_rig_review/face_polish_psd_comparison.png)。
 
