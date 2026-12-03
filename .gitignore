@@ -79,3 +79,6 @@ Assets/Resources/bg_low/
 
 # Antigravity skills junction
 /.agents/skills
+
+# Colab upload pack (contains song audio)
+tools/music/colab/*.zip

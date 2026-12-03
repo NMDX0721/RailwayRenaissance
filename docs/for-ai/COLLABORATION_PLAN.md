@@ -27,7 +27,7 @@
 * **沙本位经济核心重构 (T3)**：
   - **MiMo**：提供每日客流、燃料损耗、工资支出、维护成本的联动公式表。
   - **Antigravity**：重构 `GameData.cs` 的 `AdvanceDay()` 结算循环与剧情补贴注入接口。
-* **先民人事系统 (T4)**：[Antigravity 主责] 编写 `CrewManager.cs`，实现 5 名员工（老陈/张工/李阿姨/赵师傅/小芳）的 4 项技能成长与疲劳衰减。
+* **先民人事系统 (T4)**：[Antigravity 主责] 编写 `CrewManager.cs`，实现 5 名员工（老陈/张工/李阿姨/赵师傅/浅川灯里）的 4 项技能成长与疲劳衰减。
 * **随机事件系统 (T5)**：[Antigravity 主责] 编写 `EventManager.cs`，解析 `Resources/events.json`，按 35% 概率触发经济/运营/剧情突发事件。
 * **沙能竞争系统 (T6)**：[Antigravity 主责] 编写 `SandRivalManager.cs`，实现 30 天行动轮与城市渗透率对抗。
 * **统一存档系统 (T8)**：[Antigravity 主责] 实现 `VNSaveSystem.cs`，整合视觉小说与经营场景的三槽位读写。

@@ -67,6 +67,8 @@ Low, settled timbre, slightly deeper than his age suggests. Speaks at a calm, me
 
 ## 三、老陈（Lao Chen）— 末代站长
 
+> 2026-11-19 更新：新版角色背景工作稿设定其生于加纳、成年后来华，雾峰位于中国中东部山区。下方旧提示词中的“边境长大/生活”不适用于新版人物；韩语是本文件既有配音方案，不代表角色原作设定母语。声音应自然、年长温暖，避免模仿种族口音，详见 [人物档案](../设定/老陈_人物背景与剧情衔接.md)。现有配音和实际台词尚未更新。
+
 **角色定位**：68 岁，雾峰村末代站长，主角导师。温暖朴实、固执善良，守线四年，苍老里藏着欣慰的泪光。
 
 **【Prompt】**
@@ -117,8 +119,8 @@ Youthful but settled timbre — bright and clear, a voice that sounds like it be
 | **张工** | 62 | 韩语（中国东北底蕴） | jovial old mechanic | boisterous, warm | 大嗓门，笑声贯穿，东北人底色的爽朗通过韩语表达 |
 | **李阿姨** | 55 | 韩语 | warm station auntie | fussy, kind | 温暖絮叨，尾音上扬，像照顾人的阿姨 |
 | **赵师傅** | 55 | 韩语 | steady track worker | taciturn, reliable | 寡言节省，每句有分量，老铁路人笃定 |
-| **王小弟** | 22 | 韩语 | eager young recruit | excitable, earnest | 语速快，兴奋破音，带年轻人毛躁 |
-| **小芳** | 45 | 韩语 | gentle volunteer | patient, soft | 句尾轻放，像哄人说话 |
+| **苏星柠（`xingning`）** | 16 | 日语（`Su Xingning` / 呼唤星柠） | energetic cheeky little-devil apprentice | playful, teasing, bright | 16岁元气微坏小恶魔少女，语速快带挑衅笑意，真被抓包或犯错时瞬间消音压低嗓子（严禁用「小」字昵称） |
+| **浅川灯里（`akari`）** | 22 | 日语主基准（`Asakawa Akari` / 呼唤あかり；另备韩语兜底） | earnest young rookie dispatcher | clear, steady, gentle | 年轻认真、带点紧张但吐字稳，句尾微收（详见[浅川灯里配音基准](浅川灯里_日语音色与配音基准.md)） |
 | **检查员** | 35 | 韩语 | border inspector | clipped, official | 官方腔，命令式短句，无个人情绪 |
 
 ---

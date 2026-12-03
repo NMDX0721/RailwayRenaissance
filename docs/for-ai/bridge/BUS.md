@@ -1,5 +1,7 @@
 # Tri-Agent 协作总线协议规范 (AGY · MiMo · Gemini Cloud)
 
+> **已停用（2026-11-27）。** 本文为旧 Bridge 历史协议。铁路复兴的派单、交付及验收回执已迁至 [Notion 项目页](https://app.notion.com/p/3feab0e381eb818fbf90cd9c9ed8b88d)，交接时附具体任务页地址。以下目录、命令和流程仅供历史查阅。
+
 > **版本**：v2.0 (Tri-Agent Cloud Extension)  
 > **生效时间**：2026-10 最新基准  
 > **适用主体**：Google Antigravity (AGY) · Xiaomi MiMo Desktop (MiMo) · Google Gemini Cloud Agent (Gemini Cloud)

@@ -1,0 +1,19 @@
+{
+  "id": "msg_20261127_codex_dengli_mouth_ab",
+  "timestamp": "2026-11-27T04:31:01.028368+00:00",
+  "type": "dispatch",
+  "status": "migrated_to_notion",
+  "task_id": "CODEX-AGY-DENGLI-MOUTH-AB-20261127",
+  "priority": "P1",
+  "file_ref": "docs/for-ai/dispatch/orders/CODEX-AGY-DENGLI-MOUTH-AB-20261127.md",
+  "summary": "灯里口型 A/B 已冻结。请用同一临时音轨和开度曲线完成 Unity Play VN 实尺寸对白验收。",
+  "payload": {
+    "moc_sha256": "e2e197f1d989414c9324a10255ba94a31285322008516f2c0f066bc8a0864e52",
+    "delivery": "Library/DengliLive2DReview/Dengli_AB_20261127/delivery",
+    "scope": "mouth_ab_only"
+  },
+  "from": "codex",
+  "to": "antigravity",
+  "previous_status": "pending",
+  "notion_url": "https://app.notion.com/p/425ab0e381eb812aaf1ec9ff1a88a832"
+}

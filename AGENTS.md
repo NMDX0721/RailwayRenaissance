@@ -1,5 +1,13 @@
 # AGENTS.md — 铁路复兴：沙能冲击
 
+## 全 3D 化战略转型（2026-11-28 用户拍板）
+
+本项目正式暂停新增 2D 探索与 2D 像素经营投入，全面转向 **3D 开放世界（轨道走廊式半开放世界）**：
+- **美术口径**：写实偏暖工业场景（延续现有 `NF-5K` 3D 驾驶室/客室暖光质感）× 精致三渲二 / 二次元 3D 角色（兼容现有灯里/星柠/茶嫂/五鼠原画审美，规避写实人脸恐怖谷）。
+- **视角模式**：第一人称与第三人称自由切换（驾驶/检修默认第一人称；下车逛站台城镇、查看换装、切换 `20 cm` 五鼠支持第三人称）。
+- **既有 2D 资产处置**：现有 2D VN、Live2D（岁月/灯里）与 2D 立绘**冻结不删**，保留为历史原型、3D 建模参考与 HyperOS 平板通讯/百科/相册配图；不再扩建 2D 俯视像素探索或批量生产新角色 16+3 静态 2D 差分，后续新剧情、站台与城镇全部走 3D 实机演出。
+- 详见 `参考资料/系统/3D开放世界_属性与军警通缉系统设计.md`、`参考资料/设定/周安澜_人物背景与剧情衔接.md` 与 `参考资料/设定/顾寒霜_人物背景与剧情衔接.md`。
+
 ## ATO V3 trajectory research (2026-11-04)
 
 `AtoTrajectoryPlanner` and `CabAtoControllerV3` supply the opt-in trajectory controller in `CabAtoResearchReview`. Frozen V3 state version 1 retains its original switching behavior and checkpoint migration preserves that policy. New state version 3 persists the accepted brake switch tick and predicts the remaining hold before an ordinary switch can occur after 25 ticks (0.5 s). Safety intervention and arrival hold remain separate. Use the V3 route for signed error and telemetry even when the V2 route toggle is off. Keep historical artifacts immutable. See `docs/for-ai/ATO_V3_CONTROL.md` for verification and Unity Play limits.
@@ -24,9 +32,9 @@ CabAtoController is a System-only research controller; CabAtoResearchDriver is o
 
 | 字段 | 值 |
 |------|-----|
-| 引擎 | Unity 6000.5.8f1（Unity 6.5） |
+| 引擎 | Unity 6000.6.9f1（URP 17.6.0；早期文档曾记 6000.5.8f1） |
 | 语言 | C# |
-| 美术 | 16-bit 像素画，暖色调，类似 Stardew Valley |
+| 美术 | 全面 3D 化（2026-11-28 拍板）：写实偏暖工业场景 × 精致三渲二/二次元 3D 角色（原 16-bit 像素与 2D VN/Live2D 冻结留作历史原型与平板配图） |
 | UI 方案 | 混合：UGUI (Login/经营) + UI Toolkit (VN/标题) |
 | 平台 | Windows + Android |
 | 许可证 | MIT |
@@ -213,22 +221,13 @@ Login.unity → TitleScreen.unity → VN_Test.unity → StationSlice_V1.unity
 
 ---
 
-## Tri-Agent 协作架构与剧本写作规范（AGY · MiMo · Gemini Cloud 2026-10 最新基准）
+## 跨代理协作与剧本写作规范
 
-### 1. 三方协同分工与消息总线（Bus）
+### 1. 协同分工与 Notion 交接
 - **Google Antigravity (AGY)**：本地代码实现核，负责 C# / UI Toolkit 编码、Roslyn csc 快速编译验证、运行时调试与剧本精修。
 - **Xiaomi MiMo Desktop**：本地策划与调度核，负责经营数值推演、剧情情感弧线、本地任务调度（`QUEUE.md`）与核验。
 - **Google Gemini Cloud Agent**：云端智识核，负责超长上下文全局审查、多模态海量素材提炼、世界观/跨章节一致性审计、Google Workspace (Drive/Docs) 云端协同与离线任务编排。
-- **通讯技能与总线**：[`mimo-bridge`](file:///.mimocode/skills/mimo-bridge/SKILL.md) 与消息总线 [`docs/for-ai/bridge/BUS.md`](file:///docs/for-ai/bridge/BUS.md)
-  - **核心铁律**：一般情况下**绝对不使用消息注入**（不伪装成会话，不向会话注入消息），而是**写入总线收件箱与交接区**！
-  - **交付与写交接区**：直接写入对应派单文档末尾（如 `docs/for-ai/dispatch/orders/TXXX.md`），并运行 `node "C:\Users\Oe_Lee\.gemini\antigravity\bridge\call_mimo.js" handoff --file "<文件路径>"`；系统将自动派发到分布式收件箱并静默镜像更新 `antigravity_to_mimo.json`；
-  - **总线投递与看板**：
-    - 定向投递：`node ... call_mimo.js post --to <mimo|gemini|antigravity> --task <ID> --file <路径>`；
-    - 状态看板：`node ... call_mimo.js status`（展示三方在线与活动状态）；
-    - 收件拉取：`node ... call_mimo.js poll [antigravity|mimo|gemini_cloud]`；
-  - **读 MiMo 消息**：`node "C:\Users\Oe_Lee\.gemini\antigravity\bridge\call_mimo.js" read`（自动匹配“铁路复兴”会话）；
-  - **消息注入（仅限特殊情况）**：仅在用户明确要求时方可使用 `node ... send` 注入消息。
-
+- **跨代理交接**（2026-11-27 起）：派单、交付与验收回执统一写在 [铁路复兴 Notion 项目页](https://app.notion.com/p/3feab0e381eb818fbf90cd9c9ed8b88d)下的对应任务页。交接时附上 Notion 页面地址与交付物位置。原本地 Bridge 收件箱、总线脚本与消息注入流程已停用，旧记录存档供查阅。
 
 ### 2. 序章剧本写作六规则与 05 样板基准
 - **样板基准**：以 `prologue_05_inspection` 最新作者手改版（~7551字）为全篇改写标杆。
@@ -314,9 +313,9 @@ Complete elimination of legacy "Old Android" visual artifacts (Holo dark blocks,
 
 `VNManager.Presentation` wires icon-only menus, speaker-adjacent bookmarking, optional five-aspect atmosphere signals and `VNVoicePlayer`. Reviewed voice catalogues live under `Resources/Voice/{locale}/{script}/`; both Chinese source and translated display text hashes must match, and protagonist/narration/thought lines stay unvoiced. `DialogueBox.Presentation` and `VNRailwayArt` own original vector chapter scenery and train progress. Settings include voice language/volume and signal visibility. See `docs/for-ai/VN_READING_PRESENTATION.md` for delivery schema and actual verification boundaries.
 
-## VN Live2D evaluation (2026-11-05)
+## VN Live2D (2026-11-21)
 
-Official Cubism R6.1 Ren sample passed isolated offline Unity 6000.5.8 / cached URP 17.5.0 Play checks at 2560×1440: blink, real AudioSource mouth input, pause/mute/stop and expression-to-neutral restoration. Sources and evidence are under `tools/vn/live2d_integration_20261105`; production VN remains PNG-based and character model catalogue entries remain disabled. Normal UPM import, custom PSD/cmo3/moc3, VN portrait rendering and device acceptance remain pending. Do not copy official samples or the offline package workaround into release content. See `docs/for-ai/VN_LIVE2D_INTEGRATION.md` for the SDK compatibility guard, update order and verification limits.
+The Suiyue Journey preview uses the official Cubism R6.1 Unity package, a Cubism 5.0 compatible model and the existing VN portrait slots. It requires the development preview flag and tablet story stage. Keep PNG fallback and the default-off release behavior. See `docs/for-ai/VN_LIVE2D_INTEGRATION.md` for authoring, voice import, verification and device acceptance.
 
 ## RDA UI「站台纸本」设计系统与信息架构 (2026-11-13)
 

@@ -213,7 +213,7 @@ public void TransitionToGameplay()
                        skillLevel = 2, fatigue = 0, specialty = "service" },
         new CrewData { id = "zhaoshifu", name = "赵师傅", role = "dispatcher", 
                        skillLevel = 4, fatigue = 0.1f, specialty = "management" },
-        new CrewData { id = "xiaofang", name = "小芳", role = "attendant", 
+        new CrewData { id = "akari", name = "浅川灯里", role = "attendant", 
                        skillLevel = 1, fatigue = 0, specialty = "learning" }
     };
     

@@ -1,0 +1,54 @@
+# 3D 角色资产加工与导入管线（`CHARACTER_3D_PIPELINE.md`）
+
+> 适用范围：全面 3D 化战略转型（2026-11-28）后，所有自研 / Meshy AI 生成的二次元三渲二 3D 角色（含底模 `*_Base` 与换装套件）。
+
+---
+
+## 1. 标准目录结构
+
+| 路径 | 用途 |
+|------|------|
+| `tools/character_assets/process_suiyue_textures.py` | 从 Meshy 原始压缩包提取全分辨率贴图并打包 URP MaskMap |
+| `tools/character_assets/polish_suiyue_albedo.py` | 基于 UV 三角面精确遮罩清理 8K Albedo 胸衣/内裤肩带杂点（`254,992 px`）、白衣-皮肤接缝灰边（`421,502 px`）、内部暗折痕（`135,233 px`）、上胸旧发梢清理（`951,404 px`）与胸肩颈部孤立皮肤暗点（`2,294 px`），右大腿肤色匀化（`596,512 px`），并执行 `8K` 重心投影对称紫眸二次元面部重绘（`897,385 px`，暖调肤色对齐颈部与唇线 `Z=1.403`）；**100% 保留原版 8K 内衣细节**；另将 4K `Suiyue_Hair_V2_Albedo.png` 调校为深邃梅子紫罗兰（完整保留鲜红蝴蝶结） |
+| `tools/character_assets/process_suiyue_meshy.py` | Blender 5.2 后台批处理：完整保留原模面数与拓扑导出角色 FBX 与 Walk/Run 动画 FBX |
+| `tools/character_assets/upgrade_suiyue_rig_and_face.py` | 扩展至 77 根骨骼（21 发丝/丝带含外侧 `Hair_Back_LL/RR` + 30 Humanoid 手指 + 2 胸部物理 `Breast_L/R`）、Taubin 皮肤保体积平滑（含大腿 12 轮加固、额头太阳穴 `4,346` 顶点平滑与 4 轮法线平滑）、连续无破洞 `Suiyue_Body`（`49,802` 面，16 套 BlendShape，剔除前发遮挡发片 `py < -0.181`，全顶点 `HairMask(G)=0.0`）+ `Suiyue_HeadCap`（`1,216` 面光滑动漫光头颅顶填充，`Z=[1.402..1.566]`，`Y >= -0.128`）+ 接入独立 Meshy V2 紫卷发 `Suiyue_Hair`（`185,330` 面含红色蝴蝶结、顺下微调发际线 `Z=[0.8958..1.6342]`、77 骨骼光滑权重绑定） |
+| `tools/character_assets/build_suiyue_animations.py` | 基于直立站姿骨架生成全部 9 套 60fps 动作（含自然手指卷曲/张开姿态及无脚部反转的 `Suiyue_Walk`/`Suiyue_Run`）至 `Suiyue_Anim_Library.fbx` |
+| `tools/character_assets/blend/<Char>_Base.blend` | 角色主工程 `.blend`（保留完整高模源与材质绑定） |
+| `tools/character_assets/review/<char>_v1/` | Unity Play Mode 批处理渲染验收图（`2x SSAA + 4x MSAA + SMAA High`）与 `report.txt` |
+| `Assets/Shaders/Character/RRAnimeToon.shader` | URP 17.6 专用三渲二赛璐珞着色器（辐照度亮度保真压缩、发丝各向异性天使环高光、`fwidth()` 边缘抗锯齿） |
+| `Assets/Scripts/Characters/SuiyueFaceController.cs` | 运行时 16 套 BlendShape 表情、自动眨眼与唇形驱动 |
+| `Assets/Scripts/Characters/CharacterSpringBone.cs` | 阻尼 Verlet 头发/丝带物理（头球+躯干/大臂/小臂胶囊碰撞、分段刚度渐变、速度风阻与 `SetWind` 接口）+ 二阶阻尼弹簧胸部物理（`Breast_L/R`） |
+| `Assets/Models/Characters/<Char>/` | `<Char>_Base.fbx`、`Suiyue_Anim_Mixamo.fbx`、`Suiyue_Anim_Library.fbx`、`Textures/`、`Materials/`、`*_Animator.controller` |
+| `Assets/Prefabs/Characters/<Char>_Base.prefab` | 可直接入场的角色预制体（含 `SkinnedMeshRenderer`、`Animator`、`CapsuleCollider`、`SuiyueFaceController`、`CharacterSpringBone`） |
+| `Assets/Editor/Characters/SuiyueImportSetup.cs` | Unity 导入配置、材质/动画控制器/Prefab 自动构建与 Play Mode 渲染验收入口 |
+
+---
+
+## 2. 加工规范（Meshy AI → 游戏实机）
+
+1. **Windows 长路径规避**：Meshy 导出 ZIP 内的 FBX 文件名过长，解压至临时短路径 `tools/character_assets/work_<char>/` 后加工，导出完成后清理临时目录，避免超过 Windows 260 字符限制及仓库体积膨胀。
+2. **原生高模全细节保留（严禁减面重构）**：根据用户拍板（2026-12-01），角色底模完整保留 Meshy 原始 **286,737** 三角面与原始法线/UV/蒙皮权重，不执行 Decimate 减面或顶点焊接重构，确保发丝、五官、锁骨与衣物细节不丢失。
+3. **贴图全分辨率规格（PC / Android 双端）**：
+   - `*_Albedo.png`：`8192×8192` RGB 无损保留（PC 端 `8192`，Android 端覆写 `2048` + `ASTC_6x6`）。
+   - `*_Normal.png`：`4096×4096` RGB OpenGL 法线无损保留（PC 端 `4096`，Android 端覆写 `1024`）。
+   - `*_MaskMap.png`：`4096×4096` RGBA（`sRGB=false`），`R=Metallic`、`G=AO(255)`、`B=0`、`A=Smoothness(255 - Roughness)`。
+4. **骨骼与动画分离**：
+   - 角色底模 FBX（`*_Base.fbx`）不烘焙动画，导入为 `Human` Avatar（`CreateFromThisModel`）。
+   - 动画 FBX（`*_Anim_Mixamo.fbx`）删除网格仅保留 `Armature` 与 60fps 动作（简化系数 `0.2`），导入为 `Human` Avatar（`CreateFromThisModel`），开启原地循环与根节点 Y/旋转锁定；通过 Unity Humanoid 重定向可直接驱动 `*_Base` 预制体。
+5. **三渲二材质口径**：`Suiyue_Toon.mat` 默认关闭背面挤出描边（`_OutlineWidth = 0`，避免细吊带/发丝边缘产生自交黑点），开启高法线强度（`_NormalScale = 0.70`）与暖柔阴影过渡。
+
+---
+
+## 3. 岁月底模（`Suiyue_Base`）实测验收数据（2026-12-01）
+
+- **网格与全骨骼保留**：`Suiyue_Body` 完整保留 `286,737` 三角面（`Suiyue_Base.fbx` `26.50 MB`），`Scale=(1.000, 1.000, 1.000)`，身高 `1.65m`；骨架升级为 **77 根骨骼**（24 基础 Humanoid + 30 Humanoid 手指指节 `HumanoidFingerBonesMapped: 30/30` + 21 发丝/蝴蝶结物理链含外侧 `Hair_Back_LL`/`RR` + 2 胸部物理骨骼 `Breast_L`/`Breast_R`）。
+- **三独立子网格、光头颅顶填充、8K 面部重绘与独立 V2 紫卷发接入（2026-12-02）**：`upgrade_suiyue_rig_and_face.py` 生成共用 77 根骨骼的 3 个子网格（`Suiyue_Base.fbx` `21.40 MB`，合计 `236,348` 面，严禁减面/严禁降分辨率）：
+  - `Suiyue_Body`（`49,802` 面，完整连续无破洞面部网格并剔除前发突出发片 `py < -0.181`，保留 16 套面部 BlendShape 与 **100% 原版 8K 胸罩/内裤细绑带、蝴蝶结与褶皱细节**；严格将 `Suiyue_Body` 全顶点 `HairMask(G)` 清零为 `0.0`；大腿经 12 轮 Taubin 几何平滑、额头/太阳穴 `4,346` 顶点平滑、手腕/手掌经 3 轮 Taubin 平滑与 4 轮法线平滑）；
+  - `Suiyue_HeadCap`（`1,216` 面，基于额头中心采样肤色 UV 构建光滑动漫光头颅顶球壳，`Z=[1.402..1.566]` 且正面全量内缩 `Y >= -0.128` 防穿模，绑定 `mixamorig:Head` 满权重，彻底消除颅顶中空）；
+  - `Suiyue_Hair`（`185,330` 面独立 Meshy V2 紫卷发含红色蝴蝶结 `3,963` 顶点，转换至 `arm_obj` 本地坐标系并顺下对齐 `Z=[0.8958..1.6342]`，绑定 77 骨骼光滑权重与 `4096×4096` 梅子紫调优 `Suiyue_Hair_V2_Albedo.png` + `Suiyue_Hair_V2_Normal.png` 至 `Suiyue_Hair.mat`）。
+  `polish_suiyue_albedo.py` 对 8K `Suiyue_Albedo.png`（`38.27 MB`）清理肩带杂点（`254,992 px`）、提亮白衣-皮肤接缝灰边（`421,502 px`）与内部暗折痕（`135,233 px`）、清理上胸旧发梢（`951,404 px`）与孤立皮肤暗点（`2,294 px`）、设置内裤下缘 `12 px` 保护缓冲区后匀化大腿肤色（`596,512 px`），并执行 `8K` 重心投影对称紫眸二次元面部重绘（`897,385 px`，暖调肤色 `(216,182,175)` 对齐颈部与唇线 `Z=1.403`）。
+- **Taubin 保体积平滑与裸肤法线归零**：对平滑躯干/大腿/额头执行 4 轮 Taubin 保体积平滑并重算 239,457 顶点焊接法线；`RRAnimeToon.shader` 将裸肤法线强度归零（`bodyNrm = lerp(0.0h, _NormalScale, IN.hairMask)`，发丝保持 `0.85` 锐度），彻底消除大腿、胸下与额头的凹凸法线噪点。
+- **焊接图权重与动作库修复**：`upgrade_suiyue_rig_and_face.py` 基于 `143,161` 空间焊接节点与 `430,211` 条边，彻底消除 `Wave` 高举右臂腋下翼片与左臂过细、`strict_back_hair leak = 0`、`hand_hips_leak = 0`；重建脚踝/脚掌/脚趾刚性权重并锚定内裤绑带至 `Hips`；`build_suiyue_animations.py` 在直立站姿骨架上重制 60fps `Suiyue_Walk` 与 `Suiyue_Run`（取代静置姿势反转的原 Mixamo 动作）并柔化 `Wave` 前臂扭转与 `Walk` 手指放松姿态，全部 9 套动作统一从 `Suiyue_Anim_Library.fbx` 导出。
+- **头发胶囊碰撞 + 胸部弹性物理**：`CharacterSpringBone.cs` 管理 `9` 条发丝/丝带链（含 `Hair_Back_LL/RR`），配备头部球体及躯干/左右大臂/左右小臂解析胶囊碰撞体（向后偏移推开）、分段角度/刚度渐变、速度风阻与 `SetWind` 接口；新增 `Breast_L`/`Breast_R` 二阶阻尼谐振子，由胸腔世界空间加速度与重力驱动自然弹性形变。
+- **着色器与全链路抗锯齿**：`RRAnimeToon.shader` 采用哑光动漫肤质（身体法线平滑至 `0.24` 消除大腿法线噪点，发丝保持 `0.85` 锐度），在乘以 `albedo` 前对总辐照度执行亮度保真软拐点压缩，新增发丝 Kajiya-Kay 天使环各向异性高光与 `fwidth()` 边缘抗锯齿；`Assets/Settings/URP/URPAsset.asset` 开启 `4x MSAA`，验收相机开启 `SMAA High` + `2x SSAA` 超采样降噪。
+- **3D 开放世界入场与批处理实机验收**：`SuiyueImportSetup.PlaceInWufengScene` 已将 `Suiyue_Base.prefab` 作为 `Suiyue_WorldNPC` 部署至 `Assets/Scenes/WufengCorridor_V1.unity` 雾峰站台（`s = 14.0`）；`BuildAndReview` 与 `PlaceAndReviewInWufengScene` 在 Unity `6000.6.9f1` `-batchmode` 下均以 `EXIT_CODE=0` 通过，全部 16 组棚拍+实景截图核验完成。
