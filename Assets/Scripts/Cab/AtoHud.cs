@@ -23,6 +23,7 @@ namespace RailwayRenaissance.Cab
         public float speedLimitKmh;                      // 0 = the route gives none, row hidden
         public string nextLimit = "";                    // the coming change, shown under the limit
         public float nextLimitKmh, nextLimitMetres;      // the same as numbers; 0 = no change ahead
+        World.RailwayCorridorAlignment corridor;
         public bool limitFromRoute = true;               // fill the two above from the route data every frame
         CabSimulationDriver simulation; Research.CabAtoResearchDriver ato; Research.AtoRouteTask sample; Label nextLine;
         public bool showMarker = true;
@@ -137,8 +138,8 @@ namespace RailwayRenaissance.Cab
             Refresh(cam, m);
         }
 
-        // Speed limits come from the route the automatic driver is following; without one, from the standard 900 m test route
-        // (43 km/h, 65 from 250 m, 36 from 650 m) measured from the start of the line.
+        // Speed limits come from the route the automatic driver is following; without one, from the posted limits of the corridor
+        // the train is on; on the test line, from the standard 900 m test route (43 km/h, 65 from 250 m, 36 from 650 m).
         public void ReadLimit()
         {
             if (simulation == null) simulation = FindAnyObjectByType<CabSimulationDriver>();
@@ -148,11 +149,41 @@ namespace RailwayRenaissance.Cab
             else if (motion != null) at = motion.Station;
             else { speedLimitKmh = 0f; nextLimit = ""; nextLimitKmh = 0f; return; }
             var route = ato != null ? ato.ActiveTask : null;
+            if (route == null && CorridorLimit(at)) return;
             if (route == null) route = sample ?? (sample = Research.AtoRouteTask.Standard(0));
             speedLimitKmh = (float)(route.LimitAt(at) * 3.6);
             bool change = route.NextChange(at, out var ahead, out var limit);
             nextLimit = change ? "下一限速 " + Mathf.RoundToInt((float)limit * 3.6f) + " · " + Dist((float)ahead) : "";
             nextLimitKmh = change ? (float)limit * 3.6f : 0f; nextLimitMetres = change ? (float)ahead : 0f;
+        }
+
+        // The corridor's own posted limit here, and the next different one in the direction of travel.
+        bool CorridorLimit(double at)
+        {
+            if (motion == null || motion.Track == null || !motion.Track.IsCustom) return false;
+            if (corridor == null) corridor = FindAnyObjectByType<World.RailwayCorridorAlignment>();
+            if (corridor == null) return false;
+            corridor.EnsureBuilt();
+            var parts = corridor.Segments;
+            double from = corridor.RangeStart; int i = 0;
+            while (i < parts.Count - 1 && at >= from + parts[i].length) from += parts[i++].length;
+            float Posted(int n) => parts[n].postedSpeedLimitKph > 0f ? parts[n].postedSpeedLimitKph : 50f;
+            speedLimitKmh = Posted(i);
+            var s = simulation != null && simulation.Model != null ? simulation.Model.State : null;
+            bool back = s != null && (s.SpeedMps < -.1 || s.SpeedMps <= .1 && s.ActiveDirection < 0);
+            nextLimit = ""; nextLimitKmh = nextLimitMetres = 0f;
+            double edge = back ? from : from + parts[i].length;
+            for (int j = back ? i - 1 : i + 1; j >= 0 && j < parts.Count; j += back ? -1 : 1)
+            {
+                if (!Mathf.Approximately(Posted(j), speedLimitKmh))
+                {
+                    nextLimitKmh = Posted(j); nextLimitMetres = (float)System.Math.Abs(edge - at);
+                    nextLimit = "下一限速 " + Mathf.RoundToInt(nextLimitKmh) + " · " + Dist(nextLimitMetres);
+                    break;
+                }
+                edge += back ? -parts[j].length : parts[j].length;
+            }
+            return true;
         }
 
         public void Refresh(Camera c, HudMode m)

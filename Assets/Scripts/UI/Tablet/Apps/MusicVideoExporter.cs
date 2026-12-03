@@ -73,7 +73,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         sealed class Runner : MonoBehaviour
         {
-            public void Begin(MusicVideoOptions options, MusicVideoJob job) => StartCoroutine(Run(options, job));
+            public void Begin(MusicVideoOptions options, MusicVideoJob job) => StartCoroutine(Guard(Run(options, job), job));
+
+            // Anything the export throws (an unplugged drive, a refused path) must end the job, or it counts as running forever.
+            static IEnumerator Guard(IEnumerator work, MusicVideoJob job)
+            {
+                while (true)
+                {
+                    try { if (!work.MoveNext()) yield break; }
+                    catch (Exception e) { Fail(job, "导出出错：" + e.Message); Debug.LogException(e); yield break; }
+                    yield return work.Current;
+                }
+            }
 
             IEnumerator Run(MusicVideoOptions o, MusicVideoJob job)
             {

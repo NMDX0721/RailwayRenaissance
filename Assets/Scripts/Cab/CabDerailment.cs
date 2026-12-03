@@ -17,7 +17,7 @@ namespace RailwayRenaissance.Cab
     [DefaultExecutionOrder(200)]
     public sealed class CabDerailment : MonoBehaviour
     {
-        const float RailHalf = .75f, BackMetres = 260f;
+        const float RailHalf = .75f, BackMetres = 260f, ConsistMetres = 60f;
         // length of each shot in seconds, and how fast the world runs during it
         static readonly float[] Lengths = { 1.5f, 2.8f, 3.4f, 4f };
         static readonly float[] Rates = { .55f, .22f, .5f, .85f };
@@ -49,7 +49,7 @@ namespace RailwayRenaissance.Cab
         ParticleSystem smoke, flame; Material solid; Light flash, blaze;
         float blow, heard, smoulder; int markShot; Vector3 mark;
         bool running, over, overturn, wasPaused, wasSuspended;
-        float kmh, limit, speed, real, sim, side, railY, fov;
+        float kmh, limit, speed, real, sim, side, railY, fov, heading = 1f;      // heading: +1 the crash was running forward, -1 backward
         Vector3 forward, right; Transform camParent; Vector3 camAt; Quaternion camTurn;
         ParticleSystem sparks, dust; Material glow, haze; Texture2D dot;
         VisualElement sheet, fade, top, bottom, card; Label caption, detail;
@@ -68,7 +68,7 @@ namespace RailwayRenaissance.Cab
             if (motion == null || motion.Vehicle == null || driver == null || driver.Model == null || cam == null) return;
             overturn = tips; kmh = atKmh; limit = atLimit; speed = atKmh / 3.6f; real = sim = 0f; over = false; running = true; blow = heard = smoulder = 0f; markShot = -1; breaks = DamageOn;
             var vehicle = motion.Vehicle;
-            float direction = driver.Model.State.SpeedMps >= 0 ? 1f : -1f;
+            float direction = heading = driver.Model.State.SpeedMps >= 0 ? 1f : -1f;
             forward = Vector3.ProjectOnPlane(vehicle.rotation * Vector3.back, Vector3.up).normalized * direction;
             right = Vector3.Cross(Vector3.up, forward).normalized;
             // flung to the outside of a curve; on the straight, whichever way the track lets it go
@@ -101,6 +101,10 @@ namespace RailwayRenaissance.Cab
         void LateUpdate()
         {
             if (!running) return;
+            // the pause menu stops the film too: no physics, no cuts, no keys, and nothing drawn over the menu
+            bool held = AtoLineLauncher.IsPaused;
+            if (sheet != null) sheet.style.display = held ? DisplayStyle.None : DisplayStyle.Flex;
+            if (held) { foreach (var ps in new[] { sparks, dust, smoke, flame }) { var main = ps.main; main.simulationSpeed = 0f; } return; }
             float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
             var keys = Keyboard.current;
             if (!over)
@@ -327,6 +331,12 @@ namespace RailwayRenaissance.Cab
             card.style.display = over ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
+        // Back the way it came, inside the line: running forward it never goes behind the start (leaving room for the cars
+        // behind the head), running backward never past the far end.
+        public static double RewindTo(double at, float heading, double start, double end) => heading >= 0f
+            ? System.Math.Max(at - BackMetres, System.Math.Min(at, start + ConsistMetres))
+            : System.Math.Min(at + BackMetres, System.Math.Max(at, end - 10));
+
         // everything back on the rails, standing, far enough short of the place to do it properly this time
         public void Rewind()
         {
@@ -343,8 +353,7 @@ namespace RailwayRenaissance.Cab
             cars.Clear(); wounds.Clear();
             world?.Close(); world = null;
             var s = driver.Model.State;
-            double back = Mathf.Min(BackMetres, (float)System.Math.Max(0, s.PositionM));
-            s.PositionM -= back; s.SpeedMps = 0; s.Acceleration = 0;
+            s.PositionM = RewindTo(s.PositionM, heading, motion.Track.RangeStart, motion.Track.RangeEnd); s.SpeedMps = 0; s.Acceleration = 0;
             var facade = driver.GetComponent<CabEngineState>();
             facade.SetThrottle(0); facade.SetBrakeNotch(BrakeNotch.Common);
             driver.SimulationPaused = wasPaused;

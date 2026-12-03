@@ -47,9 +47,29 @@ namespace RailwayRenaissance.Cab
             public void Rest(float amount) => Vitality = Mathf.Clamp(Vitality + amount, MinimumVitality, 1f);
         }
 
-        static Condition Current => current ??= new Condition(PlayerPrefs.GetFloat(SatietyKey, .82f),
-            PlayerPrefs.GetFloat(VitalityKey, Mathf.Min(PlayerPrefs.GetFloat(LegacySpiritKey, 1f),
-                PlayerPrefs.GetFloat(LegacyHealthKey, 1f))));
+        static Condition Current => current ??= Load();
+
+        // Saved values win; older saves only have spirit and health. A new save starts from the world seed.
+        static Condition Load()
+        {
+            var world = GameData.CurrentSeed;
+            string seed = world?.seedCode ?? world?.seedId ?? GameConfig.Load()?.seedId;
+            var (satiety, vitality) = Starting(seed);
+            if (PlayerPrefs.HasKey(LegacySpiritKey) || PlayerPrefs.HasKey(LegacyHealthKey))
+                vitality = Mathf.Min(PlayerPrefs.GetFloat(LegacySpiritKey, 1f), PlayerPrefs.GetFloat(LegacyHealthKey, 1f));
+            return new Condition(PlayerPrefs.GetFloat(SatietyKey, satiety), PlayerPrefs.GetFloat(VitalityKey, vitality));
+        }
+
+        // Base values jittered by ±0.05 from the seed, the same every time; the bare bases only when there is no seed.
+        public static (float satiety, float vitality) Starting(string seed)
+        {
+            if (string.IsNullOrEmpty(seed)) return (.82f, 1f);
+            uint hash = 2166136261;
+            unchecked { foreach (char c in "crew:" + seed) { hash ^= c; hash *= 16777619; } }
+            var random = new System.Random(unchecked((int)hash));
+            float Jitter(float basis) => Mathf.Clamp01(basis + (float)(random.NextDouble() * .1 - .05));
+            return (Jitter(.82f), Jitter(.95f));
+        }
         public static float Satiety => Current.Satiety;
         public static float Vitality => Current.Vitality;
         public static bool CanOverexert => Vitality > MinimumVitality;

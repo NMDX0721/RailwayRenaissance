@@ -19,6 +19,7 @@ namespace RailwayRenaissance.World
         static readonly float[] TimePresets = { 7.5f, 10.0f, 14.5f, 16.75f, 18.25f };
 
         RailwayCorridorAlignment alignment;
+        bool boundForWufeng;
         CabRailMotion motion;
         CabSimulationDriver driver;
         CabEngineState engineState;
@@ -229,7 +230,10 @@ namespace RailwayRenaissance.World
             if (!IsWorldWalking || !PlayingProtagonist) breathing?.ResetBreath();
             if (engineState == null || motion == null || alignment == null) return;
             double s = motion.Station;
-            if (s < 7950.0)
+            // which end we are bound for follows the reverser (kept while it is in neutral), not how far along we are
+            int direction = driver != null && driver.Model != null ? driver.Model.State.ActiveDirection : 0;
+            if (direction != 0) boundForWufeng = direction < 0;
+            if (!boundForWufeng)
             {
                 engineState.NextStationName = "茶山";
                 engineState.NextStationNameEn = "Chashan";

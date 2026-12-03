@@ -24,6 +24,7 @@ namespace RailwayRenaissance.Cab
         InteractPanel menu;
         float runningScale = 1f;
         public static bool Running => active != null && active.ready;
+        public static bool IsPaused => active != null && active.Paused;
         public bool Paused => menu != null;
         void OnDestroy() => Resume();
 

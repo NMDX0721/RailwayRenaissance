@@ -20,7 +20,4 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/AtoLineClosedLoopGraded.unity
     guid: 595d95f8e2093a847aaa6201fdf00565
-  - enabled: 1
-    path: Assets/Scenes/WufengCorridor_V1.unity
-    guid: 098fee75114513c4ea08f302e18a2dfd
   m_configObjects: {}
