@@ -20,9 +20,15 @@
 | 导师 | `mentor` | 1024x2048 源图 | PNG | 中年男性，戴眼镜 |
 | 张工 | `zhanggong` | 1024x2048 源图 | PNG | 62岁，乐观开朗；16表情 |
 | 李阿姨 | `liayi` | 1024x2048 源图 | PNG | 55岁，热心；16表情 |
-| 王小弟 | `wangxiaodi` | 1024x2048 源图 | PNG | 22岁，阳光热血；16表情 |
+| 苏星柠（`xingning`） | `xingning_normal.png`（后续补全 `xingning_{表情}.png`） | 1024x1536 源图 | PNG | 16岁・150cm，野生机务学徒少女；栗棕蓬松短发呆毛＋两枚橘红一字发卡＋颈前黄铜护目镜＋浅鼠尾草绿挽袖衬衫＋炭黑九分背带裤（胸兜笔记红笔＋右腿兜红条纹抹布＋左胯素净大檐帽）＋左举黄铜六角螺母＆右持红布大扳手；`normal` 主立绘已入库（另 `tools/vn/xingning_candidates_20261126/` 收入坐/踩铁凳及车棚涂鸦等备用 CG 候选） |
 | 赵师傅 | `zhaoshifu` | 1024x2048 源图 | PNG | 55岁，沉稳；16表情 |
-| 小芳 | `xiaofang` | 1024x2048 源图 | PNG | 45岁，热情；16表情 |
+| 浅川灯里（`akari`） | `akari_normal.png`（后续补全 `akari_{表情}.png`） | 1024x1536 源图 | PNG | 22岁・161cm，高侧马尾＋深蓝红条纹发带/领结＋合身日系微金边短马甲＋日文「当番」红袖章＋左襟哑光铜信号灯胸针＋九分和风铁道樱花金线袴式阔腿裤＋黑系带短靴＋挺括手信号旗；`normal` 主立绘已入库（待补16+3表情） |
+| 紫苏（`zisu`） | `zisu_normal.png`（阶段二站务正装先行绑定） | 1024x1088 源图 | PNG | 约1岁・21cm，铁路大黄鼠站务员；藏青紫带大檐帽＋双排扣制服＋「紫苏」名牌＋白底紫边圆形信号盘＋翠绿发车手旗＋发车日志挎包；`normal` 主立绘已抠图入库（归档原图 `tools/vn/little_yellow_mice/zisu_stage2_uniform_v1.jpg`） |
+| 茶嫂（`chasao`，许清芸） | `chasao_normal.png`（后续补全 `chasao_{表情}.png`） | 1024x1536 源图 | PNG | 28岁・164cm，下河村年轻茶铺女掌柜兼2号车尾「雾峰茶摊」主理人；高扎盘发＋竹簪＋浅麦米白挽袖亚麻衬衣＋深茶苔绿修身围裙＋茶样袋＋右手冷钢修茶剪＆左手捻瓜子＋深炭灰罗纹短袜＋栗棕工装靴（露出防滑鞋底）；`normal` 主立绘已抠图入库（低仰角 GTS 自由创作图归档于 `tools/vn/chasao_candidates_20261126/`） |
+| 团子（`tuanzi`，原阿团） | `tuanzi_normal.png` | 1024x768 源图 | PNG | 约10个月・20cm，小黄鼠乘务组列车长；暖棕短中分留海＋左耳尖缺口＋极迷你藏青金边乘务帽与短裤＋右爪蓝绿玻璃弹珠＋肉粉长尾「0721」尾夹；已实心修复透明通道并绑定入库 |
+| 豆包（`doubao`） | `doubao_normal.png` | 1024x1088 源图 | PNG | 约1岁半・20cm，后勤食仓与军需买办；2D粗褐线手绘平涂（与团子统一画风）＋左耳缘橙布条黄铜六角螺母小发夹＋信号橙斜挎袋（糖纸账本）＋三兜小围裙（葵花籽/白籽/木扣）＋分格木盒（南瓜子/齿轮/铜垫圈）＋细长环纹鼠尾；`normal` 已抠图绑定入库 |
+| 小穗（`xiaosui`） | `xiaosui_normal.png` | 1024x1088 源图 | PNG | 约10个月・18cm，振动信号员（团子同窝妹妹）；2D粗褐线手绘平涂（与团子/豆包同系画风）＋黑线姬鼠燕麦灰褐背毛与深栗脊线＋纯黑无眼白锐利眸＋外耳缘黄铜U形夹连绿皮铜线＋信号绿锁边半肩搭巾（怀表游丝铜扣与金麦穗）＋顶端黄铜共鸣耳杯黑钢听诊信号杖（上红三角下绿长方旗）；`normal` 已修眼并抠图绑定入库（博物水彩等概念稿归档于 `tools/vn/little_yellow_mice/`） |
+| 石头（`shitou`，原石叔） | `shitou_normal.png` | 1024x1088 源图 | PNG | 约3岁半・22cm（~420g），线路总向导；2D粗褐线手绘平涂（与团子/豆包/小穗同系画风，彻底收齐首批五鼠视觉统一）＋风化道砟土黄褐背毛＆银灰吻＋完整双大圆耳＋灰蓝褪色铁路蓝晒工程图披肩（带白铁道曲线与腰侧图卷）＋敲砟铁锤白粉笔刻度巡线小杖＋细长环纹鼠尾；`normal` 已抠图绑定入库（初稿归档于 `tools/vn/little_yellow_mice/shitou_sketch_v1.jpg`） |
 
 ### 1.2 表情变体
 
@@ -34,9 +40,15 @@
 | 老陈 `laochen` | `laochen/{表情}.png` | 16 | 待生成 |
 | 张工 `zhanggong` | `zhanggong/{表情}.png` | 16 | 待生成 |
 | 李阿姨 `liayi` | `liayi/{表情}.png` | 16 | 待生成 |
-| 王小弟 `wangxiaodi` | `wangxiaodi/{表情}.png` | 16 | 待生成 |
+| 苏星柠 `xingning` | `xingning_normal.png` / `xingning_{表情}.png` | 16 | ✅ 主图 `normal` 已入库（1/16，其余差分待生成；`tools/vn/xingning_candidates_20261126/` 另收 4 张备用 CG 候选） |
 | 赵师傅 `zhaoshifu` | `zhaoshifu/{表情}.png` | 16 | 待生成 |
-| 小芳 `xiaofang` | `xiaofang/{表情}.png` | 16 | 待生成 |
+| 浅川灯里 `akari` | `akari_normal.png` / `akari_{表情}.png` | 16 | ✅ 主图 `normal` 已入库（1/16，其余差分待生成） |
+| 紫苏 `zisu` | `zisu_normal.png` | 1 | ✅ 阶段二站务正装 `normal` 已绑定入库（阶段一素身版与差分待定） |
+| 团子 `tuanzi` | `tuanzi_normal.png` | 1 | ✅ 概念主图 `normal` 已实心通道修复并绑定入库（1/16，待统一画风与差分） |
+| 豆包 `doubao` | `doubao_normal.png` | 1 | ✅ 2D手绘终稿 `normal` 已抠图绑定入库（1/16，与团子画风统一，待补差分） |
+| 小穗 `xiaosui` | `xiaosui_normal.png` | 1 | ✅ 2D手绘差异化终稿 `normal` 已修纯黑眼、抠净封闭白隙并绑定入库（1/16，与团子/豆包画风统一，待补差分） |
+| 石头 `shitou` | `shitou_normal.png` | 1 | ✅ 2D手绘终稿 `normal` 已抠图绑定入库（1/16，与团子/豆包/小穗画风统一，首批五鼠主立绘全部集齐） |
+| 茶嫂 `chasao` | `chasao_normal.png` / `chasao_{表情}.png` | 16 | ✅ 主图 `normal` 已入库（1/16，其余差分待生成；低仰角 GTS 候选归档） |
 | 岁月 `suiyue` | 界面头像 interface.png | 1 | 待生成 |
 | 导师 `mentor` | 待定 | 16 | 待生成 |
 

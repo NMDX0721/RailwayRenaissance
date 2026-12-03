@@ -41,6 +41,8 @@ namespace RailwayRenaissance.Cab.Simulation
     {
         public int Version=1, Seed, ActiveDirection; public long Tick;
         public bool Running, Cranking, Compressor, Fan, ThermalTrip, AdhesionLimited, EngineRequested;
+        // for show: how much more pull was asked than the rail takes (0 = none), and whether the brakes are dragging locked wheels
+        public double SlipExcess; public bool WheelsSliding;
         public double Time, SpeedMps, PositionM, DistanceM, StopPositionM, Acceleration, Rpm, Spool, CrankTime;
         public double CoolantC, OilC, OilMpa, FuelL, Battery, TrainMassKg;
         public double MainKpa, PipeKpa, AuxKpa, ControlKpa, TrainCylinderKpa, LocoCylinderKpa;
@@ -140,11 +142,15 @@ namespace RailwayRenaissance.Cab.Simulation
             double requested=tractionAllowed?Math.Min(c.StartingForceN*demand,availablePower/Math.Max(Math.Abs(s.SpeedMps),.8)):0;
             requested*=Clamp((c.MaxTractionSpeedMps-Math.Abs(s.SpeedMps))/2,0,1);
             double adhesionLimit=adhesion*poweredMass*9.80665;
-            s.AdhesionLimited=requested>adhesionLimit;s.TractionN=Math.Min(requested,adhesionLimit)*s.ActiveDirection;
+            s.AdhesionLimited=requested>adhesionLimit;s.SlipExcess=requested>adhesionLimit?requested/adhesionLimit-1:0;s.TractionN=Math.Min(requested,adhesionLimit)*s.ActiveDirection;
             s.CurrentA=Math.Abs(s.TractionN)/c.StartingForceN*1500; // Force/current proxy, not an electrical circuit solver.
             s.RailPowerW=Math.Abs(s.TractionN*s.SpeedMps);
             s.BrakeN=Math.Min(c.ServiceBrakeN-c.LocoBrakeN,(c.ServiceBrakeN-c.LocoBrakeN)*s.TrainCylinderKpa/c.CylinderMaxKpa)
                 +Math.Min(c.LocoBrakeN*s.LocoCylinderKpa/c.CylinderMaxKpa,adhesionLimit);
+            // Shoes on tread lose grip as the wheel runs faster under them: nothing below 50 km/h, a fifth by 108. At speed the
+            // train's weight carries it noticeably further before the same brake application bites.
+            s.BrakeN*=1-.2*Clamp((Math.Abs(s.SpeedMps)-13.9)/16.1,0,1);
+            s.WheelsSliding=Math.Abs(s.SpeedMps)>1&&(u.ParkingBrake||s.BrakeN>adhesion*s.TrainMassKg*9.80665);
             s.BrakeN=Math.Min(s.BrakeN+(u.ParkingBrake?c.ParkingBrakeN:0),adhesion*s.TrainMassKg*9.80665);
             s.ResistanceN=c.DavisA+c.DavisB*Math.Abs(s.SpeedMps)+c.DavisC*s.SpeedMps*s.SpeedMps;
             s.GradeN=-s.TrainMassKg*9.80665*Math.Sin(Math.Atan(u.GradePermille/1000));

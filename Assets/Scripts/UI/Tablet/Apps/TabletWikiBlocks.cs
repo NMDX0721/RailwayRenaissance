@@ -417,22 +417,62 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
 
         // ---------- 阴影（UI Toolkit 没有 box-shadow：用几圈越来越淡的外环叠出柔和的投影）----------
+        /// <summary>
+        /// 柔和投影：顶点色网格，从卡片边缘向外 alpha 平滑衰减到 0；只画卡片外侧，没有描边环，所以不会出现一圈圈的线。
+        /// </summary>
         private static void SoftShadow(VisualElement e, float radius, float strength = 1f)
         {
-            float[] alpha = { 0.038f, 0.030f, 0.023f, 0.017f, 0.012f, 0.008f };
-            const float w = 2f;
-            for (int k = 0; k < alpha.Length; k++)
+            const float D = 12f;
+            float m = D * 1.25f;
+            var sh = new VisualElement { pickingMode = PickingMode.Ignore };
+            sh.style.position = Position.Absolute;
+            sh.style.left = -m; sh.style.right = -m; sh.style.top = -m; sh.style.bottom = -m;
+            float peak = 0.04f * strength;
+            sh.generateVisualContent += ctx =>
             {
-                float o = w * (k + 1);
-                var ring = new VisualElement { pickingMode = PickingMode.Ignore };
-                ring.style.position = Position.Absolute;
-                ring.style.left = -o; ring.style.right = -o; ring.style.top = -o + 1.5f; ring.style.bottom = -o - 1.5f;
-                var c = new Color(0.06f, 0.20f, 0.17f, alpha[k] * strength);
-                ring.style.borderTopWidth = w; ring.style.borderBottomWidth = w; ring.style.borderLeftWidth = w; ring.style.borderRightWidth = w;
-                ring.style.borderTopColor = c; ring.style.borderBottomColor = c; ring.style.borderLeftColor = c; ring.style.borderRightColor = c;
-                Radius(ring, radius + o);
-                e.Insert(0, ring);
-            }
+                var r = ctx.visualElement.contentRect;
+                if (r.width <= 2 * m || r.height <= 2 * m) return;
+                const int seg = 8;
+                var body = new Rect(m, m, r.width - 2 * m, r.height - 2 * m);
+                float rad = Mathf.Min(radius, Mathf.Min(body.width, body.height) * 0.5f);
+                int per = 4 * (seg + 1);
+                // 三圈：边缘（alpha=peak）、中圈（35%，0.45D 外）、最外圈（0，D 外）
+                float[] reach = { 0f, 0.45f, 1f };
+                float[] amp = { 1f, 0.32f, 0f };
+                var mesh = ctx.Allocate(per * 3, per * 2 * 6);
+                // 顺时针：右上 → 右下 → 左下 → 左上
+                var cx = new[] { body.xMax - rad, body.xMax - rad, body.xMin + rad, body.xMin + rad };
+                var cy = new[] { body.yMin + rad, body.yMax - rad, body.yMax - rad, body.yMin + rad };
+                float a0 = -90f;
+                for (int ring = 0; ring < 3; ring++)
+                {
+                    for (int c = 0; c < 4; c++)
+                    {
+                        for (int k = 0; k <= seg; k++)
+                        {
+                            float ang = (a0 + c * 90f + 90f * k / seg) * Mathf.Deg2Rad;
+                            Vector2 n = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                            // 下方更长一点，像光从上方来
+                            float d = D * reach[ring] * (1f + 0.25f * n.y);
+                            Vector2 pt = new Vector2(cx[c], cy[c]) + n * (rad + d);
+                            mesh.SetNextVertex(new Vertex
+                            {
+                                position = new Vector3(pt.x, pt.y, Vertex.nearZ),
+                                tint = new Color(0.06f, 0.20f, 0.17f, peak * amp[ring])
+                            });
+                        }
+                    }
+                }
+                for (int ring = 0; ring < 2; ring++)
+                    for (int i = 0; i < per; i++)
+                    {
+                        int i2 = (i + 1) % per;
+                        int a = ring * per + i, b = ring * per + i2, c2 = (ring + 1) * per + i, d2 = (ring + 1) * per + i2;
+                        mesh.SetNextIndex((ushort)a); mesh.SetNextIndex((ushort)c2); mesh.SetNextIndex((ushort)b);
+                        mesh.SetNextIndex((ushort)b); mesh.SetNextIndex((ushort)c2); mesh.SetNextIndex((ushort)d2);
+                    }
+            };
+            e.Insert(0, sh);
         }
 
         // ---------- 手绘插图（矢量，随界面缩放；浅色填充 + 青绿描边）----------

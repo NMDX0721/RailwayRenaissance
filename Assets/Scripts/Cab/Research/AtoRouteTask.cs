@@ -27,6 +27,13 @@ namespace RailwayRenaissance.Cab.Research
         {
             double s=position-Origin;int i=0;while(i+1<starts.Length&&s>=starts[i+1])i++;return limits[i];
         }
+        // the next place the limit changes ahead of `position`: how far, and what it becomes (m/s)
+        public bool NextChange(double position, out double distance, out double limit)
+        {
+            double s=position-Origin;
+            for(int i=1;i<starts.Length;i++)if(starts[i]>s&&limits[i]!=LimitAt(position)){distance=starts[i]-s;limit=limits[i];return true;}
+            distance=0;limit=0;return false;
+        }
         public double PreviewSpeed(double position,double deceleration=.45)
         {
             double value=LimitAt(position),s=position-Origin;

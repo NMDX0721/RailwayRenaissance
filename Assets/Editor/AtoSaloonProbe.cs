@@ -5,21 +5,21 @@ using UnityEngine;
 
 public static class AtoSaloonProbe
 {
+    // Groups the renderers hanging in the saloon ceiling zone (y > 1.9, z 2..17, |x| < 1.4) by name so stray fittings can be identified.
     public static void Batch()
     {
         EditorSceneManager.OpenScene(AtoLineClosedLoop.GradedScenePath);
-        var stats = new Dictionary<string, int>();
-        foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
+        var groups = new Dictionary<string, (int n, Vector3 c, Vector3 s, string mat)>();
+        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
         {
+            if (!r.enabled || !r.gameObject.activeInHierarchy || r.gameObject.layer != 30) continue;
             var c = r.bounds.center;
-            if (Mathf.Abs(c.x) > 2f || c.z < 3f || c.z > 22f || c.y < -0.5f || c.y > 3f) continue;
-            string key = "layer=" + r.gameObject.layer + " shadow=" + r.shadowCastingMode + " recv=" + r.receiveShadows + " mat=" + (r.sharedMaterial != null ? r.sharedMaterial.shader.name : "null");
-            stats[key] = stats.TryGetValue(key, out var n) ? n + 1 : 1;
-            string nm = r.name.ToLowerInvariant();
-            if (nm.Contains("window") || nm.Contains("glass") || nm.Contains("roof") || nm.Contains("ceiling") || nm.Contains("wall"))
-                Debug.Log("SALOON " + r.name + " parent=" + (r.transform.parent != null ? r.transform.parent.name : "-") + " " + key + " size=" + r.bounds.size.ToString("F2") + " mat=" + r.sharedMaterial.name);
+            if (c.y < 1.9f || c.z < 2f || c.z > 17f || Mathf.Abs(c.x) > 1.4f || r.bounds.size.z > 8f) continue;
+            string key = r.name.Replace("(Clone)", "") + " <" + (r.transform.parent != null ? r.transform.parent.name : "-") + ">";
+            var mat = r.sharedMaterial != null ? r.sharedMaterial.name : "null";
+            groups[key] = groups.TryGetValue(key, out var g) ? (g.n + 1, g.c, g.s, g.mat) : (1, c, r.bounds.size, mat);
         }
-        foreach (var kv in stats) Debug.Log("SALOON_STAT " + kv.Value + " x " + kv.Key);
+        foreach (var kv in groups) Debug.Log("PROBE " + kv.Value.n + " x " + kv.Key + " first@" + kv.Value.c.ToString("F2") + " size=" + kv.Value.s.ToString("F2") + " mat=" + kv.Value.mat);
         EditorApplication.Exit(0);
     }
 }

@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4240566590461687153
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2100032293215943040}
+  - component: {fileID: 664470149773105735}
+  - component: {fileID: 8355745912851452305}
+  m_Layer: 0
+  m_Name: Protagonist
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2100032293215943040
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4240566590461687153}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1231294761805624506}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &664470149773105735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4240566590461687153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c787df4deb7a9c43ba838b1bb3cd957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailwayRenaissance.Characters.CharacterSpringBone
+  chains: []
+  breasts:
+  - name: Chest_L
+    bone: {fileID: 3085693517832604480}
+    stiffness: 160
+    damping: 17
+    inertiaScale: 0.63
+    gravitySag: 0.0015
+    maxAngleDeg: 6
+    maxLocalOffset: 0.007
+    maxWorldOffset: 0
+    accelerationResponse: 0
+    facesBackward: 0
+  - name: Chest_R
+    bone: {fileID: 3655574509462784823}
+    stiffness: 160
+    damping: 17
+    inertiaScale: 0.63
+    gravitySag: 0.0015
+    maxAngleDeg: 6
+    maxLocalOffset: 0.007
+    maxWorldOffset: 0
+    accelerationResponse: 0
+    facesBackward: 0
+  - name: Belly
+    bone: {fileID: 3075994812079691835}
+    stiffness: 106
+    damping: 15
+    inertiaScale: 0.79
+    gravitySag: 0.0015
+    maxAngleDeg: 7.5
+    maxLocalOffset: 0.009
+    maxWorldOffset: 0.007
+    accelerationResponse: 18
+    facesBackward: 0
+  - name: Glute_L
+    bone: {fileID: 5662420724717064116}
+    stiffness: 174
+    damping: 18
+    inertiaScale: 0.59
+    gravitySag: 0.0015
+    maxAngleDeg: 5
+    maxLocalOffset: 0.006
+    maxWorldOffset: 0
+    accelerationResponse: 0
+    facesBackward: 1
+  - name: Glute_R
+    bone: {fileID: 3754694185526365535}
+    stiffness: 174
+    damping: 18
+    inertiaScale: 0.59
+    gravitySag: 0.0015
+    maxAngleDeg: 5
+    maxLocalOffset: 0.006
+    maxWorldOffset: 0
+    accelerationResponse: 0
+    facesBackward: 1
+  headColliderBone: {fileID: 0}
+  chestColliderBone: {fileID: 0}
+  hipsColliderBone: {fileID: 0}
+  spineColliderBone: {fileID: 0}
+  leftArmColliderBone: {fileID: 0}
+  leftForeArmColliderBone: {fileID: 0}
+  leftHandColliderBone: {fileID: 0}
+  rightArmColliderBone: {fileID: 0}
+  rightForeArmColliderBone: {fileID: 0}
+  rightHandColliderBone: {fileID: 0}
+  breezeAmplitude: 0.06
+  breezeFrequency: 1.4
+  airDrag: 0.45
+  customBodySprings: 1
+--- !u!114 &8355745912851452305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4240566590461687153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f7c0848a284d5345b209ddcac3fba3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailwayRenaissance.World.CorridorProtagonist
+  motionLibrary: {fileID: 0}
+  animator: {fileID: 5185434118481309376}
+  face: {fileID: 7353846616749236923}
+--- !u!1001 &1629398659173208913
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2100032293215943040}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.00030618906
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.00044950843
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_Name
+      value: Protagonist
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 10dc1b3d6ae3ab849940abeadf3ca23c, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111781155169087978, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 15439c0c1a819d5478cfc3e988ce6d28, type: 2}
+    - target: {fileID: 8111781155169087978, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bbd49f46dc9a1fd4ba5ac59b63ba72c0, type: 2}
+    - target: {fileID: 8111781155169087978, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 47b7db5282339124d9eb4b56b4662810, type: 2}
+    - target: {fileID: 8111781155169087978, guid: 0d5794717c217944192de9921e784995, type: 3}
+      propertyPath: m_BlendShapeWeights.Array.size
+      value: 26
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0d5794717c217944192de9921e784995, type: 3}
+--- !u!4 &1231294761805624506 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3075994812079691835 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4336097317706795882, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3085693517832604480 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4877859549401901039, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3655574509462784823 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6618043125388224410, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3754694185526365535 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2488118970524261902, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5185434118481309376 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5662420724717064116 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2879985065774392091, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &7353846616749236923 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8111781155169087978, guid: 0d5794717c217944192de9921e784995, type: 3}
+  m_PrefabInstance: {fileID: 1629398659173208913}
+  m_PrefabAsset: {fileID: 0}

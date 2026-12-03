@@ -1,0 +1,608 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "ParamJourneyHeadLift",
+			"GroupId": "",
+			"Name": "Journey upward head pitch"
+		},
+		{
+			"Id": "ParamJourneyStartledEyes",
+			"GroupId": "",
+			"Name": "Journey startled eye opening"
+		},
+		{
+			"Id": "ParamJourneyHeadPose",
+			"GroupId": "",
+			"Name": "Journey head motion"
+		},
+		{
+			"Id": "ParamJourneySurprise",
+			"GroupId": "",
+			"Name": "Journey surprise features"
+		},
+		{
+			"Id": "ParamSeriousBrow",
+			"GroupId": "",
+			"Name": "Serious brow pinch"
+		},
+		{
+			"Id": "ParamWorryReaction",
+			"GroupId": "",
+			"Name": "Worried reaction"
+		},
+		{
+			"Id": "ParamExpressionMouth",
+			"GroupId": "",
+			"Name": "Journey mouth silhouette"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "",
+			"Name": "角度 X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "",
+			"Name": "角度 Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "",
+			"Name": "角度 Z"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "",
+			"Name": "左眼 开闭"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "",
+			"Name": "左眼 微笑"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "",
+			"Name": "右眼 开闭"
+		},
+		{
+			"Id": "ParamEyeRSmile",
+			"GroupId": "",
+			"Name": "右眼 微笑"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "",
+			"Name": "眼珠 X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "",
+			"Name": "眼珠 Y"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "",
+			"Name": "左眉 上下"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "",
+			"Name": "右眉 上下"
+		},
+		{
+			"Id": "ParamBrowLX",
+			"GroupId": "",
+			"Name": "左眉 左右"
+		},
+		{
+			"Id": "ParamBrowRX",
+			"GroupId": "",
+			"Name": "右眉 左右"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "",
+			"Name": "左眉 角度"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "",
+			"Name": "右眉 角度"
+		},
+		{
+			"Id": "ParamBrowLForm",
+			"GroupId": "",
+			"Name": "左眉 変形"
+		},
+		{
+			"Id": "ParamBrowRForm",
+			"GroupId": "",
+			"Name": "右眉 変形"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "嘴 变形"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "嘴 开闭"
+		},
+		{
+			"Id": "ParamCheek",
+			"GroupId": "",
+			"Name": "脸颊泛红"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "",
+			"Name": "身体旋转 X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "",
+			"Name": "身体旋转 Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "",
+			"Name": "身体旋转 Z"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "",
+			"Name": "呼吸"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "",
+			"Name": "摇动 前发"
+		},
+		{
+			"Id": "ParamHairSide",
+			"GroupId": "",
+			"Name": "摇动 侧发"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "",
+			"Name": "摇动 后发"
+		}
+	],
+	"ParameterGroups": [],
+	"Parts": [
+		{
+			"Id": "Part5",
+			"Name": "06_rebuilt_stationary_ear_temple"
+		},
+		{
+			"Id": "Part",
+			"Name": "07_hair_over_ear"
+		},
+		{
+			"Id": "Part2",
+			"Name": "05_rebuilt_front_contours"
+		},
+		{
+			"Id": "Part3",
+			"Name": "04_rebuilt_stationary_contours"
+		},
+		{
+			"Id": "eye_L",
+			"Name": "eye_L"
+		},
+		{
+			"Id": "eye_R",
+			"Name": "eye_R"
+		},
+		{
+			"Id": "Part4",
+			"Name": "01_original_parts"
+		},
+		{
+			"Id": "Part6",
+			"Name": "00_face_underlay"
+		}
+	],
+	"Drawables": [
+		{
+			"Id": "face_under_eyes",
+			"Name": "face_under_eyes"
+		},
+		{
+			"Id": "hair_back",
+			"Name": "hair_back"
+		},
+		{
+			"Id": "backpack_body",
+			"Name": "backpack_body"
+		},
+		{
+			"Id": "leg_R_skin",
+			"Name": "leg_R_skin"
+		},
+		{
+			"Id": "leg_L_skin",
+			"Name": "leg_L_skin"
+		},
+		{
+			"Id": "sock_R",
+			"Name": "sock_R"
+		},
+		{
+			"Id": "sock_L",
+			"Name": "sock_L"
+		},
+		{
+			"Id": "shoe_R",
+			"Name": "shoe_R"
+		},
+		{
+			"Id": "shoe_L",
+			"Name": "shoe_L"
+		},
+		{
+			"Id": "skirt",
+			"Name": "skirt"
+		},
+		{
+			"Id": "jacket_torso",
+			"Name": "jacket_torso"
+		},
+		{
+			"Id": "neck",
+			"Name": "neck"
+		},
+		{
+			"Id": "sailor_blouse",
+			"Name": "sailor_blouse"
+		},
+		{
+			"Id": "sailor_collar",
+			"Name": "sailor_collar"
+		},
+		{
+			"Id": "neckerchief",
+			"Name": "neckerchief"
+		},
+		{
+			"Id": "arm_R_upper",
+			"Name": "arm_R_upper"
+		},
+		{
+			"Id": "arm_R_forearm",
+			"Name": "arm_R_forearm"
+		},
+		{
+			"Id": "arm_L_upper",
+			"Name": "arm_L_upper"
+		},
+		{
+			"Id": "arm_L_forearm",
+			"Name": "arm_L_forearm"
+		},
+		{
+			"Id": "backpack_strap_R",
+			"Name": "backpack_strap_R"
+		},
+		{
+			"Id": "backpack_strap_L",
+			"Name": "backpack_strap_L"
+		},
+		{
+			"Id": "sleeve_flag",
+			"Name": "sleeve_flag"
+		},
+		{
+			"Id": "leader_badge",
+			"Name": "leader_badge"
+		},
+		{
+			"Id": "tablet_body",
+			"Name": "tablet_body"
+		},
+		{
+			"Id": "tablet_camera",
+			"Name": "tablet_camera"
+		},
+		{
+			"Id": "tablet_wordmark",
+			"Name": "tablet_wordmark"
+		},
+		{
+			"Id": "hand_R_support",
+			"Name": "hand_R_support"
+		},
+		{
+			"Id": "hand_L_grip",
+			"Name": "hand_L_grip"
+		},
+		{
+			"Id": "face_base_visible",
+			"Name": "face_base_visible"
+		},
+		{
+			"Id": "ear_R",
+			"Name": "ear_R"
+		},
+		{
+			"Id": "ear_L",
+			"Name": "ear_L"
+		},
+		{
+			"Id": "nose",
+			"Name": "nose"
+		},
+		{
+			"Id": "mouth_closed",
+			"Name": "mouth_closed"
+		},
+		{
+			"Id": "hair_front_R_stationary_surface",
+			"Name": "hair_front_R_stationary_surface"
+		},
+		{
+			"Id": "ear_R_continuous_surface",
+			"Name": "ear_R_continuous_surface"
+		},
+		{
+			"Id": "ear_L_continuous_surface",
+			"Name": "ear_L_continuous_surface"
+		},
+		{
+			"Id": "hair_front_R",
+			"Name": "hair_front_R"
+		},
+		{
+			"Id": "hair_front_L_stationary_surface",
+			"Name": "hair_front_L_stationary_surface"
+		},
+		{
+			"Id": "hair_front_L",
+			"Name": "hair_front_L"
+		},
+		{
+			"Id": "hair_side_L",
+			"Name": "hair_side_L"
+		},
+		{
+			"Id": "hair_side_R",
+			"Name": "hair_side_R"
+		},
+		{
+			"Id": "hair_front_long_R_stationary_surface",
+			"Name": "hair_front_long_R_stationary_surface"
+		},
+		{
+			"Id": "hair_front_long_R",
+			"Name": "hair_front_long_R"
+		},
+		{
+			"Id": "hair_front_long_L_stationary_surface",
+			"Name": "hair_front_long_L_stationary_surface"
+		},
+		{
+			"Id": "hair_front_long_L",
+			"Name": "hair_front_long_L"
+		},
+		{
+			"Id": "ribbon",
+			"Name": "ribbon"
+		},
+		{
+			"Id": "edge_residue_review",
+			"Name": "edge_residue_review"
+		},
+		{
+			"Id": "facial_edge_pixels",
+			"Name": "facial_edge_pixels"
+		},
+		{
+			"Id": "eye_R_sclera",
+			"Name": "eye_R_sclera"
+		},
+		{
+			"Id": "eye_R_iris",
+			"Name": "eye_R_iris"
+		},
+		{
+			"Id": "eye_R_pupil",
+			"Name": "eye_R_pupil"
+		},
+		{
+			"Id": "eye_R_highlight",
+			"Name": "eye_R_highlight"
+		},
+		{
+			"Id": "eye_R_lower_lid",
+			"Name": "eye_R_lower_lid"
+		},
+		{
+			"Id": "eye_R_upper_lid",
+			"Name": "eye_R_upper_lid"
+		},
+		{
+			"Id": "eye_R_brow",
+			"Name": "eye_R_brow"
+		},
+		{
+			"Id": "eye_L_sclera",
+			"Name": "eye_L_sclera"
+		},
+		{
+			"Id": "eye_L_iris",
+			"Name": "eye_L_iris"
+		},
+		{
+			"Id": "eye_L_pupil",
+			"Name": "eye_L_pupil"
+		},
+		{
+			"Id": "eye_L_highlight",
+			"Name": "eye_L_highlight"
+		},
+		{
+			"Id": "eye_L_lower_lid",
+			"Name": "eye_L_lower_lid"
+		},
+		{
+			"Id": "eye_L_upper_lid",
+			"Name": "eye_L_upper_lid"
+		},
+		{
+			"Id": "eye_L_brow",
+			"Name": "eye_L_brow"
+		},
+		{
+			"Id": "skin_under_antialiased_strands",
+			"Name": "skin_under_antialiased_strands"
+		},
+		{
+			"Id": "fixed_surface_fragments",
+			"Name": "fixed_surface_fragments"
+		},
+		{
+			"Id": "ear_R_contour",
+			"Name": "ear_R_contour"
+		},
+		{
+			"Id": "brow_R_contour",
+			"Name": "brow_R_contour"
+		},
+		{
+			"Id": "ear_L_contour",
+			"Name": "ear_L_contour"
+		},
+		{
+			"Id": "brow_L_contour",
+			"Name": "brow_L_contour"
+		},
+		{
+			"Id": "hair_front_R_contour",
+			"Name": "hair_front_R_contour"
+		},
+		{
+			"Id": "hair_front_L_contour",
+			"Name": "hair_front_L_contour"
+		},
+		{
+			"Id": "hair_front_long_R_contour",
+			"Name": "hair_front_long_R_contour"
+		},
+		{
+			"Id": "hair_front_long_L_contour",
+			"Name": "hair_front_long_L_contour"
+		},
+		{
+			"Id": "hair_front_R_ear_overlap_R",
+			"Name": "hair_front_R_ear_overlap_R"
+		},
+		{
+			"Id": "hair_front_long_R_ear_overlap_R",
+			"Name": "hair_front_long_R_ear_overlap_R"
+		},
+		{
+			"Id": "hair_front_L_ear_overlap_L",
+			"Name": "hair_front_L_ear_overlap_L"
+		},
+		{
+			"Id": "hair_front_long_L_ear_overlap_L",
+			"Name": "hair_front_long_L_ear_overlap_L"
+		},
+		{
+			"Id": "ArtMeshImage",
+			"Name": "mouth_speech"
+		},
+		{
+			"Id": "ArtMeshImage_2",
+			"Name": "journey_forehead_skin"
+		},
+		{
+			"Id": "ArtMeshImage_3",
+			"Name": "journey_old_lash_bed"
+		},
+		{
+			"Id": "ArtMeshImage_4",
+			"Name": "journey_upper_lash_skin"
+		},
+		{
+			"Id": "ArtMeshImage_5",
+			"Name": "journey_lid_pale_seam"
+		},
+		{
+			"Id": "ArtMeshImage_6",
+			"Name": "journey_lid_diagonal_seam"
+		},
+		{
+			"Id": "ArtMeshImage_7",
+			"Name": "journey_expression_mouth_smile"
+		},
+		{
+			"Id": "ArtMeshImage_8",
+			"Name": "journey_expression_mouth_gentle"
+		},
+		{
+			"Id": "ArtMeshImage_9",
+			"Name": "journey_expression_mouth_serious"
+		},
+		{
+			"Id": "ArtMeshImage_10",
+			"Name": "journey_expression_mouth_worried"
+		},
+		{
+			"Id": "ArtMeshImage_11",
+			"Name": "journey_expression_mouth_curious"
+		},
+		{
+			"Id": "ArtMeshImage_12",
+			"Name": "journey_expression_mouth_smug"
+		},
+		{
+			"Id": "ArtMeshImage_13",
+			"Name": "journey_expression_mouth_surprise"
+		},
+		{
+			"Id": "ArtMeshImage_14",
+			"Name": "journey_soft_feature_underlay"
+		},
+		{
+			"Id": "ArtMeshImage_15",
+			"Name": "journey_curious_round_mouth"
+		},
+		{
+			"Id": "ArtMeshImage_16",
+			"Name": "journey_worried_round_mouth"
+		},
+		{
+			"Id": "ArtMeshImage_17",
+			"Name": "journey_surprise_open_mouth"
+		},
+		{
+			"Id": "ArtMeshImage_18",
+			"Name": "journey_surprise_brow_R"
+		},
+		{
+			"Id": "ArtMeshImage_19",
+			"Name": "journey_surprise_brow_L"
+		},
+		{
+			"Id": "ArtMeshImage_20",
+			"Name": "journey_surprise_crease_R"
+		},
+		{
+			"Id": "ArtMeshImage_21",
+			"Name": "journey_surprise_crease_L"
+		},
+		{
+			"Id": "ArtMeshImage_22",
+			"Name": "journey_surprise_wide_open_mouth"
+		},
+		{
+			"Id": "ArtMeshImage_23",
+			"Name": "journey_under_jaw_pitch"
+		}
+	]
+}

@@ -45,6 +45,7 @@ namespace RailwayRenaissance.Cab
             if (!Application.isPlaying || playing || Time.time < nextAllowed || link == null || link.endA == null || link.endB == null) return false;
             var cam = Camera.main; if (cam == null) return false;
             Begin(cam); startTime = Time.time; playing = true; CameraLocked = true; warpT = 0f; warpAt = 0f;
+            Sound(true);
             return true;
         }
         public bool TriggerStory() => TryTrigger();
@@ -76,16 +77,20 @@ namespace RailwayRenaissance.Cab
         float WobAt(float t) => .06f * S(4.4f, 6f, t) * (1f - S(10.8f, 12.2f, t));
         float TravelAt(float t) => Mathf.Pow(Mathf.InverseLerp(4.2f, 10.8f, t), 2.3f);   // accelerates all the way, then stops dead at the exit
 
+        // In play the three seconds of build-up pass in one: waiting that long after walking in read as the effect being late.
+        const float Lead = 1f, Anticipation = 3f;
+        static float Timeline(float seconds) => seconds < Lead ? seconds * (Anticipation / Lead) : Anticipation + seconds - Lead;
+
         void LateUpdate()
         {
             var cam = Camera.main; if (cam == null || link == null || link.endA == null || link.endB == null) return;
             if (!Application.isPlaying) { Apply(cam, 0f, 0f, 0f, 0f); return; }
             AutoTriggers(cam);
             if (!playing) { Apply(cam, 0f, 0f, 0f, 0f); return; }
-            float t = Time.time - startTime;
+            float t = Timeline(Time.time - startTime);
             if (t >= duration)
             {
-                playing = false; CameraLocked = false; nextAllowed = Time.time + cooldown; Apply(cam, 0f, 0f, 0f, 0f); return;
+                playing = false; CameraLocked = false; nextAllowed = Time.time + cooldown; Apply(cam, 0f, 0f, 0f, 0f); Sound(false); return;
             }
             EvaluateAt(t, cam);
         }
@@ -97,6 +102,8 @@ namespace RailwayRenaissance.Cab
             Vector3 pA = par != null ? par.InverseTransformPoint(link.endA.position) : link.endA.position;
             Vector3 pB = par != null ? par.InverseTransformPoint(link.endB.position) : link.endB.position;
             Vector3 ax = pB - pA; ax.y = 0f; ax = ax.sqrMagnitude < 1e-6 ? Vector3.forward : ax.normalized;
+            // from the side the walker is on to the other one
+            if (Vector3.Dot(startPos - (pA + pB) * .5f, ax) > 0f) { (pA, pB) = (pB, pA); ax = -ax; }
             float h = startPos.y;
             Vector3 a0 = new Vector3(pA.x, h, pA.z) - ax * 1.0f, a1 = new Vector3(pB.x, h, pB.z) + ax * 1.8f;
             Quaternion axisRot = Quaternion.LookRotation(ax, Vector3.up);
@@ -164,20 +171,48 @@ namespace RailwayRenaissance.Cab
                 if (v < .5f) stoppedSeen = true;
                 else if (v > departSpeedKmh && stoppedSeen) { armed = true; stoppedSeen = false; }
             }
-            bool inside = IsInside(cam.transform.position);
+            bool inside = IsInside(cam.transform.position, .5f);     // already on the way in: half a metre short of the gap
             if (inside && !wasInside && armed && TryTrigger()) armed = false;
             wasInside = inside;
         }
 
-        public bool IsInside(Vector3 q)
+        public bool IsInside(Vector3 q, float early = 0f)
         {
             Vector3 pA = link.endA.position, pB = link.endB.position; Vector3 ax = pB - pA; float dist = Mathf.Max(.05f, ax.magnitude); ax /= dist;
             Vector3 d = q - pA; float along = Vector3.Dot(d, ax); Vector3 lat = d - ax * along; lat.y = 0f;
-            return along > .05f && along < dist - .05f && lat.magnitude < .55f;
+            return along > .05f - early && along < dist - .05f + early && lat.magnitude < .55f;
+        }
+
+        // the run's own sound, made from the same curves as the picture: a rush of air that opens up with speed, a low hum that climbs,
+        // a thud on each flash and a high shimmer as the light turns gold
+        AudioSource voice; AudioClip roar;
+        void Sound(bool on)
+        {
+            if (!on) { if (voice != null) voice.Stop(); return; }
+            if (roar == null)
+            {
+                const int rate = 22050; var data = new float[(int)((duration - Anticipation + Lead) * rate)];
+                var noise = new System.Random(7); float soft = 0f, softer = 0f, hum = 0f;
+                for (int i = 0; i < data.Length; i++)
+                {
+                    float t = Timeline(i / (float)rate), level = LevelAt(t), speed = Mathf.Clamp01(WarpSpeedAt(t) / 4.45f), gold = GoldAt(t) * level;
+                    float open = .02f + .30f * speed;
+                    soft += open * ((float)(noise.NextDouble() * 2 - 1) - soft); softer += open * (soft - softer);
+                    hum += 2f * Mathf.PI * (46f + 70f * speed) / rate;
+                    float thud = G(t, 3.75f, .12f) + .8f * G(t, 11.3f, .2f);
+                    float shimmer = gold * (Mathf.Sin(2f * Mathf.PI * 880f * t) + Mathf.Sin(2f * Mathf.PI * 1318.5f * t)) * (.6f + .4f * Mathf.Sin(t * 9f));
+                    float s = level * (softer * (.7f + 1.1f * speed) + .22f * Mathf.Sin(hum) + .08f * Mathf.Sin(hum * 2.01f)) + .5f * thud * Mathf.Sin(2f * Mathf.PI * 52f * t) + .035f * shimmer;
+                    data[i] = Mathf.Clamp(s, -1f, 1f) * Mathf.Clamp01((duration - t) * 2f);
+                }
+                roar = AudioClip.Create("GangwayTransit", data.Length, 1, rate, false); roar.SetData(data, 0);
+            }
+            if (voice == null) { voice = gameObject.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = 0f; voice.volume = .75f; }
+            voice.clip = roar; voice.Play();
         }
 
         void OnDisable()
         {
+            Sound(false);
             CameraLocked = false;
             if (fovCam != null && baseFov > 0f) fovCam.fieldOfView = baseFov;
             if (volume != null) volume.weight = 0f;

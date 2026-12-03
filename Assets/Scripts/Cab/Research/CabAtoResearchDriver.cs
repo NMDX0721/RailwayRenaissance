@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using RailwayRenaissance.UI.Interact;
 using RailwayRenaissance.Cab.Simulation;
 
 namespace RailwayRenaissance.Cab.Research
@@ -19,6 +20,8 @@ namespace RailwayRenaissance.Cab.Research
         CabAtoControllerV3 v3Controller;
         public AtoObjective Objective=AtoObjective.Smooth;
         CabAtoControllerV2 routeController;
+        // the route being driven right now (null when nothing drives to a route)
+        public AtoRouteTask ActiveTask=>Active&&UsesRoute?routeController.Task:null;
         public AtoV2State RouteState=>routeController?.Snapshot;
         public AtoV3State RouteV3State=>v3Controller?.Snapshot;
         string CheckpointPath=>Path.Combine(Application.persistentDataPath,"AtoResearch","checkpoint-v2.json");
@@ -32,17 +35,20 @@ namespace RailwayRenaissance.Cab.Research
         CabSimulationDriver driver;CabEngineState facade;CabAtoController controller;
         int lastThrottle,lastBrake;long lastControl=-1;int heldTicks;
         bool hadCommand;
-        Font font;
+        InteractPanel panel; CabDrivingModeDirector director; bool research;
+        public CabDrivingModeDirector Director=>director;
 
-        public bool BlocksPointer(Vector2 guiPoint)=>ShowPanel&&new Rect(16,16,470,240).Contains(guiPoint);
+        public bool BlocksPointer(Vector2 guiPoint)=>ShowPanel&&panel!=null&&panel.ContainsGui(guiPoint);
         void OnEnable()
         {
             driver=GetComponent<CabSimulationDriver>();facade=GetComponent<CabEngineState>();
             driver.BeforeSimulationStep+=OnStep;
             driver.CheckpointRestoring+=Relinquish;
             CabManualControlIntent.Requested+=ManualRequested;
+            if(Application.isPlaying){director=GetComponent<CabDrivingModeDirector>();if(director==null)director=gameObject.AddComponent<CabDrivingModeDirector>();}
         }
-        void OnDisable(){CabManualControlIntent.Requested-=ManualRequested;if(driver!=null){driver.BeforeSimulationStep-=OnStep;driver.CheckpointRestoring-=Relinquish;}TakeOver();}
+        void OnDisable(){CabManualControlIntent.Requested-=ManualRequested;if(driver!=null){driver.BeforeSimulationStep-=OnStep;driver.CheckpointRestoring-=Relinquish;}TakeOver();panel?.Remove();panel=null;}
+        void LateUpdate()=>ReviewPanel();
         void ManualRequested(CabEngineState owner){if(owner==facade)Relinquish();}
         [Serializable] public sealed class ResearchCheckpoint
         {
@@ -127,29 +133,39 @@ namespace RailwayRenaissance.Cab.Research
             }
             catch(Exception e){facade.SetThrottle(0);facade.SetBrakeNotch(BrakeNotch.Full);Active=false;Status="自动控制退出："+e.Message;}
         }
-        void OnGUI()
+        public void ReviewPanel()
         {
-            if(!ShowPanel)return;
-            if(font==null)font=Resources.Load<Font>("Fonts/SarasaMonoSC-Regular");
-            var previousFont=GUI.skin.font;if(font!=null)GUI.skin.font=font;
-            GUILayout.BeginArea(new Rect(16,16,470,240),GUI.skin.box);
-            GUILayout.Label("研究自动驾驶 · 简化模型原型");GUILayout.Label(Status);
-            if(!Active&&!driver.SimulationPaused)UseV3=GUILayout.Toggle(UseV3,"使用 V3 实验控制器（V2 保持默认）");
-            if(Active){if(GUILayout.Button("人工接管"))TakeOver();}
-            else if(GUILayout.Button("准备完成后启用自动运行"))Engage();
-            GUILayout.BeginHorizontal();
-            foreach(AtoObjective mode in Enum.GetValues(typeof(AtoObjective)))if(GUILayout.Button(mode==AtoObjective.Smooth?"平稳":mode==AtoObjective.AirSaving?"省气":"准点"))SelectMode(mode);
-            GUILayout.EndHorizontal();
-            if(UsesRoute&&driver.Model!=null){double eta=UseV3&&v3Controller!=null?v3Controller.Snapshot.PredictedArrival:routeController.Snapshot.PredictedArrival;GUILayout.Label($"限速 {routeController.Task.LimitAt(driver.Model.State.PositionM):F1}m/s · 剩余 {-SignedErrorMeters:F1}m · 预计偏差 {eta-routeController.Task.TargetSeconds:F1}s");}
-            if(UseV3&&v3Controller!=null)GUILayout.Label($"V3 估计制动响应 {v3Controller.Snapshot.BrakeGain:F2} · 到达 {v3Controller.Snapshot.Arrival:F1}s");
-            if(controller!=null)GUILayout.Label($"目标误差 {SignedErrorMeters:F2}m · 估计减速度 {(UseRouteController&&routeController!=null?routeController.Snapshot.Gain:controller.EstimatedDeceleration):F2}m/s²");
-            GUILayout.BeginHorizontal();
-            if(GUILayout.Button(driver.SimulationPaused?"继续":"暂停"))SetPaused(!driver.SimulationPaused);
-            if(driver.SimulationPaused&&GUILayout.Button("保存研究检查点")){SaveResearchFile(CheckpointPath);}
-            if(driver.SimulationPaused&&File.Exists(CheckpointPath)&&GUILayout.Button("恢复"))LoadResearchFile(CheckpointPath);
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
-            GUI.skin.font=previousFont;
+            if(!Application.isPlaying)return;
+            if(!ShowPanel){panel?.Remove();panel=null;return;}
+            if(panel==null||!panel.Alive)BuildPanel();
+            panel.Refresh();
+        }
+        void BuildPanel()
+        {
+            panel?.Remove();
+            var p=panel=new InteractPanel(PanelDock.TopRight,520f,folded:"驾驶模式",icon:Icon.Wheel);
+            var choose=new InteractPanel.Chip[CabDrivingModeDirector.Names.Length];
+            for(int i=0;i<choose.Length;i++){var mode=(DriveMode)i;choose[i]=new InteractPanel.Chip(CabDrivingModeDirector.Names[i],()=>director.Mode=mode,()=>director!=null&&director.Mode==mode);}
+            p.Chips(choose);
+            p.Text(()=>director==null?"":CabDrivingModeDirector.About[(int)director.Mode]);
+            p.Text(()=>director.LearnedList(),InteractTheme.Small,visible:()=>director!=null&&director.Mode==DriveMode.Learn);
+            p.Chips(new InteractPanel.Chip("忘掉我的习惯",()=>director.Forget(),null,()=>director!=null&&director.Mode==DriveMode.Learn),
+                new InteractPanel.Chip("交还托管",()=>director.Resume(),null,()=>director!=null&&director.Mode==DriveMode.Auto&&director.Suspended),
+                new InteractPanel.Chip("人工接管",TakeOver,null,()=>Active));
+            p.Toggle(()=>"研究选项",()=>research,v=>research=v);
+            p.Text(()=>"自动运行为简化模型原型",InteractTheme.Small,InteractTheme.TextMute,visible:()=>research);
+            p.Text(()=>Status,visible:()=>research||Active);
+            p.Toggle(()=>"使用 V3 实验控制器（V2 保持默认）",()=>UseV3,v=>UseV3=v,()=>research&&!Active&&!driver.SimulationPaused);
+            p.Chips(new InteractPanel.Chip("准备完成后启用自动运行",()=>Engage(),null,()=>research&&!Active));
+            var modes=new System.Collections.Generic.List<InteractPanel.Chip>();
+            foreach(AtoObjective each in Enum.GetValues(typeof(AtoObjective))){var mode=each;modes.Add(new InteractPanel.Chip(mode==AtoObjective.Smooth?"平稳":mode==AtoObjective.AirSaving?"省气":"准点",()=>SelectMode(mode),()=>Objective==mode,()=>research));}
+            p.Chips(modes.ToArray());
+            p.Text(()=>{double eta=UseV3&&v3Controller!=null?v3Controller.Snapshot.PredictedArrival:routeController.Snapshot.PredictedArrival;return $"限速 {routeController.Task.LimitAt(driver.Model.State.PositionM):F1}m/s · 剩余 {-SignedErrorMeters:F1}m · 预计偏差 {eta-routeController.Task.TargetSeconds:F1}s";},InteractTheme.Small,visible:()=>research&&UsesRoute&&driver.Model!=null);
+            p.Text(()=>$"V3 估计制动响应 {v3Controller.Snapshot.BrakeGain:F2} · 到达 {v3Controller.Snapshot.Arrival:F1}s",InteractTheme.Small,visible:()=>research&&UseV3&&v3Controller!=null);
+            p.Text(()=>$"目标误差 {SignedErrorMeters:F2}m · 估计减速度 {(UseRouteController&&routeController!=null?routeController.Snapshot.Gain:controller.EstimatedDeceleration):F2}m/s²",InteractTheme.Small,visible:()=>research&&controller!=null);
+            p.Chips(new InteractPanel.Chip(()=>driver.SimulationPaused?"继续":"暂停",()=>SetPaused(!driver.SimulationPaused),null,()=>research),
+                new InteractPanel.Chip("保存研究检查点",()=>SaveResearchFile(CheckpointPath),null,()=>research&&driver.SimulationPaused),
+                new InteractPanel.Chip("恢复",()=>LoadResearchFile(CheckpointPath),null,()=>research&&driver.SimulationPaused&&File.Exists(CheckpointPath)));
         }
     }
 }

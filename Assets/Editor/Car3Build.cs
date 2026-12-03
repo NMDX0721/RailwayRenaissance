@@ -18,7 +18,7 @@ public static class Car3Build
     static readonly HashSet<string> Strip = new HashSet<string>
     {
         "AtoTrackVibration", "CabAtoResearchDriver", "CabContextInteraction", "CabDiffuseFill", "CabEngineState", "CabInteriorLighting", "CabInteriorReflections", "CabSimulationDriver",
-        "CabStartupPointer", "GangwayLink", "GangwayWormholeFX", "PlanarMirror", "Volume", "SaloonCeilingSwitch", "HoloAction", "HoloLabelTarget", "CabChangeover", "CabConsistFollower", "SakuraGlow",
+        "CabStartupPointer", "GangwayLink", "GangwayWormholeFX", "PlanarMirror", "Volume", "SaloonCeilingSwitch", "HoloAction", "HoloLabelTarget", "CabChangeover", "CabConsistFollower", "SakuraGlow", "SaloonAmbientGlow", "SaloonTimetableLights", "CabDeskLamps",
     };
 
     public static void Build()
@@ -102,12 +102,12 @@ public static class Car3Build
         co.Bind(src.GetComponent<CabEngineState>(), src.GetComponent<CabExteriorLighting>(), rearLights);
         EditorUtility.SetDirty(co);
         foreach (var n in new[] { "Car2_Intermediate" }) { var g = GameObject.Find(n); if (g != null && g.GetComponent<CabConsistFollower>() == null) g.AddComponent<CabConsistFollower>(); }
-        clone.AddComponent<CabConsistFollower>();
         // strip the controllers / cab logic (several passes: components may depend on each other)
         int stripped = 0;
         for (int pass = 0; pass < 4; pass++)
             foreach (var mb in clone.GetComponentsInChildren<MonoBehaviour>(true))
                 if (mb != null && Strip.Contains(mb.GetType().Name)) { try { Object.DestroyImmediate(mb); stripped++; } catch { } }
+        clone.AddComponent<CabConsistFollower>();   // after the strip, which would take it off again
         log.AppendLine("CAR3 stripped " + stripped + " behaviours; fixtures " + list.Count);
 
         // turn the whole car 180 degrees about the vertical axis through (0, *, PivotZ)
@@ -125,5 +125,9 @@ public static class Car3Build
         EditorSceneManager.SaveOpenScenes();
         var bb = new Bounds(clone.transform.position, Vector3.zero); bool first = true; foreach (var r in clone.GetComponentsInChildren<Renderer>(true)) { if (first) { bb = r.bounds; first = false; } else bb.Encapsulate(r.bounds); }
         log.AppendLine("CAR3 bounds z " + bb.min.z.ToString("F2") + " .. " + bb.max.z.ToString("F2") + " lights " + clone.GetComponentsInChildren<Light>(true).Length);
+
+        // the copy loses its action prompts with the stripped behaviours: put the handbrake, cabinet and hatch prompts back on both cabs
+        CabHatchBuild.Run();      // reopens and saves the scene itself; safe to run again
+        log.AppendLine("CAR3 cab hatches and prompts rebuilt");
     }
 }

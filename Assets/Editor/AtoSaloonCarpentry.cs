@@ -931,7 +931,28 @@ public static class AtoSaloonCarpentry
                 var act = go.AddComponent<RailwayRenaissance.Cab.HoloAction>(); act.word = "行李"; act.direction = RailwayRenaissance.Cab.HoloDirection.Up; act.range = 1.5f;
                 UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(act.onSuccess, hinges[side][m].GetComponent<RailwayRenaissance.Cab.SaloonBinStow>().Toggle);
             }
+        MeshyPropsBuild.ReplaceBinBags(group);   // modelled suitcases, duffels and baskets in place of the plain boxes
         foreach (var t in group.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 30;
+    }
+
+    // How far each blind is drawn (1 = fully). Mostly rolled up so daylight and the sun reach the seats; heights still vary.
+    public static float BlindDrop(int side, int i)
+    {
+        float[] drop = { .16f, .30f, .46f, .22f, .38f, .14f, .27f, .46f, .19f, .34f, .24f, .42f };
+        return drop[(i * 5 + (side > 0 ? 3 : 0)) % 12];
+    }
+
+    // Applies the current drop heights to every blind already in the scene (all cars), keeping its mirror sign. Idempotent.
+    public static int RaiseSceneBlinds()
+    {
+        int n = 0;
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(t.name, @"^Blind_([LR])(\d+)");
+            if (!m.Success) continue;
+            var s = t.localScale; s.y = BlindDrop(m.Groups[1].Value == "R" ? 1 : -1, int.Parse(m.Groups[2].Value)); t.localScale = s; n++;
+        }
+        return n;
     }
 
     // Roller blinds on the 24 saloon windows, partly drawn at varied heights (WindowBlind.fbx).
@@ -946,14 +967,13 @@ public static class AtoSaloonCarpentry
         };
         var old = interior.transform.Find("Saloon_Blinds_v1"); if (old != null) Object.DestroyImmediate(old.gameObject);
         var group = new GameObject("Saloon_Blinds_v1").transform; group.SetParent(interior.transform, false); group.gameObject.layer = 30;
-        float[] drop = { .55f, .8f, 1.0f, .65f, .9f, .5f, .75f, 1.0f, .6f, .85f, .7f, .95f };
         foreach (int side in new[] { -1, 1 })
             for (int i = 0; i < 12; i++)
             {
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 go.name = "Blind_" + (side > 0 ? "R" : "L") + i;
                 go.transform.localPosition = new Vector3(0, 1.875f, 2.8f + i * 1.1f);
-                go.transform.localScale = new Vector3(-side, drop[(i * 5 + (side > 0 ? 3 : 0)) % 12], 1);
+                go.transform.localScale = new Vector3(-side, BlindDrop(side, i), 1);
                 Retarget(go, map);
             }
     }

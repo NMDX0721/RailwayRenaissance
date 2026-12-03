@@ -1,4 +1,5 @@
 using UnityEngine;
+using RailwayRenaissance.UI.Interact;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
@@ -9,7 +10,8 @@ namespace RailwayRenaissance.Cab
         [SerializeField] Camera viewCamera;
         [SerializeField] LayerMask interactionMask = ~0;
         string drivingHint;
-        Font hintFont;
+        InteractPanel hintPanel;
+        void OnDisable() { hintPanel?.Remove(); hintPanel = null; }
         public void Configure(Camera camera, int mask) { viewCamera = camera; interactionMask = mask; }
         void OnEnable() { if (viewCamera == null) viewCamera = Camera.main; }
         void Update()
@@ -20,8 +22,8 @@ namespace RailwayRenaissance.Cab
             if (mouse == null || viewCamera == null) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
             var simulation=GetComponent<CabSimulationDriver>();
-            if(simulation!=null&&simulation.isActiveAndEnabled&&simulation.BlocksPointer(mouse.position.ReadValue()))return;
-            var ray = viewCamera.ScreenPointToRay(mouse.position.ReadValue());
+            if(!AimInput.Locked&&simulation!=null&&simulation.isActiveAndEnabled&&simulation.BlocksPointer(AimInput.Position))return;
+            var ray = viewCamera.ScreenPointToRay(AimInput.Position);
             CabPhysicsQueries.Prepare();
             if (Physics.Raycast(ray, out var hover, 4f, interactionMask, QueryTriggerInteraction.Ignore))
             {
@@ -30,27 +32,32 @@ namespace RailwayRenaissance.Cab
             }
             bool primary = mouse.leftButton.wasPressedThisFrame;
             bool secondary = mouse.rightButton.wasPressedThisFrame;
-            if (!primary && !secondary) return;
+            if (!primary && !secondary || PromptFocus.Busy) return;
+            if (hover.collider != null && hover.collider.GetComponentInParent<CabHandbrakePrompt>() != null) return;   // worked through its action prompt
             ActivateRay(ray, secondary && !primary);
         }
-        void OnGUI()
+        void LateUpdate()
         {
-            if (drivingHint == null) return;
-            if (hintFont == null) hintFont = Resources.Load<Font>("Fonts/SarasaMonoSC-Regular");
-            var old = GUI.skin.font;
-            if (hintFont != null) GUI.skin.font = hintFont;
-            GUI.Box(new Rect(Mathf.Max(0, (Screen.width-520)/2), 12, 520, 48),
-                drivingHint + "\n左键增加／施加 · 右键减少／缓解 · F2收起测试面板");
-            GUI.skin.font = old;
+            if (!Application.isPlaying) return;
+            if (drivingHint == null) { hintPanel?.Remove(); hintPanel = null; return; }
+            if (hintPanel == null || !hintPanel.Alive)
+            {
+                hintPanel?.Remove(); var p = hintPanel = new InteractPanel(PanelDock.TopCenter, 640f).Offset(24f, 88f).Passive();
+                var main = p.Text(() => drivingHint, InteractTheme.Body, InteractTheme.Text, true); main.style.unityTextAlign = TextAnchor.MiddleCenter;
+                p.Text(() => "左键增加／施加 · 右键减少／缓解 · F2 收起测试面板", InteractTheme.Small).style.unityTextAlign = TextAnchor.MiddleCenter;
+            }
+            hintPanel.Refresh();
         }
         public bool ActivateRay(Ray ray, bool secondary = false)
         {
             CabPhysicsQueries.Prepare();
             if (!Physics.Raycast(ray, out var hit, 4f, interactionMask, QueryTriggerInteraction.Ignore)) return false;
             var target = hit.collider.GetComponent<CabStartupClickTarget>();
-            if (target != null) return target.Activate(secondary);
+            if (target != null) { CabHands.Tap(hit.point); return target.Activate(secondary); }
             var driving = hit.collider.GetComponentInParent<CabDrivingTarget>();
-            return driving != null && driving.Activate(secondary);
+            if (driving == null) return false;
+            CabHands.Do(RailwayRenaissance.Characters.HandGesture.Grip, hit.point, hit.transform.up * (secondary ? -.05f : .05f));
+            return driving.Activate(secondary);
         }
     }
 }

@@ -14,6 +14,7 @@ namespace RailwayRenaissance.Cab
         float last = -1f, nextScan;
 
         void Start() { Scan(); }
+        public void Rescan() => Scan();
 
         void Scan()
         {

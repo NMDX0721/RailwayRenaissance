@@ -304,6 +304,28 @@ namespace RailwayRenaissance.Editor
                         Next(); break;
                     }
                     case 80:
+                        // 人物立绘：临时解锁几位人物，截列表和词条（结束后还原）
+                        foreach (var pid in new[] { "laochen", "lin", "jiaying", "suiyue", "daoshi", "linhan" })
+                        {
+                            var pa = TabletWikiData.Get(pid);
+                            if (pa == null || string.IsNullOrEmpty(pa.UnlockKey)) continue;
+                            portraitKeys[pa.UnlockKey] = PlayerPrefs.HasKey(pa.UnlockKey) ? PlayerPrefs.GetInt(pa.UnlockKey) : -1;
+                            PlayerPrefs.SetInt(pa.UnlockKey, 1);
+                        }
+                        root.Q("mascot-sheet")?.RemoveFromHierarchy();
+                        Resize(2560, 1440);
+                        GameMainUI.OpenTabletApp("媒姬百科");
+                        Next(); break;
+                    case 81:
+                        TabletWikiAppUI.OpenCategory("人物"); Next(); break;
+                    case 82:
+                        Capture("33_portrait_list");
+                        TabletWikiAppUI.OpenArticle("laochen"); Next(); break;
+                    case 83:
+                        Capture("32_portrait_article");
+                        foreach (var kv in portraitKeys) { if (kv.Value < 0) PlayerPrefs.DeleteKey(kv.Key); else PlayerPrefs.SetInt(kv.Key, kv.Value); }
+                        portraitKeys.Clear(); Next(); break;
+                    case 84:
                         Assert(!StoryAdvanceBlocked(), "VN stayed paused after returning from Wiki");
                         UnityEngine.Object.Destroy(wikiPauseVn.gameObject);
                         Teardown(true, "all stages, unlock refresh, guest watch merge and VN playback pause"); break;
@@ -311,6 +333,8 @@ namespace RailwayRenaissance.Editor
             }
             catch (Exception ex) { Teardown(false, "Exception at stage " + stage + ": " + ex.Message + "\n" + ex.StackTrace); }
         }
+
+        private static readonly Dictionary<string, int> portraitKeys = new Dictionary<string, int>();
 
         private static bool StoryAdvanceBlocked() =>
             (bool)typeof(VNManager).GetMethod("AdvanceBlockedByPanels", Hidden).Invoke(wikiPauseVn, null);

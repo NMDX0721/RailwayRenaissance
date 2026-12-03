@@ -30,12 +30,31 @@ public static class BookmarkManager
     private const string AutoKey = "Bookmark_Auto_";     // Bookmark_Auto_0 ~ 4
     private const string ManualKey = "Bookmark_Manual_"; // Bookmark_Manual_<id>
     private const string ManualIndexKey = "Bookmark_ManualIndex"; // 手动书签 id 列表
+    private const float AutoSaveFlushInterval = 5f;
+
+    // 原始 JSON 与解析结果缓存：外部直接改写 PlayerPrefs 时按原文对比自动失效，正常切句零反序列化、节流写盘。
+    private static readonly string[] cachedAutoJson = new string[AutoSlotCount];
+    private static readonly Bookmark[] cachedAuto = new Bookmark[AutoSlotCount];
+    private static string cachedManualIndexJson;
+    private static readonly List<string> cachedManualIds = new List<string>();
+    private static readonly Dictionary<string, (string json, Bookmark bm)> cachedManualMap = new Dictionary<string, (string, Bookmark)>();
+    private static bool pendingAutoSaveDirty;
+    private static float lastFlushTime = -999f;
+
+    /// <summary>将节流挂起的自动书签变更立即同步落盘（切后台/退出/暂停/切话前调用）。</summary>
+    public static void FlushPendingSaves()
+    {
+        if (!pendingAutoSaveDirty) return;
+        pendingAutoSaveDirty = false;
+        lastFlushTime = Time.unscaledTime;
+        PlayerPrefs.Save();
+    }
 
     // ================= 自动书签 =================
 
     /// <summary>更新当前话的自动书签（自动推进）。已存在则覆盖，否则新建；满员滚动覆盖最旧。</summary>
     public static void UpdateAutoBookmark(string scriptName, string episodeTitle, int episodeNum, int sceneIndex, int dialogueIndex, string preview,
-        VNVariableState[] state = null)
+        VNVariableState[] state = null, bool flushNow = false)
     {
         for (int i = 0; i < AutoSlotCount; i++)
         {
@@ -50,7 +69,7 @@ public static class BookmarkManager
                 bm.updatedAt = Now();
                 bm.isCompleted = false;
                 bm.variables = state ?? VNManager.Instance?.CaptureVariableState();
-                SaveAuto(i, bm);
+                SaveAuto(i, bm, flushNow);
                 return;
             }
         }
@@ -71,7 +90,7 @@ public static class BookmarkManager
             updatedAt = Now(),
             variables = state ?? VNManager.Instance?.CaptureVariableState()
         };
-        SaveAuto(slot, nb);
+        SaveAuto(slot, nb, flushNow);
     }
 
     /// <summary>话完成：销毁该话的自动书签（从头回看不需书签）。</summary>
@@ -83,6 +102,10 @@ public static class BookmarkManager
             if (bm != null && bm.scriptName == scriptName)
             {
                 PlayerPrefs.DeleteKey(AutoKey + i);
+                cachedAutoJson[i] = null;
+                cachedAuto[i] = null;
+                pendingAutoSaveDirty = false;
+                lastFlushTime = Time.unscaledTime;
                 PlayerPrefs.Save();
                 return;
             }
@@ -119,7 +142,7 @@ public static class BookmarkManager
             if (bm != null && bm.scriptName == scriptName)
             {
                 bm.isCompleted = true;
-                SaveAuto(i, bm);
+                SaveAuto(i, bm, true);
                 return;
             }
         }
@@ -153,21 +176,30 @@ public static class BookmarkManager
             updatedAt = Now(),
             variables = state ?? VNManager.Instance?.CaptureVariableState()
         };
-        PlayerPrefs.SetString(ManualKey + id, JsonUtility.ToJson(bm));
+        string json = JsonUtility.ToJson(bm);
+        PlayerPrefs.SetString(ManualKey + id, json);
+        cachedManualMap[id] = (json, bm);
         AddToIndex(id);
+        pendingAutoSaveDirty = false;
+        lastFlushTime = Time.unscaledTime;
         PlayerPrefs.Save();
     }
 
     /// <summary>获取全部手动书签（按时间倒序）。</summary>
     public static List<Bookmark> GetAllManual()
     {
-        var list = new List<Bookmark>();
-        foreach (string id in ManualIndex())
+        var ids = ManualIndex();
+        var list = new List<Bookmark>(ids.Count);
+        List<string> dead = null;
+        for (int i = 0; i < ids.Count; i++)
         {
+            string id = ids[i];
             var bm = LoadManual(id);
             if (bm != null) list.Add(bm);
-            else RemoveFromIndex(id);
+            else (dead ??= new List<string>()).Add(id);
         }
+        if (dead != null)
+            foreach (string id in dead) RemoveFromIndex(id);
         list.Sort((a, b) => b.updatedAt.CompareTo(a.updatedAt));
         return list;
     }
@@ -175,9 +207,10 @@ public static class BookmarkManager
     /// <summary>查找某句上的手动书签；没有则返回 null。</summary>
     public static Bookmark FindManual(string scriptName, int sceneIndex, int dialogueIndex)
     {
-        foreach (string id in ManualIndex())
+        var ids = ManualIndex();
+        for (int i = 0; i < ids.Count; i++)
         {
-            var bm = LoadManual(id);
+            var bm = LoadManual(ids[i]);
             if (bm != null && bm.scriptName == scriptName && bm.sceneIndex == sceneIndex && bm.dialogueIndex == dialogueIndex) return bm;
         }
         return null;
@@ -187,7 +220,10 @@ public static class BookmarkManager
     public static void RemoveManual(string id)
     {
         PlayerPrefs.DeleteKey(ManualKey + id);
+        cachedManualMap.Remove(id);
         RemoveFromIndex(id);
+        pendingAutoSaveDirty = false;
+        lastFlushTime = Time.unscaledTime;
         PlayerPrefs.Save();
     }
 
@@ -235,46 +271,99 @@ public static class BookmarkManager
     {
         var list = ManualIndex();
         if (!list.Contains(id)) list.Add(id);
-        PlayerPrefs.SetString(ManualIndexKey, string.Join(",", list.ToArray()));
+        string raw = string.Join(",", list.ToArray());
+        cachedManualIndexJson = raw;
+        PlayerPrefs.SetString(ManualIndexKey, raw);
     }
 
     private static void RemoveFromIndex(string id)
     {
         var list = ManualIndex();
         list.Remove(id);
-        PlayerPrefs.SetString(ManualIndexKey, string.Join(",", list.ToArray()));
+        string raw = string.Join(",", list.ToArray());
+        cachedManualIndexJson = raw;
+        PlayerPrefs.SetString(ManualIndexKey, raw);
     }
 
     private static List<string> ManualIndex()
     {
         string raw = PlayerPrefs.GetString(ManualIndexKey, "");
-        var list = new List<string>();
+        if (cachedManualIndexJson == raw) return cachedManualIds;
+        cachedManualIndexJson = raw;
+        cachedManualIds.Clear();
         if (!string.IsNullOrEmpty(raw))
-            list.AddRange(raw.Split(','));
-        return list;
+            cachedManualIds.AddRange(raw.Split(','));
+        return cachedManualIds;
     }
 
     // ================= 存储实现 =================
 
-    private static void SaveAuto(int slot, Bookmark bm)
+    private static void SaveAuto(int slot, Bookmark bm, bool flushNow)
     {
-        PlayerPrefs.SetString(AutoKey + slot, JsonUtility.ToJson(bm));
-        PlayerPrefs.Save();
+        string json = JsonUtility.ToJson(bm);
+        cachedAutoJson[slot] = json;
+        cachedAuto[slot] = bm;
+        PlayerPrefs.SetString(AutoKey + slot, json);
+        if (flushNow || (Time.unscaledTime - lastFlushTime >= AutoSaveFlushInterval))
+        {
+            pendingAutoSaveDirty = false;
+            lastFlushTime = Time.unscaledTime;
+            PlayerPrefs.Save();
+        }
+        else
+        {
+            pendingAutoSaveDirty = true;
+        }
     }
 
     private static Bookmark LoadAuto(int slot)
     {
+        if (!PlayerPrefs.HasKey(AutoKey + slot))
+        {
+            cachedAutoJson[slot] = null;
+            cachedAuto[slot] = null;
+            return null;
+        }
         string json = PlayerPrefs.GetString(AutoKey + slot, "");
-        if (string.IsNullOrEmpty(json)) return null;
-        try { return JsonUtility.FromJson<Bookmark>(json); }
+        if (string.IsNullOrEmpty(json))
+        {
+            cachedAutoJson[slot] = null;
+            cachedAuto[slot] = null;
+            return null;
+        }
+        if (cachedAutoJson[slot] == json && cachedAuto[slot] != null) return cachedAuto[slot];
+        try
+        {
+            var bm = JsonUtility.FromJson<Bookmark>(json);
+            cachedAutoJson[slot] = json;
+            cachedAuto[slot] = bm;
+            return bm;
+        }
         catch { return null; }
     }
 
     private static Bookmark LoadManual(string id)
     {
-        string json = PlayerPrefs.GetString(ManualKey + id, "");
-        if (string.IsNullOrEmpty(json)) return null;
-        try { return JsonUtility.FromJson<Bookmark>(json); }
+        string key = ManualKey + id;
+        if (!PlayerPrefs.HasKey(key))
+        {
+            cachedManualMap.Remove(id);
+            return null;
+        }
+        string json = PlayerPrefs.GetString(key, "");
+        if (string.IsNullOrEmpty(json))
+        {
+            cachedManualMap.Remove(id);
+            return null;
+        }
+        if (cachedManualMap.TryGetValue(id, out var entry) && entry.json == json && entry.bm != null)
+            return entry.bm;
+        try
+        {
+            var bm = JsonUtility.FromJson<Bookmark>(json);
+            cachedManualMap[id] = (json, bm);
+            return bm;
+        }
         catch { return null; }
     }
 

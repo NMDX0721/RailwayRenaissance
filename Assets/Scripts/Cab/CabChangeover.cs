@@ -35,18 +35,25 @@ namespace RailwayRenaissance.Cab
             { var rn = c.transform.root.name; if (rn == "Car3_Tail") cab3 = c; else if (!rn.StartsWith("Car2")) cab1 = c; }
             if (state == null) state = FindAnyObjectByType<CabEngineState>();
         }
+        public int EndOf(CabExteriorLighting l) { return l == front ? 1 : l == rear ? 3 : 0; }
+        // the nose that is being driven (its headlight / marker switches are live)
+        public bool Drives(CabExteriorLighting l) { int e = ActiveEnd_(); return e != 0 && EndOf(l) == e; }
+        int prevEnd = -1;
         void LateUpdate()
         {
             int e = ActiveEnd_(); if (e != 0) lastEnd = e;
             if (state != null && e != 0) state.DrivingEnd = e;
             bool running = state != null && state.IsEngineRunning;
             var lead = e == 3 ? rear : e == 1 ? front : null; var trail = e == 3 ? front : e == 1 ? rear : null;
-            if (e == 3 && Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame) runMode = runMode == ExteriorLightMode.Dim ? ExteriorLightMode.Bright : runMode == ExteriorLightMode.Bright ? ExteriorLightMode.Marker : runMode == ExteriorLightMode.Marker ? ExteriorLightMode.Off : ExteriorLightMode.Dim;
-            if (trail != null && trail.Mode != ExteriorLightMode.Tail) trail.SetMode(ExteriorLightMode.Tail);
-            if (lead != null && running && !wasRunning && (lead.Mode == ExteriorLightMode.Off || lead.Mode == ExteriorLightMode.Tail)) lead.SetMode(runMode);
-            if (e == 3 && rear != null && running && rear.Mode != ExteriorLightMode.Tail && rear.Mode != runMode) rear.SetMode(runMode);
-            if (lead != null && !running && lead.Mode == ExteriorLightMode.Tail) lead.SetMode(ExteriorLightMode.Off);   // a cab that is just powering up shows no tail light
-            if (e == 0) { var left = lastEnd == 3 ? rear : front; if (left != null && left.Mode != ExteriorLightMode.Tail) left.SetMode(ExteriorLightMode.Tail); }
+            if (e != prevEnd)
+            {   // the driven end changed (key inserted / pulled): the lights follow once, after that every switch is the driver's
+                if (trail != null) trail.SetMode(ExteriorLightMode.Tail);
+                if (lead != null) lead.SetMode(runMode);
+                if (e == 0) { var left = lastEnd == 3 ? rear : front; if (left != null) left.SetMode(ExteriorLightMode.Tail); }
+                prevEnd = e;
+            }
+            if (lead != null && (lead.Mode == ExteriorLightMode.Dim || lead.Mode == ExteriorLightMode.Bright)) runMode = lead.Mode;
+            if (lead != null && running && !wasRunning && lead.Mode == ExteriorLightMode.Off && !lead.TailLeft && !lead.TailRight) lead.SetMode(runMode);
             wasRunning = running;
         }
     }

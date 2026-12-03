@@ -179,7 +179,7 @@ namespace WorldGen
             sandPenetrationBase = 0.25f,
             politicalLean = "neutral",
             unlockRegion = 1,
-            npcPool = new[] { "wangxiaodi", "qingxi_merchant" }
+            npcPool = new[] { "xingning", "qingxi_merchant" }
         };
 
         // ── 云渡港 ──────────────────────────────────────────────

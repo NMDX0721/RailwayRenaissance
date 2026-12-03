@@ -19,6 +19,7 @@ public partial class VNManager
     private void SetupReadingPresentation()
     {
         lineVoice=gameObject.AddComponent<VNVoicePlayer>();
+        if (characterSpriteManager != null) characterSpriteManager.LineVoice = lineVoice;
         dialogueBox.OnBookmark=AddBookmark;
         dialogueBox.OnChromeInteraction=()=>{clickedButtonThisFrame=true;SuppressNextAdvance();};
         dialogueBox.OnVoiceReplay=()=>{lineVoice.Replay();if(isAutoPlay)StartAutoPlayTimer();};

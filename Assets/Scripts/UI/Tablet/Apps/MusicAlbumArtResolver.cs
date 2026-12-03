@@ -120,10 +120,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             string sleeve = trackId switch
             {
-                "platform" or "calm" or "morning" => "platform",
+                "platform" or "calm" or "morning" or "wf_station_morning" => "platform",
                 "iron_and_ash" or "chollima_ride" => "iron_and_ash",
-                "cloud_rail" or "first_light" or "curious" => "cloud_rail",
-                "embers" or "warm" or "silence" => "embers",
+                "cloud_rail" or "first_light" or "curious" or "wf_corridor_cruise" => "cloud_rail",
+                "embers" or "warm" or "silence" or "wf_dusk_sakura" => "embers",
                 "night_cargo" or "starlit_rails" or "borderline" or "mystery" => "night_cargo",
                 "determination" or "train_ambient" or "ambient_nature" => "determination",
                 "emotional" or "melancholy" or "train_through_keys" or "south_wind" or "sleepers" => "memory",

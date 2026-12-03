@@ -136,8 +136,8 @@ public static class CabInteriorBlockoutSetup
             if(mat==null){mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(mat,path);}
             mat.SetColor("_BaseColor",color);mat.SetFloat("_Metallic",metallic);mat.SetFloat("_Smoothness",.2f);EditorUtility.SetDirty(mat);return mat;
         }
-        var wall=Mat("Interior_Blockout_Wall",new Color(.36f,.43f,.39f));
-        var floor=Mat("Interior_Blockout_Floor",new Color(.15f,.17f,.16f));
+        var wall=CabSharedMaterials.Wall;   // shared: look owned by CabSharedMaterials.ApplyFinal
+        var floor=CabSharedMaterials.Floor;
         var trim=Mat("Interior_Blockout_Trim",new Color(.08f,.10f,.09f));
         var seat=Mat("Interior_Blockout_Seat",new Color(.12f,.15f,.14f));
         var glass=Mat("Interior_Blockout_Glass",new Color(.65f,.8f,.78f,.08f));
@@ -215,7 +215,7 @@ public static class CabInteriorBlockoutSetup
         ground.GetComponent<Renderer>().sharedMaterial=Mat("Industrial_Review_Ground",new Color(.57f,.59f,.60f));
         NF5KWheelTrackReview.Install();
         NF5KEquipmentInstallation.Apply(root.transform);
-        AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,ScenePath);
+        CabSharedMaterials.ApplyFinal();AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,ScenePath);
         var state=console.GetComponent<CabEngineState>();
         if(state==null||console.GetComponentsInChildren<CabStartupControls>().Length!=1)throw new InvalidOperationException("Interior lost console startup/state binding");
         if(camera.transform.position.y<1.05f||camera.transform.position.y>1.8f)throw new InvalidOperationException("Driver eye coordinate invalid");

@@ -158,6 +158,37 @@ public static class AtoRebuildFlow
     // Gangway link rig for the rear door: a stub door of the (not yet built) next car, bellows rings, tread plates and bridge plate (tools/passenger/build_gangway_link.py).
     // The stub is the next car's door rotated 180 degrees about the middle of the gap; it goes away when the real second car exists.
     public const float GangGap = .80f;
+    // smooth-shaded copy of a mesh (normals averaged over coincident vertices): the pleats read as soft folds, not hard louvre faces
+    static Mesh SoftMesh(Mesh src)
+    {
+        if (src == null) return null;
+        var m = Object.Instantiate(src); var v = m.vertices; var n = m.normals; var acc = new System.Collections.Generic.Dictionary<Vector3Int, Vector3>();
+        Vector3Int Key(Vector3 p) { return new Vector3Int(Mathf.RoundToInt(p.x * 2000f), Mathf.RoundToInt(p.y * 2000f), Mathf.RoundToInt(p.z * 2000f)); }
+        for (int i = 0; i < v.Length; i++) { var k = Key(v[i]); acc[k] = acc.TryGetValue(k, out var a) ? a + n[i] : n[i]; }
+        for (int i = 0; i < v.Length; i++) n[i] = acc[Key(v[i])].normalized;
+        // one pass of Laplacian smoothing of the interior vertices (rim edges stay put, so rings still butt together): rounds the pleat crests
+        {
+            var tri = m.triangles; var nb = new System.Collections.Generic.Dictionary<Vector3Int, System.Collections.Generic.HashSet<Vector3Int>>(); var edgeCount = new System.Collections.Generic.Dictionary<(Vector3Int, Vector3Int), int>();
+            for (int i = 0; i < tri.Length; i += 3) for (int e = 0; e < 3; e++)
+            {
+                var ka = Key(v[tri[i + e]]); var kb = Key(v[tri[i + (e + 1) % 3]]); if (ka == kb) continue;
+                if (!nb.ContainsKey(ka)) nb[ka] = new System.Collections.Generic.HashSet<Vector3Int>(); if (!nb.ContainsKey(kb)) nb[kb] = new System.Collections.Generic.HashSet<Vector3Int>(); nb[ka].Add(kb); nb[kb].Add(ka);
+                var ek = ka.x + ka.y * 7 + ka.z * 13 < kb.x + kb.y * 7 + kb.z * 13 ? (ka, kb) : (kb, ka); edgeCount[ek] = edgeCount.TryGetValue(ek, out var c0) ? c0 + 1 : 1;
+            }
+            var rim = new System.Collections.Generic.HashSet<Vector3Int>(); foreach (var kv in edgeCount) if (kv.Value == 1) { rim.Add(kv.Key.Item1); rim.Add(kv.Key.Item2); }
+            var pos = new System.Collections.Generic.Dictionary<Vector3Int, Vector3>(); for (int i = 0; i < v.Length; i++) pos[Key(v[i])] = v[i];
+            var np = new System.Collections.Generic.Dictionary<Vector3Int, Vector3>();
+            foreach (var kv in pos) { if (rim.Contains(kv.Key) || !nb.ContainsKey(kv.Key)) { np[kv.Key] = kv.Value; continue; } Vector3 avg = Vector3.zero; foreach (var q in nb[kv.Key]) avg += pos[q]; avg /= nb[kv.Key].Count; np[kv.Key] = Vector3.Lerp(kv.Value, avg, .6f); }
+            for (int i = 0; i < v.Length; i++) v[i] = np[Key(v[i])];
+            m.vertices = v;
+        }
+        m.normals = n; m.name = "Bellows_Ring_Soft";
+        const string path = "Assets/Models/Cab/Passenger/Bellows_Ring_Soft.asset";
+        var ex = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (ex == null) { AssetDatabase.CreateAsset(m, path); return m; }
+        EditorUtility.CopySerialized(m, ex); EditorUtility.SetDirty(ex); Object.DestroyImmediate(m); return ex;
+    }
+
     public static void BuildGangwayLink()
     {
         foreach (var old in new System.Collections.Generic.List<GameObject>(Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None)))
@@ -179,12 +210,14 @@ public static class AtoRebuildFlow
         {   // pleat shading baked into a texture (v runs valley - crest - valley along each ring): dark folds, lit crests, so the rings read even when seen head-on
             const string tp = "Assets/Art/Materials/Detail/ends/gangway_pleat.png";
             var tex = new Texture2D(4, 64, TextureFormat.RGBA32, false);
-            for (int y = 0; y < 64; y++) { float v = y / 63f, t = 1f - Mathf.Abs(2f * v - 1f); t = t * t * (3f - 2f * t); t = Mathf.Pow(t, 1.5f); float g = .10f + .90f * t; for (int x = 0; x < 4; x++) tex.SetPixel(x, y, new Color(g, g, g, 1f)); }
+            for (int y = 0; y < 64; y++) { float v = y / 63f, t = 1f - Mathf.Abs(2f * v - 1f); t = t * t * (3f - 2f * t); t = Mathf.Pow(t, 1.5f); float g = .74f + .26f * t;   /* softer pleat shading: gentle creases instead of hard louvre bands */ for (int x = 0; x < 4; x++) tex.SetPixel(x, y, new Color(g, g, g, 1f)); }
             System.IO.File.WriteAllBytes(tp, tex.EncodeToPNG()); Object.DestroyImmediate(tex); AssetDatabase.ImportAsset(tp);
             var ti = (TextureImporter)AssetImporter.GetAtPath(tp); ti.wrapMode = TextureWrapMode.Clamp; ti.mipmapEnabled = false; ti.sRGBTexture = true; ti.SaveAndReimport();
             rubber.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tp));
         }
-        rubber.SetColor("_BaseColor", new Color(.62f, .64f, .70f)); rubber.SetFloat("_Smoothness", .22f); rubber.SetFloat("_Metallic", 0f); rubber.SetFloat("_Cull", 0f); EditorUtility.SetDirty(rubber);
+        // unlit: the bellows used to pick up only the odd light (bright streaks and gaps); the baked pleat texture gives a complete, even look
+        rubber.shader = Shader.Find("Universal Render Pipeline/Unlit"); rubber.SetColor("_BaseColor", new Color(.30f, .33f, .42f));
+        rubber.SetColor("_BaseColor", new Color(.30f, .33f, .42f)); rubber.SetFloat("_Smoothness", .04f); rubber.SetFloat("_SpecularHighlights", 0f); rubber.SetFloat("_EnvironmentReflections", 0f); rubber.SetFloat("_Metallic", 0f); rubber.SetFloat("_Cull", 0f); EditorUtility.SetDirty(rubber);
         var steel = Unlit("Gangway_Steel", new Color(.27f, .285f, .31f));
         var brown = Unlit("Gangway_Brown", new Color(.42f, .30f, .18f)); var yellow = Unlit("Gangway_Yellow", new Color(.95f, .74f, .04f));
         void MakeLink(GameObject door, Transform door2, string rigName)
@@ -212,7 +245,7 @@ public static class AtoRebuildFlow
             disc.transform.position = door.transform.TransformPoint(new Vector3(0f, 2.075f, zm)); disc.transform.localScale = new Vector3(.12f, .004f, .12f);
             var dr = disc.GetComponent<Renderer>(); dr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Cab/Passenger_Downlight.mat"); dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; link.lampDisc = dr;
         }
-        var ringMesh = MeshOf("Bellows_Ring"); link.rings = new Transform[24];
+        var ringMesh = SoftMesh(MeshOf("Bellows_Ring")); link.rings = new Transform[24];
         for (int i = 0; i < link.rings.Length; i++) link.rings[i] = Piece("Bellows_Ring_" + i, ringMesh, rubber);
         { var kerbMesh = MeshOf("Bellows_Kerb"); foreach (var rt in link.rings) { var kg = new GameObject("Bellows_Kerb"); kg.layer = layer; kg.transform.SetParent(rt, false); kg.AddComponent<MeshFilter>().sharedMesh = kerbMesh; var kr = kg.AddComponent<MeshRenderer>(); kr.sharedMaterial = steel; kr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } }
         {   // wormhole light: a thin additive shell just inside every ring, plus a global post-processing volume whose weight GangwayWormholeFX drives
@@ -227,7 +260,7 @@ public static class AtoRebuildFlow
                 for (int i = 0; i < link.rings.Length; i++)
                 {
                     var gg = new GameObject("Wormhole_Glow"); gg.layer = layer; gg.transform.SetParent(link.rings[i], false); gg.transform.localScale = new Vector3(.985f, .985f, 1f);
-                    gg.AddComponent<MeshFilter>().sharedMesh = ringMesh; var gr = gg.AddComponent<MeshRenderer>(); gr.sharedMaterial = wm; gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; gr.receiveShadows = false; link.glow[i] = gr;
+                    gg.AddComponent<MeshFilter>().sharedMesh = ringMesh; var gr = gg.AddComponent<MeshRenderer>(); gr.sharedMaterial = wm; gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; gr.receiveShadows = false; gr.enabled = false; link.glow[i] = gr;   // off at rest: this additive shell only belongs to the jump cutscene (GangwayWormholeFX switches it on)
                 }
             }
             const string vpath = "Assets/Settings/URP/NF5KWormholeVolume.asset";
@@ -258,8 +291,8 @@ public static class AtoRebuildFlow
         {   // steel mounting flange with bolts where the bellows meets each door frame
             var fg = new GameObject("Bellows_Frame"); fg.layer = layer; fg.transform.SetParent(e, false);
             fg.AddComponent<MeshFilter>().sharedMesh = MeshOf("Bridge_Frame");
-            var fr = fg.AddComponent<MeshRenderer>(); fr.sharedMaterial = steel; fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var bg = new GameObject("Bellows_Bolts"); bg.layer = layer; bg.transform.SetParent(e, false);
+            var fr = fg.AddComponent<MeshRenderer>(); fr.sharedMaterial = Unlit("Gangway_Flange", new Color(.40f, .37f, .33f));   /* was the near-black steel ring around the door opening */ fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var bg = new GameObject("Bellows_Bolts"); bg.SetActive(false); bg.layer = layer; bg.transform.SetParent(e, false);
             bg.AddComponent<MeshFilter>().sharedMesh = MeshOf("Bridge_Bolts");
             var br = bg.AddComponent<MeshRenderer>(); br.sharedMaterial = Unlit("Gangway_Bolt", new Color(.72f, .74f, .78f)); br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }

@@ -23,7 +23,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         private static readonly Color Accent = new Color(0.12f, 0.52f, 0.46f, 1f);
         private static readonly Color Ink = new Color(0.125f, 0.153f, 0.137f, 1f);
         private static readonly Color Amber = new Color(0.83f, 0.66f, 0.26f, 1f);
-        private static readonly Color WikiBlue = new Color(0.07f, 0.41f, 0.36f, 1f);
+        private static readonly Color WikiBlue = new Color(0.04f, 0.30f, 0.65f, 1f);
         private static readonly Color Hairline = new Color(0f, 0f, 0f, 0.06f);
         private static readonly Color InfoHead = new Color(0.93f, 0.92f, 0.89f, 1f);
         private static readonly Color InfoBg = new Color(0.975f, 0.97f, 0.955f, 1f);
@@ -129,7 +129,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             s_bottom = new VisualElement { name = "wiki-bottom" };
             s_bottom.style.flexShrink = 0; s_bottom.style.flexDirection = FlexDirection.Row;
-            s_bottom.style.height = 90; s_bottom.style.paddingBottom = 14;
+            s_bottom.style.height = 64; s_bottom.style.paddingBottom = 4;
             s_bottom.style.backgroundColor = Color.white;
             s_bottom.style.borderTopWidth = 1; s_bottom.style.borderTopColor = Hairline;
             s_bottom.style.paddingLeft = 40; s_bottom.style.paddingRight = 40;
@@ -407,7 +407,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         private static void BuildToolbar(VisualElement root)
         {
             var bar = new VisualElement { name = "wiki-toolbar" };
-            bar.style.height = 72; bar.style.flexShrink = 0;
+            bar.style.height = 58; bar.style.flexShrink = 0;
             bar.style.flexDirection = FlexDirection.Row; bar.style.alignItems = Align.Center;
             bar.style.backgroundColor = Paper;
             Pad(bar, 24, 0, 24, 0);
@@ -685,6 +685,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Go(new View { Kind = k });
         }
 
+        /// <summary>评审用：直接打开某个分类页。</summary>
+        public static void OpenCategory(string category) => Go(new View { Kind = Kind.Category, Arg = category });
+
         private static void RefreshHeader()
         {
             if (s_headLeft == null) return;
@@ -729,18 +732,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (name != null) item.name = name;
             item.style.flexGrow = 1; item.style.flexBasis = 0;
             item.style.alignItems = Align.Center; item.style.justifyContent = Justify.Center;
-            item.style.paddingTop = 8; item.style.paddingBottom = 6;
+            item.style.paddingTop = 4; item.style.paddingBottom = 2;
             var pill = new VisualElement();
-            pill.style.width = 68; pill.style.height = 32; Radius(pill, 16);
+            pill.style.width = 56; pill.style.height = 26; Radius(pill, 13);
             pill.style.alignItems = Align.Center; pill.style.justifyContent = Justify.Center;
             pill.style.backgroundColor = selected ? TintDeep : new Color(0f, 0f, 0f, 0f);
             pill.pickingMode = PickingMode.Ignore;
             Ease(pill, 160, "background-color", "scale", "opacity");
             if (selected) { if (name != s_lastSelTab) PopIn(pill, 0f, 0.6f, 220); s_lastSelTab = name; }
-            pill.Add(new TabletIconElement(icon, 20, selected ? Accent : InkSecondary) { pickingMode = PickingMode.Ignore });
+            pill.Add(new TabletIconElement(icon, 18, selected ? Accent : InkSecondary) { pickingMode = PickingMode.Ignore });
             item.Add(pill);
-            var t = Text(label, 12, selected ? Accent : InkSecondary, selected);
-            t.style.marginTop = 3; t.pickingMode = PickingMode.Ignore;
+            var t = Text(label, 11, selected ? Accent : InkSecondary, selected);
+            t.style.marginTop = 1; t.pickingMode = PickingMode.Ignore;
             item.Add(t);
             item.pickingMode = PickingMode.Position;
             item.RegisterCallback<PointerEnterEvent>(_ => { if (!selected) pill.style.backgroundColor = new Color(0f, 0f, 0f, 0.06f); UiCursor.ShowHand(); });
@@ -781,7 +784,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 return;
             }
             var panel = OpenPopup(0, 0, 0, 340);
-            panel.style.top = StyleKeyword.Auto; panel.style.bottom = 88;
+            panel.style.top = StyleKeyword.Auto; panel.style.bottom = 66;
             panel.style.left = StyleKeyword.Auto; panel.style.right = 0;
             panel.style.marginRight = 24;
             panel.Add(Text("目录", 12, InkTertiary, true));
@@ -808,9 +811,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var tex = a.Unlocked ? LoadPortrait(a.Portrait) : null;
             if (tex != null)
             {
-                var img = new Image { image = tex, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
-                img.style.width = size; img.style.height = size;
-                b.Add(img);
+                b.Add(FaceCrop(tex, size, size));
             }
             else
             {
@@ -977,8 +978,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var tex = LoadPortrait(f.Portrait);
                 if (tex != null)
                 {
-                    var img = new Image { image = tex, scaleMode = ScaleMode.ScaleAndCrop };
-                    img.style.width = 108; img.style.height = 132; Radius(img, 18); img.style.marginRight = 18; img.style.flexShrink = 0;
+                    var img = FaceCrop(tex, 108, 132, 0.5f);
+                    Radius(img, 18); img.style.marginRight = 18;
                     img.style.backgroundColor = Paper;
                     row.Add(img);
                 }
@@ -1073,9 +1074,44 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         private static Texture2D LoadPortrait(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
+            // 与 VN 里正在用的立绘保持一致：老陈用新版主画，岁月用无平板版本，避免百科里还是旧图
+            if (path == "characters/laochen") path = "characters/laochen_redesign";
+            else if (path == "characters/suiyue/suiyue") path = "characters/suiyue/normal_no_pad";
             var t = Resources.Load<Texture2D>(path);
             if (t == null) t = Resources.Load<Texture2D>(path + "_normal");
+            if (t == null) t = Resources.Load<Texture2D>(path + "/normal");
             return t;
+        }
+
+        /// <summary>
+        /// 全身立绘裁成头像：高图（宽高比 &lt; 0.8）只露出顶部 topFrac 高度的中间部分，其余按居中裁切。
+        /// 返回的元素固定为 w × h，内部 Image 按需放大并上对齐。
+        /// </summary>
+        private static VisualElement FaceCrop(Texture2D tex, float w, float h, float topFrac = 0.4f)
+        {
+            var frame = new VisualElement();
+            frame.style.width = w; frame.style.height = h; frame.style.flexShrink = 0;
+            frame.style.overflow = Overflow.Hidden; frame.pickingMode = PickingMode.Ignore;
+            float aspect = (float)tex.width / tex.height;
+            var img = new Image { image = tex, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+            img.style.position = Position.Absolute;
+            if (aspect < 0.8f)
+            {
+                // 让图宽 = 1.5 倍框宽（只取中间 2/3 的宽度），图高按比例，顶部略上移
+                float iw = Mathf.Max(w * 1.5f, h / topFrac * aspect);
+                float ih = iw / aspect;
+                img.style.width = iw; img.style.height = ih;
+                img.style.left = -(iw - w) * 0.5f; img.style.top = -ih * 0.02f;
+            }
+            else
+            {
+                float s = Mathf.Max(w / tex.width, h / tex.height);
+                float iw = tex.width * s, ih = tex.height * s;
+                img.style.width = iw; img.style.height = ih;
+                img.style.left = -(iw - w) * 0.5f; img.style.top = -(ih - h) * 0.3f;
+            }
+            frame.Add(img);
+            return frame;
         }
 
         // ============ 词条列表（分类 / 搜索 / 关注 / 足迹） ============
@@ -1113,11 +1149,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         private static void PageTitle(VisualElement host, string title, string sub = null)
         {
-            var wrap = new VisualElement(); wrap.style.marginBottom = 18; wrap.style.marginLeft = 4;
-            wrap.Add(Text(title, 30, Ink, true));
+            var wrap = new VisualElement(); wrap.style.marginBottom = 10; wrap.style.marginLeft = 4;
+            wrap.Add(Text(title, 24, Ink, true));
             if (!string.IsNullOrEmpty(sub))
             {
-                var s = Text(sub, 13, InkSecondary); s.style.marginTop = 6; wrap.Add(s);
+                var s = Text(sub, 12, InkSecondary); s.style.marginTop = 2; wrap.Add(s);
             }
             host.Add(wrap);
         }
@@ -1248,9 +1284,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             // 词条头：深墨绿横幅，类别胶囊 + 大标题 + 副标题，右侧星标
             var head = new VisualElement { name = "wiki-article" };
-            head.style.backgroundColor = Tint; Radius(head, 28); SoftShadow(head, 28, 1.2f); Pad(head, 34, 28, 26, 28);
+            head.style.backgroundColor = Tint; Radius(head, 24); SoftShadow(head, 24, 1.0f); Pad(head, 28, 16, 20, 16);
             head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center;
-            head.style.marginBottom = 16;
+            head.style.marginBottom = 12;
             host.Add(head);
 
             var left = new VisualElement(); left.style.flexGrow = 1; left.style.flexShrink = 1; left.style.minWidth = 0;
@@ -1261,9 +1297,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             catChip.style.alignSelf = Align.FlexStart;
             Clickable(catChip, () => Go(new View { Kind = Kind.Category, Arg = cat }), new Color(0.93f, 0.97f, 0.95f, 1f));
             left.Add(catChip);
-            var title = Text(a.Title, 36, Ink, true);
+            var title = Text(a.Title, 30, Ink, true);
             title.name = "wiki-article-title";
-            title.style.marginTop = 10;
+            title.style.marginTop = 6;
             left.Add(title);
             string sub = a.Unlocked ? a.Subtitle : "尚未收录";
             if (!string.IsNullOrEmpty(sub))
@@ -1352,7 +1388,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             foreach (var sec in sections)
             {
                 var h = new VisualElement();
-                h.style.marginTop = 14; h.style.marginBottom = 4;
+                h.style.marginTop = 18; h.style.marginBottom = 8;
+                h.style.borderBottomWidth = 1; h.style.borderBottomColor = Hairline; h.style.paddingBottom = 4;
                 h.Add(SectionTitle(sec.Heading, 20));
                 text.Add(h);
                 headers.Add(h);
@@ -1393,7 +1430,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     var t = TabletWikiData.Get(id);
                     if (t == null) continue;
                     string tid = t.Id;
-                    chips.Add(Chip(t.Title, t.Unlocked ? WikiBlue : RedLink, () => Go(new View { Kind = Kind.Article, Arg = tid })));
+                    var li = Rich("•  [[" + tid + "|" + t.Title + "]]", s_bodySize, Ink, a.Id);
+                    li.style.width = Length.Percent(48); li.style.marginBottom = 6;
+                    chips.Add(li);
                 }
                 text.Add(chips);
             }
@@ -1405,42 +1444,63 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (a.Infobox.Count == 0 && tex == null) return null;
             var box = new VisualElement { name = "wiki-infobox" };
             box.style.width = 292; box.style.flexShrink = 0; box.style.alignSelf = Align.FlexStart;
-            box.style.backgroundColor = SurfaceCard; Radius(box, 22); Border(box, 1, Hairline);
+            var edge = new Color(0f, 0f, 0f, 0.14f);
+            box.style.backgroundColor = Color.white; Radius(box, 6); Border(box, 1, edge);
             box.style.overflow = Overflow.Hidden;
+
+            // 维基式信息框：顶部标题带 → 图 + 图注 → 「键 | 值」两栏表格（键列带底色）
+            var cap = Text(a.Title, 17, Ink, true);
+            cap.style.unityTextAlign = TextAnchor.MiddleCenter; cap.style.backgroundColor = InfoHead;
+            Pad(cap, 12, 10, 12, 10);
+            box.Add(cap);
 
             if (tex != null)
             {
                 var stage = new VisualElement();
-                stage.style.backgroundColor = InfoHead; stage.style.height = 232;
+                stage.style.backgroundColor = new Color(0.97f, 0.97f, 0.96f, 1f);
                 stage.style.alignItems = Align.Center; stage.style.justifyContent = Justify.Center;
+                stage.style.paddingTop = 8; stage.style.paddingBottom = 8;
+                // 立绘不压缩不裁切：按原比例随卡片宽度自适应，卡片高度跟着图走
+                float aspect = (float)tex.width / tex.height;
                 var img = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit };
-                img.style.height = 208; img.style.width = 208;
+                img.style.width = 292; img.style.height = 292 / aspect;
+                stage.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    float w = Mathf.Min(e.newRect.width - 16f, 340f);
+                    if (w < 40f) return;
+                    if (Mathf.Abs(img.resolvedStyle.width - w) < 0.5f) return;
+                    img.style.width = w; img.style.height = w / aspect;
+                });
                 stage.Add(img);
                 box.Add(stage);
             }
 
-            var cap = Text(a.Title, 17, Ink, true);
-            Pad(cap, 20, 16, 20, 2);
-            box.Add(cap);
-            var capSub = Text(a.Subtitle, 12, InkTertiary);
-            Pad(capSub, 20, 0, 20, 10);
-            box.Add(capSub);
+            if (!string.IsNullOrEmpty(a.Subtitle))
+            {
+                var capSub = Text(a.Subtitle, 12, InkSecondary);
+                capSub.style.unityTextAlign = TextAnchor.MiddleCenter;
+                Pad(capSub, 12, 8, 12, 8);
+                box.Add(capSub);
+            }
 
+            var keyBg = new Color(0.94f, 0.94f, 0.93f, 1f);
             foreach (var kv in a.Infobox)
             {
                 var row = new VisualElement();
                 row.style.flexDirection = FlexDirection.Row;
-                row.style.borderTopWidth = 1; row.style.borderTopColor = Hairline;
-                Pad(row, 20, 10, 20, 10);
-                var k = Text(kv.Key, 12, InkTertiary, true);
-                k.style.width = 70; k.style.flexShrink = 0; k.style.marginTop = 1;
-                row.Add(k);
+                row.style.borderTopWidth = 1; row.style.borderTopColor = edge;
+                var kc = new VisualElement();
+                kc.style.width = 78; kc.style.flexShrink = 0; kc.style.backgroundColor = keyBg;
+                kc.style.borderRightWidth = 1; kc.style.borderRightColor = edge;
+                Pad(kc, 12, 9, 8, 9);
+                kc.Add(Text(kv.Key, 12, Ink, true));
+                row.Add(kc);
                 var v = Rich(kv.Value, 13, Ink, a.Id);
-                v.style.flexGrow = 1; v.style.flexShrink = 1;
+                v.style.flexGrow = 1; v.style.flexShrink = 1; v.style.minWidth = 0;
+                Pad(v, 12, 9, 12, 9);
                 row.Add(v);
                 box.Add(row);
             }
-            var pad = new VisualElement(); pad.style.height = 6; box.Add(pad);
             return box;
         }
     }

@@ -4,28 +4,48 @@ using System.Collections.Generic;
 public static class StoryArchiveProgress
 {
     private const string CgKeyPrefix = "ArchiveCG_";
+    private static bool batchUnlocking;
+    private static bool batchDirty;
+
     public static void CompleteEpisode(string scriptName)
     {
         if (string.IsNullOrEmpty(scriptName)) return;
-        PlayerPrefs.SetInt("ArchiveScene_" + scriptName, 1);
-        PlayerPrefs.Save();
+        string key = "ArchiveScene_" + scriptName;
+        if (PlayerPrefs.GetInt(key, 0) == 1) return;
+        PlayerPrefs.SetInt(key, 1);
+        SaveOrDefer();
     }
     public static void UnlockCG(string id)
     {
-        PlayerPrefs.SetInt(CgKeyPrefix + id, 1);
-        PlayerPrefs.Save();
+        if (string.IsNullOrEmpty(id)) return;
+        string key = CgKeyPrefix + id;
+        if (PlayerPrefs.GetInt(key, 0) == 1) return;
+        PlayerPrefs.SetInt(key, 1);
+        SaveOrDefer();
     }
 
     /// <summary>解锁图鉴条目（角色/列车，幂等）。</summary>
     public static void UnlockArchive(string prefsKey)
     {
+        if (string.IsNullOrEmpty(prefsKey) || PlayerPrefs.GetInt(prefsKey, 0) == 1) return;
         PlayerPrefs.SetInt(prefsKey, 1);
-        PlayerPrefs.Save();
+        SaveOrDefer();
+    }
+
+    /// <summary>将批量解锁的磁盘写入合并为单次 PlayerPrefs.Save()，避免进场同步卡顿。</summary>
+    private static void SaveOrDefer()
+    {
+        if (batchUnlocking) batchDirty = true;
+        else PlayerPrefs.Save();
     }
 
     /// <summary>按序章脚本名自动解锁对应 CG / 角色 / 列车。由 VNManager 在进入脚本时调用。</summary>
     public static void AutoUnlock(string scriptName)
     {
+        batchUnlocking = true;
+        batchDirty = false;
+        try
+        {
         switch (scriptName)
         {
             case "prologue_01_news":
@@ -65,14 +85,15 @@ public static class StoryArchiveProgress
                 UnlockStory("prologue_04_arrival");
                 break;
             case "prologue_05_inspection":
+                UnlockArchive("ArchiveChar_chasao");
                 UnlockStory("prologue_05_inspection");
                 break;
             case "prologue_06_team":
                 UnlockArchive("ArchiveChar_zhanggong");
                 UnlockArchive("ArchiveChar_liaiyi");
-                UnlockArchive("ArchiveChar_wangxiaodi");
+                UnlockArchive("ArchiveChar_xingning");
                 UnlockArchive("ArchiveChar_zhaoshifu");
-                UnlockArchive("ArchiveChar_xiaofang");
+                UnlockArchive("ArchiveChar_akari");
                 UnlockStory("prologue_06_team");
                 break;
             case "prologue_07_first_repair":
@@ -90,6 +111,16 @@ public static class StoryArchiveProgress
             case "prologue_10_transition":
                 UnlockStory("prologue_10_transition");
                 break;
+        }
+        }
+        finally
+        {
+            batchUnlocking = false;
+            if (batchDirty)
+            {
+                batchDirty = false;
+                PlayerPrefs.Save();
+            }
         }
     }
 
@@ -115,7 +146,7 @@ public static class StoryArchiveProgress
     {
         if (PlayerPrefs.GetInt("ArchiveMusic_" + id, 0) == 1) return;
         PlayerPrefs.SetInt("ArchiveMusic_" + id, 1);
-        PlayerPrefs.Save();
+        SaveOrDefer();
         MarkNewUnlock("音乐 · " + id);
     }
 
@@ -124,7 +155,7 @@ public static class StoryArchiveProgress
     {
         if (PlayerPrefs.GetInt("ArchiveScene_" + id, 0) == 1) return;
         PlayerPrefs.SetInt("ArchiveScene_" + id, 1);
-        PlayerPrefs.Save();
+        SaveOrDefer();
         MarkNewUnlock("场景 · " + id);
     }
 
@@ -133,7 +164,7 @@ public static class StoryArchiveProgress
     {
         if (PlayerPrefs.GetInt("ArchiveStory_" + id, 0) == 1) return;
         PlayerPrefs.SetInt("ArchiveStory_" + id, 1);
-        PlayerPrefs.Save();
+        SaveOrDefer();
         MarkNewUnlock("章节 · " + id);
     }
 }

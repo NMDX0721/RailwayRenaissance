@@ -1,0 +1,204 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using RailwayRenaissance.Cab;
+using RailwayRenaissance.UI.Interact;
+
+namespace RailwayRenaissance.World
+{
+    /// <summary>
+    /// 雾峰 3D 走廊站房与五鼠设施交互驱动：
+    /// 1) 依据玩家脚底位置（自动适配 1.65 m 人类与 0.20 m 五鼠尺度）就近高亮提示 `[E] 交互对象`；
+    /// 2) 按 E 键打开对应经营终端页签，或触发五鼠暖窝回血、五鼠滚轮加速旋转、沙发小憩与摇樱花互动。
+    /// </summary>
+    public sealed class CorridorStationInteraction : MonoBehaviour
+    {
+        WufengCorridorTrainBridge bridge;
+        InteractPanel promptHint;
+        InteractPanel toastHint;
+        float toastUntil;
+        CorridorInteractableAnchor nearestAnchor;
+        readonly List<CorridorInteractableAnchor> anchors = new();
+        readonly Dictionary<Transform, float> wheelSpinVelocities = new();
+        float nextRefreshTime;
+        string lastPromptId;
+
+        void Awake()
+        {
+            bridge = GetComponent<WufengCorridorTrainBridge>();
+        }
+
+        void OnDisable()
+        {
+            ClearPrompt();
+            ClearToast();
+        }
+
+        void OnDestroy()
+        {
+            ClearPrompt();
+            ClearToast();
+        }
+
+        void RefreshAnchorList()
+        {
+            anchors.Clear();
+            anchors.AddRange(FindObjectsByType<CorridorInteractableAnchor>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            UpdateWheelSpins(dt);
+            WufengManagementUI.Tick();
+
+            if (toastHint != null && Time.unscaledTime >= toastUntil)
+                ClearToast();
+            else
+                toastHint?.Refresh();
+
+            if (bridge == null || !bridge.IsWorldWalking || bridge.IsFreeFlying || InteractPanel.ModalShown)
+            {
+                ClearPrompt();
+                return;
+            }
+
+            if (Time.unscaledTime >= nextRefreshTime)
+            {
+                nextRefreshTime = Time.unscaledTime + 0.5f;
+                if (anchors.Count == 0) RefreshAnchorList();
+            }
+
+            nearestAnchor = FindNearestAnchor();
+            if (nearestAnchor == null)
+            {
+                ClearPrompt();
+                return;
+            }
+
+            ShowPrompt(nearestAnchor);
+            promptHint?.Refresh();
+
+            var kb = Keyboard.current;
+            if (kb != null && kb.eKey.wasPressedThisFrame)
+                TriggerAnchor(nearestAnchor);
+        }
+
+        CorridorInteractableAnchor FindNearestAnchor()
+        {
+            Vector3 feet = bridge.PlayerFeetPosition;
+            bool isMouse = bridge.IsMouseScale;
+            CorridorInteractableAnchor best = null;
+            float bestDistSq = float.MaxValue;
+
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                var a = anchors[i];
+                if (a == null || !a.gameObject.activeInHierarchy) continue;
+                if (isMouse && !a.mouseFriendly) continue;
+
+                float radius = isMouse ? Mathf.Max(1.35f, a.interactRadius * 0.78f) : a.interactRadius;
+                Vector3 delta = a.transform.position - feet;
+                if (Mathf.Abs(delta.y) > (isMouse ? 1.4f : 2.4f)) continue;
+
+                float dSq = delta.x * delta.x + delta.z * delta.z;
+                if (dSq <= radius * radius && dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    best = a;
+                }
+            }
+            return best;
+        }
+
+        void ShowPrompt(CorridorInteractableAnchor a)
+        {
+            if (lastPromptId == a.anchorId && promptHint != null && promptHint.Alive) return;
+            ClearPrompt();
+            lastPromptId = a.anchorId;
+            promptHint = new InteractPanel(PanelDock.BottomCenter, 420f, $"[E] {a.title}", margin: 78f).Passive();
+            string sub = a.subtitle;
+            promptHint.Text(() => sub, InteractTheme.Small);
+            promptHint.Refresh();
+        }
+
+        void ClearPrompt()
+        {
+            promptHint?.Remove();
+            promptHint = null;
+            lastPromptId = null;
+        }
+
+        void ClearToast()
+        {
+            toastHint?.Remove();
+            toastHint = null;
+        }
+
+        void TriggerAnchor(CorridorInteractableAnchor a)
+        {
+            ClearPrompt();
+            switch (a.kind)
+            {
+                case CorridorAnchorKind.DispatchDesk:
+                    WufengManagementUI.Open(0, "已接入雾峰站行车调度台");
+                    break;
+                case CorridorAnchorKind.StrategyBoard:
+                    WufengManagementUI.Open(1, "已翻开站务四维经营策略板");
+                    break;
+                case CorridorAnchorKind.OrderBoard:
+                    WufengManagementUI.Open(2, "已查看站务大厅委托公告板");
+                    break;
+                case CorridorAnchorKind.DepotShed:
+                    WufengManagementUI.Open(3, "已调阅老陈地沟车库与班组名册");
+                    break;
+                case CorridorAnchorKind.TicketCounter:
+                case CorridorAnchorKind.ShortwaveRadio:
+                    WufengManagementUI.Open(4, $"已接入「{a.title}」");
+                    break;
+                case CorridorAnchorKind.RestSofa:
+                    WufengManagementUI.Open(5, "在值班沙发歇脚或结算今日");
+                    break;
+                case CorridorAnchorKind.MouseNest:
+                    CrewVitals.Rest(0.45f);
+                    CrewVitals.Eat(0.30f);
+                    ShowQuickNotice("五鼠暖窝歇脚", "钻进铺满干稻草与奶酪碎屑的小木箱，活力 +45%，饱食 +30%！");
+                    break;
+                case CorridorAnchorKind.MouseWheel:
+                    if (a.spinTarget != null)
+                        wheelSpinVelocities[a.spinTarget] = 520f;
+                    CrewVitals.Rest(0.15f);
+                    ShowQuickNotice("五鼠跑轮全速运转", "小爪子踩得飞快！鼠鼠士气大振，活力 +15%！");
+                    break;
+                case CorridorAnchorKind.SakuraTree:
+                    ShowQuickNotice("轻摇雾峰樱花树", "几瓣淡粉樱花顺着春风飘落到站台盲道砖上。");
+                    break;
+            }
+        }
+
+        void ShowQuickNotice(string title, string body)
+        {
+            ClearToast();
+            toastHint = new InteractPanel(PanelDock.BottomCenter, 440f, title, margin: 78f).Passive();
+            toastHint.Text(() => body, InteractTheme.Small);
+            toastHint.Refresh();
+            toastUntil = Time.unscaledTime + 3.0f;
+        }
+
+        void UpdateWheelSpins(float dt)
+        {
+            if (wheelSpinVelocities.Count == 0) return;
+            var keys = new List<Transform>(wheelSpinVelocities.Keys);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                Transform t = keys[i];
+                if (t == null) { wheelSpinVelocities.Remove(t); continue; }
+                float vel = wheelSpinVelocities[t];
+                t.Rotate(Vector3.forward, vel * dt, Space.Self);
+                vel = Mathf.MoveTowards(vel, 0f, 95f * dt);
+                if (vel <= 0.1f) wheelSpinVelocities.Remove(t);
+                else wheelSpinVelocities[t] = vel;
+            }
+        }
+    }
+}

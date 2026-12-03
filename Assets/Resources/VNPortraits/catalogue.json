@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "preparation_only",
+  "status": "suiyue_journey_development_preview",
   "characters": [
     {
       "id": "jiaying_xu",
@@ -91,13 +91,13 @@
       "displayName": "岁月",
       "enabled": false,
       "stagePolicy": "tablet_by_playback_cursor",
-      "modelAsset": "Assets/Live2DModels/suiyue/suiyue.model3.json",
-      "prefabAsset": "Assets/Live2DModels/suiyue/suiyue.prefab",
+      "modelAsset": "Assets/Resources/VNPortraits/Suiyue/suiyue.model3.json",
+      "prefabAsset": "Assets/Resources/VNPortraits/Suiyue/suiyue.prefab",
       "sourcePsd": "参考资料/资产/Live2D源文件/suiyue/suiyue.psd",
-      "sourceCmo3": "参考资料/资产/Live2D源文件/suiyue/suiyue.cmo3",
+      "sourceCmo3": "tools/vn/suiyue_cubism_head_import/eye_underlay_repair/psd2live_journey/ReferenceFeaturesCmo3/suiyue_eye_soft_edge_candidate.cmo3",
       "staticFallback": "characters/suiyue/normal",
       "staticFallbackBeforeTablet": "characters/suiyue/normal_no_pad",
-      "targetTextureSize": 2048,
+      "targetTextureSize": 4096,
       "requiredParameters": [
         "ParamAngleX",
         "ParamAngleY",
@@ -180,6 +180,57 @@
         "serious",
         "smile",
         "curious"
+      ]
+    },
+    {
+      "id": "akari",
+      "displayName": "浅川灯里",
+      "enabled": false,
+      "stagePolicy": "default",
+      "modelAsset": "Assets/Resources/VNPortraits/Dengli/dengli.model3.json",
+      "prefabAsset": "Assets/Resources/VNPortraits/Dengli/dengli.prefab",
+      "abModelAsset": "Assets/Resources/VNPortraits/DengliAB/dengli_ab.model3.json",
+      "staticFallback": "characters/akari_normal",
+      "targetTextureSize": 2048,
+      "requiredParameters": [
+        "ParamAngleX",
+        "ParamAngleY",
+        "ParamAngleZ",
+        "ParamEyeLOpen",
+        "ParamEyeROpen",
+        "ParamEyeBallX",
+        "ParamEyeBallY",
+        "ParamMouthOpenY",
+        "ParamMouthForm",
+        "ParamBreath"
+      ],
+      "expressions": [
+        { "script": "normal", "asset": "neutral" },
+        { "script": "calm", "asset": "neutral" },
+        { "script": "smile", "asset": "warm" },
+        { "script": "happy", "asset": "warm" },
+        { "script": "gentle", "asset": "warm" },
+        { "script": "serious", "asset": "focus" },
+        { "script": "worried", "asset": "focus" },
+        { "script": "sad", "asset": "focus" },
+        { "script": "angry", "asset": "focus" },
+        { "script": "excited", "asset": "response" },
+        { "script": "proud", "asset": "response" },
+        { "script": "curious", "asset": "response" },
+        { "script": "surprise", "asset": "response" },
+        { "script": "shocked", "asset": "response" },
+        { "script": "wink", "asset": "warm" },
+        { "script": "smug", "asset": "warm" },
+        { "script": "bored", "asset": "neutral" }
+      ],
+      "requiredMotions": [
+        "idle"
+      ],
+      "minimumExpressions": [
+        "normal",
+        "smile",
+        "serious",
+        "excited"
       ]
     }
   ]

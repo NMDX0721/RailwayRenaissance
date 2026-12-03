@@ -57,7 +57,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             {
                 s_wifi = PlayerPrefs.GetInt("TabletConnWifi", 1) == 1;
                 s_mobile = PlayerPrefs.GetInt("TabletConnMobile", 1) == 1;
-                s_bluetooth = PlayerPrefs.GetInt("TabletConnBluetooth", 0) == 1;
+                s_bluetooth = PlayerPrefs.GetInt("TabletConnBluetooth", 1) == 1;
                 s_airplane = PlayerPrefs.GetInt("TabletConnAirplane", 0) == 1;
                 s_saver = PlayerPrefs.GetInt("TabletConnSaver", 0) == 1;
             }

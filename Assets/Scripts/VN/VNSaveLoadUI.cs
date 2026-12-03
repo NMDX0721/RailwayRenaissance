@@ -131,18 +131,8 @@ public class VNSaveLoadUI : MonoBehaviour
         closeBtn.style.backgroundColor = new Color(0.2f, 0.12f, 0.08f, 0.5f);
         closeBtn.style.unityTextAlign = TextAnchor.MiddleCenter;
         closeBtn.style.unityFontDefinition = fontDef;
-        closeBtn.style.borderTopWidth = 1;
-        closeBtn.style.borderBottomWidth = 1;
-        closeBtn.style.borderLeftWidth = 1;
-        closeBtn.style.borderRightWidth = 1;
-        closeBtn.style.borderTopColor = GoldDim;
-        closeBtn.style.borderBottomColor = GoldDim;
-        closeBtn.style.borderLeftColor = GoldDim;
-        closeBtn.style.borderRightColor = GoldDim;
-        closeBtn.style.borderTopLeftRadius = 6;
-        closeBtn.style.borderTopRightRadius = 6;
-        closeBtn.style.borderBottomLeftRadius = 6;
-        closeBtn.style.borderBottomRightRadius = 6;
+        VNUIHelpers.SetBorder(closeBtn, 1, GoldDim);
+        VNUIHelpers.SetRadius(closeBtn, 6);
 
         closeBtn.RegisterCallback<PointerEnterEvent>(e =>
         {
@@ -206,12 +196,8 @@ public class VNSaveLoadUI : MonoBehaviour
         btn.style.backgroundColor = new Color(0.15f, 0.08f, 0.04f, 0.7f);
         btn.style.unityTextAlign = TextAnchor.MiddleCenter;
         btn.style.unityFontDefinition = fontDef;
-        btn.style.borderTopWidth = 1; btn.style.borderBottomWidth = 1;
-        btn.style.borderLeftWidth = 1; btn.style.borderRightWidth = 1;
-        btn.style.borderTopColor = GoldDim; btn.style.borderBottomColor = GoldDim;
-        btn.style.borderLeftColor = GoldDim; btn.style.borderRightColor = GoldDim;
-        btn.style.borderTopLeftRadius = 5; btn.style.borderTopRightRadius = 5;
-        btn.style.borderBottomLeftRadius = 5; btn.style.borderBottomRightRadius = 5;
+        VNUIHelpers.SetBorder(btn, 1, GoldDim);
+        VNUIHelpers.SetRadius(btn, 5);
     }
 
     public void OpenSavePanel(System.Action<int> callback)
@@ -287,6 +273,23 @@ public class VNSaveLoadUI : MonoBehaviour
 
     public void SetIsFromTitleScreenFromTitle(bool value) { isFromTitleScreen = value; }
 
+    private static readonly System.Collections.Generic.Dictionary<string, string> ChapterMap =
+        new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "prologue_01_news", "序章 启程" },
+            { "prologue_02_day0", "序章 启程" },
+            { "prologue_03_journey", "序章 旅途" },
+            { "prologue_04_arrival", "序章 抵达" },
+            { "prologue_05_inspection", "序章 抵达" },
+            { "prologue_06_team", "序章 团队" },
+            { "prologue_07_first_repair", "序章 首班车" },
+            { "prologue_08_first_run", "序章 首班车" },
+            { "prologue_09_funding", "序章 启程" },
+            { "prologue_10_transition", "序章 启程" },
+        };
+
+    private VNSaveData[] scanBuffer;
+
     private void RefreshSlots()
     {
         slotContainer.Clear();
@@ -306,28 +309,31 @@ public class VNSaveLoadUI : MonoBehaviour
         prevBtn.style.display = currentPage > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         nextBtn.style.display = currentPage < TotalPages - 1 ? DisplayStyle.Flex : DisplayStyle.None;
 
-        // Find latest save for slot 0
+        int maxSlots = saveSystem.MaxSlotCount;
+        if (scanBuffer == null || scanBuffer.Length != maxSlots)
+            scanBuffer = new VNSaveData[maxSlots];
+
+        // 单次遍历并复用 scanBuffer：避免双重 LoadGame 与循环内重复 DateTime.Parse
         VNSaveData latestSave = null;
-        int latestSlot = -1;
-        for (int i = 1; i < saveSystem.MaxSlotCount; i++)
+        System.DateTime latestDt = System.DateTime.MinValue;
+        bool latestHasTime = false;
+        for (int i = 1; i < maxSlots; i++)
         {
             var data = saveSystem.LoadGame(i);
-            if (data != null)
+            scanBuffer[i] = data;
+            if (data == null) continue;
+            if (System.DateTime.TryParse(data.timestamp, out var dt))
             {
-                System.DateTime dt;
-                if (System.DateTime.TryParse(data.timestamp, out dt))
-                {
-                    if (latestSave == null || dt > System.DateTime.Parse(latestSave.timestamp))
-                    {
-                        latestSave = data;
-                        latestSlot = i;
-                    }
-                }
-                else
+                if (!latestHasTime || dt > latestDt)
                 {
                     latestSave = data;
-                    latestSlot = i;
+                    latestDt = dt;
+                    latestHasTime = true;
                 }
+            }
+            else if (!latestHasTime)
+            {
+                latestSave = data;
             }
         }
 
@@ -335,10 +341,9 @@ public class VNSaveLoadUI : MonoBehaviour
         BuildSlot(0, latestSave, true, fontDef);
 
         // Current page slots
-        for (int i = startSlot; i < endSlot && i < saveSystem.MaxSlotCount; i++)
+        for (int i = startSlot; i < endSlot && i < maxSlots; i++)
         {
-            var data = saveSystem.LoadGame(i);
-            BuildSlot(i, data, false, fontDef);
+            BuildSlot(i, scanBuffer[i], false, fontDef);
         }
     }
     private void BuildSlot(int slotIndex, VNSaveData saveData, bool isLatestSlot, FontDefinition fontDef)
@@ -351,23 +356,17 @@ public class VNSaveLoadUI : MonoBehaviour
         if (!isLatestSlot && slotIndex % 2 == 1) slotElement.style.marginRight = new Length(2, LengthUnit.Percent);
         slotElement.style.alignItems = Align.Stretch;
         slotElement.style.backgroundColor = SlotBg;
-        slotElement.style.borderTopWidth = 1; slotElement.style.borderBottomWidth = 1;
-        slotElement.style.borderLeftWidth = 1; slotElement.style.borderRightWidth = 1;
-        slotElement.style.borderTopColor = GoldDim; slotElement.style.borderBottomColor = GoldDim;
-        slotElement.style.borderLeftColor = GoldDim; slotElement.style.borderRightColor = GoldDim;
-        slotElement.style.borderTopLeftRadius = 8; slotElement.style.borderTopRightRadius = 8;
-        slotElement.style.borderBottomLeftRadius = 8; slotElement.style.borderBottomRightRadius = 8;
+        VNUIHelpers.SetBorder(slotElement, 1, GoldDim);
+        VNUIHelpers.SetRadius(slotElement, 8);
         slotElement.style.overflow = Overflow.Hidden;
 
         slotElement.RegisterCallback<PointerEnterEvent>(e => {
             slotElement.style.backgroundColor = SlotBgHover;
-            slotElement.style.borderTopColor = Gold; slotElement.style.borderBottomColor = Gold;
-            slotElement.style.borderLeftColor = Gold; slotElement.style.borderRightColor = Gold;
+            VNUIHelpers.SetBorderColor(slotElement, Gold);
         });
         slotElement.RegisterCallback<PointerLeaveEvent>(e => {
             slotElement.style.backgroundColor = SlotBg;
-            slotElement.style.borderTopColor = GoldDim; slotElement.style.borderBottomColor = GoldDim;
-            slotElement.style.borderLeftColor = GoldDim; slotElement.style.borderRightColor = GoldDim;
+            VNUIHelpers.SetBorderColor(slotElement, GoldDim);
         });
 
         var accentBar = new VisualElement();
@@ -463,24 +462,18 @@ public class VNSaveLoadUI : MonoBehaviour
             actionBtn.style.backgroundColor = BtnBg;
             actionBtn.style.unityTextAlign = TextAnchor.MiddleCenter;
             actionBtn.style.unityFontDefinition = fontDef;
-            actionBtn.style.borderTopWidth = 1; actionBtn.style.borderBottomWidth = 1;
-            actionBtn.style.borderLeftWidth = 1; actionBtn.style.borderRightWidth = 1;
-            actionBtn.style.borderTopColor = GoldDim; actionBtn.style.borderBottomColor = GoldDim;
-            actionBtn.style.borderLeftColor = GoldDim; actionBtn.style.borderRightColor = GoldDim;
-            actionBtn.style.borderTopLeftRadius = 5; actionBtn.style.borderTopRightRadius = 5;
-            actionBtn.style.borderBottomLeftRadius = 5; actionBtn.style.borderBottomRightRadius = 5;
+            VNUIHelpers.SetBorder(actionBtn, 1, GoldDim);
+            VNUIHelpers.SetRadius(actionBtn, 5);
 
             actionBtn.RegisterCallback<PointerEnterEvent>(e => {
                 actionBtn.style.backgroundColor = BtnBgHover;
                 actionBtn.style.color = GoldBright;
-                actionBtn.style.borderTopColor = Gold; actionBtn.style.borderBottomColor = Gold;
-                actionBtn.style.borderLeftColor = Gold; actionBtn.style.borderRightColor = Gold;
+                VNUIHelpers.SetBorderColor(actionBtn, Gold);
             });
             actionBtn.RegisterCallback<PointerLeaveEvent>(e => {
                 actionBtn.style.backgroundColor = BtnBg;
                 actionBtn.style.color = new Color(1f, 1f, 1f, 0.9f);
-                actionBtn.style.borderTopColor = GoldDim; actionBtn.style.borderBottomColor = GoldDim;
-                actionBtn.style.borderLeftColor = GoldDim; actionBtn.style.borderRightColor = GoldDim;
+                VNUIHelpers.SetBorderColor(actionBtn, GoldDim);
             });
 
             btnArea.Add(actionBtn);
@@ -535,20 +528,7 @@ public class VNSaveLoadUI : MonoBehaviour
 
     private string FormatChapterName(string scriptName, int sceneIndex)
     {
-        var chapterMap = new System.Collections.Generic.Dictionary<string, string>
-        {
-            { "prologue_01_news", "序章 启程" },
-            { "prologue_02_day0", "序章 启程" },
-            { "prologue_03_journey", "序章 旅途" },
-            { "prologue_04_arrival", "序章 抵达" },
-            { "prologue_05_inspection", "序章 抵达" },
-            { "prologue_06_team", "序章 团队" },
-            { "prologue_07_first_repair", "序章 首班车" },
-            { "prologue_08_first_run", "序章 首班车" },
-            { "prologue_09_funding", "序章 启程" },
-            { "prologue_10_transition", "序章 启程" },
-        };
-        if (chapterMap.TryGetValue(scriptName, out var chapter))
+        if (!string.IsNullOrEmpty(scriptName) && ChapterMap.TryGetValue(scriptName, out var chapter))
             return chapter;
         return scriptName;
     }

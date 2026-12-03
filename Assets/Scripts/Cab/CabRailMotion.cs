@@ -45,6 +45,7 @@ namespace RailwayRenaissance.Cab
         public Bogie[] Bogies=>bogies;
         public double Station {get;private set;}
         public double WheelAngleDegrees {get;private set;}
+        public double WheelSlipDegrees {get;set;}      // how far the wheels have turned apart from the ground (spin, slide)
         public double HeaveError {get;private set;}
         public double RollDegrees {get;private set;}
         public double PitchDegrees {get;private set;}
@@ -96,6 +97,8 @@ namespace RailwayRenaissance.Cab
         void ProtectReviewRouteEnd()
         {
             if(driver==null||driver.Model==null)return;
+            var mode=driver.GetComponent<CabDrivingModeDirector>();
+            if(mode!=null&&mode.Mode==DriveMode.Hardcore)return;     // hardcore: nothing is done for the driver, not even at the end of the line
             if(RouteEndBrakeRequired(driver.Model.State.SpeedMps))
                 driver.GetComponent<CabEngineState>().SetBrakeNotch(BrakeNotch.Emergency);
         }
@@ -109,7 +112,7 @@ namespace RailwayRenaissance.Cab
         {
             if(vehicle==null||bogies==null)return;
             if(double.IsNaN(station)||double.IsInfinity(station)||double.IsNaN(dt)||dt<0)throw new ArgumentException("Invalid rail pose input");
-            Station=station;TrackSeed=seed;WheelAngleDegrees=-station/RollingRadius*180/Math.PI;
+            Station=station;TrackSeed=seed;WheelAngleDegrees=-station/RollingRadius*180/Math.PI+WheelSlipDegrees;
             var front=track.At(station+6.1,seed);var rear=track.At(station-6.1,seed);
             Vector3 forward=front.Position-rear.Position;forward.y=0;forward.Normalize();
             Quaternion yaw=Quaternion.LookRotation(-forward,Vector3.up);

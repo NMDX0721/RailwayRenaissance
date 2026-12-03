@@ -104,6 +104,7 @@ public class BackgroundManager : MonoBehaviour
             Graphics.Blit(src, rt);
             RenderTexture.active = rt;
             var small = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            small.hideFlags = HideFlags.HideAndDontSave;
             small.filterMode = FilterMode.Point;   // 硬像素块（复古颗粒的关键）
             small.wrapMode = TextureWrapMode.Clamp;
             small.ReadPixels(new Rect(0, 0, w, h), 0, 0);
@@ -177,6 +178,7 @@ public class BackgroundManager : MonoBehaviour
     {
         if (solidBlackTex != null) return solidBlackTex;
         solidBlackTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        solidBlackTex.hideFlags = HideFlags.HideAndDontSave;
         solidBlackTex.SetPixel(0, 0, Color.black);
         solidBlackTex.Apply();
         return solidBlackTex;
@@ -272,6 +274,7 @@ public class BackgroundManager : MonoBehaviour
         // Finalize: new becomes old
         bgOld.style.backgroundImage = new StyleBackground(newTex);
         bgOld.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 1);
+        bgNew.style.backgroundImage = null;
         bgNew.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 0);
 
         isTransitioning = false;
@@ -312,6 +315,7 @@ public class BackgroundManager : MonoBehaviour
         bgOld.style.translate = new Translate(0, 0);
         bgOld.style.backgroundImage = new StyleBackground(newTex);
         bgOld.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 1);
+        bgNew.style.backgroundImage = null;
         bgNew.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 0);
 
         isTransitioning = false;

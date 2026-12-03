@@ -13,7 +13,8 @@ public partial class DialogueBox
     public void SetReadingHitSize(float size)
     {
         readingHit=size;
-        foreach(var b in new[]{replayButton,bookmarkButton})if(b!=null){b.style.width=size;b.style.height=size;}
+        if(replayButton!=null){replayButton.style.width=size;replayButton.style.height=size;}
+        if(bookmarkButton!=null){bookmarkButton.style.width=size;bookmarkButton.style.height=size;}
         SetVoiceState(replayButton!=null&&replayButton.style.display==DisplayStyle.Flex,voiceFill==null?0:voiceFill.style.width.value.value/100);
     }
 

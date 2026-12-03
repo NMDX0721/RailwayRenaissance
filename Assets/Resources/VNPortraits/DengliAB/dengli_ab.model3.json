@@ -1,0 +1,65 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "dengli_ab.moc3",
+    "Textures": [
+      "dengli_ab.2048/texture_00.png"
+    ],
+    "Physics": "dengli_ab.physics3.json",
+    "DisplayInfo": "dengli_ab.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "常态",
+        "File": "dengli.neutral.exp3.json"
+      },
+      {
+        "Name": "微笑",
+        "File": "dengli.warm.exp3.json"
+      },
+      {
+        "Name": "认真",
+        "File": "dengli.focus.exp3.json"
+      },
+      {
+        "Name": "应答",
+        "File": "dengli.response.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "dengli_ab.idle.motion3.json"
+        }
+      ],
+      "SpeechAB": [
+        {
+          "File": "dengli_ab.A.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        },
+        {
+          "File": "dengli_ab.B.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    }
+  ]
+}

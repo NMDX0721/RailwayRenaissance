@@ -37,7 +37,14 @@ namespace RailwayRenaissance.Cab
         }
         bool originalAo;
 
-        [SerializeField] int msaaSamples = 8;
+        // 0 smooth, 1 balanced, 2 high (default): the original always-on setting (8x MSAA at 1.5x supersampling, 4 cascades to 120 m), which
+        // costs several times the others on a 4K screen. F4 steps through them with the performance overlay (F3) up.
+        public static readonly string[] LevelNames = { "流畅", "均衡", "高画质" };
+        static readonly int[] LevelMsaa = { 2, 4, 8 }, LevelCascades = { 1, 2, 4 };
+        static readonly float[] LevelScale = { 1f, 1f, 1.5f }, LevelDistance = { 25f, 35f, 120f };
+        static int level = -1;
+        public static int Level { get { if (level < 0) level = Mathf.Clamp(PlayerPrefs.GetInt("AtoQuality", 2), 0, 2); return level; } private set { level = value; } }
+        public static void CycleLevel() { Level = (Level + 1) % 3; PlayerPrefs.SetInt("AtoQuality", Level); foreach (var q in FindObjectsByType<AtoRenderQuality>(FindObjectsSortMode.None)) q.ApplyLevel(); }
         UniversalRenderPipelineAsset asset;
         int originalSamples;
         UniversalAdditionalCameraData cameraData;
@@ -55,10 +62,7 @@ namespace RailwayRenaissance.Cab
             if (asset != null)
             {
                 originalSamples = asset.msaaSampleCount;
-                asset.msaaSampleCount = msaaSamples;
                 origCascades = asset.shadowCascadeCount; origShadowDistance = asset.shadowDistance; origScale = asset.renderScale;
-                asset.shadowCascadeCount = 4; asset.shadowDistance = 120f;   // the stock 1 cascade / 50 m smears cab shadows
-                asset.renderScale = renderScale;
             }
             var cam = Camera.main;
             if (cam != null)
@@ -78,8 +82,21 @@ namespace RailwayRenaissance.Cab
             RenderSettings.fogDensity = hazeDensity;
             var env = FindAnyObjectByType<CabDaylightEnvironment>();
             RenderSettings.fogColor = env != null ? env.HorizonColor : new Color(.72f, .75f, .77f);   // haze follows the sky horizon; the time-of-day system keeps it in step
-            originalAo = AmbientOcclusionActive; SetAmbientOcclusion(true);   // contact shadows under seats, in corners and along the ceiling
+            originalAo = AmbientOcclusionActive;
             applied = true;
+            ApplyLevel();
+        }
+
+        void ApplyLevel()
+        {
+            if (!applied) return;
+            if (asset != null)
+            {
+                asset.msaaSampleCount = LevelMsaa[Level];
+                asset.shadowCascadeCount = LevelCascades[Level]; asset.shadowDistance = LevelDistance[Level];
+                asset.renderScale = LevelScale[Level];
+            }
+            SetAmbientOcclusion(Level > 0);   // contact shadows under seats, in corners and along the ceiling
         }
 
         void OnDisable() => Restore();

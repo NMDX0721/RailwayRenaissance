@@ -406,6 +406,7 @@ public class NewGameSetupUI : MonoBehaviour
         config.seedId = PresetSeedIds[presetIdx]; // InitializeSubsystems 按 seedId 加载 Resources/Seeds
 
         config.Save();
+        RailwayRenaissance.UI.Interact.InteractRecord.Clear();      // a new game starts with nothing done on the train
         Hide();
         onConfirmed?.Invoke();
     }

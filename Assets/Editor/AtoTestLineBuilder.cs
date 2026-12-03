@@ -9,15 +9,12 @@ public static class AtoTestLineBuilder
 {
     const string ModelDir="Assets/Models/ATO/",TexDir="Assets/Models/ATO/Textures/",MatDir="Assets/Materials/ATO/",PrefabDir="Assets/Prefabs/ATO/";
     public const string ScenePath="Assets/Scenes/AtoTestLine.unity",KitScenePath="Assets/Scenes/AtoTrackKitDemo.unity";
-    const double LineStart=-60;
-    static readonly (string name,double run,double rise)[] Kit={
-        ("Track_Module_25m",25,0),("Track_Module_5m",5,0),
-        ("Track_Module_25m_Up10",25,.25),("Track_Module_25m_Down10",25,-.25),
-        ("Track_Module_25m_Up20",25,.5),("Track_Module_25m_Down20",25,-.5)};
+    const double LineStart=AtoLineRoute.LineStart;
+    static readonly (string name,double run,double rise)[] Kit=AtoLineRoute.Kit;
     // Test line s=-60..1200: flat, 50 x 25 m + 2 x 5 m.
     public static readonly (string,int)[] FlatLine={("Track_Module_25m",50),("Track_Module_5m",2)};
     // Same span as FlatLine (-60..1200) with grades: +-10/20 permil hills, net height change zero, level start station (first 65 m flat), stop target on a hill section.
-    public static readonly (string,int)[] GradedLine={("Track_Module_25m",5),("Track_Module_25m_Up10",4),("Track_Module_25m",2),("Track_Module_25m_Up20",4),("Track_Module_25m",2),("Track_Module_25m_Down20",4),("Track_Module_25m",2),("Track_Module_25m_Down10",4),("Track_Module_25m",2),("Track_Module_25m_Up10",4),("Track_Module_25m_Down10",4),("Track_Module_25m_Down20",3),("Track_Module_25m_Up20",3),("Track_Module_25m",7),("Track_Module_5m",2)};
+    public static readonly (string,int)[] GradedLine=AtoLineRoute.Graded;
     // Kit demo: flat, +20, flat, -20, +10, -10 permil, with short pieces mixed in.
     public static readonly (string,int)[] DemoLine={("Track_Module_25m",3),("Track_Module_25m_Up20",4),("Track_Module_25m",2),("Track_Module_5m",2),("Track_Module_25m_Down20",4),("Track_Module_25m_Up10",3),("Track_Module_25m_Down10",3),("Track_Module_25m",2)};
     static readonly (string,double)[] Markers={("RouteStart",0),("Marker_250",250),("Marker_650",650),("StopTarget",900),("Marker_900",900),("RouteEnd",1200)};
@@ -111,12 +108,7 @@ public static class AtoTestLineBuilder
     }
 
     // The same piece list as a route for the vehicle: straight line, rail height follows the pieces' rises exactly.
-    public static CabReviewTrack TrackFor((string,int)[] plan)
-    {
-        var runs=new List<double>();var rises=new List<double>();double end=LineStart;
-        foreach(var (name,count) in plan){var spec=System.Array.Find(Kit,k=>k.name==name);for(int i=0;i<count;i++){runs.Add(spec.run);rises.Add(spec.rise);end+=spec.run;}}
-        return CabReviewTrack.Straight(LineStart,end,runs.ToArray(),rises.ToArray());
-    }
+    public static CabReviewTrack TrackFor((string,int)[] plan)=>AtoLineRoute.TrackFor(plan);
 
     [MenuItem("Railway/ATO/Build Test Line")]
     public static void Build()=>Assemble("ATO_Test_Line",FlatLine);

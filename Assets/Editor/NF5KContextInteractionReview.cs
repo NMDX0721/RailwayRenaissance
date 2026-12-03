@@ -46,12 +46,12 @@ public static class NF5KContextInteractionReview
             var interiorLights=UnityEngine.Object.FindAnyObjectByType<CabInteriorLighting>();
             var exteriorLights=UnityEngine.Object.FindAnyObjectByType<CabExteriorLighting>();
             var overOtherUI=typeof(CabContextInteraction).GetMethod("OverOtherUI",flags);
-            InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(30,Screen.height-40)});
+            InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(60,Screen.height-140)});
             Pump();
             Set("focused",target);Set("focusedCollider",target.GetComponentInChildren<Collider>());
             Set("actionRect",new Rect(0,0,Screen.width,Screen.height));Set("settings",false);Set("inputAfter",-1f);
-            Assert(exteriorLights==null||exteriorLights.BlocksPointer(new Vector2(30,40)),"Exterior lighting review panel did not block its visible area");
-            var interiorPanelPoint=new Vector2(Mathf.Max(250,Screen.width-260)+20,40);
+            Assert(exteriorLights==null||exteriorLights.BlocksPointer(new Vector2(60,140)),"Exterior lighting review panel did not block its visible area");
+            var interiorPanelPoint=new Vector2(Screen.width-70,332);
             Assert(interiorLights==null||interiorLights.BlocksPointer(interiorPanelPoint),"Interior lighting review panel did not block its visible area");
             Assert((bool)overOtherUI.Invoke(ui,null),"Context interaction did not honor the exterior lighting panel rectangle");
             InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(300,Screen.height-40)});Pump();
@@ -71,7 +71,7 @@ public static class NF5KContextInteractionReview
             Assert(action.WasPressedThisFrame(),"Mouse rebinding not active");
             Set("cursorAim",false);
             Assert(interiorLights!=null&&exteriorLights!=null,"Lighting panel fixtures missing from committed review scene");
-            foreach(var point in new[]{new Vector2(30,40),interiorPanelPoint})
+            foreach(var point in new[]{new Vector2(60,140),interiorPanelPoint})
             {
                 InputSystem.QueueStateEvent(mouse,new MouseState{position=new Vector2(point.x,Screen.height-point.y)});Pump();
                 Set("focused",target);Set("focusedCollider",target.GetComponentInChildren<Collider>());Set("inputAfter",-1f);

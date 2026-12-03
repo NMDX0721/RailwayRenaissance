@@ -15,7 +15,7 @@ public static class NF5KPassageDoorFinish
             }
         var header=body.Find("Rear_Assembly/Rear_Passenger_Door_Header");
         if(header!=null)header.localScale=new Vector3(.80f,.20f,.08f);
-        var leaf=Material("Passage_Enamel",new Color(.29f,.38f,.36f),.12f,.24f);
+        var leaf=CabSharedMaterials.DoorLeaf;   // shared: look owned by CabSharedMaterials.ApplyFinal
         var frame=Material("Passage_Frame",new Color(.47f,.52f,.47f),.25f,.28f);
         var rubber=Material("Passage_Seal",new Color(.055f,.065f,.06f),0,.10f);
         var metal=Material("Passage_Hardware",new Color(.48f,.49f,.45f),.65f,.32f);

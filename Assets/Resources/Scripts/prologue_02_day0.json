@@ -43,7 +43,7 @@
         {
           "t": "d",
           "s": "佯教授",
-          "text": "二十三年没通电，电容第一次充饱，骨头节子总得响两声。",
+          "text": "二十多年没通电，电容第一次充饱，骨头节子总得响两声。",
           "e": "gentle"
         },
         {
@@ -85,7 +85,7 @@
         {
           "t": "d",
           "s": "佯教授",
-          "text": "整整二十三年没动过了。今天为了你，特意重新通的电。",
+          "text": "整整二十多年没动过了。今天为了你，特意重新通的电。",
           "e": "normal"
         },
         {
@@ -185,37 +185,19 @@
         {
           "t": "d",
           "s": "佯教授",
-          "text": "这台车的底盘调校，你爷爷当年亲自趴在底下改了整整三个月。",
-          "e": "gentle"
-        },
-        {
-          "t": "d",
-          "s": "佯教授",
-          "text": "那老汉一辈子骨头硬，做完的事从不显摆。",
-          "e": "serious"
-        },
-        {
-          "t": "d",
-          "s": "佯教授",
-          "text": "部里把这车打入冷宫封存那天，他也是这样一个人在机库坐了一整夜。",
+          "text": "是啊。当年部里把这车封存那天，那老汉一个人在机库里坐了一整夜。",
           "e": "sad"
-        },
-        {
-          "t": "d",
-          "s": "佯教授",
-          "text": "临走前，他亲手把自己的工号钢印砸在了机尾这块盖板上。",
-          "e": "gentle"
         },
         {
           "t": "d",
           "s": "林彪悍",
-          "text": "所以它被孤零零锁在这里，等了整整二十三年。",
+          "text": "所以它被孤零零锁在这里，等了整整二十多年。",
           "e": "sad"
         },
         {
           "t": "d",
           "s": "佯教授",
-          "text": "是啊。但今天，老林家的后人终于来领它回家了。",
+          "text": "但今天，老林家的后人终于来领它回家了。",
           "e": "smile"
         },
         {
@@ -321,9 +303,18 @@
           "text": "——神经元逻辑回路握手成功！全传感器自检通过，系统重启完成！",
           "e": "excited",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -332,20 +323,38 @@
           "text": "哇啊！这、这是谁在说话？！",
           "e": "surprise",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
           "t": "d",
           "s": "岁月",
-          "text": "初次见面！我是第一代战备铁路自主推演AI，代号……『岁月』！",
+          "text": "初次见面！我是第一代战备铁路自主推演机，代号……『岁月』！",
           "e": "smile",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -359,12 +368,21 @@
         {
           "t": "d",
           "s": "林彪悍",
-          "text": "二十三年前的老古董……居然装载了全逻辑自适应强人工智能？",
+          "text": "二十三年前的老古董……居然装载了全逻辑自适应的战备推演机？！",
           "e": "curious",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -373,9 +391,18 @@
           "text": "她是当年全境最高保密级别项目的核心结晶，全国只造出这一个。",
           "e": "smile",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -384,9 +411,18 @@
           "text": "不同于现在的那些傻瓜导航机，她能自主理解地形与轨道拓扑。",
           "e": "gentle",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -395,9 +431,18 @@
           "text": "识别到目标生物特征：林彪悍，金日成综合大学自动化系学生！",
           "e": "curious",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -406,9 +451,18 @@
           "text": "您果然就是林悍总工程师的亲孙子！我一直处于待机状态等您唤醒呢！",
           "e": "excited",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -417,9 +471,18 @@
           "text": "你……真的认得我爷爷？",
           "e": "curious",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -428,9 +491,18 @@
           "text": "当然认得！我的底层引导固件第一行根证书，就是林总工亲笔签发烧录的！",
           "e": "gentle",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -439,9 +511,18 @@
           "text": "当时林总工太激动，还把半杯热咖啡洒在控制台边，第三主板区至今留着焦糖痕迹呢！",
           "e": "smile",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -450,9 +531,18 @@
           "text": "连泼咖啡的糗事都能记着……看来你这电子脑子比人脑还灵。",
           "e": "smile",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -461,9 +551,18 @@
           "text": "哼哼，我的磁畴晶格存储器可是永不褪色、永久纠错的！",
           "e": "smug",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -472,9 +571,18 @@
           "text": "不过……检测到外置高压储能电容仅剩两成基础存量，远航前必须充饱！",
           "e": "worried",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -483,9 +591,18 @@
           "text": "地勤电缆正在浮充，等我们办完手续，电量肯定能拉满。",
           "e": "gentle",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -494,20 +611,38 @@
           "text": "放心，二十三年都等过来了，不差充饱电这半天。",
           "e": "smile",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
           "t": "d",
           "s": "岁月",
-          "text": "收到！已启动低功耗吸储协议，向大电网大口吞咽能量中！",
+          "text": "收到！已启动低功耗吸储协议，正在从大电网全速回充！",
           "e": "happy",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -524,9 +659,18 @@
           "text": "先别光顾着叙旧。跟我回趟办公室，关键交代还没给你交底。",
           "e": "serious",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -535,9 +679,18 @@
           "text": "好的！岁月转入后台静默待命，随时恭候您的起飞指令！",
           "e": "smile",
           "chars": [
-            {"name": "lin_biaohan", "pos": "left"},
-            {"name": "suiyue", "pos": "center"},
-            {"name": "daoshi", "pos": "right"}
+            {
+              "name": "lin_biaohan",
+              "pos": "left"
+            },
+            {
+              "name": "suiyue",
+              "pos": "center"
+            },
+            {
+              "name": "daoshi",
+              "pos": "right"
+            }
           ]
         },
         {
@@ -583,7 +736,7 @@
           "t": "d",
           "s": "佯教授",
           "sig": "stop",
-          "text": "但既然要走，有三件关乎性命的事你必须死死烂在肚子里。",
+          "text": "但既然要走，有三件事我要向你交代清楚。",
           "e": "serious"
         },
         {
@@ -631,12 +784,6 @@
         {
           "t": "d",
           "s": "佯教授",
-          "text": "先往东北到鸭绿江检查站，过江后再折向西南。沿途山地有导航信号不稳的地磁异常区，卫星航线可能中断。",
-          "e": "serious"
-        },
-        {
-          "t": "d",
-          "s": "佯教授",
           "text": "但岁月不同。她的储存库里，封存着大废线之前全境所有铁路拓扑档案。",
           "e": "gentle"
         },
@@ -649,7 +796,7 @@
         {
           "t": "d",
           "s": "佯教授",
-          "text": "信号断了，先减速找停靠点。让岁月用旧铁路档案对照地形确认位置，不能闭着眼追导航箭头。",
+          "text": "沿途山地如果有信号盲区，先减速找停靠点，让岁月用旧铁路档案对照地形确认位置，不能闭着眼追导航箭头。",
           "e": "gentle"
         },
         {
@@ -663,6 +810,12 @@
           "s": "佯教授",
           "text": "因为她生来就是为了在大地上奔跑、寻找铁道而建造的。",
           "e": "gentle"
+        },
+        {
+          "t": "d",
+          "s": "佯教授",
+          "text": "航线我也替你复核过：先往东北到鸭绿江检查站，过江后再折向西南。一路上多看实地，别赶夜车。",
+          "e": "serious"
         },
         {
           "t": "d",
@@ -735,7 +888,7 @@
         }
       ],
       "d": [
-{
+        {
           "t": "n",
           "text": "厚重的铜雕包厢门无声滑开。"
         },
@@ -978,7 +1131,7 @@
         },
         {
           "t": "n",
-          "text": "门帘一掀一合，带进一阵清冷的秋风。"
+          "text": "门帘一掀一合，带进一阵料峭的春风。"
         },
         {
           "t": "d",
@@ -1055,22 +1208,14 @@
           "text": "清单越列越长，我在心里默默盘算着账目。"
         },
         {
-          "t": "d",
+          "t": "thought",
           "s": "林彪悍",
           "text": "[徐小姐的卡是替铁路借的钱。自己的吃喝，还是掏自己攒的现钞吧。]",
           "e": "normal"
         },
         {
           "t": "n",
-          "text": "店员麻利地把食品塞进两个特大号塑料袋。"
-        },
-        {
-          "t": "n",
-          "text": "算完账后，店员警惕地左右瞟了瞟门外。"
-        },
-        {
-          "t": "n",
-          "text": "他神秘兮兮地拉开柜台下方的带锁暗格。"
+          "text": "店员麻利地把食品塞进特大号塑料袋，又警惕地左右瞟了瞟门外，神秘兮兮地拉开柜台下方的带锁暗格。"
         },
         {
           "t": "d",
@@ -1086,15 +1231,7 @@
         },
         {
           "t": "n",
-          "text": "暗格里捧出一个包着海绵的硬纸盒。"
-        },
-        {
-          "t": "n",
-          "text": "盒里整齐躺着几只做工极精细的毛绒钥匙扣。"
-        },
-        {
-          "t": "n",
-          "text": "那是戴着小骷髅头、咧嘴笑的恶魔黑兔子。"
+          "text": "暗格里捧出一个包着海绵的硬纸盒，里面整齐躺着几只做工极精细的毛绒钥匙扣——戴着小骷髅头、咧嘴笑的恶魔黑兔子。"
         },
         {
           "t": "d",
@@ -1146,11 +1283,7 @@
         },
         {
           "t": "n",
-          "text": "我端详着那只表情神气的小兔子，嘴角微扬。"
-        },
-        {
-          "t": "n",
-          "text": "长夜漫漫，仪表台上有个小玩意儿陪着也不坏。"
+          "text": "我端详着那只表情神气的小兔子，嘴角微扬。长夜漫漫，仪表台上有个小玩意儿陪着也不坏。"
         },
         {
           "t": "d",
@@ -1178,7 +1311,7 @@
         },
         {
           "t": "n",
-          "text": "巷口路灯下，温热的白烟在秋风中悄然散开。"
+          "text": "巷口路灯下，温热的白烟在微凉的晚风中悄然散开。"
         },
         {
           "t": "n",
@@ -1273,7 +1406,7 @@
         {
           "t": "d",
           "s": "岁月",
-          "text": "全场景超快光谱扫描识别！战备AI的最基础功底，不值一提！",
+          "text": "全场景超快光谱扫描识别！哼哼，这点小场面，对本岁月来说还不值一提啦！",
           "e": "smug"
         },
         {
@@ -1309,7 +1442,7 @@
         {
           "t": "d",
           "s": "岁月",
-          "text": "我是晶格存储器里的AI，不用吃碳水啦。不过……谢谢您的分享意图！",
+          "text": "我是晶格存储器里的推演机，不用吃碳水啦。不过……谢谢您的分享意图！",
           "e": "gentle"
         },
         {
@@ -1335,13 +1468,13 @@
         {
           "t": "d",
           "s": "岁月",
-          "text": "警告！机箱主板严禁浸润含糖流体！林工休想谋害本AI！",
+          "text": "警告！机箱主板严禁浸润含糖流体！林工休想谋害本岁月！",
           "e": "angry"
         },
         {
           "t": "d",
           "s": "林彪悍",
-          "text": "哈哈，逗你玩的，谁舍得谋害全境唯一的国宝AI。",
+          "text": "哈哈，逗你玩的，谁舍得谋害全境唯一的国宝推演机。",
           "e": "smile"
         },
         {
@@ -1395,6 +1528,10 @@
           "e": "gentle"
         },
         {
+          "t": "n",
+          "text": "机舱里安静下来，只有仪表灯光在控制台上泛着淡绿的微光。我把手掌贴在微凉的机箱外壳上，掌心清晰感受到底层电路极其轻微的共振。"
+        },
+        {
           "t": "d",
           "s": "林彪悍",
           "text": "别胡思乱想。真正拥有灵魂的造物，永远都不会被时代淘汰。",
@@ -1403,7 +1540,7 @@
         {
           "t": "d",
           "s": "林彪悍",
-          "text": "这二十三年你没有被遗忘，你只是在机库里，替全境守住了铁道的火种。",
+          "text": "别瞎猜。当年大废线撤编太仓促，是外面的供应链垮了，不是你的算法有问题。你守住了图纸和数据，这就够了。",
           "e": "serious"
         },
         {
@@ -1490,7 +1627,7 @@
         {
           "t": "d",
           "s": "岁月",
-          "text": "哼哼，居然当面质疑本姑娘的驾驶技术！",
+          "text": "哼哼，居然敢小瞧本岁月的驾驶技术！",
           "e": "smug",
           "condition": "trip_mood_playful"
         },
@@ -1602,7 +1739,7 @@
         {
           "t": "d",
           "s": "林彪悍",
-          "text": "独一无二的AI，开着全境唯一的古董试验车……听起来挺孤独的。",
+          "text": "独一无二的推演机，开着全境唯一的古董试验车……听起来挺孤独的。",
           "e": "gentle"
         },
         {
@@ -1650,6 +1787,26 @@
         {
           "t": "n",
           "text": "我弯腰拉开储物格，里面躺着一只落满灰尘的方盒。"
+        },
+        {
+          "t": "n",
+          "text": "暗格深处的通风软管夹层里，猛地传来一阵极轻微的沙沙声。"
+        },
+        {
+          "t": "n",
+          "text": "一道毛茸茸的暖黄细影一闪而过，细长如天线般的尾巴尖倏忽缩回了机壁深处。"
+        },
+        {
+          "t": "d",
+          "s": "林彪悍",
+          "text": "嗯？刚才里面是不是有什么东西蹿过去了？",
+          "e": "curious"
+        },
+        {
+          "t": "d",
+          "s": "岁月",
+          "text": "红外扫描一切正常哦！大概是二十三年没开舱，风道里的静电尘团随气流飘过去了吧？",
+          "e": "smile"
         },
         {
           "t": "n",
@@ -1741,8 +1898,8 @@
         {
           "t": "thought",
           "s": "林彪悍",
-          "text": "[不管这趟远门前面横着多少关卡，只要还有一根钢轨立在地上，我就得走到它跟前去。]",
-          "e": "serious"
+          "text": "[第四天下午……放心吧，岁月，往后这条路上，不会再让你一个人说话了。]",
+          "e": "gentle"
         }
       ]
     }

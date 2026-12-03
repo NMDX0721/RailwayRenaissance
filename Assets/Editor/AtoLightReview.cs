@@ -201,6 +201,7 @@ public static class AtoLightReview
         if (readingMode) lamps.SetSaloonMode(SaloonLightMode.Reading);
         foreach (var rlt in Object.FindObjectsByType<SaloonReadingLights>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (rlt != null) { rlt.Refresh(); if (lampsOff && rlt.spots != null) { for (int li = 0; li < rlt.spots.Length; li++) rlt.Toggle(li); rlt.Refresh(); } } }   // edit mode never runs LateUpdate: apply the mode's reading-light level explicitly
         Debug.Log("LIGHT_REVIEW mode=" + lamps.SaloonMode + " readingSpotsOn=" + System.Array.FindAll(Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None), l => l.name == "Reading_Spot" && l.enabled && l.intensity > 0).Length);
+        { var ag = Object.FindAnyObjectByType<SaloonAmbientGlow>(); if (ag != null) ag.Refresh(); }
         // open shelf racks: no doors to open
         var cd = cam.GetUniversalAdditionalCameraData();
         Debug.Log("LIGHT_REVIEW post=" + cd.renderPostProcessing + " volMask=" + cd.volumeLayerMask.value + " hdr=" + cam.allowHDR + " volumes=" + Object.FindObjectsByType<Volume>(FindObjectsSortMode.None).Length);

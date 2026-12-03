@@ -35,8 +35,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Looks["zhanggong"] = new CharLook { id = "zhanggong", top = C(0.27f, 0.42f, 0.62f), bottom = C(0.20f, 0.30f, 0.46f), accent = C(0.85f, 0.55f, 0.20f), wrench = true, style = HairStyle.Short };
             Looks["liayi"] = new CharLook { id = "liayi", top = C(0.78f, 0.44f, 0.50f), bottom = C(0.40f, 0.30f, 0.36f), accent = C(0.95f, 0.92f, 0.86f), apron = true, style = HairStyle.Bun, hair = C(0.30f, 0.22f, 0.20f) };
             Looks["zhaoshifu"] = new CharLook { id = "zhaoshifu", top = C(0.34f, 0.50f, 0.44f), bottom = C(0.22f, 0.30f, 0.28f), accent = C(0.75f, 0.30f, 0.28f), glasses = true, tie = true, style = HairStyle.Short, hair = C(0.40f, 0.38f, 0.38f) };
-            Looks["xiaofang"] = new CharLook { id = "xiaofang", top = C(0.60f, 0.78f, 0.55f), bottom = C(0.32f, 0.42f, 0.30f), accent = C(0.95f, 0.78f, 0.35f), style = HairStyle.Ponytail, skin = C(0.98f, 0.82f, 0.70f) };
-            Looks["chasao"] = new CharLook { id = "chasao", top = C(0.85f, 0.60f, 0.25f), bottom = C(0.45f, 0.30f, 0.20f), accent = C(0.95f, 0.88f, 0.70f), style = HairStyle.Scarf, basket = true, hair = C(0.25f, 0.18f, 0.14f) };
+            Looks["akari"] = new CharLook { id = "akari", top = C(0.24f, 0.31f, 0.38f), bottom = C(0.14f, 0.17f, 0.21f), accent = C(0.66f, 0.23f, 0.21f), hair = C(0.17f, 0.13f, 0.12f), style = HairStyle.Ponytail, badge = true, skin = C(0.97f, 0.86f, 0.79f) };
+            Looks["xingning"] = new CharLook { id = "xingning", top = C(0.64f, 0.66f, 0.35f), bottom = C(0.16f, 0.17f, 0.20f), accent = C(0.84f, 0.36f, 0.18f), hair = C(0.24f, 0.16f, 0.12f), style = HairStyle.Short, wrench = true, skin = C(0.98f, 0.88f, 0.82f) };
+            Looks["chasao"] = new CharLook { id = "chasao", top = C(0.88f, 0.85f, 0.76f), bottom = C(0.22f, 0.25f, 0.24f), accent = C(0.30f, 0.45f, 0.32f), style = HairStyle.Ponytail, apron = true, basket = true, hair = C(0.20f, 0.14f, 0.11f), skin = C(0.95f, 0.82f, 0.71f) };
         }
 
         private static Color C(float r, float g, float b) => new Color(r, g, b);

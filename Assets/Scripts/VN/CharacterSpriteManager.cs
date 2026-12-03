@@ -15,10 +15,30 @@ public class CharacterSpriteManager : MonoBehaviour
             { "嘉颖徐", "jiaying_xu" },
             { "张工", "zhanggong" },
             { "李阿姨", "liaiyi" },
-            { "王小弟", "wangxiaodi" },
+            { "苏星柠", "xingning" },
+            { "星柠", "xingning" },
+            { "阿柠", "xingning" },
+            { "柠子", "xingning" },
             { "赵师傅", "zhaoshifu" },
             { "赵铁山", "zhaoshifu" },
-            { "小芳", "xiaofang" },
+            { "浅川灯里", "akari" },
+            { "灯里", "akari" },
+            { "紫苏", "zisu" },
+            { "站务员紫苏", "zisu" },
+            { "Zisu", "zisu" },
+            { "团子", "tuanzi" },
+            { "阿团", "tuanzi" },
+            { "Tuanzi", "tuanzi" },
+            { "豆包", "doubao" },
+            { "Doubao", "doubao" },
+            { "小穗", "xiaosui" },
+            { "Xiaosui", "xiaosui" },
+            { "石头", "shitou" },
+            { "石叔", "shitou" },
+            { "Shitou", "shitou" },
+            { "茶嫂", "chasao" },
+            { "许清芸", "chasao" },
+            { "阿芸", "chasao" },
             { "导师", "daoshi" },
             { "教授", "daoshi" },
             { "佯教授", "daoshi" },
@@ -37,9 +57,15 @@ public class CharacterSpriteManager : MonoBehaviour
         { "daoshi", new Color(0.45f, 0.55f, 0.75f, 0.35f) },
         { "zhanggong", new Color(0.55f, 0.45f, 0.35f, 0.35f) },
         { "liaiyi", new Color(0.75f, 0.55f, 0.55f, 0.35f) },
-        { "wangxiaodi", new Color(0.45f, 0.65f, 0.55f, 0.35f) },
+        { "xingning", new Color(0.45f, 0.65f, 0.55f, 0.35f) },
         { "zhaoshifu", new Color(0.55f, 0.55f, 0.45f, 0.35f) },
-        { "xiaofang", new Color(0.65f, 0.55f, 0.70f, 0.35f) },
+        { "akari", new Color(0.65f, 0.55f, 0.70f, 0.35f) },
+        { "zisu", new Color(0.55f, 0.38f, 0.68f, 0.35f) },
+        { "tuanzi", new Color(0.75f, 0.28f, 0.25f, 0.35f) },
+        { "doubao", new Color(0.85f, 0.42f, 0.15f, 0.35f) },
+        { "xiaosui", new Color(0.18f, 0.55f, 0.34f, 0.35f) },
+        { "shitou", new Color(0.36f, 0.46f, 0.56f, 0.35f) },
+        { "chasao", new Color(0.28f, 0.45f, 0.34f, 0.35f) },
     };
 
     private VisualElement container;
@@ -50,6 +76,14 @@ public class CharacterSpriteManager : MonoBehaviour
     private readonly HashSet<string> missingWarnings = new HashSet<string>();
     public int ResourceLookupCount { get; private set; }
     public bool SuiyueHasTablet { get; set; } = true;
+    public bool SuiyueJourneyActive { get; set; }
+    public VNVoicePlayer LineVoice { private get; set; }
+    private VNSuiyuePortrait suiyuePortrait;
+    private bool suiyueLoadFailed;
+    private VNDengliPortrait dengliPortrait;
+    private bool dengliLoadFailed;
+    private RailwayRenaissance.VN.Mavatar.VNMavatarPortrait akariMavatar;
+    private bool akariMavatarFailed;
 
     public void ClearSpriteCache()
     {
@@ -59,6 +93,17 @@ public class CharacterSpriteManager : MonoBehaviour
     }
     private readonly List<(VisualElement slot, float width, float height)> activeSlots =
         new List<(VisualElement, float, float)>();
+    // 复用每句立绘解析缓冲，消除每句堆分配
+    private readonly List<CharacterEntry> filteredEntries = new List<CharacterEntry>(4);
+    private readonly Dictionary<string, string> reactionMap = new Dictionary<string, string>(4);
+    private const int MaxSpriteCacheEntries = 48;
+
+    /// <summary>切话时若立绘缓存超过上限则释放并允许引擎回收，控制移动端显存。</summary>
+    public void TrimCacheIfNeeded()
+    {
+        if (spriteCache.Count <= MaxSpriteCacheEntries) return;
+        ClearSpriteCache();
+    }
 
     // 每个角色的默认slot尺寸（像素）——基于实际精灵的有效内容区域（1.25x 放大，贴底显示）
     private readonly Dictionary<string, (int w, int h)> charSlotSize = new Dictionary<string, (int, int)>
@@ -66,7 +111,15 @@ public class CharacterSpriteManager : MonoBehaviour
         { "lin_biaohan", (450, 675) },   // 2:3 ratio
         { "suiyue",      (450, 675) },   // 2:3 ratio
         { "jiaying_xu",  (660, 727) },   // 半身构图；提高头部位置以接近其他成人的视线高度
-        { "laochen",     (450, 450) },   // 1:1 ratio
+        { "laochen",     (500, 750) },   // 新版全身主画，2:3；等比放大体现高大体格
+        { "akari",       (436, 654) },   // 浅川灯里 2:3 全身主画，按 161cm 比例略矮于 193cm 老陈
+        { "xingning",    (404, 606) },   // 苏星柠 2:3 全身主画，16岁 150cm 娇小体格
+        { "chasao",      (444, 666) },   // 茶嫂（许清芸）2:3 全身主画，28岁 164cm 略高于161cm灯里
+        { "zisu",        (300, 319) },   // 紫苏（铁路大黄鼠站务员），1024:1088 等比微缩槽位
+        { "tuanzi",      (380, 285) },   // 团子（铁路大黄鼠乘务组列车长），1024:768 等比微缩槽位
+        { "doubao",      (300, 319) },   // 豆包（铁路大黄鼠后勤食仓管家），1024:1088 等比微缩槽位
+        { "xiaosui",     (286, 304) },   // 小穗（铁路大黄鼠振动信号员 · 18cm纤细体格+听诊信号杖），1024:1088 等比微缩槽位
+        { "shitou",      (316, 336) },   // 石头（铁路大黄鼠线路总向导 · 22cm宽肩壮年最大体格），1024:1088 等比微缩槽位
     };
     private const int DefaultSlotW = 450;
     private const int DefaultSlotH = 675;
@@ -112,18 +165,32 @@ public class CharacterSpriteManager : MonoBehaviour
 
     public void UpdateDisplay(CharacterEntry[] chars, string emotion, string speaker = null, string[] reactions = null)
     {
-        ClearAll();
+        ClearSlots();
         if (chars == null || chars.Length == 0)
+        {
+            ReleaseSuiyue();
+            ReleaseDengli();
             return;
+        }
 
         // VN camera belongs to the player; keep legacy assets and script slots for migration.
-        chars = System.Array.FindAll(chars, entry => entry != null &&
-            !string.IsNullOrEmpty(entry.name) && ToSpriteId(entry.name) != "lin_biaohan");
-        if (chars.Length == 0) return;
-        System.Array.Sort(chars, (a, b) => PositionRank(a.pos).CompareTo(PositionRank(b.pos)));
+        filteredEntries.Clear();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            var entry = chars[i];
+            if (entry != null && !string.IsNullOrEmpty(entry.name) && ToSpriteId(entry.name) != "lin_biaohan")
+                filteredEntries.Add(entry);
+        }
+        if (filteredEntries.Count == 0)
+        {
+            ReleaseSuiyue();
+            ReleaseDengli();
+            return;
+        }
+        filteredEntries.Sort((a, b) => PositionRank(a.pos).CompareTo(PositionRank(b.pos)));
 
         // 解析旁观者表情映射
-        var reactionMap = new Dictionary<string, string>();
+        reactionMap.Clear();
         if (reactions != null)
         {
             foreach (var r in reactions)
@@ -134,9 +201,11 @@ public class CharacterSpriteManager : MonoBehaviour
             }
         }
 
-        foreach (var entry in chars)
+        bool showsDynamicSuiyue = false;
+        bool showsDynamicDengli = false;
+        for (int i = 0; i < filteredEntries.Count; i++)
         {
-            if (string.IsNullOrEmpty(entry.name)) continue;
+            var entry = filteredEntries[i];
 
             // speaker 显示名（男大学生/林彪悍/老陈…）与贴图 ID 对齐
             string spriteId = ToSpriteId(entry.name);
@@ -159,44 +228,7 @@ public class CharacterSpriteManager : MonoBehaviour
             {
                 emotionKey = "normal";
             }
-            Texture2D tex = null;
-
-            string[] tryPaths = {
-                "characters/" + spriteId + "_" + emotionKey,
-                "characters/" + spriteId + "/" + emotionKey,
-            };
-            if (emotionKey != "normal")
-            {
-                tryPaths = new[] {
-                    "characters/" + spriteId + "_" + emotionKey,
-                    "characters/" + spriteId + "/" + emotionKey,
-                    "characters/" + spriteId + "_normal",
-                    "characters/" + spriteId + "/normal",
-                };
-            }
-
-            if (spriteId == "suiyue" && !SuiyueHasTablet)
-            {
-                // An unavailable early expression must not fall back to a tablet pose.
-                tryPaths = new[] {
-                    "characters/suiyue/" + emotionKey + "_no_pad",
-                    "characters/suiyue/normal_no_pad",
-                };
-            }
-
-            foreach (var path in tryPaths)
-            {
-                if (spriteCache.TryGetValue(path, out tex))
-                {
-                    if (tex != null) break;
-                    continue;
-                }
-                ResourceLookupCount++;
-                tex = Resources.Load<Texture2D>(path);
-                spriteCache[path] = tex;
-                if (tex != null) break;
-                tex = null;
-            }
+            Texture2D tex = ResolveSpriteTexture(spriteId, emotionKey);
 
             var slot = GetSlotForPosition(entry.pos);
             if (slot == null) continue;
@@ -210,6 +242,54 @@ public class CharacterSpriteManager : MonoBehaviour
             {
                 slot.style.width = DefaultSlotW;
                 slot.style.height = DefaultSlotH;
+            }
+
+            if (spriteId == "suiyue" && SuiyueJourneyActive && SuiyueHasTablet &&
+                VNSuiyuePortrait.Enabled && !suiyueLoadFailed)
+            {
+                if (suiyuePortrait == null)
+                    suiyuePortrait = VNSuiyuePortrait.TryCreate(transform, LineVoice);
+                suiyueLoadFailed = suiyuePortrait == null;
+                if (suiyuePortrait != null)
+                {
+                    suiyuePortrait.SetExpression(emotionKey);
+                    ApplyPortrait(slot, Background.FromRenderTexture(suiyuePortrait.Target));
+                    showsDynamicSuiyue = true;
+                    continue;
+                }
+            }
+
+            if (spriteId == "akari" && RailwayRenaissance.VN.Mavatar.VNMavatarPortrait.Enabled && !akariMavatarFailed)
+            {
+                if (akariMavatar == null)
+                    akariMavatar = RailwayRenaissance.VN.Mavatar.VNMavatarPortrait.TryCreate(transform, LineVoice);
+                akariMavatarFailed = akariMavatar == null;
+                if (akariMavatar != null)
+                {
+                    akariMavatar.SetExpression(emotionKey);
+                    slot.Clear();
+                    slot.style.backgroundImage = StyleKeyword.Null;
+                    slot.style.display = DisplayStyle.Flex;
+                    slot.style.opacity = 1f;
+                    slot.Add(akariMavatar.RootView);
+                    PositionSlot(slot);
+                    showsDynamicDengli = true;
+                    continue;
+                }
+            }
+
+            if (spriteId == "akari" && VNDengliPortrait.Enabled && !dengliLoadFailed)
+            {
+                if (dengliPortrait == null)
+                    dengliPortrait = VNDengliPortrait.TryCreate(transform, LineVoice);
+                dengliLoadFailed = dengliPortrait == null;
+                if (dengliPortrait != null)
+                {
+                    dengliPortrait.SetExpression(emotionKey);
+                    ApplyPortrait(slot, Background.FromRenderTexture(dengliPortrait.Target));
+                    showsDynamicDengli = true;
+                    continue;
+                }
             }
 
             if (tex == null)
@@ -238,14 +318,47 @@ public class CharacterSpriteManager : MonoBehaviour
                 continue;
             }
 
-            slot.style.backgroundColor = new Color(0, 0, 0, 0);
-            slot.style.borderTopWidth = 0; slot.style.borderBottomWidth = 0;
-            slot.style.borderLeftWidth = 0; slot.style.borderRightWidth = 0;
-            slot.Clear();
-            slot.style.backgroundImage = new StyleBackground(tex);
-            slot.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 1);
-            PositionSlot(slot);
+            ApplyPortrait(slot, Background.FromTexture2D(tex));
         }
+        if (!showsDynamicSuiyue) ReleaseSuiyue();
+        if (!showsDynamicDengli) ReleaseDengli();
+    }
+
+    private Texture2D ProbeSpritePath(string path)
+    {
+        if (spriteCache.TryGetValue(path, out var tex)) return tex;
+        ResourceLookupCount++;
+        tex = Resources.Load<Texture2D>(path);
+        spriteCache[path] = tex;
+        return tex;
+    }
+
+    private Texture2D ResolveSpriteTexture(string spriteId, string emotionKey)
+    {
+        if (spriteId == "laochen")
+            return ProbeSpritePath("characters/laochen_redesign");
+
+        if (spriteId == "suiyue" && !SuiyueHasTablet)
+            return ProbeSpritePath("characters/suiyue/" + emotionKey + "_no_pad")
+                ?? ProbeSpritePath("characters/suiyue/normal_no_pad");
+
+        var tex = ProbeSpritePath("characters/" + spriteId + "_" + emotionKey)
+               ?? ProbeSpritePath("characters/" + spriteId + "/" + emotionKey);
+        if (tex != null || emotionKey == "normal") return tex;
+
+        return ProbeSpritePath("characters/" + spriteId + "_normal")
+            ?? ProbeSpritePath("characters/" + spriteId + "/normal");
+    }
+
+    private void ApplyPortrait(VisualElement slot, Background image)
+    {
+        slot.style.backgroundColor = Color.clear;
+        slot.style.borderTopWidth = 0; slot.style.borderBottomWidth = 0;
+        slot.style.borderLeftWidth = 0; slot.style.borderRightWidth = 0;
+        slot.Clear();
+        slot.style.backgroundImage = new StyleBackground(image);
+        slot.style.unityBackgroundImageTintColor = Color.white;
+        PositionSlot(slot);
     }
 
     private void PositionSlot(VisualElement slot)
@@ -306,6 +419,36 @@ public class CharacterSpriteManager : MonoBehaviour
     }
 
     public void ClearAll()
+    {
+        ClearSlots();
+        ReleaseSuiyue();
+        suiyueLoadFailed = false;
+        ReleaseDengli();
+        dengliLoadFailed = false;
+    }
+
+    private void OnDisable() => ClearAll();
+
+    private void ReleaseSuiyue()
+    {
+        if (suiyuePortrait == null) return;
+        suiyuePortrait.Release();
+        suiyuePortrait = null;
+    }
+
+    private void ReleaseDengli()
+    {
+        if (akariMavatar != null)
+        {
+            akariMavatar.Dispose();
+            akariMavatar = null;
+        }
+        if (dengliPortrait == null) return;
+        dengliPortrait.Release();
+        dengliPortrait = null;
+    }
+
+    private void ClearSlots()
     {
         activeSlots.Clear();
         if (slotLeft != null) ClearSlot(slotLeft);

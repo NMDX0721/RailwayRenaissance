@@ -7,11 +7,20 @@ using UnityEditor;
 /// </summary>
 public class SpriteImportFixer : AssetPostprocessor
 {
+    internal static bool IsDengliAtlas(string path)
+    {
+        return path.StartsWith("Assets/Resources/VNPortraits/Dengli/dengli.2048/", System.StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("Assets/Resources/VNPortraits/DengliAB/dengli_ab.2048/", System.StringComparison.OrdinalIgnoreCase);
+    }
+
     private void OnPreprocessTexture()
     {
         string path = assetPath.ToLower();
         // 只处理 Resources 目录下的 PNG
         if (!path.Contains("/resources/") || !path.EndsWith(".png"))
+            return;
+
+        if (IsDengliAtlas(assetPath))
             return;
 
         var importer = assetImporter as TextureImporter;

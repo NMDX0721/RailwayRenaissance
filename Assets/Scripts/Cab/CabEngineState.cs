@@ -168,6 +168,7 @@ namespace RailwayRenaissance.Cab
             if (notch > ThrottleNotch)
             {
                 var doorBlock = CabDoorInterlock.TractionBlockReason; if (doorBlock != null) { LastProcedureWarning = doorBlock; return false; }
+                var doorNote = CabDoorInterlock.HardcoreReminder(); if (doorNote != null) { LastProcedureWarning = doorNote; var voice = FindAnyObjectByType<CabDriveHands>(); if (voice != null) voice.Say(doorNote); }
                 if(DetailedSimulation!=null&&(!IsEngineRunning||DetailedSimulation.ParkingBrake||MainReservoirKpa<600||BrakePipeKpa<470||BrakeCylinderKpa>=20))
                 {LastProcedureWarning="牵引闭锁：等待启机、充风，并缓解空气制动与停放制动";return false;}
                 if (!IsEngineStarted)

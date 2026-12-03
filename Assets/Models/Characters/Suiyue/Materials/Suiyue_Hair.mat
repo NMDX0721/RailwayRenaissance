@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Suiyue_Hair
+  m_Shader: {fileID: 4800000, guid: 4cea85873e85aa248891796959f17077, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: dbf40ded67b907342887bd0c50bd59f1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: ca68fdec4525cbb4895b615130181db1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: 9c2c19e99ecda3542ac324a36afe2dc5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AmbientFloor: 0.28
+    - _Cutoff: 0
+    - _FaceNormalScale: 0.12
+    - _FaceShadowSoft: 0.65
+    - _HairSpecIntensity: 0.36
+    - _NormalScale: 0.65
+    - _RimIntensity: 0.22
+    - _RimPower: 4.2
+    - _ShadowSmooth: 0.14
+    - _ShadowThreshold: 0.36
+    - _SmoothnessScale: 0.35
+    - _SpecIntensity: 0.2
+    - _SpecSmoothness: 28
+    - _SssIntensity: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.98, g: 0.96, b: 0.95, a: 1}
+    - _HairShadowColor: {r: 0.38, g: 0.3, b: 0.46, a: 1}
+    - _RimColor: {r: 1, g: 0.92, b: 0.88, a: 1}
+    - _ShadowColor: {r: 0.92, g: 0.84, b: 0.86, a: 1}
+    - _SpecColor: {r: 1, g: 0.96, b: 0.94, a: 1}
+    - _SssColor: {r: 0.98, g: 0.72, b: 0.68, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

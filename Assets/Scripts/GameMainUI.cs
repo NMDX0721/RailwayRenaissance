@@ -817,8 +817,8 @@ public class GameMainUI : MonoBehaviour
     private static readonly string[] MasterAllApps = {
         "RDA", "归途", "媒姬百科", "相册", "音乐", "铁路",
         "驾驶台", "笔记", "设置", "浏览器", "安全中心", "米家",
-        "地图", "应用商店", "阿里郎商店", "未来网", "白头疫苗", "时钟",
-        "日历", "天气", "计算器", "文件管理"
+        "米聊", "地图", "应用商店", "阿里郎商店", "未来网", "白头疫苗",
+        "时钟", "日历", "天气", "计算器", "文件管理"
     };
     /// <summary>桌面全部应用名（设置里的应用列表用，只读）。</summary>
     public static IReadOnlyList<string> TabletAppNames => MasterAllApps;
@@ -2558,6 +2558,7 @@ public class GameMainUI : MonoBehaviour
             "天气" => RailwayRenaissance.UI.Tablet.TabletIconKind.Sun,
             "RDA" => RailwayRenaissance.UI.Tablet.TabletIconKind.Cube,
             "岁月 · AI对话" => RailwayRenaissance.UI.Tablet.TabletIconKind.Sparkle,
+            "米聊" => RailwayRenaissance.UI.Tablet.TabletIconKind.Chat,
             "驾驶台" => RailwayRenaissance.UI.Tablet.TabletIconKind.Train,
             "归途" => RailwayRenaissance.UI.Tablet.TabletIconKind.Home,
             "媒姬百科" => RailwayRenaissance.UI.Tablet.TabletIconKind.Encyclopedia,
@@ -4092,6 +4093,7 @@ public class GameMainUI : MonoBehaviour
             case "归途": BuildReturnJourneyApp(win); break;
             case "媒姬百科": BuildWikiApp(win); break;
             case "岁月 · AI对话": BuildSuiyueDialogue(win); break;
+            case "米聊": RailwayRenaissance.UI.Tablet.Apps.MiChat.TabletMiChatAppUI.Build(win); break;
             case "设置": BuildSettingsPage(win); break;
             case "笔记": BuildNotesApp(win); break;
             case "相册": BuildGalleryApp(win); break;

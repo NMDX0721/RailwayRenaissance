@@ -13,6 +13,7 @@ namespace RailwayRenaissance.Cab
         [SerializeField] Vector3 axis = Vector3.forward;
         [SerializeField] float travelDegrees;
         public CabDrivingAction Action => action;
+        public int CabEnd => cabEnd;
         public string Hint => action switch
         {
             CabDrivingAction.Throttle => $"牵引手轮 · {state.ThrottleNotch}/8",
@@ -27,6 +28,8 @@ namespace RailwayRenaissance.Cab
             travelDegrees = travel; restRotation = transform.localRotation;
         }
         public void SetCabEnd(int end) { cabEnd = end; }
+        public float? Preview { get; set; }       // the parking brake lever where a hand is holding it (0 released .. 1 applied)
+        Spring lever; bool swung;
         public bool Activate(bool secondary = false)
         {
             if (state == null) return false;
@@ -61,6 +64,14 @@ namespace RailwayRenaissance.Cab
                 CabDrivingAction.ParkingBrake => state.GetComponent<CabSimulationDriver>()?.ParkingBrake == true ? 1 : 0,
                 _ => cabEnd == 3 ? -(int)state.Reverser : (int)state.Reverser
             };
+            if (action == CabDrivingAction.ParkingBrake && Application.isPlaying)
+            {
+                float goal = Preview ?? fraction;
+                if (!swung) { swung = true; lever = new Spring(goal); }
+                float struck = lever.Step(goal, Preview.HasValue ? 900f : 220f, Preview.HasValue ? 60f : 20f, Time.unscaledDeltaTime, 0f, 1f, .2f);
+                if (!Preview.HasValue && struck > .6f) CabFeel.Hit(CabNoise.Thud, transform.position, .6f);
+                fraction = lever.value;
+            }
             var rotation=restRotation * Quaternion.AngleAxis(fraction * travelDegrees, axis);
             if(transform.localRotation!=rotation){transform.localRotation=rotation;CabPhysicsQueries.MarkDirty();}
         }

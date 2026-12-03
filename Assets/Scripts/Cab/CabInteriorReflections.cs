@@ -8,8 +8,21 @@ namespace RailwayRenaissance.Cab
         [SerializeField] ReflectionProbe[] probes;
         Light[] lamps;
         int previousSignature = int.MinValue;
-        public void Configure(ReflectionProbe[] bindings) { probes = bindings; }
-        void OnEnable() { previousSignature = int.MinValue; }
+        public void Configure(ReflectionProbe[] bindings) { probes = bindings; SetupProbes(); }
+        void OnEnable() { previousSignature = int.MinValue; SetupProbes(); }
+        // The probes only render the interior layer, so a black backdrop meant windows and open ends reflected nothing. Use the sky instead
+        // (it follows the time-of-day system) and a higher resolution so metal and glass reflections stay crisp.
+        void SetupProbes()
+        {
+            if (probes == null) return;
+            foreach (var p in probes)
+            {
+                if (p == null) continue;
+                p.clearFlags = UnityEngine.Rendering.ReflectionProbeClearFlags.Skybox;
+                p.resolution = 256; p.intensity = .8f;
+            }
+        }
+        public void InvalidateLampCache() { lamps = null; previousSignature = int.MinValue; }   // call after lights are added or removed in the editor
         void LateUpdate() { RefreshIfChanged(); }
         static int Quantise(Color c) => Mathf.RoundToInt(c.r * 24f) * 961 + Mathf.RoundToInt(c.g * 24f) * 31 + Mathf.RoundToInt(c.b * 24f);
         public bool RefreshIfChanged()
@@ -21,6 +34,7 @@ namespace RailwayRenaissance.Cab
             {
                 foreach (var lamp in lamps)
                 {
+                    if (lamp == null) { lamps = null; continue; }
                     signature = signature * 31 + (lamp.isActiveAndEnabled ? 1 : 0);
                     signature = signature * 31 + Mathf.RoundToInt(lamp.intensity * 10f);
                     signature = signature * 31 + lamp.color.GetHashCode();

@@ -44,11 +44,14 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             new TabletMusicEntry { id = "south_wind", title = "남풍 南风", category = "歌曲", clipName = "south_wind", condition = "统一便当店采购后解锁", desc = "来自暖湿洋面的风，穿过山峦吹拂向广阔的北方" },
             new TabletMusicEntry { id = "starlit_rails", title = "별빛 철길 星光铁轨", category = "歌曲", clipName = "starlit_rails", condition = "边境夜航穿越风沙解锁", desc = "夜行平原，两侧双线闭塞信号灯在星空下如红绿宝石" },
             new TabletMusicEntry { id = "chollima_ride", title = "천리마 신시대에 달리다 千里马驰骋新时代", category = "歌曲", clipName = "chollima_ride", condition = "边境途中播放新闻解锁", desc = "沙能引擎全功率轰鸣，风驰电掣的新时代钢铁动脉" },
-            new TabletMusicEntry { id = "sleepers", title = "Sleepers 铁轨沉睡者", category = "歌曲", clipName = "sleepers", condition = "片尾曲（待生成）", desc = "埋入路基的千万根枕木，无言托举起滚滚向前的时代" },
+            new TabletMusicEntry { id = "sleepers", title = "Sleepers 铁轨沉睡者", category = "歌曲", clipName = "sleepers", condition = "序章片尾曲解锁", desc = "埋入路基的千万根枕木，无言托举起滚滚向前的时代" },
             new TabletMusicEntry { id = "news", title = "News 时代电波", category = "广播", clipName = "news", condition = "序章第一章广播电台解锁", desc = "收音机电子管微热，调频广播传出沙能重组的新闻" },
             new TabletMusicEntry { id = "news_explosive", title = "News Flash 重大快讯", category = "广播", clipName = "news_explosive", condition = "沙能革命爆发通讯解锁", desc = "高音喇叭紧急插播，改变整座大陆命运的时代巨震" },
             new TabletMusicEntry { id = "ambient_nature", title = "Wilds 风沙自然", category = "白噪音", clipName = "ambient_nature", condition = "穿越华北平原解锁", desc = "呼啸风沙掠过戈壁石滩，万籁俱寂的大自然呼吸" },
-            new TabletMusicEntry { id = "train_ambient", title = "Train Rhythm 轮轨声响", category = "白噪音", clipName = "train_ambient", condition = "首发班车平稳运行解锁", desc = "重型列车富有节奏的铿锵轮轨声，旅途最安心的伴奏" }
+            new TabletMusicEntry { id = "train_ambient", title = "Train Rhythm 轮轨声响", category = "白噪音", clipName = "train_ambient", condition = "首发班车平稳运行解锁", desc = "重型列车富有节奏的铿锵轮轨声，旅途最安心的伴奏" },
+            new TabletMusicEntry { id = "wf_station_morning", title = "雾峰晨露", category = "BGM", clipName = "wf_station_morning", condition = "进入雾峰 3D 走廊解锁", desc = "晨露未晞，老站台樱花树下响起清亮的木吉他与钢琴" },
+            new TabletMusicEntry { id = "wf_corridor_cruise", title = "轨缝上的春风", category = "BGM", clipName = "wf_corridor_cruise", condition = "驾驶 NF-5K 巡航雾峰走廊解锁", desc = "NF-5K 碾过二十五米轨缝，油菜花海与山风扑面而来" },
+            new TabletMusicEntry { id = "wf_dusk_sakura", title = "粉暮与站灯", category = "BGM", clipName = "wf_dusk_sakura", condition = "雾峰走廊黄昏站灯亮起解锁", desc = "粉紫天幕压低山脊，站台暖灯一盏盏亮起时的温柔守望" }
         };
 
         public static string tabletMusicFilter = "全部"; // "全部", "BGM", "歌曲", "广播/白噪音"
@@ -167,8 +170,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public static bool IsTabletMusicUnlocked(TabletMusicEntry m)
         {
             if (m == null) return false;
-            // 初始标题画面解锁 platform 与 iron_and_ash（经典设定）
-            if (m.id == "platform" || m.id == "iron_and_ash") return true;
+            // 初始标题画面解锁 platform 与 iron_and_ash（经典设定），雾峰 3D 走廊曲目默认开放试听
+            if (m.id == "platform" || m.id == "iron_and_ash" || m.id.StartsWith("wf_", StringComparison.Ordinal)) return true;
             return PlayerPrefs.GetInt("ArchiveMusic_" + m.clipName, 0) == 1 || PlayerPrefs.GetInt("ArchiveMusic_" + m.id, 0) == 1;
         }
 
