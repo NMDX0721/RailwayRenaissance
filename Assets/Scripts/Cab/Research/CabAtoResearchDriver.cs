@@ -18,6 +18,7 @@ namespace RailwayRenaissance.Cab.Research
         public bool UseRouteController=true,AdaptiveV2=true;
         public bool UseV3=false;
         CabAtoControllerV3 v3Controller;
+        CorridorAtoPilot corridorPilot;      // drives instead of the research controllers on a line of its own
         public AtoObjective Objective=AtoObjective.Smooth;
         CabAtoControllerV2 routeController;
         // the route being driven right now (null when nothing drives to a route)
@@ -37,7 +38,7 @@ namespace RailwayRenaissance.Cab.Research
         public bool Active {get;private set;}
         public string Status {get;private set;}="研究自动驾驶未接管";
         bool UsesRoute => (UseV3 || UseRouteController) && routeController != null;
-        public double SignedErrorMeters=>driver?.Model==null?0:driver.Model.State.PositionM-(UsesRoute?routeController.Task.Target:controller?.Target??driver.Model.State.PositionM);
+        public double SignedErrorMeters=>driver?.Model==null?0:driver.Model.State.PositionM-(corridorPilot!=null?corridorPilot.Target:UsesRoute?routeController.Task.Target:controller?.Target??driver.Model.State.PositionM);
         CabSimulationDriver driver;CabEngineState facade;CabAtoController controller;
         int lastThrottle,lastBrake;long lastControl=-1;int heldTicks;
         bool hadCommand;
@@ -67,6 +68,7 @@ namespace RailwayRenaissance.Cab.Research
         public string CaptureResearchCheckpoint()
         {
             if(!driver.SimulationPaused)throw new InvalidOperationException("Pause before saving research state");
+            if(Active&&corridorPilot!=null)throw new InvalidOperationException("走廊自动运行不支持研究检查点");
             var state=new AtoAdapterState{Active=Active,HadCommand=hadCommand,LastControl=lastControl,LastThrottle=lastThrottle,LastBrake=lastBrake,HeldTicks=heldTicks,Method=(int)Method,RelativeTarget=RelativeTargetMeters,TargetSpeed=TargetSpeedMps,Penalty=SwitchPenalty,MinimumBrakeTicks=MinimumBrakeTicks};
             return JsonUtility.ToJson(new ResearchCheckpoint{version=3,useV3=UseV3,v3=v3Controller==null?null:SimulationCodec.Encode(v3Controller.Snapshot),useRoute=UseRouteController,adaptive=AdaptiveV2,objective=(int)Objective,route=routeController?.Task.Encode(),v2=routeController==null?null:SimulationCodec.Encode(routeController.Snapshot),physics=driver.CaptureCheckpoint(),controller=controller==null?null:SimulationCodec.Encode(CabAtoCheckpoint.Capture(controller)),adapter=SimulationCodec.Encode(state)});
         }
@@ -89,6 +91,7 @@ namespace RailwayRenaissance.Cab.Research
             if(routeCandidate!=null&&adapter.Active&&!(pack.version==3&&pack.useV3)&&routeCandidate.Snapshot.LastTick!=adapter.LastControl)throw new ArgumentException("Inconsistent V2 schedule");
             if(candidate!=null&&CabAtoCheckpoint.Capture(candidate).LastTick>physicalState.Tick)throw new ArgumentException("Controller ahead of physics");
             driver.RestoreCheckpoint(pack.physics);
+            corridorPilot=null;
             controller=candidate;routeController=routeCandidate;v3Controller=v3Candidate;UseV3=pack.version==3&&pack.useV3;UseRouteController=pack.version>=2&&pack.useRoute;AdaptiveV2=pack.adaptive;Objective=(AtoObjective)pack.objective;Active=adapter.Active;hadCommand=adapter.HadCommand;lastControl=adapter.LastControl;
             lastThrottle=adapter.LastThrottle;lastBrake=adapter.LastBrake;heldTicks=adapter.HeldTicks;Status="研究状态已恢复（暂停）";
             Method=(AtoMethod)adapter.Method;RelativeTargetMeters=(float)adapter.RelativeTarget;TargetSpeedMps=(float)adapter.TargetSpeed;SwitchPenalty=adapter.Penalty;MinimumBrakeTicks=adapter.MinimumBrakeTicks;
@@ -98,6 +101,7 @@ namespace RailwayRenaissance.Cab.Research
             driver.EnsureInitialized();var s=driver.Model.State;
             if(!s.Running||s.PipeKpa<470||s.MainKpa<600||driver.ParkingBrake||facade.Reverser!=ReverserPosition.Forward)
             {Status="请先启机、充风、前进换向并缓解停放制动";return false;}
+            if(facade.OnOwnRoute)return EngageCorridor(s);
             CabAtoControllerV2 nextRoute;
             CabAtoControllerV3 nextV3;
             CabAtoController nextLegacy;
@@ -109,8 +113,24 @@ namespace RailwayRenaissance.Cab.Research
             }
             catch(ArgumentException e){Status="无法建立轨迹："+e.Message;return false;}
             catch(InvalidOperationException e){Status="无法建立轨迹："+e.Message;return false;}
-            routeController=nextRoute;v3Controller=nextV3;controller=nextLegacy;
+            corridorPilot=null;routeController=nextRoute;v3Controller=nextV3;controller=nextLegacy;
             lastControl=-1;hadCommand=false;heldTicks=0;Active=true;Status="自动运行已接管";return true;
+        }
+        // the corridor: to the next station ahead, by its posted limits and grades
+        bool EngageCorridor(SimulationState s)
+        {
+            var line=FindAnyObjectByType<World.RailwayCorridorAlignment>();
+            if(line==null){Status="该线路不支持自动运行";return false;}
+            line.EnsureBuilt();
+            double target=double.MaxValue;string name=null;
+            foreach(var station in line.Stations)if(station.stopS>s.PositionM+20&&station.stopS<target){target=station.stopS;name=station.displayName;}
+            if(name==null){Status="前方没有车站（回程请换端后手动驾驶）";return false;}
+            var parts=line.Segments;var starts=new double[parts.Count];var limits=new double[parts.Count];double at=line.RangeStart;
+            for(int i=0;i<parts.Count;i++){starts[i]=at;at+=parts[i].length;limits[i]=(parts[i].postedSpeedLimitKph>0f?parts[i].postedSpeedLimitKph:50f)/3.6;}
+            try{corridorPilot=new CorridorAtoPilot(target,starts,limits,driver.RouteGradePermille,s.Seed,driver.Model.Config);}
+            catch(ArgumentException e){Status="无法建立走廊任务："+e.Message;return false;}
+            routeController=null;v3Controller=null;controller=null;
+            lastControl=-1;hadCommand=false;heldTicks=0;Active=true;Status="自动运行已接管，前往"+name;return true;
         }
         public void TakeOver(){if(Active&&facade!=null)facade.SetThrottle(0);Relinquish();}
         void Relinquish(){Active=false;hadCommand=false;Status="人工接管，自动命令停止";}
@@ -122,19 +142,19 @@ namespace RailwayRenaissance.Cab.Research
                 !facade.IsEngineRunning||driver.ParkingBrake||facade.Reverser!=ReverserPosition.Forward||facade.IndependentBrakeNotch>0)
             {Relinquish();return;}
             var s=driver.Model.State;
-            heldTicks=(UseV3?v3Controller.Snapshot.Arrival>=0:UseRouteController?routeController.Arrived:controller.BrakingPhase)&&Math.Abs(s.SpeedMps)<.01?heldTicks+1:0;
+            heldTicks=(corridorPilot!=null?corridorPilot.Arrived:UseV3?v3Controller.Snapshot.Arrival>=0:UseRouteController?routeController.Arrived:controller.BrakingPhase)&&Math.Abs(s.SpeedMps)<.01?heldTicks+1:0;
             if(heldTicks>=100){facade.SetThrottle(0);facade.SetBrakeNotch(BrakeNotch.Full);Active=false;Status=$"停车结束，误差 {SignedErrorMeters:F2} m";return;}
             if(lastControl>=0&&tick-lastControl<5)return;
             lastControl=tick;
             try
             {
                 var observation=new AtoObservation{Tick=tick,Position=s.PositionM,Speed=s.SpeedMps,Acceleration=s.Acceleration,PipeKpa=s.PipeKpa,ControlKpa=s.ControlKpa,CylinderKpa=s.TrainCylinderKpa};
-                var command=UseV3?v3Controller.Decide(observation,facade.ThrottleNotch,(int)facade.BrakePos):UseRouteController?routeController.Decide(observation):controller.Decide(observation);
+                var command=corridorPilot!=null?corridorPilot.Decide(s,driver.Input):UseV3?v3Controller.Decide(observation,facade.ThrottleNotch,(int)facade.BrakePos):UseRouteController?routeController.Decide(observation):controller.Decide(observation);
                 if(command.Throttle==0)facade.SetThrottle(0);
                 facade.SetBrakeNotch((BrakeNotch)command.Brake);
                 bool accepted=facade.SetThrottle(command.Throttle);
                 lastThrottle=facade.ThrottleNotch;lastBrake=(int)facade.BrakePos;hadCommand=true;
-                if(UseV3?v3Controller.Snapshot.Intervention:UseRouteController&&routeController.Intervention)Active=false;
+                if(corridorPilot!=null?corridorPilot.Intervention:UseV3?v3Controller.Snapshot.Intervention:UseRouteController&&routeController.Intervention)Active=false;
                 Status=accepted?command.Reason.Replace("Smooth","平稳").Replace("AirSaving","省气").Replace("Punctual","准点"):"联锁拒绝牵引，等待缓解";
             }
             catch(Exception e){facade.SetThrottle(0);facade.SetBrakeNotch(BrakeNotch.Full);Active=false;Status="自动控制退出："+e.Message;}

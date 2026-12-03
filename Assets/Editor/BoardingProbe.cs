@@ -124,6 +124,28 @@ public static class BoardingProbe
                 }
             yield break;
         }
+        if (onlyGangway && System.Environment.GetEnvironmentVariable("DRIVE_SCAN") == "3")
+        {
+            // full automatic running on the corridor, through the driving-mode chores, to the next station
+            var sim = Object.FindAnyObjectByType<CabSimulationDriver>(); var facade = sim.GetComponent<CabEngineState>();
+            var ato = sim.GetComponent<RailwayRenaissance.Cab.Research.CabAtoResearchDriver>(); var director = sim.GetComponent<CabDrivingModeDirector>();
+            views.Show(0); foreach (var f in Wait(.8)) yield return f;
+            var kept = director.Mode; director.Mode = DriveMode.Auto; Time.timeScale = 4f;
+            double until = EditorApplication.timeSinceStartup + 120;
+            while (!ato.Active && EditorApplication.timeSinceStartup < until) yield return true;
+            Log($"AUTO engaged {ato.Active} own route {facade.OnOwnRoute} position {sim.Model.State.PositionM:F0} | {ato.Status} | {facade.LastProcedureWarning}");
+            double over = 0, mark = 0; int frames = 0; until = EditorApplication.timeSinceStartup + 240;
+            while (ato.Active && !CabDerailment.Active && EditorApplication.timeSinceStartup < until)
+            {
+                sim.Advance(1); var s = sim.Model.State; var hud = AtoHud.Instance;
+                if (hud != null && frames++ > 2) over = System.Math.Max(over, s.SpeedMps * 3.6 - hud.speedLimitKmh);
+                if (s.PositionM >= mark) { mark += 500; Log($"AUTO at {s.PositionM:F0} m {s.SpeedMps * 3.6:F0} km/h limit {(hud != null ? hud.speedLimitKmh : 0f):F0} to station {facade.DistanceToNextStation:F0} {facade.NextStationName} | {ato.Status}"); }
+                yield return true;
+            }
+            Log($"AUTO ended active {ato.Active} position {sim.Model.State.PositionM:F2} error {ato.SignedErrorMeters:F2} speed {sim.Model.State.SpeedMps:F2} most over {over:F1} km/h derailed {CabDerailment.Active} | {ato.Status}");
+            director.Mode = kept; Time.timeScale = 1f;
+            yield break;
+        }
         if (onlyGangway && System.Environment.GetEnvironmentVariable("DRIVE_SCAN") == "2")
         {
             var sim = Object.FindAnyObjectByType<CabSimulationDriver>(); var facade = sim.GetComponent<CabEngineState>();
