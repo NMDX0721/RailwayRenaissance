@@ -50,7 +50,7 @@ namespace RailwayRenaissance.Cab
             Sounds(speed);
 
             // off the end of the line
-            if (live && speed > 1.5f && (s.SpeedMps > 0 ? motion.Station >= motion.Track.RangeEnd - 3 : motion.Station <= motion.Track.RangeStart + 3))
+            if (live && speed > 1.5f && (s.SpeedMps > 0 ? motion.Station >= motion.Track.RangeEnd - 3 : motion.Station - motion.TrailingMetres <= motion.Track.RangeStart + 3))
                 CabDerailment.Begin(views, false, speed * 3.6f, 0f, 0f);
         }
 

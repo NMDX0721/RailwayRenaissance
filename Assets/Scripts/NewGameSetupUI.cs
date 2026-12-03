@@ -174,9 +174,9 @@ public class NewGameSetupUI : MonoBehaviour
         var config = GameConfig.Load();
         int savedIdx = System.Array.IndexOf(difficultyKeys, config.difficulty);
         SelectDifficulty(savedIdx < 0 ? 1 : savedIdx);
-        if (paramSliders.TryGetValue("startMoney", out var sm)) sm.value = config.startMoney / 10000f;
         foreach (var (key, _, _, _, def) in ParamDefs)
             if (paramSliders.TryGetValue(key, out var s)) s.value = def;
+        if (paramSliders.TryGetValue("startMoney", out var sm)) sm.value = config.startMoney / 10000f;   // after the defaults, or they overwrite it
         ShowPage(0);
     }
 

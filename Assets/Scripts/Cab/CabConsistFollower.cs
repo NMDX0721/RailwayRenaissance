@@ -13,6 +13,7 @@ namespace RailwayRenaissance.Cab
             vehicle = motion.Vehicle; localPos = vehicle.InverseTransformPoint(transform.position); localRot = Quaternion.Inverse(vehicle.rotation) * transform.rotation;
             float centerZ = name == "Car2_Intermediate" ? 30.29f : name == "Car3_Tail" ? 51.98f : localPos.z + 8.6f;
             carStationOffset = 8.6 - centerZ;
+            motion.TrailingMetres = System.Math.Max(motion.TrailingMetres, -carStationOffset);
             originFromCenter = localPos - new Vector3(0f, 0f, centerZ);
             // the tail car lost its follower when the scene was built (the build stripped it again): give it one here, at the same
             // moment as ours, so it holds the same starting pose

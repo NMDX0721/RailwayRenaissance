@@ -57,6 +57,8 @@
 
 ## 验收状态
 
-探针 `BoardingProbe.RunGangway`：`DRIVE_SCAN=1` 倾覆与脱轨（`drive_*.png`，屏幕界面不进截图），`DRIVE_SCAN=2` 滑行、关闭车损、冲出尽头、制动仿真检查（`NF5KSimulationReview.Validate` 全部通过）。
+线路尽头按整列车算：倒车时以尾车中心（`CabRailMotion.TrailingMetres`，由 `CabConsistFollower` 登记，三节编组为 43.38 m）判断保护制动和冲出线路；倒车的保护余量为 5 m（前进 30 m），让起点附近仍能慢速对位。
+
+探针 `BoardingProbe.RunGangway`：`DRIVE_SCAN=1` 倾覆与脱轨（速度按当地限速的倍数给；`drive_*.png`，屏幕界面不进截图），`DRIVE_SCAN=2` 滑行、关闭车损、冲出尽头、制动仿真检查（`NF5KSimulationReview.Validate` 全部通过）。
 
 未验证：声音、动态模糊和色散的观感、手感、帧率（都要在编辑器里实玩）；空转（需在起步满牵引或低黏着下看）；弯道横向加速度判定分支；打包版本里网格可读性和 Shader 是否齐全。

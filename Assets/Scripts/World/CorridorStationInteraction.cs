@@ -21,7 +21,8 @@ namespace RailwayRenaissance.World
         readonly List<CorridorInteractableAnchor> anchors = new();
         readonly Dictionary<Transform, float> wheelSpinVelocities = new();
         float nextRefreshTime;
-        string lastPromptId;
+        string lastPromptId, lastPromptKey;
+        CabContextInteraction cabInput;
 
         void Awake()
         {
@@ -79,9 +80,22 @@ namespace RailwayRenaissance.World
             ShowPrompt(nearestAnchor);
             promptHint?.Refresh();
 
+            if (Pressed()) TriggerAnchor(nearestAnchor);
+        }
+
+        // the interact key chosen in the settings; E when the cab controls that hold it are not around
+        CabContextInteraction Bound()
+        {
+            if (cabInput == null) cabInput = FindAnyObjectByType<CabContextInteraction>();
+            return cabInput != null && cabInput.isActiveAndEnabled ? cabInput : null;
+        }
+
+        bool Pressed()
+        {
+            var cab = Bound();
+            if (cab != null) return cab.PrimaryPressed;
             var kb = Keyboard.current;
-            if (kb != null && kb.eKey.wasPressedThisFrame)
-                TriggerAnchor(nearestAnchor);
+            return kb != null && kb.eKey.wasPressedThisFrame;
         }
 
         CorridorInteractableAnchor FindNearestAnchor()
@@ -113,10 +127,13 @@ namespace RailwayRenaissance.World
 
         void ShowPrompt(CorridorInteractableAnchor a)
         {
-            if (lastPromptId == a.anchorId && promptHint != null && promptHint.Alive) return;
+            var cab = Bound();
+            string key = cab != null ? cab.PrimaryLabel : "E";
+            if (lastPromptId == a.anchorId && lastPromptKey == key && promptHint != null && promptHint.Alive) return;
             ClearPrompt();
             lastPromptId = a.anchorId;
-            promptHint = new InteractPanel(PanelDock.BottomCenter, 420f, $"[E] {a.title}", margin: 78f).Passive();
+            lastPromptKey = key;
+            promptHint = new InteractPanel(PanelDock.BottomCenter, 420f, $"[{key}] {a.title}", margin: 78f).Passive();
             string sub = a.subtitle;
             promptHint.Text(() => sub, InteractTheme.Small);
             promptHint.Refresh();

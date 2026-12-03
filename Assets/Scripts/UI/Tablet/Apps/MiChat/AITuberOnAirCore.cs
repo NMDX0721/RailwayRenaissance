@@ -292,7 +292,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
                     prompt.Append(memory.turns[i].sender).Append("：").Append(memory.turns[i].text).Append('\n');
 
                 string summary = null;
-                yield return CallOpenAICompatible(baseUrl, model, apiKey, prompt.ToString(), null, r => summary = r, _ => { });
+                yield return CallOpenAICompatible(baseUrl, model, apiKey, prompt.ToString(), null, r => summary = r, _ => { }, standalone: true);
                 if (!string.IsNullOrEmpty(summary))
                 {
                     memory.longTermSummary = TagRegex.Replace(summary, "").Trim();
@@ -315,20 +315,27 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
             OnStatusChanged?.Invoke("本地记忆摘要已更新");
         }
 
-        private IEnumerator CallOpenAICompatible(string url, string model, string apiKey, string latestUserPrompt, string imageBase64, Action<string> onSuccess, Action<string> onError)
+        private IEnumerator CallOpenAICompatible(string url, string model, string apiKey, string latestUserPrompt, string imageBase64, Action<string> onSuccess, Action<string> onError, bool standalone = false)
         {
+            // standalone: latestUserPrompt is the whole request (the memory summary), not a turn of the chat
             var sysPrompt = new StringBuilder();
+            if (standalone) sysPrompt.Append("你是对话摘要助手。只输出摘要正文，不扮演角色，不加标签。");
+            else
+            {
             sysPrompt.Append("你是《铁路复兴》中的浅川灯里（17岁铁路信号与当番值班少女），在米聊与用户/观众实时互动。请在回复开头附带1~2个情绪或演出标签，如[happy][sad][angry][surprised][relaxed][shy][worried][excited][sweat][starry][sparkle][blush][question][exclaim][gloom]，语气自然有活力。");
             sysPrompt.Append($" 当前游戏状态：第{GameData.Day}天，资金{GameData.Money:F0}元，信任度{GameData.Trust:F0}%。");
             if (!string.IsNullOrEmpty(memory.longTermSummary))
                 sysPrompt.Append(" 长期记忆摘要：").Append(memory.longTermSummary);
+            }
 
             var sb = new StringBuilder();
             sb.Append("{\"model\":\"").Append(EscapeJson(model)).Append("\",\"temperature\":0.75,\"messages\":[");
             sb.Append("{\"role\":\"system\",\"content\":\"").Append(EscapeJson(sysPrompt.ToString())).Append("\"}");
 
-            int start = Mathf.Max(0, memory.turns.Count - 10);
-            for (int i = start; i < memory.turns.Count; i++)
+            int end = standalone ? 0 : memory.turns.Count;
+            // the picture goes out as the user turn, in place of the line that announced it
+            if (end > 0 && !string.IsNullOrEmpty(imageBase64) && memory.turns[end - 1].role == "user") end--;
+            for (int i = Mathf.Max(0, end - 10); i < end; i++)
             {
                 var t = memory.turns[i];
                 string role = t.role == "assistant" ? "assistant" : "user";
@@ -343,6 +350,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
                   .Append("\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,")
                   .Append(imageBase64).Append("\"}}]}");
             }
+            else if (standalone)
+                sb.Append(",{\"role\":\"user\",\"content\":\"").Append(EscapeJson(latestUserPrompt)).Append("\"}");
             sb.Append("]}");
 
             using var req = new UnityWebRequest(url, "POST");
@@ -453,35 +462,41 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
             speakRemaining = Mathf.Clamp(text.Length * 0.085f, 0.8f, 4.5f);
         }
 
+        // walks the chunks: others may stand before fmt and data, and a streamed file leaves the data length open (0xFFFFFFFF)
         private static bool TryDecodePcm16Wav(byte[] bytes, out AudioClip clip)
         {
             clip = null;
             if (bytes == null || bytes.Length < 44) return false;
             if (bytes[0] != 'R' || bytes[1] != 'I' || bytes[2] != 'F' || bytes[3] != 'F') return false;
 
-            int channels = BitConverter.ToInt16(bytes, 22);
-            int sampleRate = BitConverter.ToInt32(bytes, 24);
-            int bitsPerSample = BitConverter.ToInt16(bytes, 34);
-            if (bitsPerSample != 16 || channels <= 0 || sampleRate <= 0) return false;
-
-            int pos = 12;
+            int channels = 0, sampleRate = 0, bitsPerSample = 0;
+            long pos = 12;
             while (pos + 8 <= bytes.Length)
             {
-                string id = Encoding.ASCII.GetString(bytes, pos, 4);
-                int chunkSize = BitConverter.ToInt32(bytes, pos + 4);
-                pos += 8;
-                if (id == "data")
+                int at = (int)pos;
+                string id = Encoding.ASCII.GetString(bytes, at, 4);
+                long size = BitConverter.ToUInt32(bytes, at + 4);
+                at += 8;
+                long left = bytes.Length - at;
+                if (id == "fmt " && size >= 16 && left >= 16)
                 {
-                    int dataLen = Mathf.Min(chunkSize, bytes.Length - pos);
-                    int sampleCount = dataLen / 2;
-                    var samples = new float[sampleCount];
-                    for (int i = 0; i < sampleCount; i++)
-                        samples[i] = BitConverter.ToInt16(bytes, pos + i * 2) / 32768f;
-                    clip = AudioClip.Create("MiChatTTS", sampleCount / channels, channels, sampleRate, false);
+                    channels = BitConverter.ToInt16(bytes, at + 2);
+                    sampleRate = BitConverter.ToInt32(bytes, at + 4);
+                    bitsPerSample = BitConverter.ToInt16(bytes, at + 14);
+                }
+                else if (id == "data")
+                {
+                    if (bitsPerSample != 16 || channels <= 0 || sampleRate <= 0) return false;
+                    int frames = (int)(Math.Min(size == 0 ? left : size, left) / (2 * channels));
+                    if (frames <= 0) return false;
+                    var samples = new float[frames * channels];
+                    for (int i = 0; i < samples.Length; i++)
+                        samples[i] = BitConverter.ToInt16(bytes, at + i * 2) / 32768f;
+                    clip = AudioClip.Create("MiChatTTS", frames, channels, sampleRate, false);
                     clip.SetData(samples, 0);
                     return true;
                 }
-                pos += chunkSize;
+                pos = at + size + (size & 1);      // chunks are padded to an even length
             }
             return false;
         }
@@ -545,27 +560,27 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
         private static string EscapeJson(string s)
             => s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "");
 
+        // the first "content" that holds a string (a refusal or a tool call leaves it null), with its escapes undone
         private static string ExtractFirstChoiceContent(string json)
         {
-            int idx = json.IndexOf("\"content\"", StringComparison.Ordinal);
-            if (idx < 0) return null;
-            int colon = json.IndexOf(':', idx);
-            if (colon < 0) return null;
-            int q1 = json.IndexOf('"', colon);
-            if (q1 < 0) return null;
+            var found = ContentRegex.Match(json);
+            if (!found.Success) return null;
             var sb = new StringBuilder();
-            for (int i = q1 + 1; i < json.Length; i++)
+            for (int i = found.Index + found.Length; i < json.Length; i++)
             {
                 char c = json[i];
-                if (c == '\\' && i + 1 < json.Length)
+                if (c == '"') break;
+                if (c != '\\' || i + 1 >= json.Length) { sb.Append(c); continue; }
+                char n = json[++i];
+                if (n == 'u' && i + 4 < json.Length && ushort.TryParse(json.Substring(i + 1, 4), System.Globalization.NumberStyles.HexNumber, null, out var code))
                 {
-                    char n = json[++i];
-                    sb.Append(n == 'n' ? '\n' : n == 'r' ? '\r' : n == 't' ? '\t' : n);
+                    sb.Append((char)code);
+                    i += 4;
                 }
-                else if (c == '"') break;
-                else sb.Append(c);
+                else sb.Append(n == 'n' ? '\n' : n == 'r' ? '\r' : n == 't' ? '\t' : n == 'b' ? '\b' : n == 'f' ? '\f' : n);
             }
             return sb.ToString();
         }
+        private static readonly Regex ContentRegex = new Regex("\"content\"\\s*:\\s*\"");
     }
 }
