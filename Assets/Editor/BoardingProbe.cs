@@ -164,11 +164,14 @@ public static class BoardingProbe
         if (onlyGangway && System.Environment.GetEnvironmentVariable("DRIVE_SCAN") == "1")
         {
             var sim = Object.FindAnyObjectByType<CabSimulationDriver>();
-            foreach (var (tag, position, speed) in new[] { ("overturn", 760.0, 66f), ("derail", 780.0, 56f) })
+            // speeds as multiples of the limit posted there (CabOverspeed: derail from 1.45x, overturn from 1.7x)
+            foreach (var (tag, position, ratio) in new[] { ("overturn", 760.0, 1.8f), ("derail", 780.0, 1.55f) })
             {
                 views.Show(0); foreach (var f in Wait(.8)) yield return f;
                 var body = motion.Vehicle; var before = body.position;
-                sim.Model.State.PositionM = position; double until = EditorApplication.timeSinceStartup + 60, next = 0; var seen = OverspeedLevel.None; bool shotWarning = false;
+                sim.Model.State.PositionM = position; sim.Model.State.SpeedMps = 0; foreach (var f in Wait(.5)) yield return f;
+                float speed = Mathf.Max(AtoHud.Instance.speedLimitKmh * ratio, AtoHud.Instance.speedLimitKmh + 20f);
+                double until = EditorApplication.timeSinceStartup + 60, next = 0; var seen = OverspeedLevel.None; bool shotWarning = false;
                 while (!CabDerailment.Active && EditorApplication.timeSinceStartup < until)
                 {
                     sim.Model.State.SpeedMps = speed / 3.6;
