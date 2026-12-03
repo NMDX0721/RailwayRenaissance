@@ -165,6 +165,7 @@ namespace RailwayRenaissance.Cab
             if (corridor == null) return false;
             corridor.EnsureBuilt();
             var parts = corridor.Segments;
+            if (parts == null || parts.Count == 0) return false;
             double from = corridor.RangeStart; int i = 0;
             while (i < parts.Count - 1 && at >= from + parts[i].length) from += parts[i++].length;
             float Posted(int n) => parts[n].postedSpeedLimitKph > 0f ? parts[n].postedSpeedLimitKph : 50f;

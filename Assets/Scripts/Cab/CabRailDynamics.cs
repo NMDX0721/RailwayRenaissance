@@ -43,7 +43,7 @@ namespace RailwayRenaissance.Cab
             shoes = live && speed > 4f ? Mathf.Clamp01(((float)Math.Max(s.LocoCylinderKpa, s.TrainCylinderKpa) - 230f) / 150f) * Mathf.Clamp01((speed - 4f) / 14f) : 0f;
 
             // spinning wheels run ahead of the ground, locked ones stop turning while it passes
-            if (live) motion.WheelSlipDegrees += (-spin * 520.0 + (slide > .5f ? s.SpeedMps / CabRailMotion.RollingRadius * 180.0 / Math.PI : 0.0)) * dt;
+            if (live) motion.WheelSlipDegrees += (-spin * 520.0 * (s.ActiveDirection < 0 ? -1 : 1) + (slide > .5f ? s.SpeedMps / CabRailMotion.RollingRadius * 180.0 / Math.PI : 0.0)) * dt;
 
             Couplers(live, (float)s.TractionN, (float)s.BrakeN, speed, dt);
             Sparks(speed, dt);

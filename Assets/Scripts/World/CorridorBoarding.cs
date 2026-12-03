@@ -89,7 +89,7 @@ namespace RailwayRenaissance.World
         void LateUpdate()
         {
             Dress();
-            if (!Active) return;
+            if (!Active || AtoLineLauncher.IsPaused) return;      // the climb waits where it is while the menu is open
             if (motion == null || cam == null || motion.Vehicle == null) { door = null; return; }
             float dt = Mathf.Min(Time.unscaledDeltaTime, .05f); t = Mathf.Min(1f, t + dt / seconds);
             float u = down ? t : 1f - t;

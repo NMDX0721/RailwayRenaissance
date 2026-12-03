@@ -160,6 +160,7 @@ namespace RailwayRenaissance.Cab
             {
                 var source = filter.sharedMesh;
                 if (!source.isReadable || source.vertexCount > 120000) return;
+                for (int s = 0; s < source.subMeshCount; s++) if (source.GetTopology(s) != MeshTopology.Triangles) return;
                 var size = Vector3.Scale(source.bounds.size, filter.transform.lossyScale);
                 float largest = Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
                 // a flat slab has only its corners to move: give it more of them first
@@ -199,7 +200,8 @@ namespace RailwayRenaissance.Cab
                     for (int i = 0, o = 0; i < t.Length; i += 3)
                     {
                         int a = t[i], b = t[i + 1], c = t[i + 2], ab = Mid(a, b), bc = Mid(b, c), ca = Mid(c, a);
-                        foreach (int k in new[] { a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca }) fine[o++] = k;
+                        fine[o++] = a; fine[o++] = ab; fine[o++] = ca; fine[o++] = ab; fine[o++] = b; fine[o++] = bc;
+                        fine[o++] = ca; fine[o++] = bc; fine[o++] = c; fine[o++] = ab; fine[o++] = bc; fine[o++] = ca;
                     }
                     subs[s] = fine;
                 }
@@ -262,6 +264,20 @@ namespace RailwayRenaissance.Cab
                 foreach (var c in t.silenced) if (c != null) c.enabled = true;
             }
             torn.Clear();
+            Release();
+        }
+
+        // the train itself is going away: nothing is moved home (torn parts go with the physics scene), only what was made is freed
+        public void Discard()
+        {
+            foreach (var body in bodies)
+                foreach (var panel in body.panels.Values) if (panel.filter != null) panel.filter.sharedMesh = panel.original;
+            bodies.Clear(); broken.Clear(); torn.Clear();
+            Release();
+        }
+
+        void Release()
+        {
             foreach (var go in made) if (go != null) Object.Destroy(go);
             made.Clear();
             foreach (var a in assets) if (a != null && a != plank) Object.Destroy(a);

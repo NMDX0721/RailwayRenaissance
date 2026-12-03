@@ -90,7 +90,9 @@ namespace RailwayRenaissance.Cab
             camParent = cam.transform.parent; camAt = cam.transform.localPosition; camTurn = cam.transform.localRotation; fov = cam.fieldOfView;
             Effects();
             world = new CabWreckPhysics();
-            world.Build(new List<CabWreckPhysics.Car>(cars), forward, railY, speed, overturn, side);
+            var rail = new Vector3[71];      // the line 140 m each way, for telling track meshes from things standing on it
+            for (int i = 0; i < rail.Length; i++) rail[i] = motion.Track.At(motion.Station + (i - 35) * 4.0, motion.TrackSeed).Position;
+            world.Build(new List<CabWreckPhysics.Car>(cars), forward, railY, rail, speed, overturn, side);
             damageWork = new CabWreckDamage();
             damageWork.Begin(world.Scene, world.Cars, world.Hulls(), solid);
             CabMotionFx.Jolt(1f);
@@ -370,7 +372,21 @@ namespace RailwayRenaissance.Cab
             CabPhysicsQueries.MarkDirty();
         }
 
-        void OnDisable() { if (running && driver != null && driver.Model != null) Rewind(); }
+        void OnDisable()
+        {
+            if (!running) return;
+            // while the scene is being unloaded nothing can be put back (and need not be): only let go of what the crash made
+            if (gameObject.scene.isLoaded && driver != null && driver.Model != null) Rewind(); else Abandon();
+        }
+
+        void Abandon()
+        {
+            running = false;
+            damageWork?.Discard();
+            cars.Clear(); wounds.Clear();
+            world?.Close(); world = null;
+            if (sheet != null) { sheet.Clear(); sheet.style.display = DisplayStyle.None; }
+        }
         void OnDestroy()
         {
             if (sparks != null) Destroy(sparks.gameObject);

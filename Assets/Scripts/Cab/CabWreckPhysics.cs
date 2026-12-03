@@ -53,14 +53,14 @@ namespace RailwayRenaissance.Cab
         public int GroundCount => used;
         Vector3 forward, right, along;
 
-        public void Build(List<Car> cars, Vector3 ahead, float railY, float metresPerSecond, bool tips, float way)
+        public void Build(List<Car> cars, Vector3 ahead, float railY, Vector3[] rail, float metresPerSecond, bool tips, float way)
         {
             forward = ahead; right = Vector3.Cross(Vector3.up, ahead).normalized; speed = metresPerSecond; overturn = tips; side = way;
             Scene = SceneManager.CreateScene("Derail_Physics_" + Time.frameCount, new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             physics = Scene.GetPhysicsScene();
             PhysicsMaterial Surface(string name, float grip, float spring) => new PhysicsMaterial(name) { dynamicFriction = grip, staticFriction = grip + .1f, bounciness = spring };
             steel = Surface("Body", .42f, .08f); wheels = Surface("Wheels", .55f, 0f); earth = Surface("Earth", .55f, 0f);
-            Ground(cars, ahead, railY);
+            Ground(cars, ahead, railY, rail);
             var head = cars[0].body; var at = head.position; var turned = head.rotation;
             var lie = turned * Vector3.back; if (Vector3.Dot(lie, ahead) < 0f) lie = -lie;
             along = lie;
@@ -104,8 +104,20 @@ namespace RailwayRenaissance.Cab
         }
 
         // the line's own meshes near the place, as colliders; a flat floor under everything as a backstop
-        void Ground(List<Car> cars, Vector3 ahead, float railY)
+        void Ground(List<Car> cars, Vector3 ahead, float railY, Vector3[] rail)
         {
+            // the rail's height where a mesh lies (the line climbs and falls): the highest rail point over it, else the nearest
+            float RailAt(Bounds b)
+            {
+                float over = float.MinValue, nearest = railY, best = float.MaxValue;
+                foreach (var p in rail)
+                {
+                    if (p.x > b.min.x - 2f && p.x < b.max.x + 2f && p.z > b.min.z - 2f && p.z < b.max.z + 2f) over = Mathf.Max(over, p.y);
+                    float x = p.x - b.center.x, z = p.z - b.center.z, far = x * x + z * z;
+                    if (far < best) { best = far; nearest = p.y; }
+                }
+                return over > float.MinValue ? over : nearest;
+            }
             var from = cars[0].body.position; var reach = new Bounds(from + ahead * 30f, new Vector3(30f, 30f, 30f)); reach.Encapsulate(from + ahead * 140f); reach.Encapsulate(from - ahead * 90f); reach.Expand(new Vector3(24f, 0f, 24f));
             foreach (var filter in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
@@ -115,7 +127,7 @@ namespace RailwayRenaissance.Cab
                 // only the line itself: what lies wholly under the rails, and the land. Anything standing higher may be part of the
                 // train that is not a child of a car (gangways, people), and a collider inside a car would fling it into the air
                 bool land = filter.name.StartsWith("Terrain");
-                if (!b.Intersects(reach) || !land && b.max.y > railY + .12f) continue;
+                if (!b.Intersects(reach) || !land && b.max.y > RailAt(b) + .12f) continue;
                 if (filter.name.StartsWith("Ballast_Stones_") || cars.Exists(c => filter.transform.IsChildOf(c.body))) continue;
                 if (mesh.GetTopology(0) != MeshTopology.Triangles || b.size.x * b.size.z < .02f) continue;
                 var go = new GameObject("Ground"); SceneManager.MoveGameObjectToScene(go, Scene);

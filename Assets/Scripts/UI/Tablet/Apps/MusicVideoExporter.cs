@@ -90,7 +90,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {
                 var timer = Stopwatch.StartNew();
                 RenderTexture target = null; PanelSettings settings = null; GameObject sceneObject = null; Process ffmpeg = null; MfMp4Writer mf = null; string wav = null; Texture2D readback = null;
-                var errors = new StringBuilder(); bool stillsMode = o.stills != null && o.stills.Length > 0;
+                var errors = new StringBuilder(); string partial = null; bool stillsMode = o.stills != null && o.stills.Length > 0;
                 try
                 {
                     if (o.clip == null || o.clip.loadType == AudioClipLoadType.Streaming || o.clip.loadState != AudioDataLoadState.Loaded) { Fail(job, "这首歌的音频还没有完整载入，不能导出。"); yield break; }
@@ -102,6 +102,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     int frames = Mathf.Max(1, Mathf.RoundToInt((float)(duration * o.fps)));
                     if (stillsMode) { double last = 0; foreach (double d in o.stills) last = Math.Max(last, d); frames = Mathf.Min(frames, Mathf.RoundToInt((float)(last * o.fps)) + 1); }
                     Directory.CreateDirectory(Path.GetDirectoryName(o.outputPath) ?? ".");
+                    // written beside the target and moved over it only when finished, so an earlier video survives a cancel or a failure
+                    partial = Path.Combine(Path.GetDirectoryName(o.outputPath) ?? ".", Path.GetFileNameWithoutExtension(o.outputPath) + ".partial" + Path.GetExtension(o.outputPath));
 
                     // ---- the scene, drawn by its own panel into a render texture ----
                     target = new RenderTexture(o.width, o.height, 0, RenderTextureFormat.ARGB32) { name = "MusicVideoTarget" }; target.Create();
@@ -130,7 +132,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     string mfError = null;
                     if (stillsMode) mfError = "stills";
                     else if ((rate == 44100 || rate == 48000) && (channels == 1 || channels == 2))
-                        mf = MfMp4Writer.Create(o.outputPath, o.width, o.height, o.fps, Mathf.Max(500, o.bitrateKbps) * 1000, rate, channels, out mfError);
+                        mf = MfMp4Writer.Create(partial, o.width, o.height, o.fps, Mathf.Max(500, o.bitrateKbps) * 1000, rate, channels, out mfError);
                     else mfError = "采样率或声道数不被内置编码器支持";
                     if (mf == null && !stillsMode)
                     {
@@ -139,7 +141,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         string exe = FindFfmpeg();
                         if (exe == null) { Fail(job, "内置编码器不可用（" + mfError + "），也没有找到 ffmpeg。"); yield break; }
                         Debug.Log("[MusicVideo] built-in encoder unavailable (" + mfError + "), using ffmpeg");
-                        ffmpeg = StartFfmpeg(exe, o, wav, errors);
+                        ffmpeg = StartFfmpeg(exe, o, wav, partial, errors);
                         if (ffmpeg == null) { Fail(job, "无法启动 ffmpeg"); yield break; }
                     }
                     float[] pcm = null; byte[] pcmBytes = null;
@@ -201,19 +203,21 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     }
 
                     if (stillsMode && !job.Cancelled) { job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds; yield break; }
-                    if (job.Cancelled) { try { stream?.Close(); ffmpeg?.Kill(); } catch (Exception) { } if (mf != null) { mf.Dispose(); mf = null; } TryDelete(o.outputPath); yield break; }
+                    if (job.Cancelled) { try { stream?.Close(); ffmpeg?.Kill(); } catch (Exception) { } if (mf != null) { mf.Dispose(); mf = null; } yield break; }
                     job.Status = "编码收尾";
                     if (mf != null)
                     {
                         bool ok = mf.Finish(); string why = mf.Error; mf = null;
-                        if (!ok || !File.Exists(o.outputPath)) { Fail(job, "内置编码器收尾失败：" + why); yield break; }
+                        if (!ok || !File.Exists(partial)) { Fail(job, "内置编码器收尾失败：" + why); yield break; }
+                        Publish(partial, o.outputPath);
                         job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds;
                         if (!string.IsNullOrEmpty(o.galleryTitle)) TabletMediaRegistry.Add(o.outputPath, "video", o.galleryTitle, "music");
                         yield break;
                     }
                     try { stream.Close(); } catch (Exception) { }
                     while (!ffmpeg.HasExited) { if (job.cancelRequested) { try { ffmpeg.Kill(); } catch (Exception) { } job.Cancelled = true; yield break; } yield return null; }
-                    if (ffmpeg.ExitCode != 0 || !File.Exists(o.outputPath)) { Fail(job, "ffmpeg 失败：" + Tail(errors)); yield break; }
+                    if (ffmpeg.ExitCode != 0 || !File.Exists(partial)) { Fail(job, "ffmpeg 失败：" + Tail(errors)); yield break; }
+                    Publish(partial, o.outputPath);
                     job.Progress = 1; job.Status = "完成"; job.Done = true; job.ElapsedSeconds = timer.Elapsed.TotalSeconds;
                     if (!string.IsNullOrEmpty(o.galleryTitle)) TabletMediaRegistry.Add(o.outputPath, "video", o.galleryTitle, "music");
                 }
@@ -225,22 +229,24 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     if (target != null) { target.Release(); Destroy(target); }
                     if (wav != null) TryDelete(wav);
                     if (mf != null) mf.Dispose();
-                    if (ffmpeg != null) { try { if (!ffmpeg.HasExited) ffmpeg.Kill(); } catch (Exception) { } ffmpeg.Dispose(); }
+                    if (ffmpeg != null) { try { if (!ffmpeg.HasExited) { ffmpeg.Kill(); ffmpeg.WaitForExit(2000); } } catch (Exception) { } ffmpeg.Dispose(); }
+                    if (partial != null) TryDelete(partial);      // gone already when the export succeeded
                     MusicStageBackgrounds.ReleaseLoaded(); MusicStageCappella.AvatarTrackId = null;
                     Destroy(gameObject);
                 }
             }
 
             static void Fail(MusicVideoJob job, string message) { job.Failed = true; job.Error = message; job.Status = "失败"; Debug.LogWarning("[MusicVideo] " + message); }
+            static void Publish(string from, string to) { if (File.Exists(to)) File.Replace(from, to, null); else File.Move(from, to); }
             static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch (Exception) { } }
             static string Tail(StringBuilder text) { string s = text.ToString().Trim(); return s.Length > 300 ? s.Substring(s.Length - 300) : s; }
 
-            static Process StartFfmpeg(string exe, MusicVideoOptions o, string wav, StringBuilder errors)
+            static Process StartFfmpeg(string exe, MusicVideoOptions o, string wav, string target, StringBuilder errors)
             {
                 int k = Mathf.Max(500, o.bitrateKbps);
                 string args = "-y -hide_banner -loglevel error -f rawvideo -pix_fmt rgba -s " + o.width + "x" + o.height + " -r " + o.fps + " -i - -i \"" + wav + "\" " +
                     "-vf vflip -c:v libx264 -preset medium -b:v " + k + "k -maxrate " + (int)(k * 1.25f) + "k -bufsize " + k * 2 + "k -pix_fmt yuv420p " +
-                    "-c:a aac -b:a 192k -shortest -movflags +faststart \"" + o.outputPath + "\"";
+                    "-c:a aac -b:a 192k -shortest -movflags +faststart \"" + target + "\"";
                 try
                 {
                     var p = new Process { StartInfo = new ProcessStartInfo { FileName = exe, Arguments = args, UseShellExecute = false, CreateNoWindow = true,

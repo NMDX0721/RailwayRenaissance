@@ -49,6 +49,13 @@ namespace RailwayRenaissance.Cab
 
         void LateUpdate()
         {
+            // behind the pause menu nothing flashes; stage and risk are kept for when it closes
+            if (AtoLineLauncher.IsPaused)
+            {
+                if (sheet != null) sheet.style.display = DisplayStyle.None;
+                if (lamp != null) lamp.enabled = false;
+                return;
+            }
             if (driver == null) driver = FindAnyObjectByType<CabSimulationDriver>();
             if (motion == null) motion = FindAnyObjectByType<CabRailMotion>();
             if (driver == null || driver.Model == null || motion == null) return;

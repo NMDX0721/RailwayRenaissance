@@ -47,7 +47,16 @@ namespace RailwayRenaissance.Cab
             public void Rest(float amount) => Vitality = Mathf.Clamp(Vitality + amount, MinimumVitality, 1f);
         }
 
-        static Condition Current => current ??= Load();
+        static object loadedFor;      // the world the values were read for; another world reads them again
+        static Condition Current
+        {
+            get
+            {
+                object world = GameData.CurrentSeed;
+                if (current == null || !ReferenceEquals(world, loadedFor)) { loadedFor = world; current = Load(); }
+                return current;
+            }
+        }
 
         // Saved values win; older saves only have spirit and health. A new save starts from the world seed.
         static Condition Load()
