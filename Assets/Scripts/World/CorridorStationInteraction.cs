@@ -29,16 +29,14 @@ namespace RailwayRenaissance.World
             bridge = GetComponent<WufengCorridorTrainBridge>();
         }
 
-        void OnDisable()
-        {
-            ClearPrompt();
-            ClearToast();
-        }
+        void OnDisable() => CloseAll();
+        void OnDestroy() => CloseAll();
 
-        void OnDestroy()
+        void CloseAll()
         {
             ClearPrompt();
             ClearToast();
+            WufengManagementUI.Close();      // its panel is modal and lives on the shared layer: left open it outlives the scene
         }
 
         void RefreshAnchorList()

@@ -155,7 +155,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             if (ReadOnly) return false;
             string json = JsonUtility.ToJson(state, true);
-            lock (writeLock) { writeVersion++; lastJson = json; return WriteFile(json); }
+            lock (writeLock) { writeVersion++; bool saved = WriteFile(json); lastJson = saved ? json : null; return saved; }
         }
 
         // The periodic save: the text is made here (Unity's serializer is main-thread only), the file is written on a worker thread, and nothing
@@ -166,7 +166,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             string json = JsonUtility.ToJson(state, true);
             int version;
             lock (writeLock) { if (json == lastJson) return; lastJson = json; version = ++writeVersion; }
-            System.Threading.Tasks.Task.Run(() => { lock (writeLock) { if (version == writeVersion) WriteFile(json); } });
+            // a failed write is forgotten again, so that the next periodic save tries once more
+            System.Threading.Tasks.Task.Run(() => { lock (writeLock) { if (version == writeVersion && !WriteFile(json)) lastJson = null; } });
         }
 
         bool WriteFile(string json)

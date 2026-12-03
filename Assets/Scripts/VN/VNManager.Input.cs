@@ -102,8 +102,8 @@ public partial class VNManager
         {
             if (uiHidden)
                 RestoreVNUI();
-            else
-                HideVNUI();
+            else if (!OverlayOpen() && !(fullScreenNews != null && fullScreenNews.IsActive))
+                HideVNUI();      // not from under a page or dialog that is open over it
             return;
         }
 
@@ -269,10 +269,18 @@ public partial class VNManager
     {
         if (GameMainUI.VnTipsBlockStory) return true;
         if (IsCinematicBlocking()) return true; // 分镜强制播放：空格/长按/点击不可穿透
+        if (optionsContainer != null && optionsContainer.style.display == DisplayStyle.Flex) return true;
+        return OverlayOpen();
+    }
+
+    // a page or dialog that lies over the story (the choice list is part of it)
+    private bool OverlayOpen()
+    {
+        if (GameMainUI.VnTipsBlockStory) return true;
         if (tabletSetupOpen) return true;       // 平板激活向导打开时，键盘/点击不得推进剧情
         if (confirmDialog != null && confirmDialog.style.display == DisplayStyle.Flex) return true;
         if (exitDialog != null && exitDialog.style.display == DisplayStyle.Flex) return true;
-        if (optionsContainer != null && optionsContainer.style.display == DisplayStyle.Flex) return true;
+        if (resumeDialog != null && resumeDialog.style.display == DisplayStyle.Flex) return true;
         if (vnBacklog != null && vnBacklog.IsOpen) return true;
         if (saveLoadUI != null && saveLoadUI.IsOpen) return true;
         if (prologueQuiz != null && prologueQuiz.IsOpen) return true;

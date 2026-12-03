@@ -240,10 +240,11 @@ namespace RailwayRenaissance.Cab
             bool down = key != null ? key.isPressed : mouse != null && mouse.leftButton.isPressed;
             bool began = key != null ? key.wasPressedThisFrame : mouse != null && mouse.leftButton.wasPressedThisFrame;
             bool focused = holding || pointed == this && !aside;
-            bool usable = near && !aside && !dead && state != State.Done && mouse != null;
+            bool covered = AtoLineLauncher.IsPaused || InteractPanel.ModalShown || ChoiceCard.Open || FlowChartView.Open;
+            bool usable = near && !covered && !aside && !dead && state != State.Done && mouse != null;
 
             if (usable && state == State.Idle && focused) { state = State.Active; timeLeft = timeLimit; progress = 0f; }
-            if (state == State.Active && timeLimit > 0f)
+            if (state == State.Active && timeLimit > 0f && !covered)      // the clock stands still behind a menu
             {
                 timeLeft -= Time.unscaledDeltaTime;
                 if (timeLeft <= 0f) { state = State.Lost; holding = false; progress = 0f; Failed?.Invoke(); }
