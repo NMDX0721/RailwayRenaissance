@@ -226,6 +226,10 @@ public static class BoardingProbe
                     yield return true;
                 }
                 Log($"DRIVE {tag} derailed {CabDerailment.Active} overturned {CabDerailment.Overturned}");
+                // neither the get-off key nor the corridor's own calls may take anyone off the train during the crash
+                sim.Model.State.SpeedMps = 0; foreach (var f in Wait(.4)) yield return f;
+                Hold(UnityEngine.InputSystem.Key.X); foreach (var f in Wait(.15)) yield return f; Hold(); foreach (var f in Wait(.3)) yield return f;
+                Log($"DRIVE {tag} during crash: after X walking {bridge.IsWorldWalking}, step off {bridge.StepOffTrain()}, step on {bridge.StepOnTrain(0)}");
                 int n = 0;
                 foreach (float at in new[] { .7f, 2.2f, 3.8f, 5.2f, 6.9f, 8.6f, 11f })
                 {

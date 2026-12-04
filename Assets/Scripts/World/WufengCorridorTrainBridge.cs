@@ -161,6 +161,8 @@ namespace RailwayRenaissance.World
             var kb = Keyboard.current;
             if (kb == null || InteractPanel.ModalShown) return;
             if (IsBoarding) return;      // on the steps: nothing else until the climb is over
+            // the crash owns the camera until it is rewound: no getting off, on or flying about meanwhile
+            if (CabDerailment.Active) { walkHint?.Remove(); walkHint = null; return; }
 
             if (kb.f6Key.wasPressedThisFrame && atmosphere != null)
             {
@@ -319,7 +321,7 @@ namespace RailwayRenaissance.World
 
         void OnSteppingThroughOpenDoor(CabSideDoor door)
         {
-            if (IsWorldWalking || IsFreeFlying || Time.unscaledTime - lastBoardSwitchTime < 0.75f) return;
+            if (CabDerailment.Active || IsWorldWalking || IsFreeFlying || Time.unscaledTime - lastBoardSwitchTime < 0.75f) return;
             ClimbDown(door);
         }
 
@@ -373,7 +375,7 @@ namespace RailwayRenaissance.World
         public bool StepOffTrain(Vector3? exitNearWorld = null)
         {
             mainCam = mainCam != null ? mainCam : Camera.main;
-            if (mainCam == null) return false;
+            if (mainCam == null || CabDerailment.Active) return false;
 
             IsFreeFlying = false;
             Vector3 basePos;
@@ -426,7 +428,7 @@ namespace RailwayRenaissance.World
 
         public bool StepOnTrain(int viewIndex = 5)
         {
-            if (MustCatchBreath) return false;
+            if (MustCatchBreath || CabDerailment.Active) return false;
             StopTraversal();
             IsWorldWalking = false;
             IsThirdPerson = false;

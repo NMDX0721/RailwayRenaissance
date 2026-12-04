@@ -407,6 +407,7 @@ public class NewGameSetupUI : MonoBehaviour
 
         config.Save();
         RailwayRenaissance.UI.Interact.InteractRecord.Clear();      // a new game starts with nothing done on the train
+        RailwayRenaissance.Cab.CrewVitals.NewGame();
         Hide();
         onConfirmed?.Invoke();
     }

@@ -58,6 +58,14 @@ namespace RailwayRenaissance.Cab
             }
         }
 
+        // a new game starts from its own seed: the last game's saved hunger and injuries (the older keys too) are dropped
+        public static void NewGame()
+        {
+            foreach (var key in new[] { SatietyKey, VitalityKey, LegacySpiritKey, LegacyHealthKey }) PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.Save();
+            current = null; loadedFor = null; unsaved = 0f;
+        }
+
         // Saved values win; older saves only have spirit and health. A new save starts from the world seed.
         static Condition Load()
         {

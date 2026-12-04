@@ -433,7 +433,26 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Group("剧情 CG", GalleryKind.Cg); Group("场景", GalleryKind.Scene); Group("人物立绘", GalleryKind.Portrait);
             Group("壁纸", GalleryKind.Wallpaper);
             Group("插画", GalleryKind.Illustration); Group("本机图片", GalleryKind.Local);
-            if (all.Count == 0) body.Add(EmptyCard("还没有图片", "推进剧情会解锁场景与 CG；也可以在「本机图片」里允许读取电脑或手机上的图片。", TabletIconKind.Image));
+            bool videos = AddVideos(body);
+            if (all.Count == 0 && !videos) body.Add(EmptyCard("还没有图片", "推进剧情会解锁场景与 CG；也可以在「本机图片」里允许读取电脑或手机上的图片。", TabletIconKind.Image));
+        }
+
+        // exported stage videos: listed from the registry and opened in the system's player
+        private static bool AddVideos(VisualElement body)
+        {
+            var videos = TabletMediaRegistry.All("video");
+            if (videos.Count == 0) return false;
+            body.Add(SectionHeader("视频", null, videos.Count + " 个"));
+            foreach (var video in videos)
+            {
+                string path = video.path;
+                var card = EmptyCard(video.title ?? System.IO.Path.GetFileNameWithoutExtension(path),
+                    new DateTime(video.createdTicks).ToString("yyyy-MM-dd HH:mm") + " · " + (video.bytes / 1048576f).ToString("F1") + " MB · 点击用系统播放器打开", TabletIconKind.Image);
+                card.style.marginBottom = 12;
+                Click(card, () => { if (System.IO.File.Exists(path)) Application.OpenURL(path); });      // the plain path: a percent-encoded one breaks on non-Latin folder names
+                body.Add(card);
+            }
+            return true;
         }
 
         // ================= 主页：相册 =================
@@ -1008,7 +1027,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Texture2D owned = null;
             bool infoOpen = false;
 
-            void Close() { if (owned != null) UnityEngine.Object.Destroy(owned); layer.RemoveFromHierarchy(); if (s_page == "album" || s_page == "photos") Render(); }
+            void Free() { if (owned != null) { UnityEngine.Object.Destroy(owned); owned = null; } }
+            void Close() { Free(); layer.RemoveFromHierarchy(); if (s_page == "album" || s_page == "photos") Render(); }
 
             void Draw()
             {
@@ -1078,6 +1098,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     layer.Add(info);
                 }
             }
+            // the task can be closed or reclaimed without Back: let the decoded photo go, and decode it again if the view returns
+            bool away = false;
+            layer.RegisterCallback<DetachFromPanelEvent>(_ => { away = true; Free(); });
+            layer.RegisterCallback<AttachToPanelEvent>(_ => { if (away) { away = false; Draw(); } });
             Draw();
         }
 

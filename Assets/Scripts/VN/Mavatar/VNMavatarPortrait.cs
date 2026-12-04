@@ -41,7 +41,10 @@ namespace RailwayRenaissance.VN.Mavatar
         public static VNMavatarPortrait TryCreate(Transform owner, VNVoicePlayer voicePlayer, string relativeStreamingPath = DefaultStreamingPath)
         {
             var fullPath = Path.Combine(Application.streamingAssetsPath, relativeStreamingPath);
-            if (!File.Exists(fullPath)) return null;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            fullPath = Unpack(fullPath);      // inside the APK there is no file to open: copy it out first
+#endif
+            if (fullPath == null || !File.Exists(fullPath)) return null;
 
             GameObject go = null;
             VNMavatarPortrait comp = null;
@@ -61,6 +64,21 @@ namespace RailwayRenaissance.VN.Mavatar
                 return null;
             }
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private static string Unpack(string url)
+        {
+            // a local read out of the APK, waited for here so that loading stays synchronous; given up after five seconds
+            var copy = Path.Combine(Application.temporaryCachePath, Path.GetFileName(url));
+            using var request = UnityEngine.Networking.UnityWebRequest.Get(url);
+            var read = request.SendWebRequest(); var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (!read.isDone && clock.Elapsed.TotalSeconds < 5) System.Threading.Thread.Sleep(2);
+            if (!read.isDone || request.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
+            { Debug.LogWarning("[VN MAvatar] Could not read the packaged avatar: " + request.error); return null; }
+            try { File.WriteAllBytes(copy, request.downloadHandler.data); return copy; }
+            catch (Exception ex) { Debug.LogWarning("[VN MAvatar] Could not unpack the avatar: " + ex.Message); return null; }
+        }
+#endif
 
         private void Initialize(string fullPath, VNVoicePlayer voicePlayer)
         {
