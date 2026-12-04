@@ -56,12 +56,16 @@ namespace RailwayRenaissance.Cab
         public void Draw(double station, float distance, Camera cam)
         {
             if (motion == null) motion = FindAnyObjectByType<CabRailMotion>();
+            if (state == null) state = FindAnyObjectByType<CabEngineState>();
             if (motion == null || !Build()) return;
             Show(true);
-            double from = station + noseOffset, to = station + noseOffset + distance;
+            // on the way back the other cab leads: its nose is behind the whole consist and the stop lies at lower stations
+            bool back = state != null && state.BoundBack;
+            double from = back ? station - motion.TrailingMetres - noseOffset : station + noseOffset;
+            double to = back ? from - distance : from + distance;
             if (double.IsNaN(builtFrom) || System.Math.Abs(from - builtFrom) > .75 || System.Math.Abs(to - builtTo) > .25)
             {
-                builtFrom = from; builtTo = to; Strip(from, to);
+                builtFrom = from; builtTo = to; Strip(System.Math.Min(from, to), System.Math.Max(from, to), from);
             }
             Point(to, cam);
         }
@@ -77,13 +81,13 @@ namespace RailwayRenaissance.Cab
 
         static Color A(float a) { var c = InteractTheme.Accent; c.a = a; return c; }
 
-        void Strip(double from, double to)
+        void Strip(double from, double to, double train)
         {
             Clear();
             var lift = Vector3.up * .035f;
             for (double s = from; s < to - .01; )
             {
-                double next = System.Math.Min(to, s + (s - from < 60 ? 2 : 6));
+                double next = System.Math.Min(to, s + (System.Math.Abs(s - train) < 60 ? 2 : 6));
                 var a = motion.Track.At(s, motion.TrackSeed); var b = motion.Track.At(next, motion.TrackSeed);
                 // faint bed between the rails, bright line on each rail head
                 Quad(a.Position + a.Right * -.68f + lift, a.Position + a.Right * .68f + lift, b.Position + b.Right * .68f + lift, b.Position + b.Right * -.68f + lift, A(.16f), A(.16f));

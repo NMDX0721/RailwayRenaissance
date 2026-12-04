@@ -46,6 +46,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
         {
             public string longTermSummary = "";
             public List<ChatTurn> turns = new();
+            public int turnsSinceSummary;   // the kept turns are capped, so their count cannot say when a summary is due
         }
 
         public IReadOnlyList<ChatTurn> History => memory.turns;
@@ -132,6 +133,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
         {
             memory.turns.Clear();
             memory.longTermSummary = "";
+            memory.turnsSinceSummary = 0;
             SaveMemory();
             OnHistoryUpdated?.Invoke();
             OnStatusChanged?.Invoke("短期与长期记忆已清空");
@@ -262,7 +264,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
                     ProcessAssistantOutput(reply, speakTts: true);
                     IsGenerating = false;
                     OnStatusChanged?.Invoke("在线 LLM 已响应");
-                    if (memory.turns.Count > 0 && memory.turns.Count % 12 == 0)
+                    if (memory.turnsSinceSummary >= 12)
                         StartCoroutine(SummarizeMemoryRoutine());
                     yield break;
                 }
@@ -277,6 +279,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
 
         private IEnumerator SummarizeMemoryRoutine()
         {
+            memory.turnsSinceSummary = 0;
             OnStatusChanged?.Invoke("正在整理长期记忆…");
             string apiKey = PlayerPrefs.GetString(PrefApiKey, string.Empty).Trim();
             string baseUrl = PlayerPrefs.GetString(PrefBaseUrl, DefaultBaseUrl).Trim();
@@ -529,6 +532,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
             });
             if (memory.turns.Count > 40)
                 memory.turns.RemoveRange(0, memory.turns.Count - 40);
+            memory.turnsSinceSummary++;
             SaveMemory();
             OnHistoryUpdated?.Invoke();
         }
@@ -542,6 +546,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
                 if (loaded != null)
                 {
                     memory.longTermSummary = loaded.longTermSummary ?? "";
+                    memory.turnsSinceSummary = loaded.turnsSinceSummary;
                     if (loaded.turns != null) memory.turns.AddRange(loaded.turns);
                 }
             }

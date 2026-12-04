@@ -235,6 +235,7 @@ namespace RailwayRenaissance.World
             // which end we are bound for follows the reverser (kept while it is in neutral), not how far along we are
             int direction = driver != null && driver.Model != null ? driver.Model.State.ActiveDirection : 0;
             if (direction != 0) boundForWufeng = direction < 0;
+            engineState.BoundBack = boundForWufeng;
             if (!boundForWufeng)
             {
                 engineState.NextStationName = "茶山";

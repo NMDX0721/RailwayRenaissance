@@ -51,6 +51,7 @@ namespace RailwayRenaissance.Cab
         public bool IsEngineRunning => DetailedSimulation!=null&&DetailedSimulation.isActiveAndEnabled ? DetailedSimulation.Model!=null&&DetailedSimulation.Model.State.Running : IsEngineStarted;
 
         public int DrivingEnd { get; set; } = 1;   // 1 = head car cab, 3 = tail car cab (CabChangeover): in the tail cab "forward" is the reverse direction of the model
+        public bool BoundBack { get; set; }   // the next station lies at lower track stations (the return journey)
         public ReverserPosition Reverser { get; private set; } = ReverserPosition.Neutral;
         public ReverserPosition CurrentReverser => Reverser;
 
