@@ -16,7 +16,7 @@ namespace RailwayRenaissance.Cab.Research
         public AtoV3State Snapshot=>SimulationCodec.Decode<AtoV3State>(SimulationCodec.Encode(state));
         public static AtoV3State DecodeCheckpoint(string encoded)
         {
-            var saved=SimulationCodec.Decode<AtoV3State>(encoded,nameof(AtoV3State.LastBrakeSwitch),out bool migrated);
+            var saved=SimulationCodec.Decode<AtoV3State>(encoded,new[]{nameof(AtoV3State.LastBrakeSwitch)},out bool migrated);
             if(migrated&&saved.Version!=1)throw new ArgumentException("Checkpoint schema mismatch");
             return saved;
         }

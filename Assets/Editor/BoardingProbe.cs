@@ -124,6 +124,29 @@ public static class BoardingProbe
                 }
             yield break;
         }
+        if (onlyGangway && System.Environment.GetEnvironmentVariable("DRIVE_SCAN") == "4")
+        {
+            // changing ends: shut the head cab down, take the key to the tail cab and start the engine from there
+            var sim = Object.FindAnyObjectByType<CabSimulationDriver>(); var facade = sim.GetComponent<CabEngineState>();
+            views.Show(0); foreach (var f in Wait(.8)) yield return f;
+            var cabs = Object.FindObjectsByType<CabStartupControls>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var tail = cabs.First(c => c.transform.root.name == "Car3_Tail"); var head = cabs.First(c => c != tail && !c.transform.root.name.StartsWith("Car2"));
+            facade.SetThrottle(0); facade.SetReverser(ReverserPosition.Neutral); facade.StopEngine(); sim.Advance(5);
+            head.SetMaster(false); head.RemoveKey();
+            Log($"CHANGE head key {head.KeyInserted} master {head.MasterEnabled} running {facade.IsEngineRunning} | {head.LastWarning}");
+            bool key = tail.InsertKey(), master = tail.SetMaster(true); foreach (var f in Wait(.3)) yield return f;
+            bool pump = tail.SetFuelPump(true), start = tail.TryStartEngine();
+            for (int i = 0; i < 30 && !facade.IsEngineRunning; i++) { sim.Advance(1); yield return true; }
+            Log($"CHANGE tail key {key} master {master} pump {pump} start {start} input master {sim.Input.Master} end {facade.DrivingEnd} running {facade.IsEngineRunning} rpm {sim.Model.State.Rpm:F0} | {tail.LastWarning}");
+            try { CabSimulationDriver.ValidateCheckpoint(sim.CaptureCheckpoint()); Log("CHANGE new checkpoint accepted"); } catch (System.Exception e) { Log("CHANGE new checkpoint failed " + e.Message); }
+            try
+            {
+                var old = JsonUtility.FromJson<RailwayRenaissance.Cab.Research.CabAtoResearchDriver.ResearchCheckpoint>(System.IO.File.ReadAllText("tools/compile/ato_v2_checkpoint_test.json"));
+                CabSimulationDriver.ValidateCheckpoint(old.physics); Log("CHANGE old checkpoint accepted");
+            }
+            catch (System.Exception e) { Log("CHANGE old checkpoint failed " + e.Message); }
+            yield break;
+        }
         if (onlyGangway && System.Environment.GetEnvironmentVariable("DRIVE_SCAN") == "3")
         {
             // full automatic running on the corridor, through the driving-mode chores, to the next station

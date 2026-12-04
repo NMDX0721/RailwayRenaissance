@@ -15,6 +15,8 @@ namespace RailwayRenaissance.Cab
         int lastEnd = 1; bool wasRunning; ExteriorLightMode runMode = ExteriorLightMode.Dim;
 
         public static int ActiveEnd { get { var i = Instance; if (i == null) return 0; return i.cab1 != null && i.cab1.KeyInserted ? 1 : i.cab3 != null && i.cab3.KeyInserted ? 3 : 0; } }
+        // the controls of the cab that holds the key; null with no key or no changeover component
+        public static CabStartupControls Keyed { get { var i = Instance; if (i == null) return null; int e = i.ActiveEnd_(); return e == 1 ? i.cab1 : e == 3 ? i.cab3 : null; } }
         // no changeover component (review scenes) = everything allowed, as before
         public static bool Allows(int end) => Instance == null || Instance.ActiveEnd_() == end;
         public static bool KeyFreeFor(CabStartupControls who)

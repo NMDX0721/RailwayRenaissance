@@ -14,6 +14,8 @@ namespace RailwayRenaissance.Cab
         [SerializeField,Range(-40,40)] float gradePermille;
         CabEngineState facade;
         CabStartupControls startup;
+        // the master switch that counts: the keyed cab's, else this car's own
+        CabStartupControls Live { get { var keyed = CabChangeover.Keyed; return keyed != null ? keyed : startup; } }
         CabInteriorLighting interiorLights;
         CabExteriorLighting exteriorLights;
         SimulationClock clock=new SimulationClock();
@@ -80,7 +82,7 @@ namespace RailwayRenaissance.Cab
         }
         void ReadCommands()
         {
-            Input.Master=startup!=null&&startup.MasterEnabled;
+            var cab=Live;Input.Master=cab!=null&&cab.MasterEnabled;
             Input.FuelPump=facade.FuelPumpOn;Input.EngineRun=facade.IsEngineStarted;
             Input.Direction=(int)facade.Reverser;Input.Throttle=facade.ThrottleNotch;Input.Brake=(int)facade.BrakePos;
             Input.IndependentBrake=facade.IndependentBrakeNotch;Input.Sand=facade.SandOn;
@@ -119,7 +121,7 @@ namespace RailwayRenaissance.Cab
             var config=SimulationCodec.Decode<SimulationConfig>(saved.exactConfig);var input=SimulationCodec.Decode<SimulationInput>(saved.exactInput);var state=SimulationCodec.Decode<SimulationState>(saved.exactState);
             input.Validate();var candidate=new CabSimulation(state.Seed,config);candidate.Restore(state);
             EnsureInitialized();
-            if(startup!=null&&startup.MasterEnabled!=input.Master)throw new InvalidOperationException("Restore requires matching key/master state in the paused cockpit");
+            var cab=Live;if(cab!=null&&cab.MasterEnabled!=input.Master)throw new InvalidOperationException("Restore requires matching key/master state in the paused cockpit");
             CheckpointRestoring?.Invoke();
             configuration=config;Model=candidate;Input=input;clock.Remainder=remainder;
             parkingBrake=Input.ParkingBrake;coolingFailure=Input.CoolingFailure;compressorFailure=Input.CompressorFailure;
