@@ -1,3 +1,4 @@
+using UnityEngine.Rendering.Universal;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -342,13 +343,273 @@ namespace RailwayRenaissance.World.EditorTools
             return pos;
         }
 
+        /// <summary>脱轨弯道实景（给用户做脱轨效果参考）：K1+890..K2+350 R300 欠超高段，空线一组、整列停在弯上一组。</summary>
+        static void DerailCurve(Camera cam, RailwayCorridorAlignment align)
+        {
+            const string dir = "../derail_curve_20261204/";
+            Directory.CreateDirectory(Path.Combine(OutputDir, dir));
+            var arms = Array.FindAll(cam.GetComponentsInChildren<Renderer>(false), r => r.enabled);
+            foreach (var r in arms) r.enabled = false;
+
+            var mid = align.SampleAt(2100.0);
+            // 弯道外侧：圆心在转向一侧，另一侧即脱轨甩出的方向
+            Vector3 chordMid = (align.SampleAt(2040.0).Position + align.SampleAt(2160.0).Position) * 0.5f;
+            Vector3 outward = mid.Position - chordMid; outward.y = 0f; outward.Normalize();
+            Vector3 Over(double s, float outM, float up)
+            {
+                var at = align.SampleAt(s);
+                Vector3 side = Vector3.Dot(at.Right, outward) >= 0f ? at.Right : -at.Right;
+                return ClampAboveGround(at.Position + side * outM + Vector3.up * up, Mathf.Min(up, 1.6f));
+            }
+            Vector3 On(double s, float up) => align.SampleAt(s).Position + Vector3.up * up;
+
+            var views = new (string name, Vector3 eye, Vector3 look, float fov)[]
+            {
+                ("A_driver_approach", On(2010.0, 3.2f), On(2085.0, 1.2f), 55f),
+                ("B_outer_ground",    Over(2060.0, 11f, 1.7f), On(2110.0, 1.6f), 50f),
+                ("C_inner_ground",    Over(2060.0, -11f, 1.7f), On(2110.0, 1.6f), 50f),
+                ("D_outer_high",      Over(2040.0, 26f, 18f), On(2110.0, 0f), 50f),
+                ("E_top_down",        On(2095.0, 95f) - mid.Forward * 6f, On(2100.0, 0f), 55f),
+                ("F_far_whole_curve", Over(1990.0, -45f, 30f), On(2130.0, 0f), 50f),
+            };
+
+            var motion = UnityEngine.Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabRailMotion>();
+            Require(motion != null && motion.Vehicle != null, "Missing rail motion for the curve shots");
+            double was = motion.Station;
+            void Park(double station)
+            {
+                motion.Apply(station, 0.0, 0.0, 0.0, 0.02, motion.TrackSeed, true);
+                foreach (var f in UnityEngine.Object.FindObjectsByType<RailwayRenaissance.Cab.CabConsistFollower>(FindObjectsSortMode.None))
+                    f.SendMessage("LateUpdate");
+            }
+
+            Park(-100.0);       // 空线：先把车挪出画面
+            foreach (var v in views) Shoot(cam, dir + "empty_" + v.name, v.eye, v.look, v.fov, 2560, 1440);
+            Park(2125.0);       // 头车过弯心，后两节在弯上
+            foreach (var v in views)
+                if (v.name != "A_driver_approach") Shoot(cam, dir + "train_" + v.name, v.eye, v.look, v.fov, 2560, 1440);
+            reportLines.Add($"DERAIL_CURVE_OK head={motion.Station:F0} body={motion.Vehicle.position}");
+            Park(was);
+            foreach (var r in arms) r.enabled = true;
+        }
+
+        /// <summary>光照色调样板台：同一道阳光下摆灰球、白墙、石头、灌木和一棵投树影的树，运行时临时放置。</summary>
+        static void LightSample(Camera cam, Transform house)
+        {
+            const string dir = "../component_01_light/";
+            Directory.CreateDirectory(Path.Combine(OutputDir, dir));
+            var kit = Resources.Load<GameObject>("Vegetation/WF_Veg_Kit");
+            var plant = Resources.Load<Material>("Shaders/AnimeGrass");
+            var paint = Resources.Load<Shader>("Shaders/AnimeStation");
+            Require(kit != null && plant != null && paint != null, "Light sample is missing assets");
+
+            Vector3 seek = house.TransformPoint(new Vector3(16f, 0f, -14f)), centre = seek;
+            bool found = false;
+            for (int ring = 0; ring < 30 && !found; ring++)
+                for (int a = 0; a < 16 && !found; a++)
+                {
+                    Vector3 at = seek + Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward * (ring * 1.5f);
+                    float low = float.MaxValue, high = float.MinValue;
+                    for (int c = 0; c < 8; c++)
+                    {
+                        float h = WufengCorridorBuilder.SampleTerrainHeight(at + Quaternion.Euler(0f, c * 45f, 0f) * Vector3.forward * 3f);
+                        low = Mathf.Min(low, h); high = Mathf.Max(high, h);
+                    }
+                    if (high - low < 0.45f && WufengSite.Clear(at.x, at.z, 4f)) { centre = at; found = true; }
+                }
+            Require(found, "No flat clear spot for the light sample");
+            centre.y = WufengCorridorBuilder.SampleTerrainHeight(centre);
+
+            // 机位固定（按 9.5 时太阳方位取侧光），改前改后才能逐像素对比
+            Vector3 flat = new Vector3(0.952f, 0f, 0.307f).normalized;
+            Vector3 toEye = Quaternion.Euler(0f, 55f, 0f) * flat;
+            Vector3 across = Vector3.Cross(Vector3.up, toEye).normalized;
+
+            var made = new List<UnityEngine.Object>();
+            Material Paint(Color color)
+            {
+                var m = new Material(paint);
+                m.SetColor("_BaseColor", color);
+                m.SetFloat("_WorldTone", 1f);
+                made.Add(m);
+                return m;
+            }
+            Vector3 Stand(float side, float near, float up)
+            {
+                Vector3 at = centre + across * side + toEye * near;
+                at.y = WufengCorridorBuilder.SampleTerrainHeight(at) + up;
+                return at;
+            }
+            void Shape(PrimitiveType type, Vector3 at, Vector3 size, Quaternion turn, Material m)
+            {
+                var go = GameObject.CreatePrimitive(type);
+                go.transform.SetPositionAndRotation(at, turn);
+                go.transform.localScale = size;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+                UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+                made.Add(go);
+            }
+            void Place(string name, Vector3 at, float scale)
+            {
+                var filter = Array.Find(kit.GetComponentsInChildren<MeshFilter>(true), f => f.name.StartsWith("VEG_" + name, StringComparison.OrdinalIgnoreCase) && f.name.EndsWith("_L0"));
+                Require(filter != null, "Kit model missing: " + name);
+                var go = new GameObject("Sample_" + name);
+                var node = filter.transform.localToWorldMatrix;
+                go.transform.SetPositionAndRotation(at, node.rotation);
+                go.transform.localScale = node.lossyScale * scale;
+                go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = plant;
+                made.Add(go);
+            }
+            Shape(PrimitiveType.Sphere, Stand(-1.5f, 0.3f, 0.45f), Vector3.one * 0.9f, Quaternion.identity, Paint(new Color(0.5f, 0.5f, 0.5f)));
+            Shape(PrimitiveType.Cube, Stand(0.2f, -1.3f, 0.75f), new Vector3(2.2f, 1.5f, 0.25f), Quaternion.LookRotation(Quaternion.Euler(0f, -20f, 0f) * toEye), Paint(new Color(0.78f, 0.76f, 0.72f)));
+            Place("Boulder", Stand(1.5f, 0.4f, 0.05f), 0.8f);
+            Place("Shrub", Stand(2.7f, -0.6f, 0f), 1f);
+            Place("Tree", centre + flat * 4.5f - across * 0.5f, 1f);
+
+            var arms = Array.FindAll(cam.GetComponentsInChildren<Renderer>(false), r => r.enabled);
+            foreach (var r in arms) r.enabled = false;
+            Vector3 eye = Stand(0f, 6.5f, 2.1f);
+            Shoot(cam, dir + "sample", eye, centre + Vector3.up * 0.5f, 52f, 2560, 1440);
+            // 迎着太阳往树冠里看：光晕与光束
+            Shoot(cam, dir + "backlit", Stand(0f, 0f, 1.1f) - flat * 6f + across * 1.5f, centre + flat * 3f + Vector3.up * 2.4f, 62f, 2560, 1440);
+            foreach (var r in arms) r.enabled = true;
+            foreach (var o in made)
+                if (o is GameObject) UnityEngine.Object.DestroyImmediate(o);
+            foreach (var o in made)
+                if (o != null) UnityEngine.Object.DestroyImmediate(o);
+            var sun = RenderSettings.sun;
+            Require(UnityEngine.Object.FindAnyObjectByType<WufengSunGlow>() != null, "Sun glow was not installed");
+            reportLines.Add($"LIGHT_SAMPLE_OK at={centre} sun={(sun != null ? -sun.transform.forward : Vector3.zero)}");
+        }
+
+        /// <summary>天空与远山固定机位：站房上空两个方向平视。</summary>
+        static void SkyShots(Camera cam, Transform house)
+        {
+            const string dir = "../component_12_sky/";
+            Directory.CreateDirectory(Path.Combine(OutputDir, dir));
+            var arms = Array.FindAll(cam.GetComponentsInChildren<Renderer>(false), r => r.enabled);
+            foreach (var r in arms) r.enabled = false;
+            Vector3 eye = house.position + Vector3.up * 45f;
+            Shoot(cam, dir + "sky_north", eye, eye + new Vector3(0.05f, 0.10f, 1f), 62f, 2560, 1440);
+            Shoot(cam, dir + "sky_south", eye, eye + new Vector3(-0.2f, 0.10f, -1f), 62f, 2560, 1440);
+            Shoot(cam, dir + "sky_east", eye, eye + new Vector3(1f, 0.12f, 0.05f), 62f, 2560, 1440);
+            // through the day, with the sun behind, beside and ahead of the camera
+            var atmos = CorridorAtmosphereController.Current;
+            if (atmos != null)
+            {
+                float was = atmos.Hour;
+                foreach (var (hour, tag) in new[] { (12f, "noon"), (15.5f, "afternoon"), (17.75f, "presunset"), (18.35f, "sunset"), (18.75f, "after") })
+                {
+                    atmos.SetHour(hour);
+                    var sun = -RenderSettings.sun.transform.forward;
+                    var flat = new Vector3(sun.x, 0f, sun.z).normalized;
+                    Debug.Log($"WUFENG_SKY_HOUR {tag} sunAltitude={atmos.SunElevationDeg:F1}");
+                    Shoot(cam, dir + $"day_{tag}_front", eye, eye - flat + Vector3.up * 0.14f, 62f, 1280, 720);
+                    Shoot(cam, dir + $"day_{tag}_side", eye, eye + new Vector3(flat.z, 0.14f, -flat.x), 62f, 1280, 720);
+                    Shoot(cam, dir + $"day_{tag}_back", eye, eye + flat + Vector3.up * 0.14f, 62f, 1280, 720);
+                }
+                atmos.SetHour(12f);
+                for (int k = 0; k < 8; k++)      // a full turn: no seam or repeat may show
+                    Shoot(cam, dir + $"turn_{k}", eye, eye + Quaternion.Euler(0f, k * 45f, 0f) * new Vector3(0f, 0.22f, 1f), 62f, 960, 540);
+                Shoot(cam, dir + "motion_a", eye, eye + new Vector3(-0.2f, 0.18f, -1f), 62f, 1280, 720);
+                Shader.SetGlobalFloat("_WufengCloudClock", 0.5f);
+                Shoot(cam, dir + "motion_b", eye, eye + new Vector3(-0.2f, 0.18f, -1f), 62f, 1280, 720);
+                Shader.SetGlobalFloat("_WufengCloudClock", 0f);
+                // a full turn in small steps, and the same view with less and more cloud (a material setting, not a weather system)
+                Directory.CreateDirectory(Path.Combine(OutputDir, dir + "rotate"));
+                for (int k = 0; k < 72; k++)
+                    Shoot(cam, dir + $"rotate/r_{k:D2}", eye, eye + Quaternion.Euler(0f, k * 5f, 0f) * new Vector3(0f, 0.22f, 1f), 62f, 640, 360);
+                var skyMat = RenderSettings.skybox;
+                float coverage = skyMat.GetFloat("_CloudCoverage");
+                foreach (var (amount, tag) in new[] { (0.20f, "less"), (0.75f, "more") })
+                {
+                    skyMat.SetFloat("_CloudCoverage", amount);
+                    Shoot(cam, dir + $"cover_{tag}", eye, eye + new Vector3(-0.2f, 0.18f, -1f), 62f, 1280, 720);
+                }
+                skyMat.SetFloat("_CloudCoverage", coverage);
+                // the whole day in small steps, to catch any jump in colour or light between one time and the next
+                Directory.CreateDirectory(Path.Combine(OutputDir, dir + "cycle"));
+                for (int k = 0; k <= 150; k++)
+                {
+                    float at = 5f + k * 0.1f;
+                    atmos.SetHour(at);
+                    Debug.Log($"WUFENG_SKY_CYCLE {k} hour={at:F1} sunAltitude={atmos.SunElevationDeg:F2}");
+                    Shoot(cam, dir + $"cycle/c_{k:D3}", eye, eye + new Vector3(-0.2f, 0.12f, -1f), 62f, 480, 270);
+                }
+                atmos.SetHour(was);
+                SkyCost(cam, eye);
+            }
+            foreach (var name in new[] { "Sky/WF_CloudPanorama", "Sky/WF_CloudLayers" })
+            {
+                var tex = Resources.Load<Texture2D>(name);
+                Require(tex != null, "Missing " + name);
+                Debug.Log($"WUFENG_CLOUD_TEXTURE {name} {tex.width}x{tex.height} {tex.format} mips={tex.mipmapCount} bytes={UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(tex)}");
+            }
+            foreach (var r in arms) r.enabled = true;
+        }
+
+        /// <summary>Editor estimate of the sky's own GPU cost: frames with only the sky against frames with a flat fill.</summary>
+        static void SkyCost(Camera cam, Vector3 eye)
+        {
+            var atmos = CorridorAtmosphereController.Current;
+            // noon looking at the great cloud, then into a low sun, where the cloud lining takes its extra samples
+            atmos.SetHour(12f);
+            SkyCostAt(cam, eye, new Vector3(-0.2f, 0.45f, -1f), "noon");
+            atmos.SetHour(17.75f);
+            var sun = -RenderSettings.sun.transform.forward;
+            SkyCostAt(cam, eye, new Vector3(sun.x, 0f, sun.z).normalized + Vector3.up * 0.3f, "backlit");
+        }
+
+        static void SkyCostAt(Camera cam, Vector3 eye, Vector3 look, string tag)
+        {
+            var rt = RenderTexture.GetTemporary(2560, 1440, 24, RenderTextureFormat.ARGB32);
+            var probe = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            var flags = cam.clearFlags;
+            int mask = cam.cullingMask;
+            var target = cam.targetTexture;
+            var active = RenderTexture.active;
+            cam.targetTexture = rt;
+            cam.cullingMask = 0;
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look, Vector3.up));
+            double Run(CameraClearFlags mode)
+            {
+                cam.clearFlags = mode;
+                var watch = new System.Diagnostics.Stopwatch();
+                const int frames = 120;
+                for (int n = -20; n < frames; n++)
+                {
+                    if (n == 0) watch.Start();
+                    cam.Render();
+                    RenderTexture.active = rt;
+                    probe.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);      // waits for the GPU
+                }
+                return watch.Elapsed.TotalMilliseconds / frames;
+            }
+            const int rounds = 7;                       // flat and sky taken in turn; the median difference rides out the editor's jitter
+            var flat = new double[rounds];
+            var sky = new double[rounds];
+            var extra = new double[rounds];
+            for (int r = 0; r < rounds; r++)
+            {
+                flat[r] = Run(CameraClearFlags.SolidColor);
+                sky[r] = Run(CameraClearFlags.Skybox);
+                extra[r] = sky[r] - flat[r];
+            }
+            Array.Sort(flat); Array.Sort(sky); Array.Sort(extra);
+            Debug.Log($"WUFENG_SKY_COST {tag} 2560x1440 flatMedianMs={flat[rounds / 2]:F3} skyMedianMs={sky[rounds / 2]:F3} " +
+                      $"skyExtraMs median={extra[rounds / 2]:F3} range={extra[0]:F3}..{extra[rounds - 1]:F3} gpu={SystemInfo.graphicsDeviceName}");
+            cam.clearFlags = flags;
+            cam.cullingMask = mask;
+            cam.targetTexture = target;
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(rt);
+            UnityEngine.Object.DestroyImmediate(probe);
+        }
+
         static void CaptureAllViews(RailwayCorridorAlignment align)
         {
-            if (Directory.Exists(OutputDir))
-            {
-                foreach (var oldPng in Directory.GetFiles(OutputDir, "*.png"))
-                    File.Delete(oldPng);
-            }
+            Directory.CreateDirectory(OutputDir);   // shots overwrite by name; nothing is deleted
             var cam = Camera.main;
             Require(cam != null, "Missing Main Camera");
             var atmos = CorridorAtmosphereController.Current;
@@ -385,6 +646,8 @@ namespace RailwayRenaissance.World.EditorTools
             Shoot(cam, "04_k2100_deficient_cant_curve",
                 ClampAboveGround(s1870.Position + s1870.Right * (-4.5f) + Vector3.up * 3.4f, 2.0f),
                 s1960.Position + s1960.Right * 2.5f + Vector3.up * 1.4f, 54f);
+
+            DerailCurve(cam, align);
 
             // 5. K3+500 渗水冲沟、三块压沟石、鸣笛标与村道口
             var s3460 = align.SampleAt(3460.0);
@@ -449,7 +712,17 @@ namespace RailwayRenaissance.World.EditorTools
             {
                 Vector3 cabEye = cabBody.TransformPoint(new Vector3(0.65f, 1.38f, 0.78f));
                 Vector3 cabLook = cabBody.TransformPoint(new Vector3(0.60f, 1.22f, -15.0f));
+                UnityEngine.Object.FindAnyObjectByType<TrainExteriorAnime>()?.Follow(cabEye);
                 Shoot(cam, "13_cab_driver_view_wufeng", cabEye, cabLook, 56f);
+
+                // 右侧机械速度表：给 75 km/h，指针应落在表盘正上方
+                var speedo = UnityEngine.Object.FindAnyObjectByType<RailwayRenaissance.Cab.CabSpeedometer>();
+                Require(speedo != null, "Speedometer driver was not installed");
+                speedo.Show(75f);
+                Vector3 dial = speedo.transform.position;
+                Shoot(cam, "13b_speedometer_75kmh", Vector3.Lerp(cabEye, dial, 0.55f), dial, 40f);
+                speedo.Show(0f);
+                reportLines.Add("SPEEDOMETER_OK");
             }
 
             // 14. 雾峰站调度室可进入 3D 室内实拍（调度台、策略板、五鼠爬桌斜坡、暖窝与跑轮）
@@ -459,32 +732,210 @@ namespace RailwayRenaissance.World.EditorTools
                 throw new Exception($"Station interior verification failed: house={house != null}, anchors={anchors?.Length ?? 0}");
             reportLines.Add($"STATION_INTERIOR_OK anchors={anchors.Length}");
 
-            atmos?.SetHour(18.0f);
+            atmos?.SetHour(9.5f);
             Vector3 intEye = house.TransformPoint(new Vector3(-1.85f, 1.55f, 0.85f));
             Vector3 intLook = house.TransformPoint(new Vector3(0.10f, 0.85f, 4.65f));
             Shoot(cam, "14_wufeng_station_interior", intEye, intLook, 66f);
 
-            reportLines.Add("SHOTS_OK count=14 dir=" + OutputDir);
+            // 固定对照机位（站房局部坐标，-X 临轨、+Z 调度室侧）
+            void Fixed(string name, Vector3 eye, Vector3 look, float fov)
+                => Shoot(cam, name, house.TransformPoint(eye), house.TransformPoint(look), fov, 2560, 1440);
+            Fixed("station_A_dispatch_wide", new Vector3(-1.50f, 1.65f, 0.65f), new Vector3(0.60f, 0.90f, 4.80f), 64f);
+            Fixed("station_B_dispatch_reverse", new Vector3(-0.70f, 1.65f, 6.75f), new Vector3(0.80f, 0.90f, 1.00f), 64f);
+            Fixed("station_C_desk_closeup", new Vector3(-0.75f, 1.40f, 2.40f), new Vector3(0.70f, 0.85f, 3.30f), 52f);
+            Fixed("station_D_mouse_view", new Vector3(-1.60f, 0.34f, 3.00f), new Vector3(0.20f, 0.55f, 4.20f), 62f);
+            Fixed("station_E_station_hall", new Vector3(-1.70f, 1.65f, -0.50f), new Vector3(0.70f, 1.00f, -4.60f), 64f);
+            Fixed("station_F_exterior_front", new Vector3(-7.60f, 2.10f, 0.00f), new Vector3(-1.80f, 1.90f, 0.00f), 56f);
+            Fixed("station_G_exterior_45", new Vector3(-8.50f, 3.20f, -9.80f), new Vector3(-0.60f, 2.10f, 0.00f), 52f);
+            Fixed("station_H_roof_eave", new Vector3(-5.80f, 3.60f, -4.50f), new Vector3(-1.50f, 3.55f, 0.50f), 48f);
+            Fixed("station_I_platform", new Vector3(-9.10f, 0.70f, 9.50f), new Vector3(-3.50f, 0.60f, 1.00f), 56f);
+
+            // 画风对照：同机位拍“列车同款”与“无画风”，上面 station_* 是游戏实际使用的室外版
+            var looks = UnityEngine.Object.FindObjectsByType<WufengAnimeInterior>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            void Compare(string tag, bool styled, WufengAnimeInterior.Style style)
+            {
+                foreach (var l in looks) l.Restore();
+                WufengAnimeInterior.Current = style;
+                if (styled) foreach (var l in looks) l.ApplyIfReady();
+                Fixed(tag + "_F_front", new Vector3(-7.60f, 2.10f, 0.00f), new Vector3(-1.80f, 1.90f, 0.00f), 56f);
+                Fixed(tag + "_G_45", new Vector3(-8.50f, 3.20f, -9.80f), new Vector3(-0.60f, 2.10f, 0.00f), 52f);
+                Fixed(tag + "_I_platform", new Vector3(-9.10f, 0.70f, 9.50f), new Vector3(-3.50f, 0.60f, 1.00f), 56f);
+            }
+            Compare("look_plain", false, WufengAnimeInterior.Style.Outdoor);
+            Compare("look_A_train", true, WufengAnimeInterior.Style.TrainEverywhere);
+            Compare("look_B_outdoor", true, WufengAnimeInterior.Style.Outdoor);
+
+            // 车外壳画风前后对照（车体局部坐标）
+            var train = UnityEngine.Object.FindAnyObjectByType<TrainExteriorAnime>();
+            var body = GameObject.Find("CabInterior_Blockout")?.transform;
+            if (train != null && body != null)
+            {
+                void TrainShots(string tag)
+                {
+                    Shoot(cam, tag + "_nose", body.TransformPoint(new Vector3(-5.2f, 1.9f, -6.0f)), body.TransformPoint(new Vector3(0f, 0.8f, 2.0f)), 50f, 2560, 1440);
+                    Shoot(cam, tag + "_nose_other", body.TransformPoint(new Vector3(5.2f, 1.9f, -6.0f)), body.TransformPoint(new Vector3(0f, 0.8f, 2.0f)), 50f, 2560, 1440);
+                    Shoot(cam, tag + "_side", body.TransformPoint(new Vector3(-7.5f, 1.4f, 9.0f)), body.TransformPoint(new Vector3(0f, 0.8f, 9.0f)), 56f, 2560, 1440);
+                }
+                train.Restore();
+                TrainShots("train_plain");
+                train.Follow(body.TransformPoint(new Vector3(-5.2f, 1.9f, -6.0f)));
+                Require(train.Applied, "Train exterior style did not apply from outside");
+                TrainShots("train_anime");
+                reportLines.Add("TRAIN_EXTERIOR_ANIME_OK materials=" + train.Repainted);
+                Require(train.Repainted > 0, "Train exterior style repainted nothing");
+            }
+            else reportLines.Add("TRAIN_EXTERIOR_ANIME_SKIPPED");
+
+            if (train != null && body != null) TrainPortraits(cam, body, train);
+
+            var scenery = UnityEngine.Object.FindAnyObjectByType<WufengAnimeLandscape>();
+            Require(scenery != null && scenery.Applied && scenery.Terrains > 0, "Anime landscape was not applied");
+            reportLines.Add($"ANIME_LANDSCAPE_OK terrains={scenery.Terrains} plants={scenery.Plants}");
+
+            // 实体草与风：近景一张，再按风场时间连拍一组做动图
+            var turf = UnityEngine.Object.FindAnyObjectByType<WufengGrassField>();
+            var house2 = GameObject.Find("Wufeng_Station_Building")?.transform;
+            Require(turf != null && house2 != null, "Grass field or station house missing");
+            {
+                Directory.CreateDirectory(Path.Combine(OutputDir, "../grass_wind_20261204"));
+                Vector3 eye = house2.TransformPoint(new Vector3(7.5f, 1.0f, -13f));
+                Vector3 look = house2.TransformPoint(new Vector3(6.5f, 0.0f, -5f));
+                float ground = WufengCorridorBuilder.SampleTerrainHeight(eye);
+                eye.y = ground + 0.85f;
+                look.y = WufengCorridorBuilder.SampleTerrainHeight(look) + 0.15f;
+                var arms = Array.FindAll(cam.GetComponentsInChildren<Renderer>(false), r => r.enabled);
+                foreach (var r in arms) r.enabled = false;
+                Shoot(cam, "../grass_wind_20261204/grass_near", eye, look, 56f, 2560, 1440);
+                for (int i = 0; i < 24; i++)
+                {
+                    Shader.SetGlobalFloat("_WufengWindShift", i / 12f);
+                    Shoot(cam, $"../grass_wind_20261204/frame_{i:D2}", eye, look, 56f, 960, 540);
+                }
+                Shader.SetGlobalFloat("_WufengWindShift", 0f);
+                foreach (var r in arms) r.enabled = true;
+            }
+            Require(turf.Clumps > 0, "Grass field grew nothing");
+            LightSample(cam, house2);
+            SkyShots(cam, house2);
+            var litter = UnityEngine.Object.FindAnyObjectByType<WufengGroundScatter>();
+            Require(litter != null && litter.Things > 0, "Ground scatter placed nothing");
+            reportLines.Add($"GROUND_SCATTER_OK models={litter.Models} things={litter.Things} trees={litter.Trees} replacedRocks={litter.ReplacedRocks} teaBushes={litter.TeaBushes} solidCells={WufengSite.SolidCells} lift={WufengSite.LargestLift:F2} puddles={WufengSite.PuddleCount}");
+            reportLines.Add($"GRASS_FIELD_OK cells={turf.Cells} clumps={turf.Clumps} oldTuftBatches={turf.OldTufts} models={turf.Models}");
+
+            reportLines.Add("SHOTS_OK count=23 dir=" + OutputDir);
+        }
+
+        /// <summary>整列参考图（给用户做脱轨效果参考）：单独图层、纯色底，外加一张场景内全景。</summary>
+        static void TrainPortraits(Camera cam, Transform body, TrainExteriorAnime train)
+        {
+            const string dir = "../train_reference_20261204/";
+            Directory.CreateDirectory(Path.Combine(OutputDir, dir));
+            var cars = new[] { "CabInterior_Blockout", "Car2_Intermediate", "Car3_Tail" };
+            var parts = new System.Collections.Generic.List<(GameObject go, int layer)>();
+            var box = new Bounds();
+            bool any = false;
+            foreach (var root in body.gameObject.scene.GetRootGameObjects())
+            {
+                if (Array.IndexOf(cars, root.name) < 0) continue;
+                foreach (var r in root.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (!r.enabled || r is ParticleSystemRenderer) continue;
+                    parts.Add((r.gameObject, r.gameObject.layer));
+                    // 灯光锥一类的透明体很长，不参与取景
+                    if (r.sharedMaterial == null || r.sharedMaterial.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent) continue;
+                    var lb = r.localBounds;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var corner = lb.center + Vector3.Scale(lb.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1));
+                        var q = body.InverseTransformPoint(r.transform.TransformPoint(corner));
+                        if (Mathf.Abs(q.x) > 4f || q.y < -3f || q.y > 6f) continue;
+                        if (!any) { box = new Bounds(q, Vector3.zero); any = true; } else box.Encapsulate(q);
+                    }
+                }
+            }
+            Require(any, "No train renderers found for portraits");
+            Debug.Log($"TRAIN_PORTRAIT_BOUNDS center={box.center:F2} size={box.size:F2} renderers={parts.Count}");
+
+            train.ApplyNow();
+            var extra = cam.GetUniversalAdditionalCameraData();
+            int mask = cam.cullingMask;
+            var flags = cam.clearFlags;
+            var background = cam.backgroundColor;
+            float far = cam.farClipPlane;
+            bool post = extra.renderPostProcessing, fog = RenderSettings.fog;
+            Vector3 mid = body.TransformPoint(box.center);
+            Vector3 size = box.size;
+            try
+            {
+                foreach (var (go, _) in parts) go.layer = 31;
+                cam.cullingMask = 1 << 31;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.80f, 0.82f, 0.85f, 1f);
+                cam.farClipPlane = 600f;
+                RenderSettings.fog = false;
+
+                void Flat(string name, Vector3 localDir, float across, float high, int width)
+                {
+                    cam.orthographic = true;
+                    cam.orthographicSize = high * 0.5f;
+                    int height = Mathf.RoundToInt(width * high / across);
+                    Shoot(cam, dir + name, mid + body.TransformDirection(localDir) * 120f, mid, 30f, width, height);
+                    cam.orthographic = false;
+                }
+                Flat("train_side_A", Vector3.left, size.z * 1.04f, size.y * 1.35f, 7680);
+                Flat("train_side_B", Vector3.right, size.z * 1.04f, size.y * 1.35f, 7680);
+                Flat("train_front", Vector3.back, size.y * 1.30f, size.y * 1.30f, 2048);
+
+                void Angled(string name, Vector3 localDir)
+                    => Shoot(cam, dir + name, mid + body.TransformDirection(localDir.normalized) * (size.z * 1.15f), mid, 26f, 3840, 2160);
+                Angled("train_quarter_front", new Vector3(-0.60f, 0.22f, -0.77f));
+                Angled("train_quarter_rear", new Vector3(-0.60f, 0.30f, 0.74f));
+                Angled("train_quarter_high", new Vector3(-0.72f, 0.58f, -0.38f));
+            }
+            finally
+            {
+                foreach (var (go, layer) in parts) go.layer = layer;
+                cam.orthographic = false;
+                cam.cullingMask = mask;
+                cam.clearFlags = flags;
+                cam.backgroundColor = background;
+                cam.farClipPlane = far;
+                extra.renderPostProcessing = post;
+                RenderSettings.fog = fog;
+            }
+
+            var hands = Array.FindAll(cam.GetComponentsInChildren<Renderer>(false), r => r.enabled);
+            foreach (var r in hands) r.enabled = false;
+            Shoot(cam, dir + "train_in_scene",
+                body.TransformPoint(box.center + new Vector3(-24f, 24f, -box.extents.z - 20f)), mid, 38f, 3840, 2160);
+            foreach (var r in hands) r.enabled = true;
+            Debug.Log("TRAIN_PORTRAITS_OK");
         }
 
         static double alignmentCulvertS(RailwayCorridorAlignment a) => a != null ? a.CulvertS : 5200.0;
 
-        static void Shoot(Camera cam, string fileStem, Vector3 pos, Vector3 lookAt, float fov)
+        static void Shoot(Camera cam, string fileStem, Vector3 pos, Vector3 lookAt, float fov, int width = 1600, int height = 900)
         {
             cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(lookAt - pos, Vector3.up));
             cam.fieldOfView = fov;
 
-            var rt = RenderTexture.GetTemporary(1600, 900, 24, RenderTextureFormat.ARGB32);
+            // the game refreshes this every frame (WufengAnimeInterior); a review that changes the hour has to do it too
+            var daySun = RenderSettings.sun;
+            Shader.SetGlobalFloat("_AnimeStationDay", daySun != null && daySun.isActiveAndEnabled
+                ? Mathf.Clamp01(daySun.color.linear.grayscale * daySun.intensity) * Mathf.Clamp01(-daySun.transform.forward.y * 4f)
+                : 0.4f);
+
+            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             var prevActive = RenderTexture.active;
             var prevTarget = cam.targetTexture;
-            var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {
                 cam.targetTexture = rt;
                 cam.Render();
                 cam.Render();
                 RenderTexture.active = rt;
-                tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 tex.Apply();
                 File.WriteAllBytes(Path.Combine(OutputDir, fileStem + ".png"), tex.EncodeToPNG());
             }

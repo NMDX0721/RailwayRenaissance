@@ -37,6 +37,6 @@ Material:
     - _DeepColor: {r: 0.05, g: 0.19, b: 0.22, a: 0.88}
     - _FoamColor: {r: 0.92, g: 0.96, b: 0.98, a: 0.9}
     - _ShallowColor: {r: 0.16, g: 0.42, b: 0.4, a: 0.62}
-    - _SkyReflectColor: {r: 0.63655996, g: 0.84684, b: 1.07304, a: 1.099}
+    - _SkyReflectColor: {r: 0.5453272, g: 0.79269826, b: 1.0487512, a: 1.099}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

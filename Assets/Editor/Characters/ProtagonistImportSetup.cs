@@ -33,7 +33,11 @@ namespace RailwayRenaissance.Characters.EditorTools
         static int expressionShot, expressionFrame;
         static Vector3[] neutralHandPose;
         static Vector3 gestureStartWrist;
+        static Quaternion gestureStartThenar;
         static int gestureTurnFrames;
+        static int handRecordingStartFrame = -1, lastHandRecordingFrame = -1;
+        static bool gesturePoseReviewed;
+        static int handRecordingIntersectionFrames;
         static int palmReviewSide = -1;
         static float palmReviewStart = -1f;
         static float liveBraceStart = -1f, gestureStart = -1f;
@@ -172,6 +176,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importAnimation = animation;
             importer.importBlendShapes = !animation;
+            if (!animation) importer.importNormals = ModelImporterNormals.Import;
             importer.isReadable = !animation;
             importer.importBlendShapeDeformPercent = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
@@ -228,13 +233,15 @@ namespace RailwayRenaissance.Characters.EditorTools
             skin.CopyPropertiesFromMaterial(atlas);
             skin.SetTexture("_BaseMap", null);
             skin.SetFloat("_Metallic", 0f);
-            skin.SetFloat("_Smoothness", .17f);
-            skin.SetFloat("_BumpScale", .10f);
+            skin.SetFloat("_Smoothness", .095f);
+            skin.SetFloat("_BumpScale", .18f);
             skin.SetFloat("_SpecularHighlights", 0f);
+            skin.SetFloat("_EnvironmentReflections", 0f);
             skin.SetColor("_BaseColor", new Color(.64f, .50f, .41f));
             skin.SetColor("_EmissionColor", Color.black);
             skin.DisableKeyword("_METALLICSPECGLOSSMAP");
             skin.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            skin.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             EditorUtility.SetDirty(skin);
             return skin;
         }
@@ -251,8 +258,8 @@ namespace RailwayRenaissance.Characters.EditorTools
             nail.CopyPropertiesFromMaterial(skin);
             nail.SetTexture("_BumpMap", null);
             nail.DisableKeyword("_NORMALMAP");
-            nail.SetColor("_BaseColor", new Color(.76f, .51f, .49f));
-            nail.SetFloat("_Smoothness", .39f);
+            nail.SetColor("_BaseColor", new Color(.77f, .62f, .58f));
+            nail.SetFloat("_Smoothness", .29f);
             nail.SetFloat("_SpecularHighlights", 1f);
             nail.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
             EditorUtility.SetDirty(nail);
@@ -1172,7 +1179,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         static void CaptureEvaluatedAction(Transform player, SkinnedMeshRenderer skin, string filename,
-            (Vector3 eye, Vector3 focus)? shot = null)
+            (Vector3 eye, Vector3 focus)? shot = null, Vector3? frameUp = null)
         {
             var baked = new Mesh();
             var frame = new GameObject("Motion review frame") { layer = skin.gameObject.layer };
@@ -1183,7 +1190,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 frame.AddComponent<MeshFilter>().sharedMesh = baked;
                 frame.AddComponent<MeshRenderer>().sharedMaterials = skin.sharedMaterials;
                 skin.enabled = false;
-                if (shot.HasValue) CapturePlayer(player, filename, shot: shot);
+                if (shot.HasValue) CapturePlayer(player, filename, shot: shot, frameUp: frameUp);
                 else CaptureAction(player, filename);
                 if (filename == "protagonist_middle_finger_front.png")
                 {
@@ -1234,7 +1241,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         static void CapturePlayer(Transform player, string filename = "wufeng_protagonist_play.png", bool close = false,
-            (Vector3 eye, Vector3 focus)? shot = null)
+            (Vector3 eye, Vector3 focus)? shot = null, Vector3? frameUp = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             var camera = Camera.main;
@@ -1248,7 +1255,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             {
                 Vector3 eye = shot?.eye ?? player.TransformPoint(close ? new Vector3(.055f, 1.57f, .47f) : new Vector3(.85f, 1.28f, 2.55f));
                 Vector3 focus = shot?.focus ?? player.position + Vector3.up * (close ? 1.55f : .90f);
-                camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focus - eye));
+                camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focus - eye, frameUp ?? Vector3.up));
                 camera.targetTexture = target;
                 camera.Render();
                 RenderTexture.active = target;
@@ -1375,7 +1382,15 @@ namespace RailwayRenaissance.Characters.EditorTools
                 if (bridge.TryShowMiddleFinger())
                 {
                     gestureStart = Time.time;
+                    if (Environment.GetCommandLineArgs().Contains("-recordHandReview"))
+                    {
+                        Time.captureFramerate = 24;
+                        handRecordingStartFrame = Time.frameCount;
+                        deadline += 45;
+                        Directory.CreateDirectory("Library/ProtagonistConcept20261201/hand_recording");
+                    }
                     gestureStartWrist = reviewSkin.bones.Single(bone => bone.name == "RightHand").position;
+                    gestureStartThenar = reviewSkin.bones.Single(bone => bone.name == "RightThenar").localRotation;
                     var neutral = new Mesh();
                     reviewSkin.BakeMesh(neutral);
                     neutralHandPose = neutral.vertices;
@@ -1389,6 +1404,24 @@ namespace RailwayRenaissance.Characters.EditorTools
             Vector3 wrist = Bone("RightHand").position;
             Vector3 middleRoot = Bone("RightHandMiddle1").position;
             Vector3 middle = Bone("RightHandMiddle3").position;
+            if (handRecordingStartFrame >= 0 && lastHandRecordingFrame != Time.frameCount)
+            {
+                lastHandRecordingFrame = Time.frameCount;
+                float holdSeconds = WorldCharacterMotionLibrary.Shared.gestureSeconds;
+                if (elapsed < .55f || elapsed > holdSeconds)
+                    AuditGestureIntersections($"motion-{Time.frameCount - handRecordingStartFrame:D2}");
+                Vector3 videoFocus = actor.TransformPoint(new Vector3(.23f, 1.33f, .20f));
+                CapturePlayer(actor, $"hand_recording/{Time.frameCount - handRecordingStartFrame:D4}.png",
+                    shot: (videoFocus + actor.forward * 1.10f + actor.right * .40f + actor.up * .12f, videoFocus));
+            }
+            if (gesturePoseReviewed)
+            {
+                if (elapsed < WorldCharacterMotionLibrary.Shared.gestureSeconds + .44f) return;
+                Time.captureFramerate = 0;
+                Require(handRecordingIntersectionFrames == 0, $"Folded finger intersections in {handRecordingIntersectionFrames} recorded samples");
+                palmReviewSide = 0;
+                return;
+            }
             if (gestureTurnFrames < 2 && elapsed >= .29f + gestureTurnFrames * .15f)
             {
                 gestureTurnFrames++;
@@ -1403,18 +1436,43 @@ namespace RailwayRenaissance.Characters.EditorTools
                     Require(wristLift > .13f, "Gesture forearm did not start lifting in time");
                 Debug.Log($"WUFENG_PROTAGONIST_HAND_TURN time={elapsed:F2}s wristBend={wristBend:F1} wristLift={wristLift:F2}m");
                 LogHandStretch(reviewSkin, wrist, $"turn-{gestureTurnFrames}");
+                AuditGestureIntersections($"turn-{gestureTurnFrames}");
             }
             if (elapsed < .82f) return;
+            float thenarAngle = Quaternion.Angle(gestureStartThenar, Bone("RightThenar").localRotation);
+            Require(thenarAngle > 1f && thenarAngle < 20f, "Thumb pad helper did not follow the gesture");
+            Debug.Log($"WUFENG_THENAR_OK rightRotation={thenarAngle:F1}");
+            AuditGestureIntersections("held");
             Require(Vector3.Dot(middle - wrist, actor.up) > .085f, "Gesture middle finger is too low");
             Require(Vector3.Dot((middle - middleRoot).normalized, actor.up) > .86f, "Gesture middle finger is not upright");
+            Vector3 middleSecond = Bone("RightHandMiddle2").position;
+            float middleFlexion = Vector3.Angle(middleSecond - middleRoot, middle - middleSecond);
+            Debug.Log($"WUFENG_GESTURE_MIDDLE_PIP {middleFlexion:F1}deg");
+            Require(middleFlexion < 8f, "The extended middle finger still bows at its proximal joint");
             foreach (string digit in new[] { "Index", "Ring", "Pinky" })
             {
                 Vector3 first = Bone($"RightHand{digit}1").position;
                 Vector3 second = Bone($"RightHand{digit}2").position;
                 Vector3 third = Bone($"RightHand{digit}3").position;
-                Require(Vector3.Angle(second - first, third - second) > 65f, $"Gesture {digit} failed to curl");
+                float curl = Vector3.Angle(second - first, third - second);
+                Debug.Log($"WUFENG_MIDDLE_FINGER_SUPPORT_DIGIT {digit} curl={curl:F1}");
+                Require(curl > (digit == "Index" ? 65f : 48f), $"Gesture {digit} failed to curl");
+                Require(curl < 121f, $"Gesture {digit} exceeds the authored flexion range");
                 Require(Vector3.Dot(middle - third, actor.up) > .037f, $"Gesture {digit} obscures the middle finger");
             }
+            Vector3 Tip(string digit)
+            {
+                Vector3 end = Bone($"RightHand{digit}3").position;
+                return end + (end - Bone($"RightHand{digit}2").position) * .74f;
+            }
+            float indexDrop = Vector3.Dot(Tip("Middle") - Tip("Index"), actor.up);
+            Require(indexDrop > .045f, "The folded index is not visibly below the extended middle finger");
+            Vector3 thumbBase = Bone("RightHandThumb2").position;
+            Vector3 indexBase = Bone("RightHandIndex2").position, indexJoint = Bone("RightHandIndex3").position;
+            float fingerGap = Mathf.Min(
+                WorldCharacterMotionLibrary.HandSegmentGap(thumbBase, Tip("Thumb"), indexBase, indexJoint),
+                WorldCharacterMotionLibrary.HandSegmentGap(thumbBase, Tip("Thumb"), indexJoint, Tip("Index")));
+            Debug.Log($"WUFENG_MIDDLE_FINGER_THUMB_CLEARANCE {fingerGap * 1000f:F1}mm");
             LogHandStretch(reviewSkin, wrist, "held");
             Vector3 focus = Vector3.Lerp(wrist, middle, .55f);
             CheckFingerFlex(actor, reviewSkin, (focus + actor.forward * .48f + actor.right * .06f + actor.up * .035f, focus));
@@ -1422,11 +1480,198 @@ namespace RailwayRenaissance.Characters.EditorTools
                 (focus + actor.forward * .48f + actor.right * .06f + actor.up * .035f, focus));
             CaptureEvaluatedAction(actor, reviewSkin, "protagonist_middle_finger_side.png",
                 (focus + actor.right * .41f + actor.forward * .24f + actor.up * .045f, focus));
+            CaptureEvaluatedAction(actor, reviewSkin, "protagonist_middle_finger_thumb_side.png",
+                (focus - actor.right * .34f + actor.forward * .28f + actor.up * .025f, focus));
+            Vector3 palmAcross = Bone("RightHandIndex1").position - Bone("RightHandPinky1").position;
+            Vector3 palmNormal = Vector3.Cross(middleRoot - wrist, palmAcross).normalized;
+            if (Vector3.Dot(palmNormal, actor.forward) > 0f) palmNormal = -palmNormal;
+            Vector3 palmFocus = Vector3.Lerp(wrist, middle, .53f);
+            CaptureEvaluatedAction(actor, reviewSkin, "protagonist_middle_finger_palm.png",
+                (palmFocus + palmNormal * .38f + actor.right * .13f + actor.up * .05f, palmFocus));
+            CaptureEvaluatedAction(actor, reviewSkin, "protagonist_middle_finger_palm_straight.png",
+                (palmFocus + palmNormal * .37f, palmFocus), middle - wrist);
+            CheckThumbIndexSurface(reviewSkin);
             CapturePlayer(actor, "protagonist_middle_finger_scene.png", shot:
                 (actor.position + actor.forward * 2.5f + actor.right * .39f + actor.up * 1.48f,
                  actor.position + actor.up * 1.23f));
             Debug.Log("WUFENG_PROTAGONIST_MIDDLE_FINGER_OK");
-            palmReviewSide = 0;
+            gesturePoseReviewed = true;
+            if (handRecordingStartFrame < 0) palmReviewSide = 0;
+        }
+
+        static void CheckThumbIndexSurface(SkinnedMeshRenderer skin)
+        {
+            Mesh pose = new Mesh();
+            try
+            {
+                skin.BakeMesh(pose);
+                var vertices = pose.vertices;
+                var weights = skin.sharedMesh.boneWeights;
+                var bones = skin.bones.Select(bone => bone.name).ToArray();
+                var thumb = new List<Vector3>();
+                var index = new List<Vector3>();
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    BoneWeight weight = weights[i];
+                    string joint = bones[weight.boneIndex0];
+                    if (joint == "RightHandThumb3" && weight.weight0 >= .80f) thumb.Add(vertices[i]);
+                    if (joint == "RightHandIndex2" && weight.weight0 >= .75f) index.Add(vertices[i]);
+                }
+                Require(thumb.Count > 50 && index.Count > 50, "Thumb and index surface samples are missing");
+                Transform Joint(string name) => skin.bones.Single(bone => bone.name == name);
+                Quaternion toBaked = Quaternion.Inverse(skin.transform.rotation);
+                Vector3 JointPosition(string name) => toBaked * (Joint(name).position - skin.transform.position);
+                Vector3 indexRoot = JointPosition("RightHandIndex1");
+                Vector3 indexMiddle = JointPosition("RightHandIndex2");
+                Vector3 indexDistal = JointPosition("RightHandIndex3");
+                Vector3 indexAxis = (indexDistal - indexMiddle).normalized;
+                Vector3 indexDorsal = Vector3.ProjectOnPlane(indexMiddle - indexRoot, indexAxis).normalized;
+                Vector3 indexCenter = Vector3.Lerp(indexMiddle, indexDistal, .53f);
+                var dorsal = index.Where(sample => Vector3.Dot(sample - indexCenter, indexDorsal) > .001f).ToArray();
+                Require(dorsal.Length > 8, "The index dorsal contact patch is missing");
+                float nearest = float.PositiveInfinity;
+                foreach (Vector3 a in thumb)
+                foreach (Vector3 b in dorsal)
+                    nearest = Mathf.Min(nearest, (a - b).sqrMagnitude);
+                float gap = Mathf.Sqrt(nearest);
+                Debug.Log($"WUFENG_MIDDLE_FINGER_SURFACE_GAP {gap * 1000f:F2}mm thumb={thumb.Count} dorsalIndex={dorsal.Length}");
+                Require(gap <= .0016f, "The distal thumb pad is not adjacent to the curled index surface");
+                Vector3 tipPivot = JointPosition("RightHandThumb3");
+                Vector3 acrossPalm = (JointPosition("RightHandPinky1") - indexRoot).normalized;
+                Vector3 padCenter = thumb.Aggregate(Vector3.zero, (sum, sample) => sum + sample) / thumb.Count;
+                float across = Vector3.Dot((padCenter - tipPivot).normalized, acrossPalm);
+                float overlap = Vector3.Dot(padCenter - indexCenter, acrossPalm);
+                Debug.Log($"WUFENG_THUMB_ACROSS_PALM dot={across:F3} pastIndexCenter={overlap * 1000f:F1}mm");
+                Require(across > .82f, "The distal thumb is still raised instead of crossing the palm");
+                MeasureThumbSection(skin, pose);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(pose); }
+        }
+
+        static void MeasureThumbSection(SkinnedMeshRenderer skin, Mesh pose)
+        {
+            Transform thumb2 = skin.bones.Single(bone => bone.name == "RightHandThumb2");
+            Transform thumb3 = skin.bones.Single(bone => bone.name == "RightHandThumb3");
+            Quaternion worldToBaked = Quaternion.Inverse(skin.transform.rotation);
+            Vector3 start = worldToBaked * (thumb2.position - skin.transform.position);
+            Vector3 end = worldToBaked * (thumb3.position - skin.transform.position);
+            Vector3 axis = (end - start).normalized;
+            Vector3 across = Vector3.Cross(axis, worldToBaked * Vector3.up).normalized;
+            Vector3 depth = Vector3.Cross(axis, across);
+            Vector3 center = Vector3.Lerp(start, end, .55f);
+            var vertices = pose.vertices;
+            var weights = skin.sharedMesh.boneWeights;
+            var triangles = skin.sharedMesh.triangles;
+            var boneNames = skin.bones.Select(bone => bone.name).ToArray();
+            bool Thumb(int index) => boneNames[weights[index].boneIndex0].StartsWith("RightHandThumb", StringComparison.Ordinal);
+            var section = new List<Vector3>();
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                if (!Thumb(triangles[i]) || !Thumb(triangles[i + 1]) || !Thumb(triangles[i + 2])) continue;
+                for (int j = 0; j < 3; j++)
+                {
+                    Vector3 a = vertices[triangles[i + j]], b = vertices[triangles[i + (j + 1) % 3]];
+                    float from = Vector3.Dot(a - center, axis), to = Vector3.Dot(b - center, axis);
+                    if (from * to >= 0f) continue;
+                    section.Add(Vector3.Lerp(a, b, from / (from - to)) - center);
+                }
+            }
+            Require(section.Count > 8, "Thumb shaft cross section was not sampled");
+            float narrow = float.PositiveInfinity, wide = 0f;
+            for (int i = 0; i < 12; i++)
+            {
+                float angle = i * Mathf.PI / 12f;
+                Vector3 direction = across * Mathf.Cos(angle) + depth * Mathf.Sin(angle);
+                float width = section.Max(point => Vector3.Dot(point, direction)) -
+                    section.Min(point => Vector3.Dot(point, direction));
+                narrow = Mathf.Min(narrow, width);
+                wide = Mathf.Max(wide, width);
+            }
+            Debug.Log($"WUFENG_THUMB_CROSS_SECTION narrow={narrow * 1000f:F1}mm wide={wide * 1000f:F1}mm ratio={narrow / wide:F2}");
+            Require(narrow >= wide * .84f, "The posed thumb shaft is still flattened");
+        }
+
+        static void AuditGestureIntersections(string phase)
+        {
+            int crossings = CountFoldedFingerIntersections(reviewSkin, phase);
+            if (handRecordingStartFrame >= 0)
+                handRecordingIntersectionFrames += crossings == 0 ? 0 : 1;
+            else
+                Require(crossings == 0, $"Folded finger or palm triangles intersect at {phase}");
+        }
+
+        static int CountFoldedFingerIntersections(SkinnedMeshRenderer skin, string phase)
+        {
+            var posed = new Mesh();
+            try
+            {
+                skin.BakeMesh(posed);
+                var vertices = posed.vertices;
+                var weights = skin.sharedMesh.boneWeights;
+                var triangles = skin.sharedMesh.triangles;
+                string[] digits = { "Thumb", "Index", "Middle", "Ring", "Pinky", "Palm" };
+                var digitForBone = skin.bones.Select(bone => bone.name is "RightHand" or "RightThenar" ? 5 : Array.FindIndex(digits,
+                    digit => bone.name.StartsWith("RightHand" + digit, StringComparison.Ordinal))).ToArray();
+                int Digit(int index)
+                {
+                    BoneWeight w = weights[index];
+                    int digit = digitForBone[w.boneIndex0];
+                    if (digit < 0) return -1;
+                    float coverage = w.weight0;
+                    if (digitForBone[w.boneIndex1] == digit) coverage += w.weight1;
+                    if (digitForBone[w.boneIndex2] == digit) coverage += w.weight2;
+                    if (digitForBone[w.boneIndex3] == digit) coverage += w.weight3;
+                    return coverage >= .72f ? digit : -1;
+                }
+                var faces = digits.Select(_ => new List<(Vector3 a, Vector3 b, Vector3 c, Bounds bounds)>()).ToArray();
+                for (int i = 0; i < triangles.Length; i += 3)
+                {
+                    int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                    int digit = Digit(a);
+                    if (digit < 0 || digit != Digit(b) || digit != Digit(c)) continue;
+                    var bounds = new Bounds(vertices[a], Vector3.zero);
+                    bounds.Encapsulate(vertices[b]);
+                    bounds.Encapsulate(vertices[c]);
+                    faces[digit].Add((vertices[a], vertices[b], vertices[c], bounds));
+                }
+
+                bool Crosses(Vector3 start, Vector3 end, Vector3 a, Vector3 b, Vector3 c)
+                {
+                    Vector3 edge = end - start, ab = b - a, ac = c - a;
+                    Vector3 p = Vector3.Cross(edge, ac);
+                    float determinant = Vector3.Dot(ab, p);
+                    if (Mathf.Abs(determinant) < 1e-11f) return false;
+                    Vector3 offset = start - a, q = Vector3.Cross(offset, ab);
+                    float u = Vector3.Dot(offset, p) / determinant;
+                    float v = Vector3.Dot(edge, q) / determinant;
+                    float t = Vector3.Dot(ac, q) / determinant;
+                    return u > .001f && v > .001f && u + v < .999f && t > .001f && t < .999f;
+                }
+
+                int crossings = 0;
+                for (int i = 0; i < digits.Length; i++)
+                for (int j = i + 1; j < digits.Length; j++)
+                {
+                    int count = 0;
+                    foreach (var first in faces[i])
+                    foreach (var second in faces[j])
+                    {
+                        if (!first.bounds.Intersects(second.bounds)) continue;
+                        if (Crosses(first.a, first.b, second.a, second.b, second.c) ||
+                            Crosses(first.b, first.c, second.a, second.b, second.c) ||
+                            Crosses(first.c, first.a, second.a, second.b, second.c) ||
+                            Crosses(second.a, second.b, first.a, first.b, first.c) ||
+                            Crosses(second.b, second.c, first.a, first.b, first.c) ||
+                            Crosses(second.c, second.a, first.a, first.b, first.c)) count++;
+                    }
+                    if (count == 0) continue;
+                    Debug.Log($"WUFENG_FINGER_TRIANGLE_CROSSING {digits[i]}-{digits[j]} pairs={count}");
+                    crossings += count;
+                }
+                Debug.Log($"WUFENG_FINGER_TRIANGLE_AUDIT {phase} {string.Join(",", faces.Select(digit => digit.Count))} crossings={crossings}");
+                return crossings;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(posed); }
         }
 
         static void ReviewOpenPalms(WufengCorridorTrainBridge bridge)
@@ -1443,6 +1688,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             string[] digits = { "Thumb", "Index", "Middle", "Ring", "Pinky" };
             Transform Bone(string name) => reviewSkin.bones.Single(bone => bone.name == name);
             Transform wrist = Bone(hand + "Hand");
+            Require(Bone(hand + "Thenar").parent == wrist, $"{hand} thenar bone must follow its wrist");
             var fingers = digits.Select(digit => Enumerable.Range(1, 3)
                 .Select(joint => Bone($"{hand}Hand{digit}{joint}")).ToArray()).ToArray();
             var tips = new Vector3[5];
@@ -1547,10 +1793,16 @@ namespace RailwayRenaissance.Characters.EditorTools
             var mesh = skin.sharedMesh;
             int[] shapes = Enumerable.Range(0, mesh.blendShapeCount)
                 .Where(index => mesh.GetBlendShapeName(index).EndsWith("Flex", StringComparison.Ordinal)).ToArray();
-            Require(shapes.Length == 20, $"Expected both flex joints on all ten fingers, imported {shapes.Length}");
+            Require(shapes.Length == 28, $"Expected finger and knuckle volume corrections, imported {shapes.Length}");
+            int palmCup = mesh.GetBlendShapeIndex("RightPalmCup");
+            Require(palmCup >= 0 && skin.GetBlendShapeWeight(palmCup) > 50f, "The palm did not cup during the held gesture");
+            int middleSupport = mesh.GetBlendShapeIndex("RightMiddleRootSupport");
+            Require(middleSupport >= 0 && skin.GetBlendShapeWeight(middleSupport) > 50f,
+                "The extended middle finger is missing its root volume correction");
             var amounts = shapes.Select(skin.GetBlendShapeWeight).ToArray();
             foreach (string digit in new[] { "Index", "Ring", "Pinky" })
-                Require(skin.GetBlendShapeWeight(mesh.GetBlendShapeIndex($"RightHand{digit}2Flex")) > 40f,
+            for (int joint = 1; joint <= 2; joint++)
+                Require(skin.GetBlendShapeWeight(mesh.GetBlendShapeIndex($"RightHand{digit}{joint}Flex")) > 15f,
                     $"The folded {digit} has no active finger volume correction");
             var snapshot = new Mesh();
             try

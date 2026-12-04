@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace RailwayRenaissance.World
 {
-    public enum SharedHandPose { Relaxed, PowerGrip, Pinch, ButtonPress, ToggleGrip }
+    public enum SharedHandPose { Relaxed, PowerGrip, Pinch, ButtonPress, ToggleGrip, Fist, Point, MiddleFinger }
     public enum HandDigit { Thumb, Index, Middle, Ring, Pinky }
 
     [CreateAssetMenu(menuName = "Railway Renaissance/World Character Motions")]
@@ -53,18 +53,73 @@ namespace RailwayRenaissance.World
             Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(begin, full, t)) *
             (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(release, end, t)));
 
-        public static float FingerCurl(int joint, bool thumb, bool index, bool middle, bool ring)
+        public static Vector3 MiddleFingerPose(HandDigit digit) => digit switch
         {
-            if (thumb) return joint == 0 ? 32f : joint == 1 ? 31f : 32f;
-            if (middle) return joint == 0 ? -4f : 2f;
-            if (joint == 0) return index ? 59f : ring ? 67f : 73f;
-            if (joint == 1) return index ? 73f : ring ? 77f : 75f;
-            return index ? 35f : ring ? 41f : 39f;
+            HandDigit.Thumb => new(14f, 38f, 22f),
+            HandDigit.Index => new(65f, 76f, 44f),
+            HandDigit.Middle => new(-2f, 3f, 2f),
+            HandDigit.Ring => new(41f, 65f, 30f),
+            _ => new(41f, 50f, 26f)
+        };
+
+        // Keyed from the protagonist's own bind pose. The fitted thumb's joint axes
+        // differ from the generic per-finger flexion axes used for other rigs.
+        static readonly Quaternion[] ThumbApproach =
+        {
+            new(.08289f, -.03516f, .10729f, .99014f),
+            new(.00638f, .03247f, .08341f, .99597f),
+            new(.00425f, .02433f, .05516f, .99817f)
+        };
+
+        static readonly Quaternion[] ThumbContact =
+        {
+            new(0.0071108f, 0.1382260f, 0.0320928f, 0.9898551f),
+            new(0.1923535f, 0.3132784f, 0.3585304f, 0.8580866f),
+            new(0.6253147f, -0.1870616f, 0.2095987f, 0.7280507f)
+        };
+
+        static readonly Quaternion[] ThumbClearance =
+        {
+            new(-.1128661f, -.0193129f, -.0153622f, .9933038f),
+            new(-.0174497f, .0174498f, -.0003047f, .9996955f),
+            Quaternion.identity
+        };
+
+        public static Quaternion SampleProtagonistThumb(int joint, float progress, Quaternion relaxed, Vector3 liftAxis)
+        {
+            float approach = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .52f, progress));
+            // Close the phalanges while the metacarpal is still raised. Its last
+            // movement sets the bent thumb down onto the index.
+            var (start, end) = joint == 0 ? (.73f, .99f) : joint == 1 ? (.57f, .87f) : (.61f, .88f);
+            float contact = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, progress));
+            Quaternion raised = joint == 0 ? Quaternion.AngleAxis(18f, liftAxis) * ThumbApproach[joint] : ThumbApproach[joint];
+            float clearance = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.79f, .87f, progress)) *
+                (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.91f, .99f, progress)));
+            Quaternion pose = Quaternion.Slerp(Quaternion.Slerp(relaxed, raised, approach), ThumbContact[joint], contact);
+            return pose * Quaternion.Slerp(Quaternion.identity, ThumbClearance[joint], clearance);
+        }
+
+        public static float MiddleFingerPoseWeight(HandDigit digit, float progress)
+        {
+            var (start, end) = digit switch
+            {
+                HandDigit.Middle => (.17f, .53f),
+                HandDigit.Index => (.23f, .74f),
+                HandDigit.Ring => (.29f, .82f),
+                HandDigit.Pinky => (.26f, .80f),
+                _ => (.34f, .83f)
+            };
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, progress));
         }
 
         // Angles in degrees along each digit's positive flexion axis, proximal to distal.
         public static Vector3 SampleHandCurl(SharedHandPose pose, HandDigit digit)
         {
+            if (pose == SharedHandPose.MiddleFinger) return MiddleFingerPose(digit);
+            if (pose == SharedHandPose.Fist)
+                return digit == HandDigit.Thumb ? new(16f, 30f, 32f) : new(72f, 90f, 47f);
+            if (pose == SharedHandPose.Point)
+                return digit == HandDigit.Index ? new(1f, 2f, 2f) : SampleHandCurl(SharedHandPose.Fist, digit);
             if (pose == SharedHandPose.Relaxed)
                 return digit == HandDigit.Thumb ? new(8f, 9f, 7f) : new(12f, 16f, 9f);
             if (digit == HandDigit.Thumb)
@@ -92,8 +147,23 @@ namespace RailwayRenaissance.World
             SharedHandPose.Pinch => 29f,
             SharedHandPose.ButtonPress => 11f,
             SharedHandPose.ToggleGrip => 21f,
+            SharedHandPose.Fist or SharedHandPose.Point or SharedHandPose.MiddleFinger => 24f,
             _ => 0f
         };
+
+        public static float HandSegmentGap(Vector3 firstStart, Vector3 firstEnd, Vector3 secondStart, Vector3 secondEnd)
+        {
+            Vector3 first = firstEnd - firstStart, second = secondEnd - secondStart;
+            Vector3 fromSecond = firstStart - secondStart;
+            float a = first.sqrMagnitude, e = second.sqrMagnitude;
+            if (a < 1e-8f || e < 1e-8f) return Vector3.Distance(firstStart, secondStart);
+            float b = Vector3.Dot(first, second), c = Vector3.Dot(first, fromSecond), f = Vector3.Dot(second, fromSecond);
+            float denominator = a * e - b * b;
+            float s = denominator > 1e-10f ? Mathf.Clamp01((b * f - c * e) / denominator) : 0f;
+            float t = Mathf.Clamp01((b * s + f) / e);
+            s = Mathf.Clamp01((b * t - c) / a);
+            return Vector3.Distance(firstStart + first * s, secondStart + second * t);
+        }
     }
 
     public readonly struct TraversalPose

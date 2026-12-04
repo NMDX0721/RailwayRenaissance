@@ -2,9 +2,17 @@
 
 ## 操控角色 1 · 林彪悍
 
-共享手势提供放松、整手抓握、指尖捏取、食指按键和拨杆抓握。交互方用 `SetInteractionHandPose(left, pose, weight)` 给左右手分别设置 0 到 1 的混合权重。手腕位置、交互对象动作及释放时机由交互方控制，离开交互时传 0 恢复角色动画。其他骨架可以调用 `SampleHandCurl(pose, digit)` 取得按近节到末节排列的弯曲角，再用 `ThumbOpposition(pose)` 调整拇指对掌。按键姿势保留食指伸展，抓握按指长给各指不同弯曲量。
+车外第三人称的 `K` 手势为每个指节设置弯曲角。Blender 四根长指的 Bone Roll 以掌骨横向为依据，输出 Y/X 骨轴并关闭附加末端骨。Unity 在 `LateUpdate` 从缓存的局部静止旋转叠加手势，收拳用掌面校准的弯曲轴，伸掌才使用外展。拇指使用这副骨架标定的局部四元数关键帧，以 `Quaternion.Slerp` 先过渡对掌，再收紧近节和末节。收手反向经过这些阶段。参考 [Valve Skeleton Poser](https://valvesoftware.github.io/steamvr_unity_plugin/articles/Skeleton-Poser.html) 和 [Meta 手部姿势编辑](https://developers.meta.com/vr/documentation/unity/unity-isdk-creating-handgrab-poses/)。
 
-掌侧指节补入浅褶，手背关节增加局部起伏。指甲以各指末节骨的轴线定位，在蒙皮表面形成薄弧面并使用单独的肤粉色材质。手部皮肤使用低强度法线纹理和统一的底色。动作评审分别拍掌侧和手背。
+共享姿势库提供放松、整手抓握、指尖捏取、按键、拨杆、握拳、指向和竖中指。其他角色可调用 `SampleHandCurl(pose, digit)` 获取近端至末端的角度，再调用 `ThumbOpposition(pose)`。交互方通过 `SetInteractionHandPose(left, pose, weight)` 混合对应手的局部关节，手腕位置和释放时机仍由交互方控制。`J` / `Shift+J` 伸掌继续使用各手的展开姿势。
+
+先校准骨骼，再通过修正形变恢复屈曲指节体积。伸出的中指用绑定姿势的近节和末节蒙皮网格推导伸展方向，同时驱动中指根部体积修正。八处掌指关节形状在高屈曲时补手背隆起及掌侧压褶。握拳形状同时塑造大鱼际、小鱼际与掌心浅凹，并在腕口前淡出。腕口两侧用 Hand 与 Forearm 的连续权重过渡，Unity 导入 FBX 法线。甲缘按连续遮罩切分原有皮肤三角形，沿交点插值 UV 和蒙皮权重，指甲和皮肤共用边界顶点。
+
+Unity 评审分别拍手背、两侧与掌侧。掌心正视机位以食指和小指的指根确定掌宽方向。定姿验收测量拇指末节到食指中节背侧采样区的距离，并记录拇指相对食指中线的位置。两次翻腕和保持帧检查网格相交。加 `-recordHandReview` 可在 `Library/ProtagonistConcept20261201/hand_recording` 输出 24 fps 连续帧，并逐帧检查抬手和收手期间的手指网格相交。
+
+左右手各有一根掌肉辅助骨，挂在腕骨下，分担拇指根部转动对虎口皮肤的牵拉。三节拇指主骨继续驱动指节，辅助骨只控制掌根软组织。Unity 检查其父骨和实际转角，并把辅助骨蒙皮区域纳入掌面穿模检测。
+
+重新分配已离开虎口的拇指皮肤权重时，以网格位置和两节指骨的实际弯折轴为准，修正旧模型中整块仍绑定到腕骨的皮肤。靠近虎口的顶点逐渐恢复腕骨和拇指骨的混合。旧权重对照见 `Library/protagonist_thumb_rebind_weights.log`，新版翻腕回归见 `Library/unity_thumb_edge_review.log`。
 
 FBX 检查在腕口范围找到 247 条皮肤与布料共用的边，未发现单独开放的皮肤边，并确认十根手指均有指甲材质面。详见 `Library/protagonist_cuff_nails_audit.log`。
 
@@ -80,7 +88,9 @@ Windows Unity Play 复测见 `Library/unity_protagonist_stride_final.log`。采�
 
 从游戏的 ATO 线路入口进入雾峰走廊。角色栏第一个人类槽位显示「林彪悍」，下车后默认第一人称。停车时按 `X` 下车或从已打开的车门走出，按 `V`/`F5` 切换第一/第三人称，按 `F8` 进入/退出穿墙自由飞行视角（`Esc` 也可退出，`WASD` 移动、`E/空格` 升、`Q/Ctrl` 降、`Shift/Alt` 加速）。`WASD` 移动，`Shift` 跑步，`M` 切换人类/五鼠（`0.20 m`）尺度，`F6` 切换时段，`F7` 切换自动昼夜。上车、切换到五鼠尺度或回到第一人称时隐藏主角网格。
 
-> **2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施（已编码导出，待关闭 Unity 锁文件后批处理复核）**：`build_wufeng_world_kit.py --only-wufeng-station` 导出镂空可进入的 `WF_Station_Wufeng.fbx`（`1.84 m` 双开大门 + 室内隔断拱门划分调度室/站务大厅、调度台、策略板、短波电台、值班沙发、委托公告板、售票账房窗口，以及 **五鼠专属 `0.36 m` 门洞 + 室外/爬桌双斜坡 + 五鼠暖窝 + 五鼠跑轮**）；`WufengStationBuilder.SetupWalkableWufengStationInterior` 配齐分段精准碰撞体防穿模、室内暖光与 10+ 交互锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（调度台/策略板/委托订单/车库人员/电台账房/休息日结 6 页签，严守政治压力与线路老化仅定性展示铁律）。
+> **2026-12-03 Stage B 第 1 步：站房室内接入列车同款 `AnimeInterior` 新海诚画风（已批处理通过）**：新增 `Assets/Scripts/World/WufengAnimeInterior.cs`（只读复用 `Shaders/AnimeInterior`，不改动列车侧代码），在 `WufengStationBuilder` 与 `WufengCorridorTrainBridge` 自动挂载；`build_wufeng_world_kit.py --only-wufeng-station` 升级暖白灰泥天顶+木角线与 4 根横梁、28 边平滑圆锥搪瓷吊灯+球形暖光灯泡、以及西/北墙木窗框与布帘。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_step1_anime.log`）零报错通过（`STATION_INTERIOR_OK anchors=10`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。
+
+> **2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植、五鼠设施与全线实体 3D 草地（已批处理通过）**：`build_wufeng_world_kit.py --only-stage-b` 导出逐部件精细化 `WF_Station_Wufeng.fbx`（暖色灰泥内墙+木护墙板、抽屉拉手调度台+绿罩台灯+转盘电话、策略板粉笔槽+状态卡、短波电台四脚边桌、抱枕沙发+茶几茶具、委托公告板、售票铁栅栏与账本算盘、以及五鼠 `0.36 m` 门洞/室外与防滑爬桌双斜坡/奶酪暖窝/镂空木制跑轮）及 `WF_Grass_Cluster_3D.fbx` / `WF_Grass_Cluster_Tall_3D.fbx`；`WufengWorldMaterials` 将地形贴图升级为 `512×512` `RGB24` 哑光格式（彻底消除 Alpha 误作高光的泛白问题）并紧缩平铺；`WufengCorridorBuilder` 为全线 10 块地形挂载 GPU 实例化 `DetailPrototype` 实体 3D 草地并增设路堑山石露头；`WufengStationBuilder` 配齐分段防穿模碰撞与 10 处交互锚点，接入 `CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签模拟经营终端）。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_stage_b_rgb24.log`）零报错通过（`STATION_INTERIOR_OK anchors=10`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。
 
 > **2026-12-03 雾峰 3D 走廊专属配乐绑定与音乐 App 注册（[CorridorBgmController.cs](../../Assets/Scripts/World/CorridorBgmController.cs)）**：将《雾峰晨露》（`wf_station_morning.mp3`）、《轨缝上的春风》（`wf_corridor_cruise.mp3`）与《粉暮与站灯》（`wf_dusk_sakura.mp3`）全部落盘至 `Assets/Resources/bgm/`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView`（「雾峰线 3D 走廊 · 四时原声」货架）与 `MusicAlbumArtResolver` 注册可试听条目。`CorridorBgmController` 支持五鼠尺度/天时（含 `F6` 手动跳时加速淡切 `2.2s`）/行车迟滞防抖（`2.5 m/s` 进、`0.4 m/s` + `5.0s` 停稳退、`6.0s` 最小驻留）、等功率 `3.2s` 交叉淡入淡出、切回断点续播（`-1.5s`）、档案自动解锁及平板播放器静音让位。
 
@@ -209,3 +219,46 @@ D3D11 在列车实景复验两种抓握和松手。门把的内侧主指与中�
 第一人称鼠爪肘腕调校。MousePawHand 保持原骨长，肘屈曲限在 18°–108°，肘的弯曲方向在伸手过程中连续平滑。腕屈伸上限 32°，抓握旋转由前臂和腕分担。TuanziPawsBuild 在肘、腕附近平滑相邻骨骼的蒙皮权重，手掌其余网格沿用原模。MousePawInteractionReview.Batch 逐步检查鼠门和布帘抓握的骨长与角度。
 
 团子第一人称手臂曲面精修。原模蒙皮提取时隔离躯干面片，沿原 UV 接缝共用几何邻域平滑手臂，细分后以原始法线为主补足局部过渡。肘部增加随上臂与前臂共同转动的蒙皮关节，承担关节中央顶点权重。抓握与捏布继续使用原贴图与爪型。Unity 检查通过 MousePawInteractionReview.Batch。
+
+## 雾峰站站台与站房外观升级（2026-12-04，Claude，未提交）
+
+- 几何：`tools/world_assets/station_area.py`（新）生成站房外观、站台段、长椅、立灯；`build_wufeng_world_kit.py -- --only-station-area` 只重出这四个 FBX。室内布局、碰撞通道（正门、五鼠洞）沿用原值；站房长雨棚按美术板改为门廊。
+- 画风：整个 `Station_Wufeng` 挂 `WufengAnimeInterior`。室外用新着色器 `Resources/Shaders/AnimeStation.shader`，名为 `Interior` 的部分仍用列车的 `AnimeInterior`。站区开关为 `PlayerPrefs "StationAnime"`（默认开），不再跟随“车内新海诚画风”；列车侧代码未改。
+- 审查：`WufengWorldReview.Batch` 增加 `station_A..I` 固定机位和 `look_plain / look_A_train / look_B_outdoor` 对照图，`SHOTS_OK`、`WUFENG_WORLD_REVIEW_OK` 通过；对照图副本在 `tools/world_review/station_look_compare_20261204/`。
+- 未验证：实际走进门、鼠钻洞和爬桌，交互点与面板，碰撞手感，帧率。
+- 未做：调度室室内、茶山站、美术板上的两间附属小屋、站台雨棚钢架换样式。
+
+### 同日追加（未提交）
+
+- 站房建模往写实调：毛石、瓦片、窗框、角石、檐槽、门廊柱都改细；灰泥与石材加表面颗粒法线（灰泥底图带受潮渐变，平铺会出横纹，所以不用底图）。改前模型与脚本备份在 `tools/world_review/station_model_v1_20261204/`。
+- 站房窗玻璃在室外画风下白天映天空、入夜亮灯。
+- 车外壳：`Assets/Scripts/World/TrainExteriorAnime.cs`（新，由走廊桥接挂载）套 `AnimeStation`。车壳内外是同一批网格，镜头在车里时还原，在车外时套上。列车侧代码未改。对照图在 `tools/world_review/train_look_20261204/`，`TRAIN_EXTERIOR_ANIME_OK materials=58`。
+- 未验证：游戏中实际上下车时的切换观感与卡顿、夜间车外观感、帧率。
+
+## 2026-12-04：速度表接入、远山草地画风、列车整列参考图（Claude，未提交）
+
+- 右侧机械速度表：`Assets/Scripts/Cab/CabSpeedometer.cs`，场景载入后自动挂到 `Speed_Needle_Pivot`。
+- 主台仍未接：四个警示灯（油压低、水温高、充电、故障，`Unbound_Warning_Lens_0..3`），通信/备用安装位为空。
+- 地形画风：`Assets/Resources/Shaders/AnimeTerrain.shader`（+ 同名 .mat，带实例化）；`Assets/Scripts/World/WufengAnimeLandscape.cs` 运行时给 10 块地形换材质，给 Meshy 树丛与岩石套 AnimeStation。开关同站区 `StationAnime`。TerrainData / TerrainLayer 资产未改。
+- 地面立体草 `Wufeng_Terrain_Grass3D` 改用 `Railway/World/AnimeFoliage`（项目材质改动，不随开关切换）。
+- 审查多出 `ANIME_LANDSCAPE_OK`；整列参考图在 `tools/world_review/train_reference_20261204/`，改前基线在 `tools/world_review/landscape_baseline_20261204/`。
+- 未验证：打包版本、帧率、游戏内开关切换。
+
+### 实体草与风（2026-12-04）
+
+用户要求：所有草要有实体，不能只是贴图；树和草随风有飘逸动作；建模要精细。分步做。
+
+- `WufengGrassField`：镜头周围约 62 m 实时撒叶片几何（实例化），避开轨道、土路和非地形碰撞体；开关同 `StationAnime`；开启时隐藏旧批次 `Meadow_Grass_Tufts`（不删除）。
+- `Resources/Shaders/AnimeGrass.shader` 与共用风场 `WufengWind.hlsl`；`AnimeStation` 增加 `_WindSway`，Meshy 树丛由 `WufengAnimeLandscape` 打开。
+- 评审动态帧：全局 `_WufengWindShift`；输出在 `tools/world_review/grass_wind_20261204/`。
+- 未做：树影跟随摆动、精细树模、远山实体树（现在仍是地形着色器画的树丛）；帧率与打包版未测。
+
+### 泥土地面、起伏与地上物（2026-12-04，取代上节的绿色草地做法）
+
+用户反馈：草太假；地面应是正常泥土（绿色由独立建模负责）；土地不一定平、也不一定空。
+
+- `AnimeTerrain` 改为泥土/岩石/道砟，不再画草色和树丛；`WufengSoil.hlsl` 供地形与土堆共用，并用法线扰动做坑洼。
+- 模型套件 `tools/world_assets/build_wufeng_vegetation.py` → `Resources/Vegetation/WF_Veg_Kit.fbx`（草丛、矮草、阔叶、三叶、穗草、枯草、花、碎石、石块、土包、土坷垃、灌木、枯灌丛、枯枝、树桩）。
+- `WufengGrassField` 种草本；`WufengGroundScatter` 撒起伏与地上物，并把悬空的路堑岩石下沉。均运行时生成、无碰撞体。
+- 脱轨弯道参考图：`tools/world_review/derail_curve_20261204/`（K1+890..K2+350，空线与整列各一组）。
+- 未做：真实改地形高度（TerrainData 含他人未提交改动）、远处实体乔木、树影摆动、茶垄绿块替换；帧率与打包版未测。

@@ -38,6 +38,11 @@ namespace RailwayRenaissance.World
         Vector3 previousVelocity, acceleration;
         Transform hips, lowerSpine, spine, neck, head, leftShoulder, rightShoulder;
         Transform rightThumbRoot, rightIndexMiddle, leftThumbRoot, leftIndexMiddle;
+        Transform leftThenar, rightThenar;
+        int leftPalmCup = -1, rightPalmCup = -1;
+        int rightMiddleRootSupport = -1;
+        Quaternion leftThumbRest, rightThumbRest, leftThenarRest, rightThenarRest;
+        Vector3 rightThumbLiftAxis;
         (SharedHandPose pose, float weight) leftInteraction, rightInteraction;
         SupportArm leftArm, rightArm;
         Leg leftLeg, rightLeg;
@@ -57,6 +62,8 @@ namespace RailwayRenaissance.World
             public Transform Joint;
             public Quaternion Rest;
             public Vector3 BendAxis;
+            public Vector3 FoldAxis;
+            public float FoldRestAngle;
             public float MaxBend;
             public float Spread;
             public Vector3 SpreadAxis;
@@ -66,7 +73,7 @@ namespace RailwayRenaissance.World
             public Vector3 OpenAxis;
             public float OpenSpread, OpenExtension;
             public Quaternion OpenAlignment;
-            public float GestureCurl;
+            public Quaternion GestureExtensionAlignment;
             public int FlexShape;
         }
 
@@ -326,18 +333,46 @@ namespace RailwayRenaissance.World
             focusShape = face.sharedMesh.GetBlendShapeIndex("Focus");
             squeezeShape = face.sharedMesh.GetBlendShapeIndex("Squeeze");
             blinkShape = face.sharedMesh.GetBlendShapeIndex("Blink");
+            leftPalmCup = face.sharedMesh.GetBlendShapeIndex("LeftPalmCup");
+            rightPalmCup = face.sharedMesh.GetBlendShapeIndex("RightPalmCup");
+            rightMiddleRootSupport = face.sharedMesh.GetBlendShapeIndex("RightMiddleRootSupport");
             SetShape(smileShape, 0f);
             SetShape(focusShape, 0f);
             SetShape(squeezeShape, 0f);
             SetShape(blinkShape, 0f);
             Transform leftMiddleRoot = null, rightMiddleRoot = null;
-            foreach (var bone in face.bones)
+            Vector3 rightIndexRoot = Vector3.zero, rightPinkyRoot = Vector3.zero;
+            var skinBones = face.bones;
+            Vector3? middleTip = null;
+            int middleTipBone = System.Array.FindIndex(skinBones, bone => bone != null && bone.name == "RightHandMiddle3");
+            if (face.sharedMesh.isReadable && middleTipBone >= 0)
+            {
+                Transform distal = skinBones[middleTipBone];
+                Vector3 direction = (distal.position - distal.parent.position).normalized;
+                var vertices = face.sharedMesh.vertices;
+                var weights = face.sharedMesh.boneWeights;
+                Matrix4x4 bind = face.sharedMesh.bindposes[middleTipBone];
+                float total = 0f;
+                Vector3 weightedTip = Vector3.zero;
+                for (int i = 0; i < weights.Length; i++)
+                {
+                    if (weights[i].boneIndex0 != middleTipBone || weights[i].weight0 < .8f) continue;
+                    Vector3 point = distal.TransformPoint(bind.MultiplyPoint3x4(vertices[i]));
+                    float weight = Mathf.Max(0f, Vector3.Dot(point - distal.position, direction));
+                    weightedTip += point * weight;
+                    total += weight;
+                }
+                if (total > .001f) middleTip = weightedTip / total;
+            }
+            foreach (var bone in skinBones)
             {
                 if (bone == null) continue;
                 if (bone.name == "LeftHandMiddle1") leftMiddleRoot = bone;
                 if (bone.name == "RightHandMiddle1") rightMiddleRoot = bone;
+                if (bone.name == "RightHandIndex1") rightIndexRoot = bone.position;
+                if (bone.name == "RightHandPinky1") rightPinkyRoot = bone.position;
             }
-            foreach (var bone in face.bones)
+            foreach (var bone in skinBones)
             {
                 if (bone == null) continue;
                 switch (bone.name)
@@ -357,10 +392,12 @@ namespace RailwayRenaissance.World
                     case "RightHandMiddle3": rightArm.Middle = bone; break;
                     case "LeftHandThumb2": leftArm.Thumb = bone; break;
                     case "RightHandThumb2": rightArm.Thumb = bone; break;
-                    case "RightHandThumb1": rightThumbRoot = bone; break;
+                    case "RightHandThumb1": rightThumbRoot = bone; rightThumbRest = bone.localRotation; break;
                     case "RightHandIndex2": rightIndexMiddle = bone; break;
-                    case "LeftHandThumb1": leftThumbRoot = bone; break;
+                    case "LeftHandThumb1": leftThumbRoot = bone; leftThumbRest = bone.localRotation; break;
                     case "LeftHandIndex2": leftIndexMiddle = bone; break;
+                    case "LeftThenar": leftThenar = bone; leftThenarRest = bone.localRotation; break;
+                    case "RightThenar": rightThenar = bone; rightThenarRest = bone.localRotation; break;
                     case "LeftShoulder": leftShoulder = bone; break;
                     case "RightShoulder": rightShoulder = bone; break;
                     case "LeftUpLeg": leftLeg.Thigh = bone; break;
@@ -387,12 +424,24 @@ namespace RailwayRenaissance.World
                 bool index = bone.name.Contains("Index");
                 bool middle = bone.name.Contains("Middle");
                 bool ring = bone.name.Contains("Ring");
-                float curl = WorldCharacterMotionLibrary.FingerCurl(joint, thumb, index, middle, ring);
                 bool right = bone.name.StartsWith("Right", System.StringComparison.Ordinal);
+                Vector3 foldAxis = Vector3.ProjectOnPlane(rightIndexRoot - rightPinkyRoot, axis).normalized;
+                if (Vector3.Dot(foldAxis, bend) < 0f) foldAxis = -foldAxis;
+                if (!right || foldAxis.sqrMagnitude < .5f) foldAxis = bend;
+                float foldRest = joint == 1 ? Vector3.SignedAngle(
+                    Vector3.ProjectOnPlane(second.position - root.position, foldAxis),
+                    Vector3.ProjectOnPlane(distal.position - second.position, foldAxis), foldAxis) : 0f;
                 Transform center = right ? rightMiddleRoot : leftMiddleRoot;
                 Vector3 openAxis = center == null ? Vector3.zero :
                     Vector3.Cross(axis, root.position - center.position).normalized;
                 float openSpread = joint != 0 ? 0f : thumb ? 21f : index ? 8f : middle ? 0f : ring ? 7f : 13f;
+                Quaternion extend = Quaternion.identity;
+                if (middle && right && joint == 1)
+                    extend = Quaternion.FromToRotation(bone.InverseTransformDirection(distal.position - second.position),
+                        bone.InverseTransformDirection(second.position - root.position));
+                if (middle && right && joint == 2 && middleTip is Vector3 tip && (tip - distal.position).sqrMagnitude > .00001f)
+                    extend = Quaternion.FromToRotation(bone.InverseTransformDirection(tip - distal.position),
+                        bone.InverseTransformDirection(distal.position - second.position));
                 fingers.Add(new Finger
                 {
                     Joint = bone,
@@ -403,13 +452,15 @@ namespace RailwayRenaissance.World
                     JointIndex = joint,
                     OpenAxis = bone.InverseTransformDirection(openAxis),
                     OpenSpread = openSpread,
+                    GestureExtensionAlignment = extend,
                     OpenExtension = joint == 1 ? 0f : thumb ? -1f : joint == 0 ? -6f : -8f,
                     OpenAlignment = joint == 1 ? Quaternion.FromToRotation(
                         bone.InverseTransformDirection(distal.position - second.position),
                         bone.InverseTransformDirection(second.position - root.position)) : Quaternion.identity,
-                    GestureCurl = curl,
                     FlexShape = face.sharedMesh.GetBlendShapeIndex(bone.name + "Flex"),
                     BendAxis = bone.InverseTransformDirection(bend),
+                    FoldAxis = bone.InverseTransformDirection(foldAxis),
+                    FoldRestAngle = foldRest,
                     MaxBend = bone.name.Contains("Thumb") ? 9f : bone.name.Contains("Pinky") ? 24f :
                         bone.name.Contains("Index") ? 17f : 21f,
                     SpreadAxis = bone.InverseTransformDirection(inward),
@@ -422,6 +473,15 @@ namespace RailwayRenaissance.World
             FitFoot(ref rightLeg, "RightKneeVolume");
             leftArm.Fit(transform);
             rightArm.Fit(transform);
+            if (rightArm.IsReady && rightThumbRoot != null && rightMiddleRoot != null)
+            {
+                Vector3 transverse = rightIndexRoot - rightPinkyRoot;
+                Vector3 palm = Vector3.Cross(rightMiddleRoot.position - rightArm.Wrist.position, transverse).normalized;
+                float side = Mathf.Sign(Vector3.Dot(rightThumbRoot.position - transform.position, transform.right));
+                if (Vector3.Dot(palm, -side * transform.right) < 0f) palm = -palm;
+                Vector3 thumbAxis = rightArm.Thumb.position - rightThumbRoot.position;
+                rightThumbLiftAxis = rightThumbRoot.InverseTransformDirection(Vector3.Cross(thumbAxis, palm).normalized);
+            }
             var controlled = new[] { hips, lowerSpine, spine, neck, head, leftShoulder, rightShoulder,
                 leftArm.Upper, leftArm.Forearm, leftArm.Wrist, rightArm.Upper, rightArm.Forearm, rightArm.Wrist,
                 leftLeg.Thigh, leftLeg.Shin, leftLeg.Foot, leftLeg.Toe,
@@ -574,14 +634,23 @@ namespace RailwayRenaissance.World
             else rightInteraction = layer;
         }
 
-        static void OpposeThumb(Transform root, Transform index, SupportArm arm, float limit)
+        static void OpposeThumb(Transform root, Transform index, SupportArm arm, float limit, float towardWrist = .006f)
         {
             if (limit <= 0f || root == null || index == null || !arm.IsReady) return;
             Vector3 alongPalm = (arm.Middle.position - arm.Wrist.position).normalized;
             Quaternion turn = Quaternion.FromToRotation(arm.Thumb.position - root.position,
-                index.position - root.position - alongPalm * .006f);
+                index.position - root.position - alongPalm * towardWrist);
             root.rotation = Quaternion.RotateTowards(Quaternion.identity, turn, limit) * root.rotation;
         }
+
+        static void FollowThenar(Transform muscle, Quaternion rest, Transform thumb, Quaternion thumbRest)
+        {
+            if (muscle == null || thumb == null) return;
+            Quaternion motion = thumb.localRotation * Quaternion.Inverse(thumbRest);
+            muscle.localRotation = Quaternion.RotateTowards(Quaternion.identity,
+                Quaternion.Slerp(Quaternion.identity, motion, .35f), 17f) * rest;
+        }
+
         Mesh fullBodyMesh, firstPersonMesh;
 
         public void SetFirstPerson(bool enabled)
@@ -669,36 +738,78 @@ namespace RailwayRenaissance.World
             bool leftHand = handGesture == HandGesture.LeftPalm;
             foreach (var finger in fingers)
             {
-                float amount = finger.RightHand != leftHand ? gesture : 0f;
+                bool middleFingerPose = handGesture == HandGesture.MiddleFinger && finger.RightHand;
+                float amount = middleFingerPose ? WorldCharacterMotionLibrary.MiddleFingerPoseWeight(finger.Digit, gestureBlend) :
+                    palmOut && finger.RightHand != leftHand ? gesture : 0f;
                 float spread = finger.Spread * recoveryPose * (1f - amount);
-                if (!palmOut) spread += finger.Spread * amount * 1.25f;
-                float bend = Mathf.Lerp(finger.MaxBend * grip, palmOut ? finger.OpenExtension : finger.GestureCurl, amount);
+                float targetBend = middleFingerPose ? WorldCharacterMotionLibrary.MiddleFingerPose(finger.Digit)[finger.JointIndex] :
+                    finger.OpenExtension;
+                float bend = Mathf.Lerp(finger.MaxBend * grip, targetBend, amount);
                 Quaternion fan = palmOut && finger.OpenSpread > 0f && finger.OpenAxis.sqrMagnitude > .5f
                     ? Quaternion.AngleAxis(finger.OpenSpread * amount, finger.OpenAxis) : Quaternion.identity;
                 Quaternion alignment = palmOut ? Quaternion.Slerp(Quaternion.identity, finger.OpenAlignment, amount * .80f) : Quaternion.identity;
+                if (middleFingerPose && finger.Digit == HandDigit.Middle)
+                    alignment = Quaternion.Slerp(Quaternion.identity, finger.GestureExtensionAlignment, amount);
+                bool gestureCurl = handGesture == HandGesture.MiddleFinger && finger.RightHand &&
+                    finger.Digit is HandDigit.Index or HandDigit.Ring or HandDigit.Pinky;
+                if (gestureCurl)
+                {
+                    bend -= finger.FoldRestAngle * amount;
+                    if (finger.Digit == HandDigit.Pinky && finger.JointIndex == 0 && finger.OpenAxis.sqrMagnitude > .5f)
+                    {
+                        float separate = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.40f, .61f, gestureBlend)) *
+                            (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.75f, .94f, gestureBlend)));
+                        fan = Quaternion.AngleAxis(9f * separate, finger.OpenAxis);
+                    }
+                }
+                Vector3 bendAxis = gestureCurl ? Vector3.Slerp(finger.BendAxis, finger.FoldAxis, amount) : finger.BendAxis;
+                Quaternion pose = fan * alignment * Quaternion.AngleAxis(spread, finger.SpreadAxis) *
+                    Quaternion.AngleAxis(bend, bendAxis);
+                if (middleFingerPose && finger.Digit == HandDigit.Thumb)
+                {
+                    Quaternion relaxed = Quaternion.AngleAxis(finger.MaxBend * grip, finger.BendAxis);
+                    pose = WorldCharacterMotionLibrary.SampleProtagonistThumb(finger.JointIndex, gestureBlend, relaxed, rightThumbLiftAxis);
+                    bend = Quaternion.Angle(Quaternion.identity, pose);
+                }
                 var layer = finger.RightHand ? rightInteraction : leftInteraction;
                 if (layer.weight > 0f)
                 {
-                    Vector3 curl = WorldCharacterMotionLibrary.SampleHandCurl(layer.pose, finger.Digit);
-                    bend = Mathf.Lerp(bend, curl[finger.JointIndex], layer.weight);
-                    fan = Quaternion.Slerp(fan, Quaternion.identity, layer.weight);
+                    float interactionBend = WorldCharacterMotionLibrary.SampleHandCurl(layer.pose, finger.Digit)[finger.JointIndex];
                     float extension = layer.pose == SharedHandPose.ButtonPress && finger.Digit == HandDigit.Index ? 1f : .60f;
-                    Quaternion target = Quaternion.Slerp(Quaternion.identity, finger.OpenAlignment, extension);
-                    alignment = Quaternion.Slerp(alignment, target, layer.weight);
+                    Quaternion interaction = Quaternion.Slerp(Quaternion.identity, finger.OpenAlignment, extension) *
+                        Quaternion.AngleAxis(spread, finger.SpreadAxis) * Quaternion.AngleAxis(interactionBend, finger.BendAxis);
+                    pose = Quaternion.Slerp(pose, interaction, layer.weight);
+                    bend = Mathf.Lerp(bend, interactionBend, layer.weight);
                 }
-                finger.Joint.localRotation = finger.Rest * fan * alignment * Quaternion.AngleAxis(spread, finger.SpreadAxis) *
-                    Quaternion.AngleAxis(bend, finger.BendAxis);
+                finger.Joint.localRotation = finger.Rest * pose;
                 if (finger.FlexShape >= 0)
                 {
-                    float compression = 1f / Mathf.Cos(Mathf.Min(Mathf.Abs(bend), FullFlexAngle) * Mathf.Deg2Rad * .5f) - 1f;
+                    float flex = Mathf.Abs(bend);
+                    if (gestureCurl && finger.JointIndex == 1 && finger.Joint.childCount > 0)
+                    {
+                        Vector3 proximal = finger.Joint.position - finger.Joint.parent.position;
+                        Vector3 distal = finger.Joint.GetChild(0).position - finger.Joint.position;
+                        flex = Mathf.Lerp(flex, Mathf.Max(flex, Vector3.Angle(proximal, distal)), amount);
+                    }
+                    float compression = 1f / Mathf.Cos(Mathf.Min(flex, FullFlexAngle) * Mathf.Deg2Rad * .5f) - 1f;
                     SetShape(finger.FlexShape, 100f * compression / FullFlexCompression);
                 }
             }
-            float gestureOpposition = handGesture == HandGesture.MiddleFinger ? 43f * gesture : 0f;
-            OpposeThumb(rightThumbRoot, rightIndexMiddle, rightArm, Mathf.Lerp(gestureOpposition,
-                WorldCharacterMotionLibrary.ThumbOpposition(rightInteraction.pose), rightInteraction.weight));
+            OpposeThumb(rightThumbRoot, rightIndexMiddle, rightArm,
+                WorldCharacterMotionLibrary.ThumbOpposition(rightInteraction.pose) * rightInteraction.weight);
             OpposeThumb(leftThumbRoot, leftIndexMiddle, leftArm,
                 WorldCharacterMotionLibrary.ThumbOpposition(leftInteraction.pose) * leftInteraction.weight);
+            FollowThenar(leftThenar, leftThenarRest, leftThumbRoot, leftThumbRest);
+            FollowThenar(rightThenar, rightThenarRest, rightThumbRoot, rightThumbRest);
+            float cup = handGesture == HandGesture.MiddleFinger
+                ? WorldCharacterMotionLibrary.MiddleFingerPoseWeight(HandDigit.Pinky, gestureBlend) : 0f;
+            float leftInteractionCup = leftInteraction.pose is SharedHandPose.Fist or SharedHandPose.PowerGrip
+                ? leftInteraction.weight : 0f;
+            float rightInteractionCup = rightInteraction.pose is SharedHandPose.Fist or SharedHandPose.PowerGrip
+                ? rightInteraction.weight : 0f;
+            SetShape(leftPalmCup, 65f * leftInteractionCup);
+            SetShape(rightPalmCup, 65f * (cup * (1f - rightInteraction.weight) + rightInteractionCup));
+            SetShape(rightMiddleRootSupport, 85f * cup * (1f - rightInteraction.weight));
             bool climbing = traversal.Kind == WorldTraversalKind.Climb;
             if (traversal.Kind != WorldTraversalKind.None) PoseTraversal();
             SetShape(leftLeg.KneeShape, climbing ? leftLeg.KneeFlexWeight() : 0f);
@@ -761,6 +872,7 @@ namespace RailwayRenaissance.World
                 else if (gestureLift > 0f)
                 {
                     Vector3 wrist = Motions.raisedWrist;
+                    if (handGesture == HandGesture.MiddleFinger) wrist += new Vector3(.045f, -.025f, .025f);
                     if (palmOut) wrist += new Vector3(.025f, .075f, .055f);
                     if (palmOut && FirstPersonLook > 0f) wrist = new Vector3(.29f, 1.23f, .56f);
                     if (leftHand) leftArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);

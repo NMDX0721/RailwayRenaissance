@@ -30,14 +30,12 @@ namespace RailwayRenaissance.Characters.EditorTools
         const string ReviewDir = "tools/character_assets/review/suiyue_v1";
 
         const string AlbedoPath = TexDir + "/Suiyue_Albedo.png";
-        const string HairAlbedoPath = TexDir + "/Suiyue_Hair_Albedo.png";
         const string HairV2AlbedoPath = TexDir + "/Suiyue_Hair_V2_Albedo.png";
         const string HairV2NormalPath = TexDir + "/Suiyue_Hair_V2_Normal.png";
         const string NormalPath = TexDir + "/Suiyue_Normal.png";
         const string MaskMapPath = TexDir + "/Suiyue_MaskMap.png";
 
         const string BaseFbxPath = RootDir + "/Suiyue_Base.fbx";
-        const string AnimFbxPath = RootDir + "/Suiyue_Anim_Mixamo.fbx";
         const string AnimLibFbxPath = RootDir + "/Suiyue_Anim_Library.fbx";
         const string ToonMatPath = MatDir + "/Suiyue_Toon.mat";
         const string HairMatPath = MatDir + "/Suiyue_Hair.mat";
@@ -216,7 +214,6 @@ namespace RailwayRenaissance.Characters.EditorTools
         static void ConfigureTextures()
         {
             SetTextureImport(AlbedoPath, isNormal: false, isSrgb: true, pcMaxSize: 8192, androidMaxSize: 2048);
-            SetTextureImport(HairAlbedoPath, isNormal: false, isSrgb: true, pcMaxSize: 8192, androidMaxSize: 2048);
             SetTextureImport(HairV2AlbedoPath, isNormal: false, isSrgb: true, pcMaxSize: 4096, androidMaxSize: 2048);
             SetTextureImport(HairV2NormalPath, isNormal: true, isSrgb: false, pcMaxSize: 4096, androidMaxSize: 1024);
             SetTextureImport(NormalPath, isNormal: true, isSrgb: false, pcMaxSize: 4096, androidMaxSize: 1024);
@@ -405,7 +402,6 @@ namespace RailwayRenaissance.Characters.EditorTools
         static (Material toon, Material hair) CreateOrUpdateMaterials()
         {
             var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(AlbedoPath);
-            var hairAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>(HairAlbedoPath);
             var hairV2Albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(HairV2AlbedoPath);
             var hairV2Normal = AssetDatabase.LoadAssetAtPath<Texture2D>(HairV2NormalPath);
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(NormalPath);
@@ -450,7 +446,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             var toon = BuildToonMat(ToonMatPath, albedo, normal, new Color(0.56f, 0.50f, 0.62f, 1f), 0.42f, 0.85f);
             var hair = BuildToonMat(
                 HairMatPath,
-                hairV2Albedo != null ? hairV2Albedo : hairAlbedo,
+                hairV2Albedo != null ? hairV2Albedo : albedo,
                 hairV2Normal != null ? hairV2Normal : normal,
                 new Color(0.38f, 0.30f, 0.46f, 1f),
                 0.36f,

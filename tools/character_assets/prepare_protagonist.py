@@ -198,35 +198,48 @@ def refine_finger_webs(mesh):
     print(f"[Protagonist rig] Restored four finger gaps on {adjusted} vertices")
 
 
-def sculpt_hand_details(mesh):
-    """Sculpt dorsal knuckles, hinge creases, and low-profile nail beds in the skin mesh."""
-    guides = [(Vector(root), Vector(bend), Vector(tip)) for root, bend, tip in FINGERS.values()]
+def sculpt_hand_details(mesh, armature):
+    """Shape knuckles and crease pairs around the fitted joints."""
+    guides = {}
+    for side, sign in (("Left", 1.), ("Right", -1.)):
+        for digit in FINGERS:
+            stem = f"{side}Hand{digit}"
+            sections = []
+            for segment in (1, 2, 3):
+                bone = armature.data.bones[stem + str(segment)]
+                center = armature.matrix_world @ bone.head_local
+                axis = (armature.matrix_world @ bone.tail_local - center).normalized()
+                lateral = axis.cross(Vector((sign, 0., 0.))).normalized()
+                sections.append((center, axis, lateral, lateral.cross(axis)))
+            for segment in (1, 2, 3):
+                guides[mesh.vertex_groups[stem + str(segment)].index] = sections
     to_local = mesh.matrix_world.inverted().to_3x3()
     affected = 0
     for vertex in mesh.data.vertices:
-        x, y, z = mesh.matrix_world @ vertex.co
-        if not (.48 < abs(x) < .574 and -.041 < y < .094 and .72 < z < .854):
+        x, y, z = point = mesh.matrix_world @ vertex.co
+        if not (.45 < abs(x) < .578 and -.05 < y < .105 and .72 < z < .854):
             continue
-        side = 1. if x > 0. else -1.
-        sample = Vector((abs(x) - (.007 if side < 0 else 0.), y, z))
-        root, hinge, tip = min(guides, key=lambda guide:
-            min(project_segment(sample, guide[0], guide[1]), project_segment(sample, guide[1], guide[2])))
-        axis = (tip - hinge).normalized()
-        distance = (sample - hinge).dot(axis)
-        axis_point = hinge + axis * distance
-        radial = sample - axis_point
-        dorsal = smoothstep(.001, .008, radial.x)
-        if radial.length > .017:
+        assignment = max(vertex.groups, key=lambda group: group.weight, default=None)
+        if assignment is None or assignment.group not in guides:
             continue
-        width = 1. - smoothstep(.0035, .0105, abs(radial.y))
-        knuckle = .0024 * math.exp(-((distance + .003) / .009) ** 2)
-        fold = -.00095 * math.exp(-((distance - .003) / .0032) ** 2)
-        palmar = smoothstep(.001, .007, -radial.x)
-        crease = .00075 * math.exp(-((distance - .0015) / .0035) ** 2)
-        crease += .00040 * math.exp(-((distance - .008) / .0025) ** 2)
-        lift = dorsal * width * (knuckle + fold) + palmar * width * crease
-        if abs(lift) > .00008:
-            vertex.co += to_local @ Vector((side * lift, 0., 0.))
+        delta = Vector()
+        for stage, (center, axis, lateral, dorsal) in enumerate(guides[assignment.group]):
+            offset = point - center
+            along = offset.dot(axis)
+            across = abs(offset.dot(lateral))
+            depth = offset.dot(dorsal)
+            if abs(along) > .017 or across > .016 or abs(depth) > .024:
+                continue
+            width = 1. - smoothstep(.007, .015, across)
+            back = smoothstep(.002, .010, depth)
+            front = smoothstep(.002, .009, -depth)
+            cap = (.0018 if stage == 2 else .0026) * math.exp(-((along + .002) / .007) ** 2)
+            back_crease = .0009 * math.exp(-((along - .004) / .003) ** 2)
+            front_crease = .0011 * math.exp(-((along - .001) / .0029) ** 2)
+            front_crease += .00065 * math.exp(-((along - .007) / .0026) ** 2)
+            delta += dorsal * width * (back * (cap - back_crease) + front * front_crease)
+        if delta.length > .00006:
+            vertex.co += to_local @ delta
             affected += 1
     mesh.data.update()
     print(f"[Protagonist rig] Sculpted knuckle folds on {affected} vertices")
@@ -266,6 +279,124 @@ def sculpt_nails(mesh, armature):
     mesh.data.update()
     print(f"[Protagonist rig] Fitted nail plates on {len(nails)} vertices")
     return nails
+
+
+def round_thumb_waist(mesh, armature):
+    """Restore the narrow thumb shaft while tapering into the thumb web and tip."""
+    groups = {group.name: group.index for group in mesh.vertex_groups}
+    to_local = mesh.matrix_world.inverted().to_3x3()
+    for side, sign in (("Right", -1.), ("Left", 1.)):
+        stem = side + "HandThumb"
+        ids = {groups[stem + str(joint)] for joint in (1, 2, 3)}
+        second = armature.data.bones[stem + "2"]
+        last = armature.data.bones[stem + "3"]
+        hinge = armature.matrix_world @ second.head_local
+        next_hinge = armature.matrix_world @ last.head_local
+        end = armature.matrix_world @ last.tail_local
+        axis = (next_hinge - hinge).normalized()
+        start = hinge - (next_hinge - hinge) * .65
+        length = (end - start).dot(axis)
+        lateral = axis.cross(Vector((sign, 0., 0.))).normalized()
+        depth_axis = lateral.cross(axis)
+        samples = []
+        for vertex in mesh.data.vertices:
+            x, y, z = point = mesh.matrix_world @ vertex.co
+            if sign * x <= .44 or not (-.057 < y < .012 and .774 < z < .858):
+                continue
+            weight = sum(group.weight for group in vertex.groups if group.group in ids)
+            if weight < .40:
+                continue
+            offset = point - start
+            along = offset.dot(axis) / length
+            if -.1 < along < 1.06 and abs(offset.dot(lateral)) < .024:
+                samples.append((vertex, along, offset.dot(depth_axis), offset.dot(lateral), weight))
+        rounded = 0
+        for vertex, along, depth, width, weight in samples:
+            band = [(d, w) for _, other, d, w, influence in samples if abs(other - along) < .07 and influence >= .62]
+            if len(band) < 8:
+                continue
+            bounds = [(min(point[i] for point in band), max(point[i] for point in band)) for i in (0, 1)]
+            depth_span, width_span = (high - low for low, high in bounds)
+            if min(depth_span, width_span) < .007:
+                continue
+            depth_center, width_center = ((low + high) * .5 for low, high in bounds)
+            offset = Vector((depth - depth_center, width - width_center))
+            if offset.length < .001:
+                continue
+            radius = max(.009, min(.014, math.sqrt(depth_span * width_span) * .5))
+            # Restore the pad above the web, fading into the distal phalanx.
+            radius *= 1. + .16 * smoothstep(-.04, .20, along) * (1. - smoothstep(.45, .72, along))
+            unit = offset.normalized()
+            target = unit * radius
+            radial = target - offset
+            if radial.length > .008:
+                radial.length = .008
+            taper = smoothstep(-.04, .23, along) * (1. - smoothstep(.79, .99, along))
+            change = depth_axis * radial.x + lateral * radial.y
+            if change.length_squared > 1e-9:
+                vertex.co += to_local @ (change * taper * smoothstep(.45, .82, weight))
+                rounded += 1
+        print(f"[Protagonist rig] Rounded {side} thumb shaft at {rounded} vertices")
+    mesh.data.update()
+
+    def web_mask(x, y, z):
+        if not (.449 < abs(x) < .533 and -.032 < y < .020 and .799 < z < .865):
+            return 0.
+        cross = smoothstep(-.032, -.017, y) * (1. - smoothstep(.004, .020, y))
+        along = smoothstep(.799, .816, z) * (1. - smoothstep(.846, .865, z))
+        return cross * along
+
+    soften_surface(mesh, web_mask, .004, 14)
+
+
+def bind_free_thumb(mesh, armature):
+    """Keep the free thumb shaft attached to its own bones during opposition."""
+    paths = {}
+    for side in ("Left", "Right"):
+        names = [f"{side}HandThumb{joint}" for joint in (1, 2, 3)]
+        groups = [mesh.vertex_groups[name] for name in names]
+        bones = [armature.data.bones[name] for name in names]
+        centers = [armature.matrix_world @ bone.head_local for bone in bones]
+        directions = [(armature.matrix_world @ bone.tail_local - center).normalized()
+                      for bone, center in zip(bones, centers)]
+        axes = [(a + b).normalized() for a, b in zip(directions, directions[1:])]
+        paths[side] = groups, centers, axes
+    count = 0
+    for vertex in mesh.data.vertices:
+        x, y, z = point = mesh.matrix_world @ vertex.co
+        if not (.443 < abs(x) < .512 and -.058 < y < -.009 and .765 < z < .851):
+            continue
+        side = "Left" if x > 0 else "Right"
+        thumb, centers, axes = paths[side]
+        weights = {entry.group: entry.weight for entry in vertex.groups}
+        narrow = smoothstep(.443, .456, abs(x)) * (1. - smoothstep(.500, .512, abs(x)))
+        free = .985 * narrow * smoothstep(-.009, -.024, y) * smoothstep(.851, .821, z)
+        if free < .014:
+            continue
+        first, second = (smoothstep(-.010, .010, (point - center).dot(axis))
+                         for center, axis in zip(centers[1:], axes))
+        corrected = {index: weight * (1. - free) for index, weight in weights.items()}
+        for group, share in zip(thumb, (1. - first, first * (1. - second), first * second)):
+            corrected[group.index] = corrected.get(group.index, 0.) + free * share
+        shaft = centers[2] - centers[1]
+        along = (point - centers[1]).dot(shaft) / shaft.length_squared
+        on_thumb = sum(corrected[group.index] for group in thumb)
+        # Keep the middle of the phalanx rigid and blend weights at its two joints.
+        rigid = smoothstep(.12, .35, along) * (1. - smoothstep(.72, .97, along))
+        rigid *= smoothstep(.65, .90, on_thumb)
+        if rigid > 0.:
+            for index in corrected:
+                corrected[index] *= 1. - rigid
+            corrected[thumb[1].index] += rigid
+        strongest = sorted(corrected.items(), key=lambda item: item[1], reverse=True)[:4]
+        total = sum(weight for _, weight in strongest)
+        for index in weights:
+            mesh.vertex_groups[index].remove([vertex.index])
+        for index, weight in strongest:
+            if weight > 0.:
+                mesh.vertex_groups[index].add([vertex.index], weight / total, "REPLACE")
+        count += 1
+    print(f"[Protagonist rig] Rebound free thumb shaft at {count} vertices")
 
 
 def cuff_rounding(y):
@@ -451,7 +582,7 @@ def refine_hand_seams(mesh):
 
     # Smooth over actual connected edges, so opposite sides of a finger gap never
     # borrow from each other. Preserve the distal ownership and taper toward the cuff.
-    for _ in range(7):
+    for iteration in range(12):
         filtered = {}
         for key, assignments in weights.items():
             neighbors = adjacent[key]
@@ -460,6 +591,10 @@ def refine_hand_seams(mesh):
             jacket = smoothstep(.302, .340, abs(x)) * (1. - smoothstep(.435, .474, abs(x)))
             jacket *= smoothstep(.932, .973, z) * (1. - smoothstep(1.058, 1.124, z))
             amount = max(amount, .59 * jacket)
+            web = smoothstep(.449, .466, abs(x)) * (1. - smoothstep(.509, .535, abs(x)))
+            web *= smoothstep(-.030, -.017, y) * (1. - smoothstep(.004, .021, y))
+            web *= smoothstep(.795, .821, z) * (1. - smoothstep(.842, .865, z))
+            amount = max(amount if iteration < 7 else 0., .82 * web)
             if not neighbors or amount <= 0.:
                 filtered[key] = assignments
                 continue
@@ -474,17 +609,17 @@ def refine_hand_seams(mesh):
         x, y, z = key
         assignments = weights[key]
         wrist = wrist_distance(x, y, z)
-        if .456 < abs(x) < .555 and -.025 < y < .108 and -.042 < wrist < 0.:
+        if .449 < abs(x) < .562 and -.049 < y < .123 and -.048 < wrist < .010:
             side = "Left" if x > 0. else "Right"
             hand = mesh.vertex_groups[side + "Hand"].index
             forearm = mesh.vertex_groups[side + "ForeArm"].index
             pair_weight = assignments.get(hand, 0.) + assignments.get(forearm, 0.)
             if pair_weight > .8:
                 # Use the same wrist-aligned blend across the width of the heel.
-                amount = smoothstep(-.042, -.030, wrist)
-                amount *= 1. - smoothstep(-.010, 0., wrist)
-                amount *= smoothstep(-.025, .004, y) * (1. - smoothstep(.086, .108, y))
-                hand_share = 1. - .50 * smoothstep(-.037, -.003, wrist)
+                amount = smoothstep(-.048, -.029, wrist)
+                amount *= 1. - smoothstep(-.005, .010, wrist)
+                amount *= smoothstep(-.049, -.019, y) * (1. - smoothstep(.093, .123, y))
+                hand_share = 1. - .50 * smoothstep(-.037, .003, wrist)
                 hand_weight = assignments.get(hand, 0.)
                 hand_weight += (pair_weight * hand_share - hand_weight) * amount
                 assignments[hand] = hand_weight
@@ -517,7 +652,7 @@ def refine_hand_seams(mesh):
     for loop in data.loops:
         key = tags.get(loop.vertex_index)
         if key is not None and normals[key].length_squared > .5:
-            strength = .82 * (1 - smoothstep(.855, .886, key[2]))
+            strength = .82 * (1 - smoothstep(-.027, .008, cuff_distance(*key)))
             corners[loop.index] = tuple(Vector(corners[loop.index]).lerp(normals[key], strength).normalized())
     data.normals_split_custom_set(corners)
 
@@ -693,6 +828,11 @@ def refine_rig(armature, mesh):
     for index, digit in distal_digits.items():
         point = mesh.matrix_world @ mesh.data.vertices[index].co
         sections.setdefault((1 if point.x > 0 else -1, digit), []).append(point)
+    thumb_sections = {-1: [], 1: []}
+    for vertex in mesh.data.vertices:
+        x, y, z = point = mesh.matrix_world @ vertex.co
+        if .455 < abs(x) < .507 and -.048 < y < -.015 and .775 < z < .840:
+            thumb_sections[1 if x > 0 else -1].append(point)
     bpy.ops.object.mode_set(mode="EDIT")
     edit = armature.data.edit_bones
 
@@ -711,6 +851,8 @@ def refine_rig(armature, mesh):
             points[-1].z = min(point.z for point in surface) + .002
             for joint in points[1:]:
                 band = [point for point in surface if abs(point.z - joint.z) < .003]
+                if digit == "Thumb" and joint.z > .79:
+                    band = [point for point in thumb_sections[sign] if abs(point.z - joint.z) < .004]
                 if len(band) >= 4:
                     for axis in (0, 1):
                         joint[axis] = (min(p[axis] for p in band) + max(p[axis] for p in band)) * .5
@@ -723,14 +865,34 @@ def refine_rig(armature, mesh):
                 parent = name
             paths[side, digit] = segments
 
+        # Align local X with the palm's transverse axis for the four long fingers.
+        # Thumb opposition keeps its own bind frame for the authored keys.
+        across = paths[side, "Index"][0][1] - paths[side, "Pinky"][0][1]
+        inward = Vector((-sign, 0., 0.))
+        for digit in ("Index", "Middle", "Ring", "Pinky"):
+            for name, head, tail in paths[side, digit]:
+                direction = (tail - head).normalized()
+                flex = (across - direction * across.dot(direction)).normalized()
+                if flex.dot(direction.cross(inward)) < 0.:
+                    flex.negate()
+                local_z = flex.cross(direction)
+                edit[name].align_roll((to_local.to_3x3() @ local_z).normalized())
+
     for name, (parent, center, _, _) in BODY_REGIONS.items():
         tail_offset = .07 if name.startswith("Glute") else -.07
         add_bone(name, center, (center[0], center[1] + tail_offset, center[2]), parent)
+    thenar_names = []
+    for side, sign in (("Left", 1.), ("Right", -1.)):
+        name = side + "Thenar"
+        center = (sign * .483, -.004, .855)
+        add_bone(name, center, (center[0], -.017, .829), side + "Hand")
+        thenar_names.append(name)
     bpy.ops.object.mode_set(mode="OBJECT")
 
     by_index = {group.index: group.name for group in mesh.vertex_groups}
     vertex_groups = {group.name: group for group in mesh.vertex_groups}
-    for name in [name for segments in paths.values() for name, _, _ in segments] + list(BODY_REGIONS):
+    added_names = [name for segments in paths.values() for name, _, _ in segments] + list(BODY_REGIONS) + thenar_names
+    for name in added_names:
         vertex_groups[name] = mesh.vertex_groups.new(name=name)
     body = {name: (Vector(center), axes, peak) for name, (_, center, axes, peak) in BODY_REGIONS.items()}
     changed = {name: 0 for name in vertex_groups}
@@ -797,7 +959,7 @@ def refine_rig(armature, mesh):
             along = (point - root).dot((end - root).normalized())
             # Full ownership below the natural finger web prevents old hand/forearm
             # weights pulling the tip back toward the rest pose on a deep curl.
-            web = (smoothstep(.832, .808, z) if digit == "Thumb" else smoothstep(.806, .778, z))
+            web = (smoothstep(.845, .814, z) if digit == "Thumb" else smoothstep(.806, .778, z))
             strength = smoothstep(-.009, .017, along) * (1. - smoothstep(.00024, .00075, nearest))
             hand_weight = source[hand]
             forearm = side + "ForeArm"
@@ -811,6 +973,8 @@ def refine_rig(armature, mesh):
                 longitudinal = smoothstep(valley + lift - .005, valley + lift + .004, z)
                 longitudinal *= 1. - smoothstep(valley + lift + .014, valley + lift + .026, z)
                 palm_support = max(palm_support, lateral * longitudinal)
+            if digit == "Thumb":
+                palm_support *= smoothstep(-.014, .001, y) * smoothstep(.815, .840, z)
             transfer = hand_weight * max(strength, web) * (1. - .62 * palm_support) + forearm_transfer
             if transfer > .007:
                 # Blend each joint around its own hinge on the longitudinal axis.
@@ -836,6 +1000,12 @@ def refine_rig(armature, mesh):
             if additions:
                 factor = 1. - sum(additions.values())
                 source = {name: weight * factor for name, weight in source.items()}
+        if .446 < abs(x) < .526 and -.031 < y < .046 and .819 < z < .885:
+            radius = ((abs(x) - .481) / .039) ** 2 + ((y - .004) / .037) ** 2 + ((z - .851) / .035) ** 2
+            thenar = source.get(hand, 0.) * .25 * max(0., 1. - radius) ** 2
+            if thenar > .005:
+                source[hand] -= thenar
+                additions[side + "Thenar"] = thenar
         if not additions and not cleaned_arm:
             continue
         selected = sorted((source | additions).items(), key=lambda entry: -entry[1])[:4]
@@ -847,7 +1017,7 @@ def refine_rig(armature, mesh):
                 vertex_groups[name].add([vert.index], weight / weight_sum, "REPLACE")
                 changed[name] += 1
 
-    for name in [name for segments in paths.values() for name, _, _ in segments] + list(BODY_REGIONS):
+    for name in added_names:
         if changed[name] < 8:
             raise RuntimeError(f"Bone {name} has only {changed[name]} weighted vertices")
         print(f"[Protagonist rig] {name}: {changed[name]} weighted vertices")
@@ -1064,8 +1234,51 @@ def mark_hand_surface_material(mesh, nails):
         wrist = cuff_distance(x, y, z)
         at_hand = .421 < abs(x) < .575 and -.079 < y < .137 and .71 < z
         face.material_index = int(at_hand and wrist < 0.)
-        if face.material_index == 1 and sum(nails.get(index, 0.) for index in face.vertices) / len(face.vertices) > .43:
-            face.material_index = 2
+    # Cut the nail material boundary through the existing surface. Assigning the
+    # whole original triangle to the nail produces pointed edges on the matrix.
+    edit = bmesh.new()
+    try:
+        edit.from_mesh(mesh.data)
+        groups = edit.verts.layers.deform.verify()
+        threshold = .43
+        coverage = {vertex: nails.get(vertex.index, 0.) for vertex in edit.verts}
+        cut_vertices = set()
+        for edge in list(edit.edges):
+            start, end = edge.verts
+            a, b = coverage[start], coverage[end]
+            if (a > threshold) == (b > threshold) or not any(face.material_index == 1 for face in edge.link_faces):
+                continue
+            amount = (threshold - a) / (b - a)
+            weights = {key: weight * (1. - amount) for key, weight in start[groups].items()}
+            for key, weight in end[groups].items():
+                weights[key] = weights.get(key, 0.) + weight * amount
+            _, cut = bmesh.utils.edge_split(edge, start, amount)
+            cut[groups].clear()
+            for key, weight in weights.items():
+                cut[groups][key] = weight
+            coverage[cut] = threshold
+            cut_vertices.add(cut)
+
+        affected = []
+        for face in list(edit.faces):
+            if face.material_index != 1:
+                continue
+            rim = [vertex for vertex in face.verts if vertex in cut_vertices]
+            if len(rim) == 2 and not any(edge.other_vert(rim[0]) == rim[1] for edge in rim[0].link_edges):
+                split, _ = bmesh.utils.face_split(face, rim[0], rim[1])
+                if split is not None:
+                    affected.append(split)
+            if rim:
+                affected.append(face)
+
+        for face in edit.faces:
+            if face.material_index == 1 and any(coverage[vertex] > threshold for vertex in face.verts):
+                face.material_index = 2
+        bmesh.ops.triangulate(edit, faces=affected)
+        edit.to_mesh(mesh.data)
+        print(f"[Protagonist rig] Cut {len(cut_vertices)} shared skin and nail boundary vertices")
+    finally:
+        edit.free()
 
 
 def sculpt_finger_flex(mesh, armature):
@@ -1090,7 +1303,7 @@ def sculpt_finger_flex(mesh, armature):
             root = armature.matrix_world @ bind[stem + "1"].head_local
             end = armature.matrix_world @ bind[stem + "3"].head_local
             hinge = (end - root).normalized().cross(inward).normalized()
-            for joint in (2, 3):
+            for joint in ((2, 3) if digit == "Thumb" else (1, 2, 3)):
                 name = stem + str(joint)
                 bone = bind[name]
                 pivot = armature.matrix_world @ bone.head_local
@@ -1098,7 +1311,8 @@ def sculpt_finger_flex(mesh, armature):
                 shape = mesh.shape_key_add(name=name + "Flex", from_mix=False)
                 moved = 0
                 for index, weights in owned.items():
-                    proximal = weights.get(stem + str(joint - 1), 0.)
+                    proximal_name = side + "Hand" if joint == 1 else stem + str(joint - 1)
+                    proximal = weights.get(proximal_name, 0.)
                     distal = weights.get(name, 0.)
                     if proximal < .05 or distal < .05 or proximal + distal < .70:
                         continue
@@ -1112,6 +1326,13 @@ def sculpt_finger_flex(mesh, armature):
                     normal = radial - hinge * radial.dot(hinge)
                     fade = 1. - smoothstep(.008, .016, abs(along))
                     delta = normal * (compression * fade * .96)
+                    if joint == 1:
+                        # A satin-smooth dorsal rise and a small inward fold on the palm side.
+                        dorsal = radial.dot(inward)
+                        if dorsal > 0.:
+                            delta *= -.35
+                        else:
+                            delta *= 1.12
                     if delta.length > .0025:
                         delta *= .0025 / delta.length
                     if delta.length_squared > 1.6e-9:
@@ -1120,6 +1341,57 @@ def sculpt_finger_flex(mesh, armature):
                 if moved < 5:
                     raise RuntimeError(f"No corrective coverage at {name}: {moved} vertices")
                 print(f"[Protagonist rig] {name} flex correction: {moved} vertices")
+
+
+def sculpt_palm_cup(mesh, armature):
+    """Shape the palm hollow and both pads without moving the wrist seam."""
+    to_mesh = mesh.matrix_world.inverted().to_3x3()
+    for side, sign in (("Left", 1.), ("Right", -1.)):
+        hand = mesh.vertex_groups[side + "Hand"].index
+        thenar = mesh.vertex_groups[side + "Thenar"].index
+
+        def center(name):
+            return armature.matrix_world @ armature.data.bones[side + name].head_local
+
+        wrist = center("Hand")
+        middle = center("HandMiddle1")
+        across = center("HandPinky1") - center("HandIndex1")
+        length = (middle - wrist).length
+        along = (middle - wrist).normalized()
+        across = (across - along * across.dot(along)).normalized()
+        palmward = across.cross(along)
+        if palmward.dot(Vector((-sign, 0., 0.))) < 0.:
+            palmward.negate()
+
+        shape = mesh.shape_key_add(name=side + "PalmCup", from_mix=False)
+        for vertex in mesh.data.vertices:
+            location = mesh.matrix_world @ vertex.co - wrist
+            fraction = location.dot(along) / length
+            if not (.24 < fraction < 1.08):
+                continue
+            weight = sum(group.weight for group in vertex.groups if group.group in (hand, thenar))
+            ulnar = (location - (middle - wrist)).dot(across)
+            little_pad = smoothstep(.004, .033, ulnar) * (weight if weight >= .25 else 0.)
+            thumb_pad = smoothstep(.005, .031, -ulnar)
+            hollow = 1. - smoothstep(.004, .023, abs(ulnar))
+            fade = smoothstep(.24, .60, fraction) * (1. - smoothstep(.84, 1.08, fraction))
+            palm_face = smoothstep(-.010, .004, location.dot(palmward))
+            arch = .0045 * little_pad + (.0028 * thumb_pad - .00135 * hollow * palm_face) * smoothstep(.13, .70, weight)
+            delta = palmward * (arch * fade)
+            shape.data[vertex.index].co += to_mesh @ delta
+
+        finger_root = mesh.vertex_groups[side + "HandMiddle1"].index
+        root_shape = mesh.shape_key_add(name=side + "MiddleRootSupport", from_mix=False)
+        for vertex in mesh.data.vertices:
+            offset = mesh.matrix_world @ vertex.co - middle
+            along_position = offset.dot(along)
+            if not (-.025 < along_position < .018):
+                continue
+            center_width = 1. - smoothstep(.008, .019, abs(offset.dot(across)))
+            fade = smoothstep(-.025, -.010, along_position) * (1. - smoothstep(.004, .018, along_position))
+            ownership = sum(group.weight for group in vertex.groups if group.group in (hand, finger_root))
+            dorsal = 1. - smoothstep(-.009, .003, offset.dot(palmward))
+            root_shape.data[vertex.index].co -= to_mesh @ (palmward * (.0024 * center_width * fade * ownership * dorsal))
 
 
 def export(source, target, animation):
@@ -1141,7 +1413,6 @@ def export(source, target, animation):
         before = finger_gap_counts(mesh)
         refine_hand_surface(mesh)
         refine_finger_webs(mesh)
-        sculpt_hand_details(mesh)
         after = finger_gap_counts(mesh)
         print(f"[Protagonist rig] Finger groups below rest planes (right, left): {before} -> {after}")
         if after[1][1] != (5, 5):
@@ -1151,16 +1422,21 @@ def export(source, target, animation):
         cut_cuff_boundary(mesh)
         repair_hand_uvs(mesh, albedo)
         refine_rig(armature, mesh)
-        nails = sculpt_nails(mesh, armature)
         refine_hand_seams(mesh)
+        bind_free_thumb(mesh, armature)
+        round_thumb_waist(mesh, armature)
+        sculpt_hand_details(mesh, armature)
+        nails = sculpt_nails(mesh, armature)
         soften_front_torso_weights(mesh)
         refine_boots(mesh)
         knees = knee_regions(mesh, armature)
         refine_knees(mesh, knees)
+        mark_hand_surface_material(mesh, nails)
+        knees = knee_regions(mesh, armature)
         sculpt_expressions(mesh)
         sculpt_finger_flex(mesh, armature)
+        sculpt_palm_cup(mesh, armature)
         sculpt_knee_flex(mesh, knees)
-        mark_hand_surface_material(mesh, nails)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in bpy.context.scene.objects:
         if obj == armature or (not animation and obj.type == "MESH"):
@@ -1168,6 +1444,7 @@ def export(source, target, animation):
     bpy.context.view_layer.objects.active = armature
     bpy.ops.export_scene.fbx(
         filepath=str(target), use_selection=True, add_leaf_bones=False,
+        primary_bone_axis="Y", secondary_bone_axis="X",
         object_types={"ARMATURE"} if animation else {"ARMATURE", "MESH"},
         apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS",
         embed_textures=False, path_mode="STRIP", bake_anim=animation,

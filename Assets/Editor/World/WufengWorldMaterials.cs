@@ -19,6 +19,8 @@ namespace RailwayRenaissance.World.EditorTools
 
         public sealed class Bundle
         {
+            public Material timberDark, fieldStoneA, fieldStoneB, fieldStoneC, roofTileA, roofTileB, roofTileC, tinPatch, mossPatch, paintBlue, paintBlueDark, lampGreen, mortar, paverA, paverB, paverC;   // station area parts (station_area.py)
+            public Material extPlaster, stoneTrim, extGlass;
             public Material plasterWall;
             public Material jiangnanTile;
             public Material terracottaTile;
@@ -65,6 +67,7 @@ namespace RailwayRenaissance.World.EditorTools
             public Material meshySakura;
             public Material meshyBroadleaf;
             public Material meshyLushTree;
+            public Material terrainGrass3D;
             public Material signWufeng;
             public Material signChashan;
             public Material signWufengWall;
@@ -97,6 +100,25 @@ namespace RailwayRenaissance.World.EditorTools
 
             var b = new Bundle
             {
+                timberDark = LitSolid("Wufeng_TimberDark", new Color(0.27f, 0.16f, 0.10f), 0f, 0.14f),
+                fieldStoneA = Grained(LitSolid("Wufeng_FieldStoneA", new Color(0.76f, 0.52f, 0.36f), 0f, 0.10f), 1.4f, 2.2f),
+                fieldStoneB = Grained(LitSolid("Wufeng_FieldStoneB", new Color(0.62f, 0.41f, 0.30f), 0f, 0.10f), 1.4f, 2.2f),
+                fieldStoneC = Grained(LitSolid("Wufeng_FieldStoneC", new Color(0.90f, 0.64f, 0.43f), 0f, 0.10f), 1.4f, 2.2f),
+                roofTileA = LitSolid("Wufeng_RoofTileA", new Color(0.62f, 0.31f, 0.21f), 0f, 0.20f),
+                roofTileB = LitSolid("Wufeng_RoofTileB", new Color(0.48f, 0.22f, 0.16f), 0f, 0.18f),
+                roofTileC = LitSolid("Wufeng_RoofTileC", new Color(0.70f, 0.40f, 0.26f), 0f, 0.20f),
+                tinPatch = LitSolid("Wufeng_TinPatch", new Color(0.50f, 0.48f, 0.45f), 0f, 0.32f),
+                mossPatch = LitSolid("Wufeng_MossPatch", new Color(0.48f, 0.42f, 0.18f), 0f, 0.08f),
+                paintBlue = LitSolid("Wufeng_PaintBlue", new Color(0.27f, 0.42f, 0.58f), 0f, 0.22f),
+                paintBlueDark = LitSolid("Wufeng_PaintBlueDark", new Color(0.18f, 0.29f, 0.43f), 0f, 0.22f),
+                lampGreen = LitSolid("Wufeng_LampGreen", new Color(0.13f, 0.28f, 0.23f), 0f, 0.30f),
+                mortar = LitSolid("Wufeng_Mortar", new Color(0.34f, 0.28f, 0.24f), 0f, 0.06f),
+                paverA = LitSolid("Wufeng_PaverA", new Color(0.50f, 0.42f, 0.38f), 0f, 0.10f),
+                paverB = LitSolid("Wufeng_PaverB", new Color(0.43f, 0.36f, 0.35f), 0f, 0.10f),
+                paverC = LitSolid("Wufeng_PaverC", new Color(0.56f, 0.47f, 0.40f), 0f, 0.10f),
+                extPlaster = Grained(LitSolid("Wufeng_ExtPlaster", new Color(1.00f, 0.76f, 0.54f), 0f, 0.08f), 0.9f, 1.6f),
+                stoneTrim = LitSolid("Wufeng_StoneTrim", new Color(0.82f, 0.58f, 0.40f), 0f, 0.12f),
+                extGlass = Emissive("Wufeng_ExtGlass", new Color(0.62f, 0.38f, 0.16f), new Color(0.78f, 0.42f, 0.10f), 0.55f),
                 plasterWall = LitTex("Wufeng_Plaster_Wall", "plaster", Color.white, 0f, 0.16f, 0.45f, Vector2.one * 1.5f),
                 jiangnanTile = LitTex("Wufeng_Jiangnan_Tile", "tile", new Color(0.95f, 0.96f, 0.98f), 0f, 0.28f, 0.9f, new Vector2(2f, 2f)),
                 terracottaTile = LitTex("Wufeng_Terracotta_Tile", "terracotta", Color.white, 0f, 0.24f, 1.1f, new Vector2(1.4f, 1.4f)),
@@ -143,6 +165,7 @@ namespace RailwayRenaissance.World.EditorTools
                 meshySakura = MeshyFoliageMat("Wufeng_Meshy_Sakura", "wf_meshy_sakura_albedo.png", "wf_meshy_sakura_normal.png", new Color(1.06f, 1.03f, 1.04f), 0.14f),
                 meshyBroadleaf = MeshyFoliageMat("Wufeng_Meshy_Broadleaf", "wf_meshy_broadleaf_albedo.png", "wf_meshy_broadleaf_normal.png", new Color(1.04f, 1.06f, 0.98f), 0.14f),
                 meshyLushTree = MeshyFoliageMat("Wufeng_Meshy_LushTree", "wf_meshy_lushtree_albedo.png", "wf_meshy_lushtree_normal.png", new Color(1.03f, 1.05f, 0.99f), 0.14f),
+                terrainGrass3D = AnimeFoliageMat("Wufeng_Terrain_Grass3D", new Color(0.46f, 0.72f, 0.28f), new Color(0.22f, 0.46f, 0.36f), new Color(0.80f, 0.95f, 0.50f), 0.060f),
                 signWufeng = UnlitSignTex("Wufeng_Sign_Wufeng", "wf_sign_wufeng.png", 0.18f),
                 signChashan = UnlitSignTex("Wufeng_Sign_Chashan", "wf_sign_chashan.png", 0.18f),
                 signWufengWall = UnlitSignTex("Wufeng_Sign_Wufeng_Wall", "wf_sign_wufeng_wall.png", 0.14f),
@@ -162,6 +185,25 @@ namespace RailwayRenaissance.World.EditorTools
 
         public static Dictionary<string, Material> BuildMaterialLookup(Bundle b) => new(StringComparer.OrdinalIgnoreCase)
         {
+            ["Mat_TimberDark"] = b.timberDark,
+            ["Mat_FieldStoneA"] = b.fieldStoneA,
+            ["Mat_FieldStoneB"] = b.fieldStoneB,
+            ["Mat_FieldStoneC"] = b.fieldStoneC,
+            ["Mat_RoofTileA"] = b.roofTileA,
+            ["Mat_RoofTileB"] = b.roofTileB,
+            ["Mat_RoofTileC"] = b.roofTileC,
+            ["Mat_TinPatch"] = b.tinPatch,
+            ["Mat_MossPatch"] = b.mossPatch,
+            ["Mat_PaintBlue"] = b.paintBlue,
+            ["Mat_PaintBlueDark"] = b.paintBlueDark,
+            ["Mat_LampGreen"] = b.lampGreen,
+            ["Mat_Mortar"] = b.mortar,
+            ["Mat_PaverA"] = b.paverA,
+            ["Mat_PaverB"] = b.paverB,
+            ["Mat_PaverC"] = b.paverC,
+            ["Mat_ExtPlaster"] = b.extPlaster,
+            ["Mat_StoneTrim"] = b.stoneTrim,
+            ["Mat_ExtGlass"] = b.extGlass,
             ["Mat_Granite"] = b.graniteMasonry,
             ["Mat_Plaster"] = b.plasterWall,
             ["Mat_Tile"] = b.jiangnanTile,
@@ -255,14 +297,37 @@ namespace RailwayRenaissance.World.EditorTools
             }
         }
 
+        /// <summary>地形画风材质放在 Resources 里（带实例化），打包时着色器及其实例化变体不会被裁掉。</summary>
+        static void EnsureAnimeTerrainMaterial()
+        {
+            const string path = "Assets/Resources/Shaders/AnimeTerrain.mat";
+            var shader = Shader.Find("RailwayRenaissance/AnimeTerrain");
+            if (shader == null) return;
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+            else if (m.shader != shader) m.shader = shader;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+
+            const string grassPath = "Assets/Resources/Shaders/AnimeGrass.mat";
+            var grass = Shader.Find("RailwayRenaissance/AnimeGrass");
+            if (grass == null) return;
+            var g = AssetDatabase.LoadAssetAtPath<Material>(grassPath);
+            if (g == null) { g = new Material(grass); AssetDatabase.CreateAsset(g, grassPath); }
+            else if (g.shader != grass) g.shader = grass;
+            g.enableInstancing = true;
+            EditorUtility.SetDirty(g);
+        }
+
         public static TerrainLayer[] EnsureTerrainLayers()
         {
+            EnsureAnimeTerrainMaterial();
             return new[]
             {
-                BuildLayer("TL_Grass_Meadow", $"{TexDir}wf_grass_base.png", $"{TexDir}wf_grass_nrm.png", new Vector2(18f, 18f), 0.7f, 0.02f),
-                BuildLayer("TL_Tea_Hill_Loam", $"{TexDir}wf_tea_base.png", $"{TexDir}wf_tea_nrm.png", new Vector2(12f, 12f), 0.8f, 0.02f),
-                BuildLayer("TL_Gorge_Rock", $"{TexDir}wf_rock_base.png", $"{TexDir}wf_rock_nrm.png", new Vector2(14f, 14f), 1.3f, 0.08f),
-                BuildLayer("TL_River_Gravel", $"{TexDir}wf_ballast_base.png", $"{TexDir}wf_ballast_nrm.png", new Vector2(6f, 6f), 1.1f, 0.06f),
+                BuildLayer("TL_Grass_Meadow", $"{TexDir}wf_grass_base.png", $"{TexDir}wf_grass_nrm.png", new Vector2(9f, 9f), 1.55f, 0.02f),
+                BuildLayer("TL_Tea_Hill_Loam", $"{TexDir}wf_tea_base.png", $"{TexDir}wf_tea_nrm.png", new Vector2(8f, 8f), 1.45f, 0.02f),
+                BuildLayer("TL_Gorge_Rock", $"{TexDir}wf_rock_base.png", $"{TexDir}wf_rock_nrm.png", new Vector2(9f, 9f), 2.20f, 0.05f),
+                BuildLayer("TL_River_Gravel", $"{TexDir}wf_ballast_base.png", $"{TexDir}wf_ballast_nrm.png", new Vector2(6f, 6f), 1.25f, 0.06f),
             };
         }
 
@@ -473,6 +538,17 @@ namespace RailwayRenaissance.World.EditorTools
             return m;
         }
 
+        // 纯色材质只加一层表面颗粒（借用灰泥法线），不带受潮渐变的底图
+        static Material Grained(Material m, float bumpScale, float tiling)
+        {
+            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}wf_plaster_nrm.png"));
+            m.SetTextureScale("_BaseMap", Vector2.one * tiling);
+            m.SetFloat("_BumpScale", bumpScale);
+            m.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         static Material LitTex(string name, string stem, Color tint, float metallic, float smoothness, float bumpScale, Vector2 tiling)
         {
             string path = MatDir + name + ".mat";
@@ -593,41 +669,65 @@ namespace RailwayRenaissance.World.EditorTools
             SavePair("wood", N, col, h, 2.8f);
         }
 
+        static bool NeedsTerrainUpgrade(string path, int targetSize)
+        {
+            if (!File.Exists(path)) return true;
+            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            return existing == null || existing.width < targetSize;
+        }
+
         static void EnsureTerrainTextures(bool force)
         {
-            const int N = 256;
-            if (force || !File.Exists(TexDir + "wf_grass_base.png"))
+            const int N = 512;
+            if (force || NeedsTerrainUpgrade(TexDir + "wf_grass_base.png", N))
             {
                 var h = new float[N * N]; var col = new Color[N * N];
                 for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
                 {
-                    float n = TileFbm(x / (float)N * 6f, y / (float)N * 6f, 6f, 131);
-                    h[y * N + x] = n * 0.7f + Hash2(x, y, 137) * 0.18f;
-                    col[y * N + x] = Color.Lerp(new Color(0.22f, 0.31f, 0.14f), new Color(0.37f, 0.45f, 0.21f), n);
-                }
-                SavePair("grass", N, col, h, 2.0f);
-            }
-            if (force || !File.Exists(TexDir + "wf_tea_base.png"))
-            {
-                var h = new float[N * N]; var col = new Color[N * N];
-                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
-                {
-                    float l = TileFbm(x / (float)N * 12f, y / (float)N * 12f, 12f, 149);
-                    h[y * N + x] = l;
-                    col[y * N + x] = Color.Lerp(new Color(0.20f, 0.32f, 0.14f), new Color(0.38f, 0.46f, 0.24f), l);
-                }
-                SavePair("tea", N, col, h, 3.0f);
-            }
-            if (force || !File.Exists(TexDir + "wf_rock_base.png"))
-            {
-                var h = new float[N * N]; var col = new Color[N * N];
-                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
-                {
-                    float hv = TileFbm(x / (float)N * 4f, y / (float)N * 10f, 10f, 163) * 0.55f + TileFbm(x / (float)N * 8f, y / (float)N * 8f, 8f, 173) * 0.45f;
+                    float u = x / (float)N, v = y / (float)N;
+                    float macro = TileFbm(u * 5f, v * 5f, 5f, 131);
+                    float mid = TileFbm(u * 14f, v * 14f, 14f, 139);
+                    float blade = TileFbm(u * 44f, v * 14f, 44f, 143);
+                    float soil = Mathf.Clamp01((0.36f - macro) * 2.8f);
+                    float hv = macro * 0.45f + mid * 0.30f + blade * 0.20f + Hash2(x, y, 137) * 0.08f;
                     h[y * N + x] = hv;
-                    col[y * N + x] = Color.Lerp(new Color(0.24f, 0.23f, 0.22f), new Color(0.45f, 0.43f, 0.40f), hv);
+                    Color lush = Color.Lerp(new Color(0.16f, 0.28f, 0.12f), new Color(0.36f, 0.48f, 0.20f), mid * 0.6f + blade * 0.4f);
+                    Color dry = new Color(0.31f, 0.34f, 0.18f);
+                    Color c = Color.Lerp(lush, dry, soil * 0.55f);
+                    col[y * N + x] = c * (0.86f + blade * 0.28f);
                 }
-                SavePair("rock", N, col, h, 4.5f);
+                SavePair("grass", N, col, h, 4.0f);
+            }
+            if (force || NeedsTerrainUpgrade(TexDir + "wf_tea_base.png", N))
+            {
+                var h = new float[N * N]; var col = new Color[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float u = x / (float)N, v = y / (float)N;
+                    float macro = TileFbm(u * 8f, v * 8f, 8f, 149);
+                    float litter = TileFbm(u * 28f, v * 28f, 28f, 157);
+                    float hv = macro * 0.55f + litter * 0.35f + Hash2(x, y, 151) * 0.10f;
+                    h[y * N + x] = hv;
+                    Color c = Color.Lerp(new Color(0.18f, 0.27f, 0.13f), new Color(0.37f, 0.44f, 0.22f), hv);
+                    col[y * N + x] = c * (0.88f + litter * 0.24f);
+                }
+                SavePair("tea", N, col, h, 4.5f);
+            }
+            if (force || NeedsTerrainUpgrade(TexDir + "wf_rock_base.png", N))
+            {
+                var h = new float[N * N]; var col = new Color[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float u = x / (float)N, v = y / (float)N;
+                    float strata = TileFbm(u * 4f + v * 2f, v * 14f, 14f, 163);
+                    float crack = TileFbm(u * 18f, v * 18f, 18f, 173);
+                    float moss = Mathf.Clamp01((TileFbm(u * 7f, v * 7f, 7f, 181) - 0.54f) * 3.0f);
+                    float hv = strata * 0.52f + crack * 0.40f + Hash2(x, y, 179) * 0.08f;
+                    h[y * N + x] = hv;
+                    Color rockC = Color.Lerp(new Color(0.20f, 0.20f, 0.19f), new Color(0.47f, 0.45f, 0.41f), hv);
+                    col[y * N + x] = Color.Lerp(rockC, new Color(0.24f, 0.33f, 0.18f), moss * 0.48f);
+                }
+                SavePair("rock", N, col, h, 7.0f);
             }
         }
 
@@ -635,7 +735,7 @@ namespace RailwayRenaissance.World.EditorTools
         {
             string colPath = $"{TexDir}wf_{stem}_base.png";
             string nrmPath = $"{TexDir}wf_{stem}_nrm.png";
-            var texCol = new Texture2D(N, N, TextureFormat.RGBA32, false);
+            var texCol = new Texture2D(N, N, TextureFormat.RGB24, false, linear: true);
             texCol.SetPixels(albedo); texCol.Apply();
             File.WriteAllBytes(colPath, texCol.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texCol);
@@ -648,13 +748,13 @@ namespace RailwayRenaissance.World.EditorTools
                 Vector3 n = new Vector3((hl - hr) * normalStrength, (hd - hu) * normalStrength, 1f).normalized;
                 nrmPixels[y * N + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
             }
-            var texNrm = new Texture2D(N, N, TextureFormat.RGBA32, false);
+            var texNrm = new Texture2D(N, N, TextureFormat.RGBA32, false, linear: true);
             texNrm.SetPixels(nrmPixels); texNrm.Apply();
             File.WriteAllBytes(nrmPath, texNrm.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texNrm);
 
-            ImportAndConfig(colPath, srgb: true, normal: false, clamp: false, maxSz: 512);
-            ImportAndConfig(nrmPath, srgb: false, normal: true, clamp: false, maxSz: 512);
+            ImportAndConfig(colPath, srgb: true, normal: false, clamp: false, maxSz: 1024);
+            ImportAndConfig(nrmPath, srgb: false, normal: true, clamp: false, maxSz: 1024);
         }
 
         static float Hash2(int x, int y, int seed)

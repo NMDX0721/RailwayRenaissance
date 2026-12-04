@@ -1,6 +1,8 @@
 # 铁路复兴：沙能冲击 — 代码地图
 
-交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。车内外的交互逻辑各自负责手腕目标、触发和释放。
+林彪悍的 `K` 手势用 `WorldCharacterMotionLibrary` 的逐指时序和拇指局部四元数关键帧，`CorridorProtagonist` 混合局部指骨姿态并驱动屈曲修正形变。`ProtagonistImportSetup` 检查定姿接触、掌指关节体积和伸掌回归，可录制游戏内动作。见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。左右掌肉辅助骨随拇指根部转动，分担虎口软组织的变形。车内外的交互逻辑各自负责手腕目标、触发和释放。
 
 车外动作共享库由 `WorldCharacterMotionLibrary` 提供。 `WorldTraversal` 用边缘、落脚点和站立胶囊规划空格翻越/攀爬路线，`WufengCorridorTrainBridge` 每帧推进并检查碰撞，`CorridorProtagonist` 根据库采样手脚与躯干的姿势。第一人称由同一角色提供手脚，低头幅度和动作阶段决定相机位置及手部姿势。`CorridorBoarding` 按步行视角显示门柱支撑动作。配置入口和实机检查见[雾峰走廊](WUFENG_3D_CORRIDOR.md)。
 
@@ -10,7 +12,9 @@
 
 2026-12-02 林彪悍待机与探索状态。`CorridorProtagonist` 保持足底支撑并驱动腰胯左右移重。`CrewBadge` 在原左上角显示饱食度和活力值。`WufengCorridorTrainBridge` 从实际位移和落地触发消耗，`CrewVitals` 将旧精神与生命合并为活力并持续保存饱食，处理透支、饥饿和留 1% 活力的坠落伤害。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
 
-- 2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施：`build_wufeng_world_kit.py --only-wufeng-station` 重制镂空可进入 `WF_Station_Wufeng.fbx`（调度室/站务大厅/五鼠门洞/室外与爬桌斜坡/五鼠暖窝/五鼠跑轮）；`WufengStationBuilder` 配齐分段防穿模碰撞与锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签接入 `DayLoopController`/`GameData`/`OrderManager`/`CrewManager`/`CrewVitals`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+- 2026-12-03 Stage B 第 1 步站房室内新海诚动漫化（已批处理通过）：新增 `Assets/Scripts/World/WufengAnimeInterior.cs`（只读复用列车同款 `AnimeInterior.shader`）；`build_wufeng_world_kit.py` 升级暖白灰泥天顶+木梁、28 边平滑圆锥搪瓷吊灯与室内窗框布帘。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_step1_anime.log`）零报错通过（`STATION_INTERIOR_OK`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-03 Stage B 雾峰站房精细 3D 室内、模拟经营移植、五鼠设施与全线实体 3D 草地（已批处理通过）：`build_wufeng_world_kit.py --only-stage-b` 逐部件精修 `WF_Station_Wufeng.fbx`（调度台/绿罩台灯/转盘电话/策略板/电台/沙发茶几/售票栅栏/五鼠防滑斜坡与奶酪暖窝）并导出 `WF_Grass_Cluster_3D`/`_Tall_3D.fbx`；`WufengWorldMaterials` 修复地形 `RGB24` 哑光与 `512×512` 法线；`WufengCorridorBuilder` 为全线 10 块地形挂载 GPU 实例化实体 3D 草地与路堑岩体露头；`WufengStationBuilder` 配齐分段防穿模碰撞、镂空木制五鼠跑轮与 10 处交互锚点，接入 `CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_stage_b_rgb24.log`）零报错通过（`STATION_INTERIOR_OK anchors=10`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 
 - 2026-12-03 雾峰 3D 走廊 BGM 绑定与音乐 App 注册：`Assets/Resources/bgm/` 落盘 `wf_station_morning.mp3`、《轨缝上的春风》`wf_corridor_cruise.mp3` 与《粉暮与站灯》`wf_dusk_sakura.mp3`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView` 与 `MusicAlbumArtResolver` 完成全量注册；`CorridorBgmController.cs` 升级为等功率 `3.2s` 交叉淡入淡出、行车迟滞防抖、手动跳时即切与断点续播。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 

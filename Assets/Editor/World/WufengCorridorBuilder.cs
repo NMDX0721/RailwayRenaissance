@@ -150,6 +150,7 @@ namespace RailwayRenaissance.World.EditorTools
             BuildTelegraphPolesAndMarkers(root.transform, alignment, worldMats, matLookup);
             BuildForestAndTeaTerraces(root.transform, alignment, matLookup);
             BuildStylizedMeadowAndFlowers(root.transform, alignment, worldMats);
+            SpawnCuttingRockOutcrops(root.transform, alignment, matLookup);
             WufengStationBuilder.BuildAll(root.transform, alignment, worldMats, matLookup);
 
             ConfigureLightingAndCamera(root.transform, alignment, worldMats);
@@ -175,6 +176,7 @@ namespace RailwayRenaissance.World.EditorTools
             var meta = JsonUtility.FromJson<AlignmentMeta>(File.ReadAllText(metaPath));
             var layers = WufengWorldMaterials.EnsureTerrainLayers();
             var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "Wufeng_URP_Terrain_Lit" };
+            var detailProtos = BuildSolid3DGrassPrototypes(mats.terrainGrass3D);
 
             var terRoot = new GameObject("Corridor_Terrain_Root");
             terRoot.transform.SetParent(parent, false);
@@ -237,6 +239,8 @@ namespace RailwayRenaissance.World.EditorTools
                 td.terrainLayers = layers;
                 td.alphamapResolution = sRes;
                 td.SetAlphamaps(0, 0, alphamaps);
+                if (detailProtos != null && detailProtos.Length > 0)
+                    PopulateSolid3DGrassDetails(td, detailProtos, alphamaps, sRes);
                 EditorUtility.SetDirty(td);
 
                 var go = Terrain.CreateTerrainGameObject(td);
@@ -251,6 +255,8 @@ namespace RailwayRenaissance.World.EditorTools
                 ter.groupingID = 0;
                 ter.heightmapPixelError = 4f;
                 ter.shadowCastingMode = ShadowCastingMode.Off;
+                ter.detailObjectDistance = 180f;
+                ter.detailObjectDensity = 1.0f;
 
                 var hz = go.AddComponent<WorldHazardCollider>();
                 hz.kind = WorldHazardKind.TerrainEmbankment;
@@ -260,6 +266,89 @@ namespace RailwayRenaissance.World.EditorTools
 
             streamer.SetTiles(entries);
             AssetDatabase.SaveAssets();
+        }
+
+        static DetailPrototype[] BuildSolid3DGrassPrototypes(Material grassMat)
+        {
+            if (grassMat == null) return null;
+            var specs = new[]
+            {
+                (fbx: "WF_Grass_Cluster_3D", prefab: "WF_Grass_3D_Instanced", minW: 0.85f, maxW: 1.45f, minH: 0.85f, maxH: 1.35f),
+                (fbx: "WF_Grass_Cluster_Tall_3D", prefab: "WF_Grass_Tall_3D_Instanced", minW: 0.90f, maxW: 1.50f, minH: 0.95f, maxH: 1.55f),
+            };
+            var list = new List<DetailPrototype>();
+            foreach (var sp in specs)
+            {
+                var fbxGo = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}{sp.fbx}.fbx");
+                var mesh = fbxGo != null ? fbxGo.GetComponentInChildren<MeshFilter>(true)?.sharedMesh : null;
+                if (mesh == null) continue;
+
+                string prefabPath = $"{ModelDir}{sp.prefab}.prefab";
+                var temp = new GameObject(sp.prefab);
+                temp.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = temp.AddComponent<MeshRenderer>();
+                int subCount = Mathf.Max(1, mesh.subMeshCount);
+                var mats = new Material[subCount];
+                for (int i = 0; i < subCount; i++) mats[i] = grassMat;
+                mr.sharedMaterials = mats;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                var prefab = PrefabUtility.SaveAsPrefabAsset(temp, prefabPath);
+                UnityEngine.Object.DestroyImmediate(temp);
+                if (prefab == null) continue;
+
+                list.Add(new DetailPrototype
+                {
+                    prototype = prefab,
+                    usePrototypeMesh = true,
+                    renderMode = DetailRenderMode.VertexLit,
+                    useInstancing = true,
+                    alignToGround = 0.35f,
+                    minWidth = sp.minW,
+                    maxWidth = sp.maxW,
+                    minHeight = sp.minH,
+                    maxHeight = sp.maxH,
+                    healthyColor = new Color(0.95f, 1.00f, 0.92f),
+                    dryColor = new Color(0.84f, 0.86f, 0.66f),
+                    noiseSpread = 0.15f,
+                    holeEdgePadding = 0f,
+                });
+            }
+            return list.ToArray();
+        }
+
+        static void PopulateSolid3DGrassDetails(TerrainData td, DetailPrototype[] protos, float[,,] alphamaps, int sRes)
+        {
+            const int dRes = 256;
+            td.SetDetailResolution(dRes, 16);
+            td.detailPrototypes = protos;
+
+            var layer0 = new int[dRes, dRes];
+            var layer1 = new int[dRes, dRes];
+            for (int iz = 0; iz < dRes; iz++)
+            {
+                float v = (iz + 0.5f) / dRes;
+                int sz = Mathf.Clamp(Mathf.FloorToInt(v * sRes), 0, sRes - 1);
+                for (int ix = 0; ix < dRes; ix++)
+                {
+                    float u = (ix + 0.5f) / dRes;
+                    int sx = Mathf.Clamp(Mathf.FloorToInt(u * sRes), 0, sRes - 1);
+
+                    float gravel = alphamaps[sz, sx, 3];
+                    float rock = alphamaps[sz, sx, 2];
+                    if (gravel > 0.22f || rock > 0.45f) continue;
+                    if (td.GetSteepness(u, v) > 35f) continue;
+
+                    float grassW = alphamaps[sz, sx, 0];
+                    float teaW = alphamaps[sz, sx, 1];
+                    int c0 = Mathf.RoundToInt(Mathf.Clamp01(grassW * 0.95f + teaW * 0.45f) * 7f);
+                    int c1 = Mathf.RoundToInt(Mathf.Clamp01(grassW * 0.75f) * 4f);
+                    layer0[iz, ix] = c0;
+                    if (protos.Length > 1) layer1[iz, ix] = c1;
+                }
+            }
+            td.SetDetailLayer(0, 0, 0, layer0);
+            if (protos.Length > 1)
+                td.SetDetailLayer(0, 0, 1, layer1);
         }
 
         // ------------------------------------------------------------------ 8.32 km 全线工务/排水/标志细节
@@ -1112,17 +1201,17 @@ namespace RailwayRenaissance.World.EditorTools
 
             void Add3DGrassClump(Vector3 basePos, System.Random r)
             {
-                Color cRoot = new Color(0.16f, 0.42f, 0.26f);
-                Color cTip = Color.Lerp(new Color(0.42f, 0.88f, 0.34f), new Color(0.66f, 0.96f, 0.42f), (float)r.NextDouble());
+                Color cRoot = Color.Lerp(new Color(0.14f, 0.34f, 0.18f), new Color(0.22f, 0.40f, 0.20f), (float)r.NextDouble());
+                Color cTip = Color.Lerp(new Color(0.38f, 0.78f, 0.30f), new Color(0.64f, 0.88f, 0.38f), (float)r.NextDouble());
                 float baseYaw = (float)r.NextDouble() * 360f;
-                for (int b = 0; b < 6; b++)
+                for (int b = 0; b < 9; b++)
                 {
-                    float ang = (baseYaw + b * 60f + ((float)r.NextDouble() - 0.5f) * 28f) * Mathf.Deg2Rad;
+                    float ang = (baseYaw + b * 40f + ((float)r.NextDouble() - 0.5f) * 26f) * Mathf.Deg2Rad;
                     Vector3 dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                    Vector3 offset = dir * (0.04f + (float)r.NextDouble() * 0.14f);
-                    float h = 0.28f + (float)r.NextDouble() * 0.26f;
+                    Vector3 offset = dir * (0.04f + (float)r.NextDouble() * 0.22f);
+                    float h = 0.32f + (float)r.NextDouble() * 0.36f;
                     Add3DBlade(grassVerts, grassNorms, grassUvs, grassCols, grassTris,
-                        basePos + offset, dir, h, 0.036f, 0.10f + (float)r.NextDouble() * 0.14f, cRoot, cTip);
+                        basePos + offset, dir, h, 0.048f, 0.12f + (float)r.NextDouble() * 0.18f, cRoot, cTip);
                 }
             }
 
@@ -1210,10 +1299,10 @@ namespace RailwayRenaissance.World.EditorTools
             var rng = new System.Random(20261201);
             var bands = new (double s0, double s1, double step, float minLat, float maxLat, int perRow)[]
             {
-                (-75.0, 165.0, 2.2, 3.6f, 40.0f, 8),
-                (3435.0, 3565.0, 3.2, 4.0f, 30.0f, 6),
-                (5135.0, 5265.0, 3.2, 4.0f, 30.0f, 6),
-                (7910.0, 8095.0, 2.4, 3.6f, 34.0f, 7),
+                (-75.0, 210.0, 1.9, 3.6f, 44.0f, 18),
+                (3435.0, 3565.0, 2.6, 4.0f, 34.0f, 10),
+                (5135.0, 5265.0, 2.6, 4.0f, 34.0f, 10),
+                (7910.0, 8095.0, 2.1, 3.6f, 38.0f, 14),
             };
 
             foreach (var band in bands)
@@ -1233,10 +1322,11 @@ namespace RailwayRenaissance.World.EditorTools
 
                             float fwdJitter = ((float)rng.NextDouble() - 0.5f) * (float)band.step;
                             Vector3 p = smp.Position + smp.Right * (side * latAbs) + smp.Forward * fwdJitter;
-                            if (SampleTerrainSlopeDeg(p) > 24f) continue;
+                            float slopeDeg = SampleTerrainSlopeDeg(p);
+                            if (slopeDeg > 33f) continue;
                             p.y = SampleTerrainHeight(p) - 0.04f;
 
-                            if (s < 170.0 && latAbs > 15.0f && side < 0)
+                            if (s < 170.0 && latAbs > 15.0f && side < 0 && slopeDeg <= 24f)
                             {
                                 if (canolaLods.Length > 0 && mats.meshyCanola != null)
                                 {
@@ -1273,7 +1363,13 @@ namespace RailwayRenaissance.World.EditorTools
                             }
                             else
                             {
-                                Add3DGrassClump(p, rng);
+                                int subCount = latAbs < 18f ? 3 : 2;
+                                for (int gc = 0; gc < subCount; gc++)
+                                {
+                                    Vector3 gp = p + new Vector3(((float)rng.NextDouble() - 0.5f) * 0.95f, 0f, ((float)rng.NextDouble() - 0.5f) * 0.95f);
+                                    gp.y = SampleTerrainHeight(gp) - 0.04f;
+                                    Add3DGrassClump(gp, rng);
+                                }
                             }
                         }
                     }
@@ -1302,6 +1398,48 @@ namespace RailwayRenaissance.World.EditorTools
             EmitBatch("Meadow_Grass_Tufts", grassVerts, grassNorms, grassUvs, grassCols, grassTris, mats.meadowGrass);
             EmitBatch("Rapeseed_Gold_Fields", rapeVerts, rapeNorms, rapeUvs, rapeCols, rapeTris, mats.rapeseedGold);
             EmitBatch("Wildflower_Clusters", flowerVerts, flowerNorms, flowerUvs, flowerCols, flowerTris, mats.wildflowerMix);
+        }
+
+        static void SpawnCuttingRockOutcrops(Transform parent, RailwayCorridorAlignment alignment, Dictionary<string, Material> matLookup)
+        {
+            var rockRoot = new GameObject("Cutting_Rock_Outcrops");
+            rockRoot.transform.SetParent(parent, false);
+            var rng = new System.Random(20261203);
+
+            var segments = new (double s0, double s1, double step)[]
+            {
+                (50.0, 260.0, 14.0),
+                (2000.0, 2250.0, 16.0),
+                (5120.0, 5280.0, 15.0),
+            };
+
+            foreach (var seg in segments)
+            {
+                for (double s = seg.s0; s <= seg.s1; s += seg.step)
+                {
+                    var smp = alignment.SampleAt(s);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (int k = 0; k < 2; k++)
+                        {
+                            float lat = side * (16f + (float)rng.NextDouble() * 34f);
+                            Vector3 p = smp.Position + smp.Right * lat + smp.Forward * (((float)rng.NextDouble() - 0.5f) * 8f);
+                            if (SampleTerrainSlopeDeg(p) < 21f) continue;
+
+                            p.y = SampleTerrainHeight(p) - 0.45f;
+                            string asset = (rng.NextDouble() < 0.55) ? "WF_Rock_Outcrop_A" : "WF_Rock_Outcrop_B";
+                            Quaternion rot = Quaternion.Euler(((float)rng.NextDouble() - 0.5f) * 14f, (float)rng.NextDouble() * 360f, ((float)rng.NextDouble() - 0.5f) * 14f);
+                            var go = SpawnWorldAsset(asset, rockRoot.transform, $"Outcrop_{(int)s}_{side}_{k}", p, rot, matLookup, true, false);
+                            if (go != null)
+                            {
+                                float sx = 1.15f + (float)rng.NextDouble() * 1.35f;
+                                float sy = 0.85f + (float)rng.NextDouble() * 1.10f;
+                                go.transform.localScale = new Vector3(sx, sy, sx * (0.85f + (float)rng.NextDouble() * 0.3f));
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         public static Mesh[] LoadMeshyLodMeshes(string fbxStem)

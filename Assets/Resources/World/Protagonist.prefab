@@ -206,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 47b7db5282339124d9eb4b56b4662810, type: 2}
     - target: {fileID: 8111781155169087978, guid: 0d5794717c217944192de9921e784995, type: 3}
       propertyPath: m_BlendShapeWeights.Array.size
-      value: 26
+      value: 38
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

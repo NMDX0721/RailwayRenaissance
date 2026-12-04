@@ -37,6 +37,7 @@ namespace RailwayRenaissance.World
         [SerializeField] List<LampEntry> lamps = new();
 
         Material runtimeSky;
+        Texture2D cloudPanorama, cloudLayers;
         ColorAdjustments colorAdj;
         WhiteBalance whiteBal;
         Bloom bloom;
@@ -132,6 +133,18 @@ namespace RailwayRenaissance.World
             return n > 0 ? sum / n : 0f;
         }
 
+        static Color Hex(int rgb) => new(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
+
+        static readonly float[] KeyAltitudes = { -10f, -4f, 1f, 9f, 30f, 55f };
+
+        static Color Keyed(float altitude, params Color[] keys)
+        {
+            for (int i = 1; i < KeyAltitudes.Length; i++)
+                if (altitude < KeyAltitudes[i])
+                    return Color.Lerp(keys[i - 1], keys[i], Mathf.InverseLerp(KeyAltitudes[i - 1], KeyAltitudes[i], altitude));
+            return keys[keys.Length - 1];
+        }
+
         public void ApplyTime(float h)
         {
             if (sun == null) return;
@@ -169,7 +182,7 @@ namespace RailwayRenaissance.World
             float lowSun = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.0f, 26.0f, altDeg));
 
             Color sunsetSunCol = new(1.00f, 0.56f, 0.30f);
-            Color goldenSunCol = new(1.00f, 0.84f, 0.60f);
+            Color goldenSunCol = new(1.00f, 0.80f, 0.54f);
             Color noonSunCol = new(1.00f, 0.97f, 0.91f);
             Color sunCol = altDeg < 10f
                 ? Color.Lerp(sunsetSunCol, goldenSunCol, Mathf.InverseLerp(-1f, 10f, altDeg))
@@ -185,35 +198,38 @@ namespace RailwayRenaissance.World
             RenderSettings.sun = sun;
 
             // 3. 冷蓝阴影 × 清透青蓝空气透视雾（告别发灰阴影，拉出远山空气感）
-            Color nightSky = new(0.10f, 0.14f, 0.32f);
-            Color duskSky = new(0.46f, 0.36f, 0.64f);
+            // ambient follows the sun's height too (same keys as the sky): cool and still bright enough to read the ground
+            // through civil twilight, warm from the ground only while the sun is low
             Color daySky = new(0.44f, 0.66f, 0.96f);
-            Color skyAmb = altDeg < 6f
-                ? Color.Lerp(nightSky, duskSky, Mathf.InverseLerp(-6f, 6f, altDeg))
-                : Color.Lerp(duskSky, daySky, Mathf.InverseLerp(6f, 26f, altDeg));
-
-            Color eqAmb = Color.Lerp(new Color(0.12f, 0.14f, 0.24f),
-                                     Color.Lerp(new Color(0.54f, 0.42f, 0.50f), new Color(0.58f, 0.76f, 0.90f), 1f - lowSun),
-                                     dayVis);
-            Color groundAmb = Color.Lerp(new Color(0.05f, 0.06f, 0.10f), new Color(0.28f, 0.40f, 0.48f), dayVis);
+            Color skyAmb = Keyed(altDeg, new Color(0.10f, 0.14f, 0.32f), new Color(0.36f, 0.38f, 0.66f), new Color(0.50f, 0.42f, 0.70f),
+                                 new Color(0.52f, 0.54f, 0.82f), daySky, daySky);
+            Color eqAmb = Keyed(altDeg, new Color(0.12f, 0.14f, 0.24f), new Color(0.38f, 0.32f, 0.50f), new Color(0.58f, 0.42f, 0.52f),
+                                new Color(0.62f, 0.54f, 0.62f), new Color(0.58f, 0.76f, 0.90f), new Color(0.58f, 0.76f, 0.90f));
+            Color groundAmb = Keyed(altDeg, new Color(0.05f, 0.06f, 0.10f), new Color(0.18f, 0.17f, 0.26f), new Color(0.26f, 0.21f, 0.28f),
+                                    new Color(0.32f, 0.30f, 0.34f), new Color(0.28f, 0.40f, 0.48f), new Color(0.28f, 0.40f, 0.48f));
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = skyAmb;
             RenderSettings.ambientEquatorColor = eqAmb;
             RenderSettings.ambientGroundColor = groundAmb;
 
-            Color zenithCol = altDeg < 5f
-                ? Color.Lerp(new Color(0.05f, 0.07f, 0.22f), new Color(0.10f, 0.14f, 0.40f), Mathf.InverseLerp(-6f, 5f, altDeg))
-                : Color.Lerp(new Color(0.10f, 0.14f, 0.40f), new Color(0.06f, 0.28f, 0.74f), Mathf.InverseLerp(5f, 24f, altDeg));
-            Color midSkyCol = altDeg < 5f
-                ? Color.Lerp(new Color(0.14f, 0.16f, 0.38f), new Color(0.76f, 0.36f, 0.56f), Mathf.InverseLerp(-6f, 5f, altDeg))
-                : Color.Lerp(new Color(0.76f, 0.36f, 0.56f), new Color(0.22f, 0.64f, 0.96f), Mathf.InverseLerp(5f, 24f, altDeg));
-            Color horizonCol = altDeg < 5f
-                ? Color.Lerp(new Color(0.16f, 0.16f, 0.30f), new Color(1.00f, 0.68f, 0.34f), Mathf.InverseLerp(-6f, 5f, altDeg))
-                : Color.Lerp(new Color(1.00f, 0.68f, 0.34f), new Color(0.78f, 0.93f, 1.00f), Mathf.InverseLerp(5f, 24f, altDeg));
-            Color fogCol = altDeg < 5f
-                ? Color.Lerp(new Color(0.12f, 0.14f, 0.26f), new Color(0.86f, 0.54f, 0.48f), Mathf.InverseLerp(-6f, 5f, altDeg))
-                : Color.Lerp(new Color(0.86f, 0.58f, 0.52f), new Color(0.62f, 0.84f, 0.98f), Mathf.InverseLerp(5f, 24f, altDeg));
+            // sky and cloud colours follow the sun's height through painted keys: night, after sunset, sunset,
+            // before sunset, afternoon, noon
+            Color zenithCol = Keyed(altDeg, new Color(0.05f, 0.07f, 0.22f), Hex(0x232C60), Hex(0x303D78), Hex(0x344E91), Hex(0x245DA9), Hex(0x1556AE));
+            Color midSkyCol = Keyed(altDeg, new Color(0.10f, 0.12f, 0.30f), Hex(0x4C4C86), Hex(0x777BA8), Hex(0x8D9FCA), Hex(0x629AD6), Hex(0x398EDB));
+            Color horizonCol = Keyed(altDeg, new Color(0.16f, 0.16f, 0.30f), Hex(0xC9807A), Hex(0xF3B099), Hex(0xF5CCAC), Hex(0xBDD7E7), Hex(0x8CCDF3));
+            Color cloudLit = Keyed(altDeg, new Color(0.30f, 0.32f, 0.50f), Hex(0xD9908C), Hex(0xFFD0A4), Hex(0xFFD9A8), Hex(0xFFF4DF), Hex(0xFCFAF5));
+            Color cloudBack = Keyed(altDeg, new Color(0.14f, 0.16f, 0.32f), Hex(0x4E4C80), Hex(0x8885AF), Hex(0x9B9DBD), Hex(0x86A0C8), Hex(0x7C9ECF));
+            Color fogCol = Color.Lerp(horizonCol, midSkyCol, 0.18f);
+            Shader.SetGlobalFloat("_WufengSkyDay", dayVis);
+            Shader.SetGlobalFloat("_WufengEvening", lowSun);
+            Shader.SetGlobalColor("_WufengAirColor", Color.Lerp(midSkyCol, horizonCol, 0.30f).linear);
+            Shader.SetGlobalFloat("_WufengCloudShadow", 0.62f * dayVis);
+            // the land's colour toward sunset (rgb multiplies its own brightness, a = how far it goes)
+            Color dusk = Keyed(altDeg, new Color(1f, 1f, 1f, 0f), new Color(0.98f, 0.98f, 1.55f, 0.55f), new Color(1.28f, 0.91f, 1.22f, 0.46f),
+                               new Color(1.20f, 0.97f, 0.88f, 0.22f), new Color(1f, 1f, 1f, 0f), new Color(1f, 1f, 1f, 0f));
+            Shader.SetGlobalVector("_WufengDusk", dusk);
+            Shader.SetGlobalVector("_WufengSunDir", new Vector4(sunPosDir.x, sunPosDir.y, sunPosDir.z, 0f));
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -237,15 +253,20 @@ namespace RailwayRenaissance.World
                 if (activeSky.HasProperty("_GroundColor"))
                     activeSky.SetColor("_GroundColor", Color.Lerp(new Color(0.16f, 0.22f, 0.34f), new Color(0.28f, 0.44f, 0.56f), dayVis));
                 if (activeSky.HasProperty("_CloudLitColor"))
-                    activeSky.SetColor("_CloudLitColor", Color.Lerp(new Color(1.00f, 0.72f, 0.62f), new Color(1.00f, 0.99f, 0.98f), 1f - lowSun * 0.75f));
+                    activeSky.SetColor("_CloudLitColor", cloudLit);
                 if (activeSky.HasProperty("_CloudShadowColor"))
-                    activeSky.SetColor("_CloudShadowColor", Color.Lerp(new Color(0.28f, 0.26f, 0.48f), new Color(0.48f, 0.66f, 0.86f), dayVis * (1f - lowSun * 0.6f)));
+                    activeSky.SetColor("_CloudShadowColor", cloudBack);
                 if (activeSky.HasProperty("_CloudRimColor"))
                     activeSky.SetColor("_CloudRimColor", Color.Lerp(new Color(1.00f, 0.58f, 0.36f), new Color(1.00f, 0.96f, 0.88f), 1f - lowSun));
                 if (activeSky.HasProperty("_SunColor"))
                     activeSky.SetColor("_SunColor", sunCol);
                 if (activeSky.HasProperty("_Exposure"))
                     activeSky.SetFloat("_Exposure", Mathf.Lerp(0.24f, 1.05f, dayVis));
+                if (cloudPanorama == null) cloudPanorama = Resources.Load<Texture2D>("Sky/WF_CloudPanorama");
+                if (cloudPanorama != null) Shader.SetGlobalTexture("_WufengCloudPanorama", cloudPanorama);
+                else Shader.SetGlobalTexture("_WufengCloudPanorama", Texture2D.blackTexture);
+                if (cloudLayers == null) cloudLayers = Resources.Load<Texture2D>("Sky/WF_CloudLayers");
+                Shader.SetGlobalTexture("_WufengCloudLayers", cloudLayers != null ? cloudLayers : Texture2D.blackTexture);
                 RenderSettings.skybox = activeSky;
             }
 

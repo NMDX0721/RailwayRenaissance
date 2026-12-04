@@ -33,6 +33,7 @@ namespace RailwayRenaissance.World.EditorTools
         {
             var stRoot = new GameObject("Station_Wufeng");
             stRoot.transform.SetParent(parent, false);
+            stRoot.AddComponent<WufengAnimeInterior>();   // 整个雾峰站区用列车同款新海诚画风（站房内外、站台、陈设）
 
             var smp = alignment.SampleAt(spec.stopS);
             float railY = smp.Position.y;
@@ -84,7 +85,7 @@ namespace RailwayRenaissance.World.EditorTools
                 WufengCorridorBuilder.SpawnWorldAsset("WF_Canopy_Bay", stRoot.transform, $"Wufeng_Canopy_{(int)s}", cBase, stRot, matLookup, true, false);
                 AttachWarmLight(stRoot.transform, cBase - smp.Right * 2.15f + Vector3.up * 2.55f, 13f, 2.1f);
             }
-            AttachWarmLight(stRoot.transform, houseOrigin - smp.Right * 4.05f + Vector3.up * 2.40f, 13f, 2.2f);
+            AttachWarmLight(stRoot.transform, houseOrigin - smp.Right * 3.00f + Vector3.up * 2.35f, 7f, 1.6f);
 
             // 3. 站台立灯、双面「雾1 雾峰」不透穿搪瓷站牌与实木长凳
             foreach (float lampS in new[] { -46f, -34f, 16f, 34f, 48f })
@@ -305,6 +306,7 @@ namespace RailwayRenaissance.World.EditorTools
             if (center == null) return;
 
             var clockRoot = new GameObject("Wufeng_Station_Clock");
+            clockRoot.transform.localScale = Vector3.one * 0.5f;   // the porch gable clock is half the old wall clock
             clockRoot.transform.SetParent(houseGo.transform, false);
             clockRoot.transform.position = center.position;
             clockRoot.transform.rotation = Quaternion.LookRotation(rightDir, Vector3.up);
@@ -347,6 +349,8 @@ namespace RailwayRenaissance.World.EditorTools
         static void SetupWalkableWufengStationInterior(GameObject houseGo, WufengWorldMaterials.Bundle mats)
         {
             if (houseGo == null) return;
+            if (houseGo.GetComponent<WufengAnimeInterior>() == null)
+                houseGo.AddComponent<WufengAnimeInterior>();
             var colRoot = new GameObject("Station_Colliders").transform;
             colRoot.SetParent(houseGo.transform, false);
 
@@ -369,9 +373,11 @@ namespace RailwayRenaissance.World.EditorTools
             AddBoxCol(colRoot, "Partition_East", new Vector3(1.62f, 1.76f, 0f), new Vector3(1.64f, 3.20f, 0.16f), false);
             AddBoxCol(colRoot, "Partition_Lintel", new Vector3(0f, 2.80f, 0f), new Vector3(1.60f, 1.10f, 0.16f), false);
 
-            // 雨棚 4 根立柱防穿模
-            foreach (float cz in new[] { -5.6f, -1.65f, 1.65f, 5.6f })
-                AddBoxCol(colRoot, $"CanopyPost_{cz:F1}", new Vector3(-5.05f, 1.40f, cz), new Vector3(0.16f, 2.80f, 0.16f), true);
+            // 入口门廊两根木柱，北端墙边的木箱与木桶
+            foreach (float pz in new[] { -1.17f, 1.17f })
+                AddBoxCol(colRoot, $"PorchPost_{pz:F2}", new Vector3(-3.80f, 1.34f, pz), new Vector3(0.20f, 2.68f, 0.16f), true);
+            AddBoxCol(colRoot, "Prop_Crates", new Vector3(-3.01f, 0.45f, 6.30f), new Vector3(0.52f, 0.90f, 1.06f), false);
+            AddBoxCol(colRoot, "Prop_Barrel", new Vector3(-3.00f, 0.34f, 5.42f), new Vector3(0.48f, 0.68f, 0.48f), false);
 
             // 室内经营家具碰撞 + 五鼠爬桌斜坡
             AddBoxCol(colRoot, "Prop_DispatchDesk", new Vector3(0.60f, 0.49f, 3.20f), new Vector3(1.22f, 0.66f, 2.08f), false);
@@ -396,17 +402,41 @@ namespace RailwayRenaissance.World.EditorTools
             l2.transform.localPosition = new Vector3(0f, 2.55f, -3.40f);
             l2.type = LightType.Point; l2.range = 8.5f; l2.intensity = 1.6f; l2.color = new Color(1.0f, 0.84f, 0.58f); l2.shadows = LightShadows.None;
 
-            // 五鼠可旋转跑轮子物体
+            // 五鼠可旋转镂空木制跑轮子物体
             var wheelPivot = new GameObject("MouseWheel_Rotor").transform;
             wheelPivot.SetParent(houseGo.transform, false);
             wheelPivot.localPosition = new Vector3(-1.85f, 0.54f, 4.55f);
-            var rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            rim.name = "MouseWheel_Rim";
-            rim.transform.SetParent(wheelPivot, false);
-            rim.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            rim.transform.localScale = new Vector3(0.42f, 0.08f, 0.42f);
-            rim.GetComponent<Renderer>().sharedMaterial = mats.timberWarm;
-            UnityEngine.Object.DestroyImmediate(rim.GetComponent<Collider>());
+            float wheelR = 0.20f;
+            for (int seg = 0; seg < 10; seg++)
+            {
+                float a = seg * (360f / 10f) * Mathf.Deg2Rad;
+                var slat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                slat.name = $"Wheel_Slat_{seg}";
+                slat.transform.SetParent(wheelPivot, false);
+                slat.transform.localPosition = new Vector3(Mathf.Cos(a) * wheelR, Mathf.Sin(a) * wheelR, 0f);
+                slat.transform.localRotation = Quaternion.Euler(0f, 0f, seg * 36f);
+                slat.transform.localScale = new Vector3(0.02f, 0.125f, 0.11f);
+                slat.GetComponent<Renderer>().sharedMaterial = mats.timberWarm;
+                UnityEngine.Object.DestroyImmediate(slat.GetComponent<Collider>());
+            }
+            for (int sp = 0; sp < 4; sp++)
+            {
+                var spoke = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                spoke.name = $"Wheel_Spoke_{sp}";
+                spoke.transform.SetParent(wheelPivot, false);
+                spoke.transform.localPosition = new Vector3(0f, 0f, -0.045f);
+                spoke.transform.localRotation = Quaternion.Euler(0f, 0f, sp * 45f);
+                spoke.transform.localScale = new Vector3(0.014f, wheelR * 1.92f, 0.014f);
+                spoke.GetComponent<Renderer>().sharedMaterial = mats.steelDark;
+                UnityEngine.Object.DestroyImmediate(spoke.GetComponent<Collider>());
+            }
+            var hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            hub.name = "Wheel_AxleHub";
+            hub.transform.SetParent(wheelPivot, false);
+            hub.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            hub.transform.localScale = new Vector3(0.055f, 0.07f, 0.055f);
+            hub.GetComponent<Renderer>().sharedMaterial = mats.steelDark;
+            UnityEngine.Object.DestroyImmediate(hub.GetComponent<Collider>());
 
             // 绑定全部 2D 模拟经营与五鼠交互锚点
             AddInteractAnchor(houseGo.transform, "dispatch_desk", "行车调度台 · 发车方案", "按 E 打开调度台调整每日趟数与收支",
