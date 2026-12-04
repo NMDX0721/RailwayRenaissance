@@ -62,6 +62,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
         public event Action<string> OnDanmakuReceived;
 
         private readonly MemoryStore memory = new();
+        private int memoryEpoch;   // bumped by ClearMemory, so a summary already on its way is thrown away
         private readonly float[] audioSamples = new float[256];
         private AudioSource audioSource;
         private IAvatarPortraitDriver driver;
@@ -134,6 +135,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
             memory.turns.Clear();
             memory.longTermSummary = "";
             memory.turnsSinceSummary = 0;
+            memoryEpoch++;
             SaveMemory();
             OnHistoryUpdated?.Invoke();
             OnStatusChanged?.Invoke("短期与长期记忆已清空");
@@ -279,6 +281,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
 
         private IEnumerator SummarizeMemoryRoutine()
         {
+            int epoch = memoryEpoch;
+            int unsummarised = memory.turnsSinceSummary;   // more than the usual window when requests have been failing
             memory.turnsSinceSummary = 0;
             OnStatusChanged?.Invoke("正在整理长期记忆…");
             string apiKey = PlayerPrefs.GetString(PrefApiKey, string.Empty).Trim();
@@ -290,12 +294,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
                 var prompt = new StringBuilder("请用两三句话总结以下对话中的关键事实、玩家偏好与运营进展：\n");
                 if (!string.IsNullOrEmpty(memory.longTermSummary))
                     prompt.Append("旧摘要：").Append(memory.longTermSummary).Append('\n');
-                int start = Mathf.Max(0, memory.turns.Count - 16);
+                int start = Mathf.Max(0, memory.turns.Count - Mathf.Max(16, unsummarised));
                 for (int i = start; i < memory.turns.Count; i++)
                     prompt.Append(memory.turns[i].sender).Append("：").Append(memory.turns[i].text).Append('\n');
 
                 string summary = null;
                 yield return CallOpenAICompatible(baseUrl, model, apiKey, prompt.ToString(), null, r => summary = r, _ => { }, standalone: true);
+                if (epoch != memoryEpoch) yield break;
                 if (!string.IsNullOrEmpty(summary))
                 {
                     memory.longTermSummary = TagRegex.Replace(summary, "").Trim();
