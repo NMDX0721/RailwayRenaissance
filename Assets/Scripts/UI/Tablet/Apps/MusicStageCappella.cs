@@ -27,7 +27,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             public VisualElement row, bubble, flow, avatarDisc; public Label stamp, translationLabel;
             public readonly List<Piece> pieces = new List<Piece>();
             public int state = -1;                      // 0 passed, 1 active
-            public float scale = 1f, opacity = 1f;
+            public float scale = 1f, opacity = 1f, solid = 1f; public Color bg, textColor;
         }
 
         // Folia's motion values per intensity (calm, normal, chaotic).
@@ -40,9 +40,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         const int ShortLineChars = 12;
         const float FadeSeconds = .22f, WidthLookahead = .2f, Gap = 12f;
+        /// <summary>Track whose cover the avatars crop (the live player's current track when null).</summary>
+        public static string AvatarTrackId;
         static readonly int[] LeftAvatars = { 0, 3, 6, 1, 4 };
 
         readonly VisualElement root = new VisualElement(), list = new VisualElement();
+        readonly Label caption = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
         readonly List<Message> messages = new List<Message>();
         MusicTimedDocument shownDocument; string shownTitle; float shownScale, shownWidth; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
 
@@ -56,6 +59,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.AddToClassList("music-stage-cappella"); root.pickingMode = PickingMode.Ignore;
             list.AddToClassList("music-stage-cappella-list"); list.pickingMode = PickingMode.Ignore;
             root.Add(list);
+            // Like Folia, the translation of the line being sung is one quiet caption at the bottom of the stage, not a second line inside the bubble.
+            caption.style.position = Position.Absolute; caption.style.left = 0; caption.style.right = 0; caption.style.bottom = 6; caption.style.unityTextAlign = TextAnchor.MiddleCenter;
+            caption.style.color = new Color(.93f, .9f, .8f, .72f); caption.style.whiteSpace = WhiteSpace.Normal; StageFonts.Apply(caption); root.Add(caption);
         }
 
         public void Invalidate() { shownDocument = null; }
@@ -74,7 +80,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Rebuild(c, width);
             var document = c.document; if (document == null) return;
             var motion = MotionFor(c.tuning.intensity);
-            float dt = Mathf.Clamp(c.dt, 0, 1f / 20f), baseFont = Mathf.Clamp(18f * c.fontScale, 15f, 26f) * 1.15f;
+            float dt = Mathf.Clamp(c.dt, 0, 1f / 20f), baseFont = Mathf.Clamp(Mathf.Max(12f, width * .0135f) * c.fontScale, 13f, 30f);
 
             // The newest message that has started; the title shows from the start.
             int visibleLine = -1; for (int i = document.lines.Count - 1; i >= 0; i--) if (c.clock >= document.lines[i].start) { visibleLine = i; break; }
@@ -96,6 +102,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 m.row.style.opacity = m.opacity * ease;
                 m.row.style.translate = new Translate(0, c.calm ? 0 : (1 - ease) * motion.enterY);
                 m.bubble.style.scale = new Scale(new Vector3(m.scale, m.scale, 1));
+                // The line being sung is a see-through bubble with soft words that firm up once it has been sung, as in Folia.
+                m.solid = c.calm ? 1f : Mathf.Lerp(m.solid, state == 1 ? .55f : 1f, 1 - Mathf.Exp(-dt * 5f));
+                m.bubble.style.backgroundColor = new Color(m.bg.r, m.bg.g, m.bg.b, m.bg.a * m.solid);
                 // Characters: shown from just before they are sung (so the bubble widens first) and faded in over a fifth of a second.
                 shownHolders.Clear();
                 foreach (var piece in m.pieces)
@@ -112,6 +121,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 m.stamp.style.display = done ? DisplayStyle.Flex : DisplayStyle.None;
             }
             FitToStage(newest, height < 120 ? 460f : height);
+            string tr = c.showTranslation && visibleLine >= 0 ? document.lines[visibleLine].translation : null;
+            caption.text = tr ?? ""; caption.style.display = string.IsNullOrEmpty(tr) ? DisplayStyle.None : DisplayStyle.Flex; caption.style.fontSize = Mathf.Max(12f, baseFont * .8f);
         }
 
         // Drop the oldest messages until the rest fit the stage, always keeping the newest two.
@@ -130,6 +141,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void ApplyState(Message m, int state, Motion motion, float baseFont)
         {
             m.state = state; bool active = state == 1;
+            var wordColor = active ? Color.Lerp(m.textColor, m.bg, .45f) : m.textColor;
+            foreach (var piece in m.pieces) piece.label.style.color = wordColor;
             float font = baseFont * (active ? motion.activeFont : motion.inactiveFont);
             m.bubble.style.paddingLeft = m.bubble.style.paddingRight = active ? motion.activePadX : motion.inactivePadX;
             m.bubble.style.paddingTop = m.bubble.style.paddingBottom = active ? motion.activePadY : motion.inactivePadY;
@@ -166,7 +179,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (forceRight) avatar = 8;
                 else if (carry) { right = lastRight; avatar = lastAvatar; }
                 else avatar = right ? 8 : LeftAvatars[leftCursor % LeftAvatars.Length];
-                var m = new Message { lineIndex = i, right = right, avatar = avatar, text = blank ? "......" : line.text, translation = c.showTranslation ? line.translation : null, start = line.start };
+                var m = new Message { lineIndex = i, right = right, avatar = avatar, text = blank ? "......" : line.text, translation = null, start = line.start };
                 messages.Add(m);
                 if (forceRight) { cursor = 0; haveLast = false; }
                 else if (!carry) { if (!right) leftCursor++; cursor++; haveLast = true; lastRight = right; lastAvatar = avatar; }
@@ -181,15 +194,36 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // Avatar: a disc with a head and shoulders, tinted by the sender; the right-hand sender uses the accent colour.
             m.avatarDisc = new VisualElement { pickingMode = PickingMode.Ignore }; m.avatarDisc.AddToClassList("music-stage-cappella-avatar");
             Color tone = m.right ? Color.Lerp(c.accent, Color.white, .25f) : Color.HSVToRGB((m.avatar * .137f) % 1f, .38f, .74f);
+            // A pale sleeve gives a near-white accent; keep every sender clearly coloured (as Folia's avatars are) by forcing saturation and brightness into a vivid range.
+            Color.RGBToHSV(tone, out float toneH, out float toneS, out float toneV);
+            if (toneS < .12f) toneH = (m.avatar * .137f + .03f) % 1f;
+            tone = Color.HSVToRGB(toneH, Mathf.Clamp(toneS, .5f, .8f), Mathf.Clamp(toneV, .72f, .92f));
             m.avatarDisc.style.backgroundColor = tone;
             var shoulders = new VisualElement { pickingMode = PickingMode.Ignore }; shoulders.AddToClassList("music-stage-cappella-shoulders"); shoulders.style.backgroundColor = Color.Lerp(tone, Color.black, .35f);
             var head = new VisualElement { pickingMode = PickingMode.Ignore }; head.AddToClassList("music-stage-cappella-head"); head.style.backgroundColor = Color.Lerp(tone, Color.white, .5f);
-            m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head);
+            // overflow:hidden with a rounded corner paints a white disc over the avatar in the stage render target, so nothing clips here:
+            // the disc is a plain coloured circle and the figure inside it is sized to stay within the circle.
+            m.avatarDisc.style.overflow = Overflow.Visible;
+            shoulders.style.left = 9; shoulders.style.top = 25; shoulders.style.width = 22; shoulders.style.height = 12; shoulders.style.borderTopLeftRadius = shoulders.style.borderTopRightRadius = 11; shoulders.style.borderBottomLeftRadius = shoulders.style.borderBottomRightRadius = 5;
+            head.style.left = 14; head.style.top = 8; head.style.width = 12; head.style.height = 12; head.style.borderTopLeftRadius = head.style.borderTopRightRadius = head.style.borderBottomLeftRadius = head.style.borderBottomRightRadius = 6;
+            // Both speakers have a portrait (round pictures with clear corners) in place of the drawn head and shoulders: the left-hand speaker is the woman in the suit, the right-hand one ("you") is Suiyue.
+            var portrait = Resources.Load<Texture2D>(m.right ? "UI/Avatars/suiyue_chat" : "UI/Avatars/cappella_left");
+            if (portrait != null) { m.avatarDisc.style.backgroundColor = Color.clear; m.avatarDisc.style.backgroundImage = new StyleBackground(portrait); m.avatarDisc.style.unityBackgroundImageTintColor = Color.white; }
+            else { m.avatarDisc.Add(shoulders); m.avatarDisc.Add(head); }
             m.bubble = new VisualElement { pickingMode = PickingMode.Ignore }; m.bubble.AddToClassList("music-stage-cappella-bubble"); m.bubble.AddToClassList(m.right ? "music-stage-cappella-bubble-right" : "music-stage-cappella-bubble-left");
             // Right bubbles take the accent colour with dark text; left bubbles are a dark tone tinted by the sender, with cream text.
-            Color text;
-            if (m.right) { m.bubble.style.backgroundColor = new Color(Mathf.Lerp(c.accent.r, .93f, .18f), Mathf.Lerp(c.accent.g, .9f, .18f), Mathf.Lerp(c.accent.b, .8f, .18f), .94f); text = new Color(.07f, .08f, .09f); }
-            else { float mix = .18f + (m.avatar % 9) / 8f * .62f; m.bubble.style.backgroundColor = Color.Lerp(new Color(.2f, .23f, .25f), c.accent, mix * .5f); text = new Color(.93f, .9f, .8f); }
+            Color text, bubbleBg;
+            if (m.right) { bubbleBg = new Color(Mathf.Lerp(c.accent.r, .93f, .18f), Mathf.Lerp(c.accent.g, .9f, .18f), Mathf.Lerp(c.accent.b, .8f, .18f), .94f); m.bubble.style.backgroundColor = bubbleBg; text = new Color(.07f, .08f, .09f); }
+            else
+            {
+                // Folia's chat uses soft pastel bubbles with dark text, one tone per sender, not dark grey boxes: the hue is the accent's, nudged per sender.
+                Color.RGBToHSV(c.accent, out float ah, out float asat, out float av);
+                float hue = (ah + ((m.avatar % 9) - 4) * .018f + 1f) % 1f;
+                var pastel = Color.HSVToRGB(hue, Mathf.Clamp(asat * .55f, .22f, .5f), Mathf.Clamp(av + .12f, .72f, .9f)); pastel.a = .92f;
+                m.bubble.style.backgroundColor = pastel;
+                text = Color.Lerp(pastel, new Color(.12f, .08f, .06f), .62f); pastel.a = .86f; m.bubble.style.backgroundColor = pastel; bubbleBg = pastel;   // soft: the words are only a shade darker than the bubble, as in Folia
+            }
+            m.bg = bubbleBg; m.textColor = text;
             m.flow = new VisualElement { pickingMode = PickingMode.Ignore }; m.flow.AddToClassList("music-stage-cappella-flow");
 
             // The text as display units (so a Latin word never breaks in the middle), each with a label per character that fades in on its own time.
@@ -229,8 +263,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 m.translationLabel.style.color = new Color(text.r, text.g, text.b, .75f); StageFonts.Apply(m.translationLabel); m.bubble.Add(m.translationLabel);
             }
             m.stamp = new Label(Stamp(m.start)) { pickingMode = PickingMode.Ignore, enableRichText = false }; m.stamp.AddToClassList("music-stage-cappella-stamp");
-            m.stamp.style.color = new Color(text.r, text.g, text.b, .55f); m.stamp.style.display = DisplayStyle.None; m.bubble.Add(m.stamp);
-            m.row.Add(m.avatarDisc); m.row.Add(m.bubble); list.Add(m.row);
+            m.stamp.style.color = new Color(text.r, text.g, text.b, .55f); m.stamp.style.display = DisplayStyle.None; m.stamp.style.marginLeft = m.stamp.style.marginRight = 8; m.stamp.style.marginBottom = 4; m.stamp.style.color = new Color(.93f, .9f, .8f, .5f);
+            m.row.Add(m.avatarDisc); m.row.Add(m.bubble); m.row.Add(m.stamp); list.Add(m.row);
         }
     }
 }

@@ -1,0 +1,19 @@
+{
+  "id": "msg_20261126_codex_dengli_vn",
+  "timestamp": "2026-11-26T10:59:57.640659+00:00",
+  "type": "dispatch",
+  "task_id": "CODEX-AGY-DENGLI-VN-20261126",
+  "priority": "P1",
+  "status": "migrated_to_notion",
+  "file_ref": "docs/for-ai/dispatch/orders/CODEX-AGY-DENGLI-VN-20261126.md",
+  "summary": "浅川灯里冻结版已就绪。请接入 VN 对白开发预览并做 Unity Play 实尺寸验收。",
+  "payload": {
+    "model_sha256": "fd7f20c99aec791704427a1781551cd466ae229cc1dce9cb886ac4d2b63bbaf7",
+    "target": "akari",
+    "validation": "Unity Play"
+  },
+  "from": "codex",
+  "to": "antigravity",
+  "previous_status": "pending",
+  "notion_url": "https://app.notion.com/p/425ab0e381eb812aaf1ec9ff1a88a832"
+}

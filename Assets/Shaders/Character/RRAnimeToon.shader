@@ -1,0 +1,278 @@
+Shader "RailwayRenaissance/AnimeToon"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap("Base Map (Albedo)", 2D) = "white" {}
+        [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.0
+        [NoScaleOffset] _BumpMap("Normal Map", 2D) = "bump" {}
+        _NormalScale("Normal Strength", Range(0, 1.5)) = 0.85
+        [NoScaleOffset] _MaskMap("Mask Map (R=Met, A=Smooth)", 2D) = "white" {}
+        _SmoothnessScale("Smoothness Scale", Range(0, 1)) = 0.35
+
+        [Header(Cel Shading)]
+        _ShadowColor("Shadow Tint", Color) = (0.92, 0.84, 0.86, 1)
+        _HairShadowColor("Hair Shadow Tint", Color) = (0.56, 0.50, 0.62, 1)
+        _ShadowThreshold("Shadow Threshold", Range(-0.5, 0.9)) = 0.36
+        _ShadowSmooth("Shadow Smoothness", Range(0.005, 0.35)) = 0.14
+        _AmbientFloor("Ambient Floor", Range(0, 0.6)) = 0.28
+
+        [Header(Natural Face)]
+        _FaceNormalScale("Face Normal Strength", Range(0, 1)) = 0.12
+        _FaceShadowSoft("Face Shadow Softness", Range(0, 1)) = 0.65
+        _SssColor("Skin Subsurface Tint", Color) = (0.98, 0.72, 0.68, 1)
+        _SssIntensity("Skin Subsurface Strength", Range(0, 0.5)) = 0.14
+
+        [Header(Specular and Rim)]
+        _SpecColor("Specular Color", Color) = (1, 0.96, 0.94, 1)
+        _SpecSmoothness("Specular Tightness", Range(4, 128)) = 28
+        _SpecIntensity("Specular Intensity", Range(0, 1)) = 0.20
+        _HairSpecIntensity("Hair Specular", Range(0, 1)) = 0.42
+        _RimColor("Rim Color", Color) = (1.0, 0.92, 0.88, 1)
+        _RimPower("Rim Power", Range(1, 10)) = 4.2
+        _RimIntensity("Rim Intensity", Range(0, 1)) = 0.22
+    }
+
+    SubShader
+    {
+        Tags
+        {
+            "RenderType" = "Opaque"
+            "RenderPipeline" = "UniversalPipeline"
+            "Queue" = "Geometry"
+        }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Back
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                half4 _BaseColor;
+                half _Cutoff;
+                half _NormalScale;
+                half _SmoothnessScale;
+                half4 _ShadowColor;
+                half4 _HairShadowColor;
+                half _ShadowThreshold;
+                half _ShadowSmooth;
+                half _AmbientFloor;
+                half _FaceNormalScale;
+                half _FaceShadowSoft;
+                half4 _SssColor;
+                half _SssIntensity;
+                half4 _SpecColor;
+                half _SpecSmoothness;
+                half _SpecIntensity;
+                half _HairSpecIntensity;
+                half4 _RimColor;
+                half _RimPower;
+                half _RimIntensity;
+            CBUFFER_END
+
+            TEXTURE2D(_BaseMap);  SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_BumpMap);  SAMPLER(sampler_BumpMap);
+            TEXTURE2D(_MaskMap);  SAMPLER(sampler_MaskMap);
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+                float4 tangentOS  : TANGENT;
+                float2 uv         : TEXCOORD0;
+                float4 color      : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS  : SV_POSITION;
+                float2 uv          : TEXCOORD0;
+                float3 positionWS  : TEXCOORD1;
+                half3  normalWS    : TEXCOORD2;
+                half4  tangentWS   : TEXCOORD3;
+                float  fogCoord    : TEXCOORD4;
+                half   faceMask    : TEXCOORD5;
+                half   hairMask    : TEXCOORD6;
+            };
+
+            Varyings vert(Attributes IN)
+            {
+                Varyings OUT;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                VertexNormalInputs nrmInputs = GetVertexNormalInputs(IN.normalOS, IN.tangentOS);
+
+                OUT.positionCS = posInputs.positionCS;
+                OUT.positionWS = posInputs.positionWS;
+                OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+                OUT.normalWS = NormalizeNormalPerVertex(nrmInputs.normalWS);
+                OUT.tangentWS = half4(nrmInputs.tangentWS, IN.tangentOS.w * GetOddNegativeScale());
+                OUT.fogCoord = ComputeFogFactor(posInputs.positionCS.z);
+                OUT.faceMask = (half)IN.color.r;
+                OUT.hairMask = (half)IN.color.g;
+                return OUT;
+            }
+
+            void EvalToonLight(
+                Light light, half3 N, half3 B, half3 V,
+                half smoothness, half faceMask, half hairMask,
+                out half3 outIrradiance, out half3 outSpec)
+            {
+                half NdotL = dot(N, light.direction);
+                half atten = light.distanceAttenuation * light.shadowAttenuation;
+                half softAtten = lerp(atten, lerp(0.55h, 1.0h, atten), faceMask * _FaceShadowSoft);
+                half halfLambert = NdotL * 0.5h + 0.5h;
+                half celTerm = halfLambert * softAtten;
+                half aaWidth = max(_ShadowSmooth, fwidth(celTerm) * 1.5h);
+                half cel = smoothstep(_ShadowThreshold - aaWidth, _ShadowThreshold + aaWidth, celTerm);
+
+                half3 shadowTint = lerp(_ShadowColor.rgb, _HairShadowColor.rgb, hairMask);
+                half3 litTerm = lerp(shadowTint, half3(1.0h, 1.0h, 1.0h), cel);
+                half sssBand = smoothstep(0.0h, 0.45h, cel) * (1.0h - smoothstep(0.45h, 1.0h, cel)) * faceMask * _SssIntensity;
+                outIrradiance = (litTerm + _SssColor.rgb * sssBand) * light.color;
+
+                // Matte velvety anime skin (zero sharp Blinn-Phong glints on thighs/body) + anisotropic hair angel-ring highlight
+                half3 H = SafeNormalize(light.direction + V);
+                half NdotH = saturate(dot(N, H));
+                half specInt = _HairSpecIntensity * 0.45h * hairMask;
+                half spec = pow(NdotH, _SpecSmoothness) * smoothness * specInt * cel;
+
+                half3 hairT = SafeNormalize(B + N * 0.18h);
+                half TdotH = dot(hairT, H);
+                half sinTH = sqrt(saturate(1.0h - TdotH * TdotH));
+                half angelRing = pow(sinTH, 28.0h) * hairMask * _HairSpecIntensity * 0.65h * cel;
+
+                outSpec = _SpecColor.rgb * light.color * (spec + angelRing);
+            }
+
+            half4 frag(Varyings IN) : SV_Target
+            {
+                half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                if (_Cutoff > 0.001h) clip(baseSample.a - _Cutoff);
+                half3 albedo = baseSample.rgb * _BaseColor.rgb;
+
+                half4 maskSample = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, IN.uv);
+                half smoothness = maskSample.a * _SmoothnessScale;
+
+                half bodyNrm = lerp(0.0h, _NormalScale, IN.hairMask);
+                half nrmScale = lerp(bodyNrm, _FaceNormalScale, IN.faceMask);
+                half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, IN.uv), nrmScale);
+                half3 bitangentWS = SafeNormalize(IN.tangentWS.w * cross(IN.normalWS, IN.tangentWS.xyz));
+                half3x3 TBN = half3x3(IN.tangentWS.xyz, bitangentWS, IN.normalWS);
+                half3 N = SafeNormalize(mul(normalTS, TBN));
+                half3 V = SafeNormalize(GetWorldSpaceViewDir(IN.positionWS));
+
+                float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
+                Light mainLight = GetMainLight(shadowCoord);
+
+                half3 mainIrr, mainSpec;
+                EvalToonLight(mainLight, N, bitangentWS, V, smoothness, IN.faceMask, IN.hairMask, mainIrr, mainSpec);
+
+                half3 totalIrradiance = mainIrr * 0.85h;
+                half3 totalSpec = mainSpec * 0.85h;
+
+                // Ambient SH: soft floor for skin, deeper contrast for hair curls
+                half ambFloor = lerp(_AmbientFloor, 0.14h, IN.hairMask);
+                half3 sh = max(SampleSH(N), ambFloor.xxx);
+                totalIrradiance += sh * 0.22h;
+
+                // Additional URP lights (e.g. cabin lamps / station lanterns)
+                #ifdef _ADDITIONAL_LIGHTS
+                uint lightCount = GetAdditionalLightsCount();
+                for (uint i = 0u; i < lightCount; ++i)
+                {
+                    Light addLight = GetAdditionalLight(i, IN.positionWS);
+                    half3 addIrr, addSpec;
+                    EvalToonLight(addLight, N, bitangentWS, V, smoothness, IN.faceMask, IN.hairMask, addIrr, addSpec);
+                    totalIrradiance += addIrr * 0.35h;
+                    totalSpec += addSpec * 0.35h;
+                }
+                #endif
+
+                // Luminance-preserving soft-knee compression on irradiance BEFORE multiplying albedo
+                // so close PointLights keep peach skin saturation & cel contrast instead of chalky white
+                half lum = dot(totalIrradiance, half3(0.2126h, 0.7152h, 0.0722h));
+                half lumComp = lum / (1.0h + max(lum - 0.85h, 0.0h) * 0.85h);
+                totalIrradiance *= (lumComp / max(lum, 1e-4h));
+
+                // Fresnel Rim
+                half fresnel = pow(1.0h - saturate(dot(N, V)), _RimPower);
+                half rimMask = saturate(dot(N, mainLight.direction) * 0.5h + 0.5h);
+                half3 rimTerm = _RimColor.rgb * mainLight.color * fresnel * rimMask * _RimIntensity;
+
+                half3 color = albedo * totalIrradiance + totalSpec + rimTerm;
+                color = MixFog(color, IN.fogCoord);
+                return half4(color, 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex ShadowPassVertex
+            #pragma fragment ShadowPassFragment
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex DepthOnlyVertex
+            #pragma fragment DepthOnlyFragment
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex DepthNormalsVertex
+            #pragma fragment DepthNormalsFragment
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthNormalsPass.hlsl"
+            ENDHLSL
+        }
+    }
+    FallBack "Universal Render Pipeline/Lit"
+}

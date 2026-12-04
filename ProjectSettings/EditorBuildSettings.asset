@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StationSlice_V1.unity
     guid: 5690ab5080072c947849cc94e917b461
+  - enabled: 1
+    path: Assets/Scenes/AtoLineClosedLoopGraded.unity
+    guid: 595d95f8e2093a847aaa6201fdf00565
   m_configObjects: {}

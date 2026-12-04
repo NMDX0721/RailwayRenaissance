@@ -13,6 +13,7 @@ public class VNAudioManager : MonoBehaviour
     private AudioSource sfxSource;
     private string currentBGM;
     private Coroutine bgmFadeCoroutine;
+    private string targetBGM;      // the track being faded to, until it takes over from currentBGM
     private float bgmTargetVolume = 0.6f;
     private const float DefaultFadeDuration = 1.0f;
     // 缓存已加载的音频资源，避免高频播放时重复Resources.Load。
@@ -82,10 +83,16 @@ public class VNAudioManager : MonoBehaviour
     private int charsSinceBgmStart;
     private string pendingBgm;
 
-    /// <summary>人声曲（歌曲类）：只给高潮与章末（剧本侧约束）；代码侧与所有曲共用最短驻留闸门，保证不被提前切断。</summary>
+    /// <summary>人声曲（歌曲类）：只给高潮与章末（剧本侧约束）；进入时不受前一首纯音乐的最短驻留拦截，播放后受最短驻留与尾奏保护。</summary>
     private static readonly HashSet<string> VocalBgms = new HashSet<string>
     {
-        "south_wind", "starlit_rails", "chollima_ride", "train_through_keys",
+        "south_wind", "starlit_rails", "chollima_ride", "train_through_keys", "sleepers",
+    };
+
+    /// <summary>环境音/白噪音铺垫音轨：短过场切换离开时不阻塞后续主题配乐。</summary>
+    private static readonly HashSet<string> AmbientBgms = new HashSet<string>
+    {
+        "ambient_nature", "train_ambient",
     };
 
     /// <summary>每显示一句台词上报字数，驱动最短驻留闸门；闸门放开后补播被挂起的换曲请求。</summary>
@@ -110,8 +117,32 @@ public class VNAudioManager : MonoBehaviour
         // 旧 BGM 名称 → 新文件名映射（兼容旧存档）
         name = MapBgmName(name);
 
-        // 规则2 同曲继承：相邻场景同曲不重播，进度延续
-        if (currentBGM == name && bgmSource.isPlaying) { pendingBgm = null; return; }
+        // 规则2 同曲继承：相邻场景同曲不重播，进度延续（若曾切到自然播完尾奏，恢复循环）
+        if (targetBGM != null)
+        {
+            if (name == targetBGM) { pendingBgm = null; return; }      // already on its way: do not start the fade over
+            if (name == currentBGM && bgmSource.isPlaying)             // back to what is still playing: call the change off
+            {
+                pendingBgm = null;
+                if (bgmFadeCoroutine != null) { StopCoroutine(bgmFadeCoroutine); bgmFadeCoroutine = null; }
+                targetBGM = null;
+                bgmSource.loop = true;
+                bgmSource.volume = bgmTargetVolume;
+                OnBGMStarted?.Invoke(name);
+                return;
+            }
+        }
+        if (currentBGM == name && bgmSource.isPlaying)
+        {
+            pendingBgm = null;
+            if (!bgmSource.loop)
+            {
+                if (bgmFadeCoroutine != null) { StopCoroutine(bgmFadeCoroutine); bgmFadeCoroutine = null; }
+                bgmSource.loop = true;
+                bgmSource.volume = bgmTargetVolume;
+            }
+            return;
+        }
 
         var clip = LoadClip("bgm", name);
         if (clip == null)
@@ -121,7 +152,10 @@ public class VNAudioManager : MonoBehaviour
         }
 
         // 规则1 最短驻留：当前曲未播满 1800 字 → 请求挂起，到点由 ReportChars 补播
-        if (!force && bgmSource.isPlaying && !string.IsNullOrEmpty(currentBGM)
+        // 例外：从非人声曲切入人声主题歌、或从白噪音环境铺垫切出时，直接按场景节点切换
+        bool allowGateBypass = (!IsCurrentVocalBgm && VocalBgms.Contains(name))
+            || (!string.IsNullOrEmpty(currentBGM) && AmbientBgms.Contains(currentBGM));
+        if (!force && !allowGateBypass && bgmSource.isPlaying && !string.IsNullOrEmpty(currentBGM)
             && charsSinceBgmStart < BgmMinResidencyChars)
         {
             pendingBgm = name;
@@ -135,6 +169,7 @@ public class VNAudioManager : MonoBehaviour
         if (bgmFadeCoroutine != null)
             StopCoroutine(bgmFadeCoroutine);
 
+        targetBGM = name;      // set first: with nothing to fade out the switch happens inside StartCoroutine
         bgmFadeCoroutine = StartCoroutine(CrossfadeBGM(clip, name, fadeDuration));
         OnBGMStarted?.Invoke(name);
 
@@ -147,6 +182,43 @@ public class VNAudioManager : MonoBehaviour
 
     /// <summary>当前是否人声曲（歌曲类）。</summary>
     public bool IsCurrentVocalBgm => currentBGM != null && VocalBgms.Contains(currentBGM);
+
+    /// <summary>关闭循环并让当前 BGM 自然响完余下尾奏（如序章终曲 sleepers），播完后自动清理引用。</summary>
+    public void LetCurrentBgmFinishNaturally()
+    {
+        pendingBgm = null;
+        targetBGM = null;
+        charsSinceBgmStart = 0;
+        if (bgmFadeCoroutine != null)
+        {
+            StopCoroutine(bgmFadeCoroutine);
+            bgmFadeCoroutine = null;
+        }
+        if (bgmSource == null || !bgmSource.isPlaying)
+        {
+            currentBGM = null;
+            return;
+        }
+        bgmSource.volume = bgmTargetVolume;
+        bgmSource.loop = false;
+        bgmFadeCoroutine = StartCoroutine(WaitForBgmTailCoroutine());
+    }
+
+    private IEnumerator WaitForBgmTailCoroutine()
+    {
+        while (bgmSource != null && bgmSource.isPlaying)
+            yield return null;
+        if (bgmSource != null)
+        {
+            bgmSource.Stop();
+            bgmSource.clip = null;
+            bgmSource.volume = 0f;
+            bgmSource.loop = true;
+        }
+        currentBGM = null;
+        bgmFadeCoroutine = null;
+        TrimBgmCache(null);
+    }
 
     public void StopBGM()
     {
@@ -174,6 +246,7 @@ public class VNAudioManager : MonoBehaviour
     public void StopBGM(float fadeDuration)
     {
         pendingBgm = null;
+        targetBGM = null;
         charsSinceBgmStart = 0;
         if (bgmFadeCoroutine != null)
             StopCoroutine(bgmFadeCoroutine);
@@ -200,9 +273,11 @@ public class VNAudioManager : MonoBehaviour
         }
 
         // Switch clip
+        bgmSource.loop = true;
         bgmSource.clip = newClip;
         bgmSource.Play();
         currentBGM = newName;
+        targetBGM = null;
         TrimBgmCache(newName);
 
         // Fade in new
@@ -230,6 +305,7 @@ public class VNAudioManager : MonoBehaviour
         bgmSource.Stop();
         bgmSource.clip = null;   // 不再持有已停止的曲目，缓存释放后才能真正回收
         bgmSource.volume = 0f;
+        bgmSource.loop = true;
         currentBGM = null;
         bgmFadeCoroutine = null;
         TrimBgmCache(null);

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scriptId": "prologue_03_journey",
+  "locale": "ja",
+  "entries": [
+    {
+      "key": "prologue_03_journey/s1/d29",
+      "sourceHash": "36a20dcddef7718393b4581af75492fff9b3022c02b8da7572c0ae405939ee7d",
+      "status": "ready",
+      "text": "リスク評価より、あなたの指示を優先します。最初にそう教えてくれたのは、あなたです。シートベルトを締めてください！",
+      "segments": [
+        {
+          "source": "您的指令优先级高于风险评估——这是您教我的第一课。",
+          "text": "リスク評価より、あなたの指示を優先します。最初にそう教えてくれたのは、あなたです。"
+        },
+        {
+          "source": "系好安全带！",
+          "text": "シートベルトを締めてください！"
+        }
+      ]
+    },
+    {
+      "key": "prologue_03_journey/s3/d69",
+      "sourceHash": "84092c25fe52fa8abb32a9bcca83f7be90d3d2d46ce9e76e3fdc62910fca81c8",
+      "status": "ready",
+      "text": "でも、気づきました？彼女が最後に「何かあったら電話して」って言ったとき、声が少し優しくなったんですよ。",
+      "segments": [
+        {
+          "source": "不过——您有没有注意到，",
+          "text": "でも、気づきました？"
+        },
+        {
+          "source": "她最后说'有事打电话'的时候，语气变温柔了呢！",
+          "text": "彼女が最後に「何かあったら電話して」って言ったとき、声が少し優しくなったんですよ。"
+        }
+      ]
+    }
+  ]
+}

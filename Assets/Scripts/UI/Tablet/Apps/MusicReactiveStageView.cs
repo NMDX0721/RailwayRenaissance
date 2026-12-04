@@ -35,10 +35,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         // What the audio analysis last measured (30 times a second); the shown levels glide to these on every frame, so the motion never steps.
         float lowTarget, midTarget, highTarget, rawTarget, transientTarget, lastTick;
 
+        // External feed: a video export drives the stage with levels computed offline, one fixed step per frame, instead of reading a playing AudioSource.
+        bool external; float extNow, extPower, extLow, extMid, extHigh, extClock;
+        public void Feed(float now, float power, float low, float mid, float high, float clockSeconds)
+        {
+            external = true; extNow = now; extPower = power; extLow = low; extMid = mid; extHigh = high; extClock = clockSeconds;
+        }
+
         // The backdrop is drawn by a shader into a small RenderTexture (see Resources/Shaders/MusicStageBackdrop.shader); when the shader
         // cannot be used the older painter fields below are the whole backdrop.
         static Shader backdropShader;
-        Material backdropMaterial; long backdropBytes; RenderTexture backdropTexture; bool backdropFailed; float flowClock;
+        Material backdropMaterial; long backdropBytes; RenderTexture backdropTexture; bool backdropFailed; float flowClock, flowBoost;
         // Each lyric style has its own backdrop look (flow speed, swirl, dust, wandering lights, brightness); switching eases between them.
         struct Look { public float flow, warp, dust, lights, bright; public Look(float f, float w, float d, float l, float b) { flow = f; warp = w; dust = d; lights = l; bright = b; } }
         Look look = new Look(1, 1, 1, 1, 1), lookTarget = new Look(1, 1, 1, 1, 1); bool lookSet;
@@ -65,6 +72,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float k = 1 - Mathf.Exp(-dt * 3.2f);
             look = new Look(Mathf.Lerp(look.flow, lookTarget.flow, k), Mathf.Lerp(look.warp, lookTarget.warp, k), Mathf.Lerp(look.dust, lookTarget.dust, k), Mathf.Lerp(look.lights, lookTarget.lights, k), Mathf.Lerp(look.bright, lookTarget.bright, k));
         }
+        /// <summary>Size of the backdrop picture; the live stage keeps it small, a video render asks for more (set before the first draw).</summary>
+        public Vector2Int BackdropSize = new Vector2Int(512, 320);
         public bool HasShaderBackdrop => backdropTexture != null;
 
         void EnsureBackdrop()
@@ -75,7 +84,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (backdropShader == null) backdropShader = Resources.Load<Shader>("Shaders/MusicStageBackdrop");
                 if (backdropShader == null || !backdropShader.isSupported) { backdropFailed = true; return; }
                 backdropMaterial = new Material(backdropShader) { hideFlags = HideFlags.HideAndDontSave };
-                backdropTexture = new RenderTexture(512, 320, 0, RenderTextureFormat.ARGB32) { name = "MusicStageBackdrop", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                backdropTexture = new RenderTexture(BackdropSize.x, BackdropSize.y, 0, RenderTextureFormat.ARGB32) { name = "MusicStageBackdrop", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
                 backdropTexture.Create(); BackdropBytes += MusicMemory.Bytes(backdropTexture); backdropBytes = MusicMemory.Bytes(backdropTexture);
                 style.backgroundImage = new StyleBackground(Background.FromRenderTexture(backdropTexture));
             }
@@ -98,6 +107,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             m.SetFloat("_Clock", flowClock); m.SetFloat("_Low", bandLow); m.SetFloat("_Mid", bandMid); m.SetFloat("_High", bandHigh); m.SetFloat("_Beat", transient);
             m.SetFloat("_Energy", Mathf.Clamp01(energy + ChorusBoost * .25f)); m.SetFloat("_Aspect", w / h); m.SetFloat("_Seed", seed);
             m.SetFloat("_Warp", look.warp); m.SetFloat("_DustAmt", look.dust); m.SetFloat("_Lights", look.lights); m.SetFloat("_Bright", look.bright);
+            var picture = MusicStageBackgrounds.Current(out var pictureBlur);
+            if (picture != null)
+            {
+                var state = MusicLibrarySession.State;
+                m.SetTexture("_BgTex", picture); m.SetTexture("_BgBlurTex", pictureBlur != null ? pictureBlur : picture);
+                m.SetFloat("_BgMix", 1f); m.SetFloat("_BgDim", Mathf.Clamp01(state.stageBgDim)); m.SetFloat("_BgBlur", Mathf.Clamp01(state.stageBgBlur));
+                m.SetFloat("_BgAspect", picture.width / (float)Mathf.Max(1, picture.height));
+            }
+            else m.SetFloat("_BgMix", 0f);
             Graphics.Blit(null, backdropTexture, m);
         }
 
@@ -237,9 +255,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public void Tick(AudioSource source, bool playing, bool reducedMotion)
         {
             // Every frame: colours, glide and the flow clock (smooth). Thirty times a second: the audio measurements (cheap enough, and plenty).
-            float now = Time.unscaledTime;
+            float now = external ? extNow : Time.unscaledTime;
             float dt = Mathf.Clamp(now - lastTick, .0005f, .1f); lastTick = now;
-            bool measure = now >= nextFrame; if (measure) nextFrame = now + 1f / 30;
+            bool measure = external || now >= nextFrame; if (measure && !external) nextFrame = now + 1f / 30;
             bool changed = blend < 1;
             blend = reducedMotion ? 1 : Mathf.Min(1, blend + dt / .9f);
             seed = reducedMotion ? seedTarget : Mathf.MoveTowards(seed, seedTarget, dt / 1.4f);
@@ -254,18 +272,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 clock = energy = transient = 0;
                 bandLow = bandMid = bandHigh = lowTarget = midTarget = highTarget = 0;
             }
-            else if (playing && source != null && source.clip != null)
+            else if (playing && (external || (source != null && source.clip != null)))
             {
                 if (measure)
                 {
-                    MeasuredPower = ReadPower(source);
+                    MeasuredPower = external ? extPower : ReadPower(source);
                     rawTarget = Mathf.Clamp01(MeasuredPower * 4);
                     transientTarget = Mathf.Clamp01((rawTarget - lastRaw) * 5); lastRaw = rawTarget;
-                    MeasureBands(source);
+                    if (external) { lowTarget = extLow; midTarget = extMid; highTarget = extHigh; } else MeasureBands(source);
                 }
                 energy = Mathf.Lerp(energy, rawTarget, 1 - Mathf.Exp(-dt * (rawTarget > energy ? 14 : 3.5f)));
                 transient = Mathf.Lerp(transient, transientTarget, 1 - Mathf.Exp(-dt * 10));
-                clock = source.time; changed = true;
+                clock = external ? extClock : source.time; changed = true;
                 GlideBands(dt);
             }
             else if (bandLow + bandMid + bandHigh > 0)
@@ -277,7 +295,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 GlideBands(dt);
             }
             // The flow runs a little faster when the music is loud, so the picture breathes with the song instead of looping at one speed.
-            if (!reducedMotion) { GlideLook(dt); flowClock += dt * look.flow * (1f + energy * .8f + bandLow * .5f); changed = true; }
+            if (!reducedMotion) { GlideLook(dt); flowBoost = Mathf.Lerp(flowBoost, energy, 1f - Mathf.Exp(-dt * .5f)); flowClock += dt * look.flow * (1f + flowBoost * .3f); changed = true; }
             if (changed || backdropTexture == null) RenderBackdrop();
             // With the shader backdrop the texture is read at draw time; the mesh only needs rebuilding for the painter fallback.
             if (changed && backdropTexture == null) MarkDirtyRepaint();

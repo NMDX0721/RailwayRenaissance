@@ -22,6 +22,8 @@ namespace RailwayRenaissance.UI.Tablet
         public static Color AccentOnLight => AccentOnLightFor(AccentKind);
 
         /// <summary>设备安全区的顶部缺口高度（刘海/挖孔/系统状态栏），仅在 Android/iOS 上可能大于 0。</summary>
+        /// <summary>顶部状态栏的高度（逻辑像素，不含安全区）。对照 HyperOS 参考图，比之前的 48 矮，Windows 上不再显得占屏。</summary>
+        public const float StatusBarHeight = 34f;
         public static float SafeInsetTop;
 
         public static event Action Changed;

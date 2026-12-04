@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using RailwayRenaissance.UI.Interact;
 using RailwayRenaissance.Cab.Simulation;
 
 namespace RailwayRenaissance.Cab
@@ -13,19 +14,20 @@ namespace RailwayRenaissance.Cab
         [SerializeField,Range(-40,40)] float gradePermille;
         CabEngineState facade;
         CabStartupControls startup;
+        // the master switch that counts: the keyed cab's, else this car's own
+        CabStartupControls Live { get { var keyed = CabChangeover.Keyed; return keyed != null ? keyed : startup; } }
         CabInteriorLighting interiorLights;
         CabExteriorLighting exteriorLights;
         SimulationClock clock=new SimulationClock();
-        Font font;
+        InteractPanel panel;
         double? restoredGrip,restoredGrade;
         [SerializeField] bool showReviewPanel=true;
         public bool ReviewPanelVisible {get=>showReviewPanel;set=>showReviewPanel=value;}
-        public Rect ReviewPanelRect=>new Rect(16,Mathf.Max(265,Screen.height-370),470,354);
         public bool BlocksPointer(Vector2 screenPoint)
         {
             var point=new Vector2(screenPoint.x,Screen.height-screenPoint.y);
             var ato=GetComponent<Research.CabAtoResearchDriver>();
-            return showReviewPanel&&ReviewPanelRect.Contains(point)||ato!=null&&ato.isActiveAndEnabled&&ato.BlocksPointer(point);
+            return showReviewPanel&&panel!=null&&panel.ContainsGui(point)||ato!=null&&ato.isActiveAndEnabled&&ato.BlocksPointer(point);
         }
         void Update()
         {
@@ -47,7 +49,8 @@ namespace RailwayRenaissance.Cab
             if(facade.DetailedSimulation!=null&&facade.DetailedSimulation!=this)throw new InvalidOperationException("Multiple simulation writers");
             facade.DetailedSimulation=this;
         }
-        void OnDisable() {if(facade!=null&&facade.DetailedSimulation==this)facade.DetailedSimulation=null;}
+        void OnDisable() {if(facade!=null&&facade.DetailedSimulation==this)facade.DetailedSimulation=null;panel?.Remove();panel=null;}
+        void LateUpdate()=>ReviewPanel();
         public void EnsureInitialized()
         {
             if(Model!=null)return;
@@ -79,7 +82,7 @@ namespace RailwayRenaissance.Cab
         }
         void ReadCommands()
         {
-            Input.Master=startup!=null&&startup.MasterEnabled;
+            var cab=Live;Input.Master=cab!=null&&cab.MasterEnabled;
             Input.FuelPump=facade.FuelPumpOn;Input.EngineRun=facade.IsEngineStarted;
             Input.Direction=(int)facade.Reverser;Input.Throttle=facade.ThrottleNotch;Input.Brake=(int)facade.BrakePos;
             Input.IndependentBrake=facade.IndependentBrakeNotch;Input.Sand=facade.SandOn;
@@ -118,7 +121,7 @@ namespace RailwayRenaissance.Cab
             var config=SimulationCodec.Decode<SimulationConfig>(saved.exactConfig);var input=SimulationCodec.Decode<SimulationInput>(saved.exactInput);var state=SimulationCodec.Decode<SimulationState>(saved.exactState);
             input.Validate();var candidate=new CabSimulation(state.Seed,config);candidate.Restore(state);
             EnsureInitialized();
-            if(startup!=null&&startup.MasterEnabled!=input.Master)throw new InvalidOperationException("Restore requires matching key/master state in the paused cockpit");
+            var cab=Live;if(cab!=null&&cab.MasterEnabled!=input.Master)throw new InvalidOperationException("Restore requires matching key/master state in the paused cockpit");
             CheckpointRestoring?.Invoke();
             configuration=config;Model=candidate;Input=input;clock.Remainder=remainder;
             parkingBrake=Input.ParkingBrake;coolingFailure=Input.CoolingFailure;compressorFailure=Input.CompressorFailure;
@@ -127,39 +130,38 @@ namespace RailwayRenaissance.Cab
             GetComponent<CabEngineState>().ApplySimulation(Model.State);
             ApplyPower();
         }
-        void OnGUI()
+        public void ReviewPanel()
         {
-            if(!showReviewPanel)return;
-            EnsureInitialized();var s=Model.State;
-            if(font==null)font=Resources.Load<Font>("Fonts/SarasaMonoSC-Regular");var old=GUI.skin.font;if(font!=null)GUI.skin.font=font;
-            GUILayout.BeginArea(ReviewPanelRect,GUI.skin.box);
-            GUILayout.Label("NF-5K 模拟后端 · 候选车型 / 50 Hz");
-            GUILayout.Label($"{(s.Cranking?"启动中":s.Running?"运转":"停机")}  {s.SpeedMps*3.6:F1} km/h  {s.Rpm:F0} r/min  水温 {s.CoolantC:F1}℃  风扇 {CoolingFanTargetRpm:F0} rpm");
-            GUILayout.Label($"总风 {s.MainKpa:F0}  管压 {s.PipeKpa:F0}  制动缸 {s.LocoCylinderKpa:F0} kPa");
-            GUILayout.BeginHorizontal();
-            if(GUILayout.Button("插钥匙"))startup?.InsertKey();
-            if(GUILayout.Button("开主控"))startup?.SetMaster(true);
-            if(GUILayout.Button("开油泵"))startup?.SetFuelPump(true);
-            if(GUILayout.Button("启动"))startup?.TryStartEngine();
-            if(GUILayout.Button("停机"))startup?.StopEngine();GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if(GUILayout.Button("后退"))Manual(()=>facade.SetReverser(ReverserPosition.Reverse));
-            if(GUILayout.Button("中立"))Manual(()=>facade.SetReverser(ReverserPosition.Neutral));
-            if(GUILayout.Button("前进"))Manual(()=>facade.SetReverser(ReverserPosition.Forward));
-            if(GUILayout.Button("牵引 −"))Manual(facade.ThrottleDown);GUILayout.Label(facade.ThrottleNotch.ToString());
-            if(GUILayout.Button("牵引 +"))Manual(facade.ThrottleUp);GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();string[] labels={"缓解","运转","初制","全制","紧急"};
-            for(int i=0;i<5;i++)if(GUILayout.Button(labels[i])){int index=i;Manual(()=>facade.SetBrakeNotch((BrakeNotch)index));}GUILayout.EndHorizontal();
-            GUILayout.Label("独立制动");float independent=GUILayout.HorizontalSlider(facade.IndependentBrakeNotch,0,1);
-            if(independent!=facade.IndependentBrakeNotch)Manual(()=>facade.SetIndependentBrake(independent));
-            bool parking=GUILayout.Toggle(parkingBrake,"停放制动（冷车默认施加）");
-            if(parking!=parkingBrake)Manual(()=>parkingBrake=parking);
-            GUILayout.BeginHorizontal();bool wet=GUILayout.Toggle(wetRail,"低黏着");if(wet!=wetRail){wetRail=wet;restoredGrip=null;}coolingFailure=GUILayout.Toggle(coolingFailure,"冷却故障");compressorFailure=GUILayout.Toggle(compressorFailure,"空压机故障");GUILayout.EndHorizontal();
-            GUILayout.Label($"坡度 {gradePermille:F0}‰  牵引 {s.TractionN/1000:F1} kN  制动 {s.BrakeN/1000:F1} kN");
-            float grade=GUILayout.HorizontalSlider(gradePermille,-40,40);if(grade!=gradePermille){gradePermille=grade;restoredGrade=null;}
-            GUILayout.Label(s.ThermalTrip?"过热保护：停机冷却后复位":facade.LastProcedureWarning);
-            if(s.ThermalTrip&&GUILayout.Button("复位热保护"))Model.ResetThermalTrip();
-            GUILayout.EndArea();GUI.skin.font=old;
+            if(!Application.isPlaying)return;
+            if(!showReviewPanel){panel?.Remove();panel=null;return;}
+            EnsureInitialized();
+            if(panel==null||!panel.Alive)BuildPanel();
+            panel.Refresh();
+        }
+        void BuildPanel()
+        {
+            panel?.Remove();
+            var p=panel=new InteractPanel(PanelDock.BottomLeft,520f,"模拟测试 · F2 收起").Offset(24f,90f);
+            InteractPanel.Chip C(string label,Action act,Func<bool> lit=null)=>new InteractPanel.Chip(label,act,lit);
+            p.Text(()=>{var s=Model.State;return $"{(s.Cranking?"启动中":s.Running?"运转":"停机")}  {s.SpeedMps*3.6:F1} km/h  {s.Rpm:F0} r/min  水温 {s.CoolantC:F1}℃  风扇 {CoolingFanTargetRpm:F0} rpm";},InteractTheme.Small);
+            p.Text(()=>$"总风 {Model.State.MainKpa:F0}  管压 {Model.State.PipeKpa:F0}  制动缸 {Model.State.LocoCylinderKpa:F0} kPa",InteractTheme.Small);
+            p.Chips(C("插钥匙",()=>startup?.InsertKey()),C("开主控",()=>startup?.SetMaster(true)),C("开油泵",()=>startup?.SetFuelPump(true)),C("启动",()=>startup?.TryStartEngine()),C("停机",()=>startup?.StopEngine()));
+            p.Chips(C("后退",()=>Manual(()=>facade.SetReverser(ReverserPosition.Reverse)),()=>facade.Reverser==ReverserPosition.Reverse),
+                C("中立",()=>Manual(()=>facade.SetReverser(ReverserPosition.Neutral)),()=>facade.Reverser==ReverserPosition.Neutral),
+                C("前进",()=>Manual(()=>facade.SetReverser(ReverserPosition.Forward)),()=>facade.Reverser==ReverserPosition.Forward));
+            p.Chips(C("牵引 −",()=>Manual(facade.ThrottleDown)),new InteractPanel.Chip(()=>"牵引 + （现 "+facade.ThrottleNotch+" 档）",()=>Manual(facade.ThrottleUp)));
+            string[] notches={"缓解","运转","初制","全制","紧急"};
+            var chips=new InteractPanel.Chip[notches.Length];
+            for(int i=0;i<notches.Length;i++){int index=i;chips[i]=C(notches[i],()=>Manual(()=>facade.SetBrakeNotch((BrakeNotch)index)),()=>(int)facade.BrakePos==index);}
+            p.Chips(chips);
+            p.Slider(()=>"独立制动",0f,1f,()=>facade.IndependentBrakeNotch,v=>{if(v!=facade.IndependentBrakeNotch)Manual(()=>facade.SetIndependentBrake(v));});
+            p.Toggle(()=>"停放制动（冷车默认施加）",()=>parkingBrake,v=>Manual(()=>parkingBrake=v));
+            p.Toggle(()=>"低黏着",()=>wetRail,v=>{wetRail=v;restoredGrip=null;});
+            p.Toggle(()=>"冷却故障",()=>coolingFailure,v=>coolingFailure=v);
+            p.Toggle(()=>"空压机故障",()=>compressorFailure,v=>compressorFailure=v);
+            p.Slider(()=>$"坡度 {gradePermille:F0}‰  牵引 {Model.State.TractionN/1000:F1} kN  制动 {Model.State.BrakeN/1000:F1} kN",-40f,40f,()=>gradePermille,v=>{if(v!=gradePermille){gradePermille=v;restoredGrade=null;}});
+            p.Text(()=>Model.State.ThermalTrip?"过热保护：停机冷却后复位":facade.LastProcedureWarning,InteractTheme.Small,InteractTheme.Urgent);
+            p.Chips(new InteractPanel.Chip("复位热保护",()=>Model.ResetThermalTrip(),null,()=>Model.State.ThermalTrip));
         }
         void Manual(Action command){Research.CabManualControlIntent.Notify(facade);command();}
     }

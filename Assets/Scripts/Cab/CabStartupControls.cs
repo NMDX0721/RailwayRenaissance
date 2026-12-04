@@ -15,6 +15,23 @@ namespace RailwayRenaissance.Cab
         [SerializeField] bool keyInserted;
         [SerializeField] bool masterEnabled;
         [SerializeField] bool initializeColdPanel;
+        float? turning; float seated = 1f; Vector3 keyRest; bool sliding;
+        // the key part way through a turn, -90 = fully on
+        public void PreviewTurn(float? degrees) { turning = degrees; ApplyVisual(); }
+        void SlideIn()
+        {
+            if (!Application.isPlaying || keyVisual == null) return;
+            if (!sliding) keyRest = keyVisual.transform.localPosition;
+            sliding = true; seated = 0f; CabFeel.Sound(CabNoise.Slide, keyVisual.transform.position, .35f);
+        }
+        void Slide()
+        {
+            if (!sliding || keyVisual == null) return;
+            seated = Mathf.Min(1f, seated + Time.unscaledDeltaTime / .35f);
+            var up = transform.InverseTransformDirection(Vector3.up);
+            keyVisual.transform.localPosition = keyRest + up * (.05f * (1f - seated * seated) / Mathf.Max(1e-4f, transform.lossyScale.y));
+            if (seated >= 1f) { sliding = false; CabFeel.Sound(CabNoise.Click, keyVisual.transform.position, .8f); }
+        }
         public bool KeyInserted => keyInserted;
         public bool MasterEnabled => masterEnabled;
         public bool FuelPumpEnabled => engineState != null && engineState.FuelPumpOn;
@@ -37,10 +54,11 @@ namespace RailwayRenaissance.Cab
                 engineState.FuelPumpOn = false;
             initializeColdPanel = false; ApplyVisual();
         }
-        void LateUpdate() { UpdateAuxiliaryVisuals(); }
+        void LateUpdate() { Slide(); UpdateAuxiliaryVisuals(); }
         public bool InsertKey()
         {
             if (keyInserted) return false;
+            if (!CabChangeover.KeyFreeFor(this)) { LastWarning = "钥匙在另一端驾驶室：先在那边停机、拔钥匙"; return false; }
             if (keyVisual == null && looseKeyPrefab != null)
             {
                 var spawned = Instantiate(looseKeyPrefab, transform);
@@ -53,12 +71,14 @@ namespace RailwayRenaissance.Cab
                     if (t.name == "Key_Turn_Pivot") { keyPivot = t; offRotation = t.localRotation; break; }
             }
             if (keyVisual == null) { LastWarning = "缺少独立钥匙资源"; return false; }
-            keyInserted = true; ApplyVisual(); return true;
+            keyInserted = true; ApplyVisual(); SlideIn(); return true;
         }
         public bool RemoveKey()
         {
             if (!keyInserted || masterEnabled || (engineState != null && engineState.IsEngineStarted))
             { LastWarning = "关闭主控并停机后才能拔钥匙"; return false; }
+            if (engineState != null && (engineState.Reverser != ReverserPosition.Neutral || Mathf.Abs(engineState.CurrentSpeedKmh) > .5f))
+            { LastWarning = "拔钥匙前：列车停稳，换向手柄置中立位"; return false; }
             keyInserted = false; ApplyVisual(); return true;
         }
         public bool SetMaster(bool enabled)
@@ -66,7 +86,7 @@ namespace RailwayRenaissance.Cab
             if (enabled && !keyInserted) { LastWarning = "请先插入主控钥匙"; return false; }
             if (!enabled && engineState != null && engineState.IsEngineStarted)
             { LastWarning = "请先停机再关闭主控"; return false; }
-            masterEnabled = enabled; ApplyVisual(); return true;
+            masterEnabled = enabled; if (Application.isPlaying) CabFeel.Sound(CabNoise.Click, transform.position); ApplyVisual(); return true;
         }
         public bool SetFuelPump(bool enabled)
         {
@@ -79,13 +99,15 @@ namespace RailwayRenaissance.Cab
             { LastWarning = "启动条件不满足：检查钥匙、主控与燃油泵"; return false; }
             engineState.StartEngine(); ApplyVisual(); return true;
         }
-        public void StopEngine() { if (engineState != null) engineState.StopEngine(); ApplyVisual(); }
+        public void StopEngine() { if (!keyInserted) { LastWarning = "本端驾驶室未启用（无钥匙）"; return; } if (engineState != null) engineState.StopEngine(); ApplyVisual(); }
+        public void PrepareInactive() { keyInserted = false; masterEnabled = false; ApplyVisual(); }   // tail cab at the start: key is in the head cab
         void ApplyVisual()
         {
             if (keyVisual != null) keyVisual.SetActive(keyInserted);
-            if (keyPivot != null) keyPivot.localRotation = Quaternion.AngleAxis(masterEnabled ? -90 : 0, turnAxis) * offRotation;
+            float twist = turning ?? (masterEnabled ? -90f : 0f);
+            if (keyPivot != null) keyPivot.localRotation = Quaternion.AngleAxis(twist, turnAxis) * offRotation;
             if (lockPivot != null && lockPivot != keyPivot)
-                lockPivot.localRotation = Quaternion.AngleAxis(masterEnabled ? -90 : 0, turnAxis) * offRotation;
+                lockPivot.localRotation = Quaternion.AngleAxis(twist, turnAxis) * offRotation;
             UpdateAuxiliaryVisuals();
         }
         void UpdateAuxiliaryVisuals()

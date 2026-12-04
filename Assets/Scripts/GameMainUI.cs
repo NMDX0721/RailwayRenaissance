@@ -127,12 +127,70 @@ public class GameMainUI : MonoBehaviour
     {
         if (statusBattBox == null) return;
         bool low = statusBattPct >= 0 && !statusBattCharging && statusBattPct <= 15;
-        Color bg, fg;
-        if (low) { bg = BatteryLowColor; fg = Color.white; }
-        else if (statusInkDark) { bg = new Color(0.10f, 0.10f, 0.12f, 0.88f); fg = Color.white; }
-        else { bg = new Color(1f, 1f, 1f, 0.92f); fg = new Color(0.12f, 0.12f, 0.14f, 1f); }
-        statusBattBox.style.backgroundColor = bg;
-        if (statusBatt != null) statusBatt.style.color = fg;
+        // 药丸形电池：底槽半透明，电量部分实心；数字压在实心上用反色，电量少时数字落在底槽上用字色
+        Color track, fill, onFill, onTrack;
+        if (statusInkDark)
+        {
+            track = new Color(0.10f, 0.10f, 0.12f, 0.22f); fill = new Color(0.10f, 0.10f, 0.12f, 0.90f);
+            onFill = Color.white; onTrack = new Color(0.10f, 0.10f, 0.12f, 1f);
+        }
+        else
+        {
+            track = new Color(1f, 1f, 1f, 0.30f); fill = new Color(1f, 1f, 1f, 0.94f);
+            onFill = new Color(0.12f, 0.12f, 0.14f, 1f); onTrack = Color.white;
+        }
+        if (low) { fill = BatteryLowColor; onFill = Color.white; }
+        else if (statusBattCharging) { fill = BatteryChargeColor; onFill = Color.white; onTrack = Color.white; track = new Color(0.10f, 0.12f, 0.11f, 0.72f); }
+        statusBattBox.style.backgroundColor = track;
+        if (statusBattFill != null)
+        {
+            statusBattFill.style.backgroundColor = fill;
+            statusBattFill.style.width = Length.Percent(Mathf.Clamp(statusBattPct, 0, 100));
+        }
+        if (statusBattNub != null) statusBattNub.style.backgroundColor = statusBattPct >= 99 ? fill : new Color(track.r, track.g, track.b, Mathf.Min(1f, track.a + 0.18f));
+        if (statusBattBox != null)
+        {   // 药丸 + 凸起合成一个电池：右侧圆角收小，和凸起接成一体
+            statusBattBox.style.borderTopRightRadius = statusBattBox.style.borderBottomRightRadius = 4;
+        }
+        if (statusBatt != null) statusBatt.style.color = (statusBattCharging ? onTrack : (statusBattPct >= 48 || low) ? onFill : onTrack);
+    }
+
+    // 状态栏右侧的真实状态图标：静音 / 蓝牙 / Wi-Fi / 飞行模式，跟控制中心的开关联动
+    private RailwayRenaissance.UI.Tablet.TabletIconElement statusMuteIcon, statusBtIcon, statusWifiIcon, statusAirIcon;
+    private VisualElement statusBattFill, statusBattNub, statusSpeedBox, statusVpnBox;
+    private Label statusSpeedNum, statusSpeedUnit, statusVpnLabel;
+    private Color statusGlyphInk = GlassText;
+
+    private RailwayRenaissance.UI.Tablet.TabletIconElement MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind kind, string name, VisualElement parent)
+    {
+        var g = new RailwayRenaissance.UI.Tablet.TabletIconElement(kind, 18, statusGlyphInk) { name = name, pickingMode = PickingMode.Ignore };
+        g.style.marginRight = 9;
+        g.style.display = DisplayStyle.None;
+        parent.Add(g);
+        return g;
+    }
+
+    private void RefreshStatusGlyphs()
+    {
+        if (statusWifiIcon == null) return;
+        statusAirIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.Airplane ? DisplayStyle.Flex : DisplayStyle.None;
+        statusMuteIcon.style.display = GameData.MasterVolume <= 0.001f ? DisplayStyle.Flex : DisplayStyle.None;
+        statusBtIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.BluetoothOn ? DisplayStyle.Flex : DisplayStyle.None;
+        statusWifiIcon.style.display = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.WifiOn ? DisplayStyle.Flex : DisplayStyle.None;
+        bool online = RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.WifiOn || RailwayRenaissance.UI.Tablet.SystemShell.TabletConnectivity.MobileOn;
+        if (statusSpeedBox != null)
+        {
+            statusSpeedBox.style.display = online ? DisplayStyle.Flex : DisplayStyle.None;
+            float t = Time.unscaledTime;
+            float kb = 6f + 180f * Mathf.Pow(Mathf.PerlinNoise(t * 0.35f, 3.1f), 2.2f) + 20f * Mathf.PerlinNoise(t * 1.7f, 9.4f);
+            if (kb >= 1000f) { statusSpeedNum.text = (kb / 1024f).ToString("0.0"); statusSpeedUnit.text = "MB/s"; }
+            else { statusSpeedNum.text = kb.ToString("0.0"); statusSpeedUnit.text = "KB/s"; }
+            statusSpeedNum.style.color = statusSpeedUnit.style.color = statusGlyphInk;
+            statusVpnBox.style.display = online ? DisplayStyle.Flex : DisplayStyle.None;
+            statusVpnBox.style.backgroundColor = statusGlyphInk;
+            statusVpnLabel.style.color = statusGlyphInk.r > 0.5f ? new Color(0.12f, 0.12f, 0.14f, 1f) : Color.white;
+        }
+        statusMuteIcon.IconColor = statusBtIcon.IconColor = statusWifiIcon.IconColor = statusAirIcon.IconColor = statusGlyphInk;
     }
 
     private void ApplyBatteryBadge(int pct)
@@ -141,6 +199,7 @@ public class GameMainUI : MonoBehaviour
         statusBattCharging = pct >= 0 && GetDeviceCharging();
         if (statusBatt != null) statusBatt.text = FormatBattBadge(pct);
         if (statusBattBox != null) statusBattBox.style.display = pct < 0 ? DisplayStyle.None : DisplayStyle.Flex;
+        if (statusBattNub != null) statusBattNub.style.display = pct < 0 ? DisplayStyle.None : DisplayStyle.Flex;
         if (statusBattBolt != null) statusBattBolt.style.display = (pct < 0 || statusBattCharging) ? DisplayStyle.Flex : DisplayStyle.None;
         RefreshBatteryColors();
     }
@@ -731,6 +790,9 @@ public class GameMainUI : MonoBehaviour
     private bool statusScrimShown = true;
     private int desktopInkLight = -1; // 桌面壁纸亮度对应的状态栏字色：-1 未定，0 浅色字，1 深色字
     private VisualElement desktopWallpaperEl;
+    private Image desktopWallpaperImage;
+    private VisualElement desktopWallpaperDim;
+    private string appliedDesktopWallpaperId;
     private Label statusClock;
     private Label statusBatt;
     private RailwayRenaissance.UI.Tablet.TabletIconElement statusBattBolt;
@@ -755,8 +817,8 @@ public class GameMainUI : MonoBehaviour
     private static readonly string[] MasterAllApps = {
         "RDA", "归途", "媒姬百科", "相册", "音乐", "铁路",
         "驾驶台", "笔记", "设置", "浏览器", "安全中心", "米家",
-        "地图", "应用商店", "阿里郎商店", "未来网", "白头疫苗", "时钟",
-        "日历", "天气", "计算器", "文件管理"
+        "米聊", "地图", "应用商店", "阿里郎商店", "未来网", "白头疫苗",
+        "时钟", "日历", "天气", "计算器", "文件管理"
     };
     /// <summary>桌面全部应用名（设置里的应用列表用，只读）。</summary>
     public static IReadOnlyList<string> TabletAppNames => MasterAllApps;
@@ -789,10 +851,22 @@ public class GameMainUI : MonoBehaviour
     /// <summary>
     /// 打开浅色应用时，状态栏换成与应用顶栏一致的浅色底和深色文字；回到桌面恢复壁纸上的渐变与白字。
     /// </summary>
+    // 沉浸式开关：应用（如音乐歌词页）要求整条状态栏不占位也不绘制。回到桌面时自动恢复，应用关闭/切走时也应主动调用 SetStatusBarHidden(false)。
+    private bool statusBarForceHidden;
+    public static void SetStatusBarHidden(bool hidden)
+    {
+        var ui = Instance;
+        if (ui == null || ui.statusBarForceHidden == hidden) return;
+        ui.statusBarForceHidden = hidden;
+        ui.SyncStatusBarOverlay();
+    }
+    public static bool IsStatusBarHidden => Instance != null && Instance.statusBarForceHidden;
+
     private void SyncStatusBarOverlay()
     {
         if (statusBar == null || desktop == null || root == null) return;
-        bool visible = unlocked && desktop.style.display == DisplayStyle.Flex;
+        if (activeTabletTask == null) statusBarForceHidden = false;   // 回到桌面：无论应用有没有恢复，状态栏都回来
+        bool visible = unlocked && desktop.style.display == DisplayStyle.Flex && !statusBarForceHidden;
         statusBar.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         statusBar.style.opacity = desktop.resolvedStyle.opacity;
         // 渐变暗影只用于桌面；任何全屏应用（含自建窗口的音乐）自带顶栏底色，状态栏不再分层
@@ -830,6 +904,7 @@ public class GameMainUI : MonoBehaviour
         statusBar.style.backgroundColor = Color.clear;
         if (statusClock != null) statusClock.style.color = ink;
         if (statusQuiet != null) statusQuiet.IconColor = ink;
+        statusGlyphInk = ink; RefreshStatusGlyphs();
         if (statusDate != null) statusDate.style.color = ink;
         statusInkDark = lightApp;
         RefreshBatteryColors();
@@ -854,9 +929,9 @@ public class GameMainUI : MonoBehaviour
         if (Mathf.Abs(top - appliedSafeTop) < 0.5f && Mathf.Abs(left - appliedSafeLeft) < 0.5f && Mathf.Abs(right - appliedSafeRight) < 0.5f) return;
         appliedSafeTop = top; appliedSafeLeft = left; appliedSafeRight = right;
         RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop = top;
-        statusBar.style.height = 48 + top;
-        if (statusSpacer != null) statusSpacer.style.height = 48 + top;
-        statusBar.style.paddingTop = 8 + top;
+        statusBar.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + top;
+        if (statusSpacer != null) statusSpacer.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + top;
+        statusBar.style.paddingTop = 5 + top;
         statusBar.style.paddingLeft = 20 + left;
         statusBar.style.paddingRight = 20 + right;
     }
@@ -888,11 +963,23 @@ public class GameMainUI : MonoBehaviour
         desktop.style.display = DisplayStyle.None;
         root.Add(desktop);
 
-        // 壁纸层（软化纸色渐变模拟）
+        // 桌面壁纸与独立压暗层
         var wallpaper = new VisualElement { name = "tablet-desktop-wallpaper" };
         wallpaper.style.position = Position.Absolute;
         wallpaper.style.top = 0; wallpaper.style.left = 0; wallpaper.style.right = 0; wallpaper.style.bottom = 0;
         wallpaper.style.backgroundColor = Paper;
+        desktopWallpaperImage = new Image
+        {
+            name = "tablet-desktop-wallpaper-image",
+            scaleMode = ScaleMode.ScaleAndCrop,
+            pickingMode = PickingMode.Ignore
+        };
+        desktopWallpaperImage.StretchToParentSize();
+        wallpaper.Add(desktopWallpaperImage);
+        desktopWallpaperDim = new VisualElement { pickingMode = PickingMode.Ignore };
+        desktopWallpaperDim.StretchToParentSize();
+        wallpaper.Add(desktopWallpaperDim);
+        appliedDesktopWallpaperId = null;
         desktop.Add(wallpaper);
         TraceLog.L("[GameMainUI] Desktop: wallpaper ok");
 
@@ -901,8 +988,8 @@ public class GameMainUI : MonoBehaviour
         statusBar.style.flexDirection = FlexDirection.Row;
         statusBar.style.justifyContent = Justify.SpaceBetween;
         statusBar.style.paddingLeft = 20; statusBar.style.paddingRight = 20;
-        statusBar.style.paddingTop = 8; statusBar.style.paddingBottom = 6;
-        statusBar.style.height = 48;
+        statusBar.style.paddingTop = 5; statusBar.style.paddingBottom = 3;
+        statusBar.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight;
         statusBar.style.flexShrink = 0;
         // 状态栏直接叠在壁纸上：不再有整条灰底，只在顶部铺一层很淡的渐变保证白色文字可读
         statusBar.style.backgroundImage = Background.FromTexture2D(BuildStatusBarScrim());
@@ -912,7 +999,7 @@ public class GameMainUI : MonoBehaviour
         root.Add(statusBar);
         // 桌面自己仍要让出状态栏高度
         statusSpacer = new VisualElement { name = "tablet-status-spacer", pickingMode = PickingMode.Ignore };
-        statusSpacer.style.height = 48; statusSpacer.style.flexShrink = 0;
+        statusSpacer.style.height = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight; statusSpacer.style.flexShrink = 0;
         desktop.Add(statusSpacer);
         // 状态栏跟随桌面的显隐，并保持在应用层之上、系统面板之下
         root.schedule.Execute(SyncStatusBarOverlay).Every(100);
@@ -973,6 +1060,35 @@ public class GameMainUI : MonoBehaviour
         statusQuiet.style.marginRight = 10;
         statusQuiet.style.display = DisplayStyle.None;
         rightInfo.Add(statusQuiet);
+        // 网速（假数据，随时间起伏）+ VPN 角标，对照 HyperOS：网速 → VPN → 蓝牙 → 静音 → Wi-Fi → 电池
+        statusSpeedBox = new VisualElement { name = "tablet-status-speed", pickingMode = PickingMode.Ignore };
+        statusSpeedBox.style.marginRight = 8; statusSpeedBox.style.alignItems = Align.FlexEnd;
+        statusSpeedNum = new Label("0.0"); statusSpeedUnit = new Label("KB/s");
+        foreach (var l in new[] { statusSpeedNum, statusSpeedUnit })
+        {
+            l.style.fontSize = 10; l.style.unityFontDefinition = Fd(); l.style.unityFontStyleAndWeight = FontStyle.Bold;
+            l.style.marginTop = l.style.marginBottom = l.style.marginLeft = l.style.marginRight = 0;
+            l.style.paddingTop = l.style.paddingBottom = l.style.paddingLeft = l.style.paddingRight = 0;
+            l.style.unityTextAlign = TextAnchor.MiddleRight; l.style.color = GlassText; l.pickingMode = PickingMode.Ignore;
+            statusSpeedBox.Add(l);
+        }
+        rightInfo.Add(statusSpeedBox);
+        statusVpnBox = new VisualElement { name = "tablet-status-vpn", pickingMode = PickingMode.Ignore };
+        statusVpnBox.style.height = 17; statusVpnBox.style.paddingLeft = 4; statusVpnBox.style.paddingRight = 4; statusVpnBox.style.marginRight = 9;
+        statusVpnBox.style.justifyContent = Justify.Center; statusVpnBox.style.alignItems = Align.Center;
+        statusVpnBox.style.borderTopLeftRadius = statusVpnBox.style.borderTopRightRadius = statusVpnBox.style.borderBottomLeftRadius = statusVpnBox.style.borderBottomRightRadius = 5;
+        statusVpnLabel = new Label("VPN");
+        statusVpnLabel.style.fontSize = 11; statusVpnLabel.style.unityFontDefinition = Fd(); statusVpnLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+        statusVpnLabel.style.marginTop = statusVpnLabel.style.marginBottom = statusVpnLabel.style.marginLeft = statusVpnLabel.style.marginRight = 0;
+        statusVpnLabel.style.paddingTop = statusVpnLabel.style.paddingBottom = statusVpnLabel.style.paddingLeft = statusVpnLabel.style.paddingRight = 0;
+        statusVpnLabel.pickingMode = PickingMode.Ignore;
+        statusVpnBox.Add(statusVpnLabel);
+        rightInfo.Add(statusVpnBox);
+        statusAirIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Airplane, "tablet-status-airplane", rightInfo);
+        statusBtIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Bluetooth, "tablet-status-bluetooth", rightInfo);
+        statusMuteIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.SpeakerMuted, "tablet-status-mute", rightInfo);
+        statusWifiIcon = MakeStatusGlyph(RailwayRenaissance.UI.Tablet.TabletIconKind.Wifi, "tablet-status-wifi", rightInfo);
+        RefreshStatusGlyphs();
 
         int battPct = -1;
         try { battPct = GetDeviceBatteryPercent(); }
@@ -980,9 +1096,8 @@ public class GameMainUI : MonoBehaviour
         TraceLog.L("[GameMainUI] Desktop: battery ok pct=" + battPct);
         // 电量徽标（对照参考图）：圆角实心块 + 电量数字；充电时数字左侧显示绿色闪电
         statusBattBolt = new RailwayRenaissance.UI.Tablet.TabletIconElement(RailwayRenaissance.UI.Tablet.TabletIconKind.Bolt, 16, BatteryChargeColor) { pickingMode = PickingMode.Ignore };
-        statusBattBolt.style.marginRight = 5;
+        statusBattBolt.style.marginLeft = 3;
         statusBattBolt.style.display = DisplayStyle.None;
-        rightInfo.Add(statusBattBolt);
         statusBattBox = new VisualElement { name = "tablet-status-battery-box" };
         statusBattBox.style.minWidth = 40; statusBattBox.style.height = 23;
         statusBattBox.style.paddingLeft = 7; statusBattBox.style.paddingRight = 7;
@@ -990,6 +1105,12 @@ public class GameMainUI : MonoBehaviour
         statusBattBox.style.borderBottomLeftRadius = statusBattBox.style.borderBottomRightRadius = 8;
         statusBattBox.style.justifyContent = Justify.Center;
         statusBattBox.style.alignItems = Align.Center;
+        statusBattBox.style.overflow = Overflow.Hidden;
+        statusBattBox.style.minWidth = 44; statusBattBox.style.height = 24;
+        statusBattFill = new VisualElement { name = "tablet-status-battery-fill", pickingMode = PickingMode.Ignore };
+        statusBattFill.style.position = Position.Absolute;
+        statusBattFill.style.left = 0; statusBattFill.style.top = 0; statusBattFill.style.bottom = 0;
+        statusBattBox.Add(statusBattFill);
         var batt = new Label(FormatBattBadge(battPct)) { name = "tablet-status-battery" };
         batt.style.fontSize = RailwayRenaissance.UI.Tablet.TabletType.StatusText - 2;
         batt.style.unityFontDefinition = Fd();
@@ -1001,6 +1122,11 @@ public class GameMainUI : MonoBehaviour
         statusBatt = batt;
         statusBattBox.Add(batt);
         rightInfo.Add(statusBattBox);
+        statusBattNub = new VisualElement { name = "tablet-status-battery-nub", pickingMode = PickingMode.Ignore };
+        statusBattNub.style.width = 3; statusBattNub.style.height = 10; statusBattNub.style.marginLeft = 0;
+        statusBattNub.style.borderTopRightRadius = statusBattNub.style.borderBottomRightRadius = 2;
+        rightInfo.Add(statusBattNub);
+        rightInfo.Add(statusBattBolt);
         ApplyBatteryBadge(battPct); // 首次构建就按真实电量与充电状态着色、显示闪电
 
         // ---- 底部小指示条（HyperOS 全面屏手势提示） ----
@@ -1173,10 +1299,8 @@ public class GameMainUI : MonoBehaviour
         var dockBorder = new Color(1f, 1f, 1f, 0.22f);
         dock.style.borderTopColor = dockBorder; dock.style.borderBottomColor = dockBorder;
         dock.style.borderLeftColor = dockBorder; dock.style.borderRightColor = dockBorder;
-        // 真高斯模糊：与系统面板一致，模糊 Dock 背后的壁纸（Unity 6.6 原生 backdrop-filter）
-        var dockBlur = new FilterFunction(FilterFunctionType.Blur);
-        dockBlur.AddParameter(new FilterParameter(24f));
-        dock.style.backdropFilter = new System.Collections.Generic.List<FilterFunction> { dockBlur };
+        // Dock 背后只有纯色壁纸，真模糊看不出差别；原生 backdrop-filter 在 6.6 下还会让带圆角裁切的小组件/图标画成白块（2026-11-20 实机截图），所以不用，保持半透明磨砂底色。
+        // 需要真模糊的是系统面板（通知/控制中心）：走截屏 + TabletGaussianBlur。
         dock.style.alignSelf = Align.Center;
         dock.style.paddingLeft = 12; dock.style.paddingRight = 12;
         dock.style.marginBottom = 14;
@@ -2322,7 +2446,23 @@ public class GameMainUI : MonoBehaviour
         bubble.style.borderBottomLeftRadius = 8; bubble.style.borderBottomRightRadius = 8;
         bubble.style.paddingLeft = 10; bubble.style.paddingRight = 10;
         bubble.style.paddingTop = 6; bubble.style.paddingBottom = 6;
-        parent.Add(bubble);
+        // 岁月的消息在左侧带圆形头像，其他发言人保持原样
+        bool suiyue = sender == "岁月";
+        if (suiyue)
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.FlexStart; row.style.marginTop = 6;
+            var avatar = new VisualElement { name = "suiyue-avatar", pickingMode = PickingMode.Ignore };
+            avatar.style.width = 36; avatar.style.height = 36; avatar.style.flexShrink = 0; avatar.style.marginRight = 8;
+            avatar.style.borderTopLeftRadius = 18; avatar.style.borderTopRightRadius = 18; avatar.style.borderBottomLeftRadius = 18; avatar.style.borderBottomRightRadius = 18;
+            var tex = Resources.Load<Texture2D>("UI/Avatars/suiyue_chat");
+            if (tex != null) avatar.style.backgroundImage = new StyleBackground(tex);
+            row.Add(avatar);
+            bubble.style.marginTop = 0; bubble.style.flexGrow = 1; bubble.style.flexShrink = 1;
+            row.Add(bubble);
+            parent.Add(row);
+        }
+        else parent.Add(bubble);
 
         var name = new Label(sender);
         name.style.fontSize = 12; name.style.color = senderColor; name.style.unityFontDefinition = Fd();
@@ -2418,6 +2558,7 @@ public class GameMainUI : MonoBehaviour
             "天气" => RailwayRenaissance.UI.Tablet.TabletIconKind.Sun,
             "RDA" => RailwayRenaissance.UI.Tablet.TabletIconKind.Cube,
             "岁月 · AI对话" => RailwayRenaissance.UI.Tablet.TabletIconKind.Sparkle,
+            "米聊" => RailwayRenaissance.UI.Tablet.TabletIconKind.Chat,
             "驾驶台" => RailwayRenaissance.UI.Tablet.TabletIconKind.Train,
             "归途" => RailwayRenaissance.UI.Tablet.TabletIconKind.Home,
             "媒姬百科" => RailwayRenaissance.UI.Tablet.TabletIconKind.Encyclopedia,
@@ -3478,7 +3619,18 @@ public class GameMainUI : MonoBehaviour
         if (root == null || PresentationPreferences == null) return;
         var p = PresentationPreferences;
         var wallpaper = root.Q("tablet-desktop-wallpaper");
-        if (wallpaper != null) wallpaper.style.backgroundColor = Color.Lerp(Paper, Color.black, p.WallpaperDim);
+        if (wallpaper != null && desktopWallpaperImage != null)
+        {
+            if (appliedDesktopWallpaperId != p.DesktopWallpaperId)
+            {
+                var path = TabletGalleryModel.WallpaperResource(p.DesktopWallpaperId);
+                desktopWallpaperImage.image = path == null ? null : Resources.Load<Texture2D>(path);
+                appliedDesktopWallpaperId = p.DesktopWallpaperId;
+            }
+            wallpaper.style.backgroundColor = Color.Lerp(Paper, Color.black, p.WallpaperDim);
+            desktopWallpaperDim.style.backgroundColor = new Color(0, 0, 0,
+                desktopWallpaperImage.image == null ? 0f : p.WallpaperDim);
+        }
         var lockDim = root.Q("tablet-lock-wallpaper-dim");
         if (lockDim != null) lockDim.style.backgroundColor = new Color(0,0,0,p.WallpaperDim);
         RailwayRenaissance.UI.Tablet.TabletTheme.Apply(p.Accent, p.HighContrast, p.ReduceMotion);
@@ -3775,7 +3927,7 @@ public class GameMainUI : MonoBehaviour
         var win = new VisualElement { name = "app-fullscreen-window" };
         win.style.position = Position.Absolute;
         win.style.top = 0; win.style.left = 0; win.style.right = 0; win.style.bottom = 0;
-        win.style.paddingTop = 48 + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop; // 状态栏叠在窗口之上，窗口自己留出顶部
+        win.style.paddingTop = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop; // 状态栏叠在窗口之上，窗口自己留出顶部
         win.style.paddingBottom = IsThreeButtonNav ? SystemNavBarHeight : 0;   // 三键导航条常驻，内容让出一条；手势模式内容铺到底
         // 默认浅色窗口，与 HyperOS 应用一致；少数深色界面的应用保留深色窗口
         bool darkApp = appTitle == "五线态势" || appTitle == "巡线" || appTitle == "RDA" || appTitle == "岁月 · AI对话" || appTitle == "驾驶台";
@@ -3800,7 +3952,7 @@ public class GameMainUI : MonoBehaviour
             Dark = darkApp,
             OnBack = () => { if (onBack != null) onBack(); else ReturnToTabletHome(); }
         });
-        bool ownHeader = appTitle == "设置" || appTitle == "媒姬百科" || appTitle == "巡线" || appTitle == "RDA";
+        bool ownHeader = appTitle == "设置" || appTitle == "媒姬百科" || appTitle == "巡线" || appTitle == "RDA" || appTitle == "相册";
         if (!ownHeader) win.Add(appBar);   // 设置、媒姬百科自带标题区，不再叠一条老顶栏（媒姬百科参照音乐，无顶部返回键，退出走手势条）
         if (appTitle == "媒姬百科") win.style.backgroundColor = new Color(0.949f, 0.957f, 0.953f, 1f);   // 与百科浅底同色，状态栏与标题区连成一片
 
@@ -3819,6 +3971,13 @@ public class GameMainUI : MonoBehaviour
         {
             // 探索场景全屏铺满：无顶栏、无黑边，状态栏直接叠在地图上
             win.style.paddingTop = 0;
+            content.style.paddingTop = 0; content.style.paddingLeft = 0; content.style.paddingRight = 0;
+        }
+        if (appTitle == "相册")
+        {
+            // 相册自带侧栏与顶部栏（参照 HyperOS 相册）：不叠老顶栏，内容铺满，状态栏下方直接是相册自己的顶部栏
+            win.style.paddingTop = 0;   // 顶部留白由相册自己处理（内容滚到状态栏下面并被模糊）
+            win.style.backgroundColor = new Color(0.949f, 0.949f, 0.953f, 1f);
             content.style.paddingTop = 0; content.style.paddingLeft = 0; content.style.paddingRight = 0;
         }
         if (appTitle == "设置")
@@ -3934,6 +4093,7 @@ public class GameMainUI : MonoBehaviour
             case "归途": BuildReturnJourneyApp(win); break;
             case "媒姬百科": BuildWikiApp(win); break;
             case "岁月 · AI对话": BuildSuiyueDialogue(win); break;
+            case "米聊": RailwayRenaissance.UI.Tablet.Apps.MiChat.TabletMiChatAppUI.Build(win); break;
             case "设置": BuildSettingsPage(win); break;
             case "笔记": BuildNotesApp(win); break;
             case "相册": BuildGalleryApp(win); break;
@@ -3959,6 +4119,8 @@ public class GameMainUI : MonoBehaviour
     {
         tabletShellState.ClosePanel();
         if (root != null) root.style.display = DisplayStyle.None;
+        // 新版 3D 铁路（ATO 试验线：驾驶室 / 客舱 / 轨道 / 昼夜）；场景不在构建里时退回旧版像素驾驶台。
+        if (RailwayRenaissance.Cab.AtoLineLauncher.Open(() => { if (root != null) root.style.display = DisplayStyle.Flex; })) return;
         var cabUI = RailwayRenaissance.Cab.CabConsoleUI.Create();
         cabUI.OnCloseRequested = () =>
         {
@@ -4287,6 +4449,7 @@ public class GameMainUI : MonoBehaviour
                 statusDate.text = FormatStatusDate(RailwayRenaissance.UI.Tablet.TabletDateTime.Now);
                 UpdateStatusDateCover();
             }
+            RefreshStatusGlyphs();
             if (statusQuiet != null && tabletShellState != null)
                 statusQuiet.style.display = tabletShellState.QuietMode ? DisplayStyle.Flex : DisplayStyle.None;
         }

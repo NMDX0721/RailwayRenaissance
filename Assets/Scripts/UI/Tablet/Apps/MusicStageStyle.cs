@@ -50,6 +50,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void Invalidate();
     }
 
+    /// <summary>A style that takes input of its own: it asks the host to seek to a lyric line when the line is clicked.</summary>
+    public interface IStageInteractive { System.Action<int> SeekLine { get; set; } }
+
     /// <summary>
     /// Lyric text uses the project's pixel font, set once on the lyric area. The pixel font has no Hangul, so a label that contains Korean takes
     /// the Sarasa font instead, as the lyric list does.
@@ -59,6 +62,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         static Font hangul;
 
         public static Font Pixel() => RailwayRenaissance.UI.Tablet.TabletFonts.Pixel();
+
+        /// <summary>The face of the lyrics themselves: a clean outline font (the pixel face turns kana and kanji into blocks at stage sizes).</summary>
+        public static Font Lyric() => RailwayRenaissance.UI.Tablet.TabletFonts.UiBold();
 
         public static bool HasHangul(string value)
         {
@@ -87,6 +93,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             new Entry { id = "cadenza", title = "心象", create = () => new MusicStageCadenza() },
             new Entry { id = "cappella", title = "清唱", create = () => new MusicStageCappella() },
             new Entry { id = "pendolo", title = "摆线", create = () => new MusicStagePendolo() },
+            new Entry { id = "fume", title = "烟", create = () => new MusicStageFume() },
             new Entry { id = "still", title = "静读", create = () => new MusicStageStill(), hidden = true }
         };
 

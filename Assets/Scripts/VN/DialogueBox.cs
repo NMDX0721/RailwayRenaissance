@@ -422,17 +422,33 @@ public partial class DialogueBox : MonoBehaviour
         }
     }
 
+    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> TermAvatarCache =
+        new System.Collections.Generic.Dictionary<string, Texture2D>();
+
     private static Texture2D GetTermAvatar(string speaker)
     {
+        string key = speaker ?? "";
+        if (TermAvatarCache.TryGetValue(key, out var cached) && cached != null)
+            return cached;
+
         string path = "characters/laochen";
-        if (speaker == "老陈") path = "characters/laochen";
+        if (speaker == "老陈") path = "characters/laochen_redesign";
         else if (speaker == "张工") path = "characters/laochen_serious";
         else if (speaker == "林彪悍" || speaker == "林大学士") path = "characters/lin_biaohan";
         else if (speaker == "岁月") path = "characters/suiyue/normal";
         else if (speaker == "嘉颖") path = "characters/jiaying_xu";
-        
+        else if (speaker == "浅川灯里" || speaker == "灯里") path = "characters/akari_normal";
+        else if (speaker == "苏星柠" || speaker == "星柠" || speaker == "阿柠" || speaker == "柠子") path = "characters/xingning_normal";
+        else if (speaker == "紫苏" || speaker == "站务员紫苏" || speaker == "Zisu") path = "characters/zisu_normal";
+        else if (speaker == "团子" || speaker == "阿团" || speaker == "Tuanzi") path = "characters/tuanzi_normal";
+        else if (speaker == "豆包" || speaker == "Doubao") path = "characters/doubao_normal";
+        else if (speaker == "小穗" || speaker == "Xiaosui") path = "characters/xiaosui_normal";
+        else if (speaker == "石头" || speaker == "石叔" || speaker == "Shitou") path = "characters/shitou_normal";
+        else if (speaker == "茶嫂" || speaker == "许清芸" || speaker == "阿芸") path = "characters/chasao_normal";
+
         var tex = Resources.Load<Texture2D>(path);
         if (tex == null) tex = Resources.Load<Texture2D>("characters/laochen");
+        if (tex != null) TermAvatarCache[key] = tex;
         return tex;
     }
 
@@ -570,6 +586,8 @@ public partial class DialogueBox : MonoBehaviour
         if (avatarTex != null)
         {
             var avatarImg = new Image { image = avatarTex };
+            if (speaker == "老陈")
+                avatarImg.uv = new Rect(0f, 0.72f, 1f, 0.28f); // 全身图取头肩区域
             avatarImg.style.width = Length.Percent(100);
             avatarImg.style.height = Length.Percent(100);
             avatarImg.scaleMode = ScaleMode.ScaleAndCrop;

@@ -1,12 +1,11 @@
 ---
 name: mimo-bridge
-description: >-
-  与 Xiaomi MiMo Desktop 及 Google Gemini 云端智能体进行 Tri-Agent 双向通讯与任务协同。
-  当用户提到向 MiMo/Gemini 发送消息、汇报进展、交接交付物、检查派单、同步上下文，
-  或询问“与mimo通信”、“云端智能体协作”时，必须立即激活此技能。
+description: "Deprecated. Historical reference only. RailwayRenaissance handoffs now use the project Notion."
 ---
 
 # Tri-Agent Bridge 协作技能 (AGY · MiMo · Gemini Cloud)
+
+> **已废弃（2026-11-27）。** 旧 Bridge 技能仅供历史查阅。派单、交付和回执统一迁至 [铁路复兴 Notion 项目页](https://app.notion.com/p/3feab0e381eb818fbf90cd9c9ed8b88d)。
 
 本技能使 Google Antigravity (AGY) 能够与本地运行的 Xiaomi MiMo Desktop (MiMo Code / OpenCode) 以及 **Google Gemini 云端智能体** 进行无缝多向通讯、去单点覆盖任务派发与分布式总线协同。
 

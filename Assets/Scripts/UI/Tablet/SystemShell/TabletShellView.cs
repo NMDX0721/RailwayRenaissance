@@ -1283,7 +1283,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         private Button CreateVerticalSlider(string name, TabletIconKind icon, float initialFill, Action onToggle, Action<float> onCommit, Action<float> onLive = null)
         {
             float fillValue = Mathf.Clamp01(initialFill);
-            bool down = false, dragged = false;
+            bool dragged = false;
             float startY = 0f;
 
             var btn = new Button(() =>
@@ -1336,7 +1336,6 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 if (activeId == -1) return;
                 int id = activeId;
                 activeId = -1;
-                down = false;
                 if (btn.HasPointerCapture(id)) btn.ReleasePointer(id);
                 bool wasDragged = dragged;
                 if (wasDragged && commit) onCommit?.Invoke(fillValue);
@@ -1351,7 +1350,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 if (e.button != 0) return;
                 if (activeId != -1) Finish(false);
                 activeId = e.pointerId;
-                down = true; dragged = false; startY = e.position.y;
+                dragged = false; startY = e.position.y;
                 btn.CapturePointer(e.pointerId);
                 e.StopPropagation();
             });

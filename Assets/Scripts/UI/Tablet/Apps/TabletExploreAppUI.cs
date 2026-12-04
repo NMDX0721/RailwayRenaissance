@@ -339,17 +339,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // ===== 左下：虚拟摇杆（移动端默认开，Windows 可在菜单里开启）=====
             var joy = BuildJoystick(view);
             host.Add(joy);
-            bool joyOn = Application.isMobilePlatform || Touchscreen.current != null || PlayerPrefs.GetInt("explore_joystick", 0) == 1;
-            void ApplyJoy(bool on)
+            // 仅手机/平板默认开；Windows 即使检测到触屏设备也不默认开，只看用户在菜单里的明确选择（新键，避免旧版自动写入的 1 残留）
+            bool joyOn = Application.isMobilePlatform || PlayerPrefs.GetInt("explore_joystick_user", 0) == 1;
+            void ApplyJoy(bool on, bool persist = true)
             {
                 joyOn = on;
                 joy.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
                 sprintBtn.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
                 shiftHint.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
-                try { PlayerPrefs.SetInt("explore_joystick", on ? 1 : 0); } catch { }
+                if (persist) { try { PlayerPrefs.SetInt("explore_joystick_user", on ? 1 : 0); } catch { } }
                 if (!on) { view.JoyDir = Vector2.zero; view.SprintHeld = false; }
             }
-            ApplyJoy(joyOn);
+            ApplyJoy(joyOn, false);
             menuOverlay.userData = (Action)(() => ApplyJoy(!joyOn));
 
             // ===== 任务：左侧追踪卡 + 站长手记（任务簿）=====
@@ -477,7 +478,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 card.Add(r);
             }
 
-            Row(TabletIconKind.Gear, "虚拟摇杆", () => PlayerPrefs.GetInt("explore_joystick", 0) == 1 ? "已开启" : "已关闭", () => { (overlay.userData as Action)?.Invoke(); });
+            Row(TabletIconKind.Gear, "虚拟摇杆", () => PlayerPrefs.GetInt("explore_joystick_user", 0) == 1 || Application.isMobilePlatform ? "已开启" : "已关闭", () => { (overlay.userData as Action)?.Invoke(); });
             Row(TabletIconKind.Note, "站务总览（只读）", null, () => { close(); onAction?.Invoke("overview"); });
             Row(TabletIconKind.Home, "返回桌面", null, () => { close(); onAction?.Invoke("back"); });
         }
@@ -1257,10 +1258,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             npcs.Add(new Npc { id = "laochen", name = "老陈", pos = new Vector2(16.5f * T, 9.5f * T), color = new Color(0.55f, 0.55f, 0.60f), lines = new[] { "今天水箱水位正常，随时能发车。", "松桥那边的线路，早晚得去看看。" } });
             npcs.Add(new Npc { id = "liayi", name = "李阿姨", pos = new Vector2(28f * T, 9.5f * T), color = new Color(0.78f, 0.45f, 0.50f), lines = new[] { "候车的乘客们都等着呢。", "站里的茶水我都备好了。" } });
             npcs.Add(new Npc { id = "zhanggong", name = "张工", pos = new Vector2(25.5f * T, 13.5f * T), color = new Color(0.30f, 0.45f, 0.65f), lines = new[] { "车况还撑得住，别太压榨它。", "闸瓦该换了，等有钱再说。" } });
-            npcs.Add(new Npc { id = "chasao", name = "茶嫂", pos = new Vector2(15.5f * T, 19.5f * T), color = new Color(0.85f, 0.60f, 0.25f), lines = new[] { "霜降前这批茶得下山。", "哟，小站长，尝尝新茶？" } });
+            npcs.Add(new Npc { id = "chasao", name = "茶嫂", pos = new Vector2(15.5f * T, 19.5f * T), color = new Color(0.30f, 0.45f, 0.32f), lines = new[] { "立夏前这批谷雨春茶得下山。", "哟，小站长，尝尝今年头茬茶？" } });
             doorLinks[new Vector2Int(20, 7)] = "dispatch";
             doorLinks[new Vector2Int(10, 8)] = "hall";
-            npcs.Add(new Npc { id = "xiaofang", name = "小芳", pos = new Vector2(7.5f * T, 9.5f * T), color = new Color(0.60f, 0.78f, 0.55f), lines = new[] { "我在学看信号灯，您教教我吧。" } });
+            npcs.Add(new Npc { id = "akari", name = "浅川灯里", pos = new Vector2(7.5f * T, 9.5f * T), color = new Color(0.24f, 0.31f, 0.38f), lines = new[] { "我在学看信号灯，您教教我吧。" } });
         }
 
         // 室内：a 北墙顶 / b 北墙正面 / s 侧墙与南墙 / o 家具占位
@@ -1353,8 +1354,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         private void StartLoop()
         {
             loop?.Pause();
-            loop = schedule.Execute(Tick).Every(16);
+            lastTickTime = -1f;
+            loop = schedule.Execute(Tick).Every(1); // 每帧都跑；dt 用真实间隔累计，不再依赖 16ms 定时器与帧不同步造成的忽快忽慢
         }
+
+        private float lastTickTime = -1f;
 
         /// <summary>供评审脚本/回放调用：按给定方向与时间步进一次。</summary>
         public void Step(Vector2 dir, float dt, bool sprint = false)
@@ -1416,7 +1420,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 StopWorldInput();
                 return;
             }
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float nowT = Time.unscaledTime;
+            float dt = lastTickTime < 0f ? 1f / 60f : Mathf.Min(nowT - lastTickTime, 0.05f);
+            lastTickTime = nowT;
+            if (dt <= 0f) return;
             Vector2 dir = Vector2.zero;
             bool shift = false;
             var k = Keyboard.current;
@@ -1827,7 +1834,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float cy = Mathf.Clamp(player.y, vh / 2f, Mathf.Max(vh / 2f, gh * T - vh / 2f));
             if (gw * T < vw) cx = gw * T / 2f;
             if (gh * T < vh) cy = gh * T / 2f;
-            return new Vector2(cx - vw / 2f, cy - vh / 2f);
+            // 相机吸附到屏幕像素：点采样像素画在小数位移下会"游泳/抖动"
+            float ox = Mathf.Round((cx - vw / 2f) * scale) / scale, oy = Mathf.Round((cy - vh / 2f) * scale) / scale;
+            return new Vector2(ox, oy);
         }
 
         /// <summary>绘制带贴图的矩形（点采样图）。uv 方向若与预期相反，改 FlipV。</summary>
@@ -1946,7 +1955,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             p.Fill();
         }
 
+        /// <summary>性能评审用：generateVisualContent 累计耗时（毫秒）与次数。</summary>
+        public static double PerfDrawMs; public static int PerfDraws;
+
         private void Draw(MeshGenerationContext mgc)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            DrawCore(mgc);
+            PerfDrawMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            PerfDraws++;
+        }
+
+        private void DrawCore(MeshGenerationContext mgc)
         {
             Rect view = contentRect;
             if (view.width <= 1f || view.height <= 1f) return;

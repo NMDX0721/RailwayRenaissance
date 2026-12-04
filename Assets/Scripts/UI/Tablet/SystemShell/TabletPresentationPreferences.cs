@@ -28,6 +28,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             public bool highContrast;
             public TabletAccent accent;
             public float wallpaperDim;
+            public string desktopWallpaperId;
             public TabletNavigationMode navigationMode;
         }
 
@@ -39,6 +40,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         public bool IsReadOnly { get; private set; }
         public TabletAccent Accent { get; private set; }
         public float WallpaperDim { get; private set; }
+        public string DesktopWallpaperId { get; private set; } = "";
         public TabletNavigationMode NavigationMode { get; private set; }
         public string LastError { get; private set; }
 
@@ -107,6 +109,8 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 return;
             }
 
+            DesktopWallpaperId = data.desktopWallpaperId ?? "";
+
             if (data.schemaVersion > 1)
             {
                 IsReadOnly = true;
@@ -250,6 +254,19 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             TrySave();
         }
 
+        public void SetDesktopWallpaper(string id)
+        {
+            if (IsReadOnly)
+            {
+                LastError = "当前配置为只读模式，无法修改。";
+                Changed?.Invoke();
+                return;
+            }
+            if (DesktopWallpaperId == id) return;
+            DesktopWallpaperId = id;
+            TrySave();
+        }
+
         public void SetNavigationMode(TabletNavigationMode value)
         {
             if (IsReadOnly)
@@ -274,7 +291,8 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 return;
             }
 
-            bool isAlreadyDefault = !ReduceMotion && !HighContrast && Accent == TabletAccent.Amber && Math.Abs(WallpaperDim) < 0.0001f;
+            bool isAlreadyDefault = !ReduceMotion && !HighContrast && Accent == TabletAccent.Amber && Math.Abs(WallpaperDim) < 0.0001f
+                && string.IsNullOrEmpty(DesktopWallpaperId);
             if (isAlreadyDefault && _hasValidSavedFile && string.IsNullOrEmpty(LastError))
             {
                 return;
@@ -284,6 +302,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             HighContrast = false;
             Accent = TabletAccent.Amber;
             WallpaperDim = 0f;
+            DesktopWallpaperId = "";
             TrySave();
         }
 
@@ -296,6 +315,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 highContrast = HighContrast,
                 accent = Accent,
                 wallpaperDim = WallpaperDim,
+                desktopWallpaperId = DesktopWallpaperId,
                 navigationMode = NavigationMode
             };
 

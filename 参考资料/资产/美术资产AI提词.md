@@ -17,12 +17,14 @@
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
 - [1.3 张工（张德厚）](#13-张工张德厚) ❌ 待升级
 - [1.4 李阿姨（李桂芳）](#14-李阿姨李桂芳) ❌ 待升级
-- [1.5 王小弟（王晨阳）](#15-王小弟王晨阳) ❌ 待升级
+- [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
 - [1.6 赵师傅（赵德山）](#16-赵师傅赵德山) ❌ 待升级
-- [1.7 小芳](#17-小芳) ❌ 待升级
+- [1.7 浅川灯里（akari）](#17-浅川灯里akari) ❌ 待升级
 - [1.7.1 导师 daoshi](#171-导师daoshi--待绘制占位) ❌ 待生成
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
 - [1.9 16表情差分图谱模板](#19-16表情差分图谱44网格铺满全画面)
+- [1.10 小黄鼠五鼠家族视觉基准与紫苏／豆包／小穗定稿提词](#110-小黄鼠五鼠家族视觉基准与紫苏团子增量提词) 🆕 2026-11-26 补齐五鼠
+- [1.11 茶嫂（许清芸，chasao · 28 岁）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 2026-11-26 定稿待生图
 
 ### 二、场景背景
 
@@ -267,7 +269,7 @@ AVOID:
 | angry | 铁龙基金会再次上门 | 眉头深锁，嘴唇紧抿成一条线，眼神冰冷——这是他唯一一次展现攻击性 |
 | bored | 等待发车的空闲时间 | 坐在长椅上，眼镜推到额头，打了个哈欠，一只手撑着脸——日常的无聊但不焦躁 |
 | gentle | 对村民说话 | 声音柔软（通过面部表现），眼睛温柔地眯起，嘴角带笑，整个人像一团温暖的旧棉絮 |
-| happy | 看着王小弟成长 | 眉毛挑起，笑容比smile更深更放松，眼角的皱纹都带着满足——像看到了传承的希望 |
+| happy | 看着苏星柠在车棚里捣鼓成长 | 眉毛挑起，笑容比smile更深更放松，眼角的皱纹都带着满足——像看到了传承的希望 |
 | shocked | 听到沙鲸计划消息 | 瞪大眼睛，身体僵住，手指不自觉抓住椅扶手——不是害怕，是意识到对手比想象中更强 |
 | shout | 在发布会上为铁路辩护 | 嘴巴大张，眉头紧锁，身体前倾——这是他第一次在公众面前大声说话，声音沙哑但有力 |
 | smug | 想起年轻时的得意 | 嘴角一边翘起，眉毛挑高，眼神带着"我跟你说"的得意——像个想讲老故事的爷爷 |
@@ -388,55 +390,85 @@ AVOID:
 
 ---
 
-### 1.5 王小弟（王晨阳）
+### 1.5 苏星柠（`xingning`）
 
-**文件**：`Resources/characters/wangxiaodi/{表情}.png`  
-**表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
+> **2026-11-26 角色重塑与主画入库定稿**：由原 22 岁男大学生全面重构为 **16 岁・精力溢出・一肚子坏点子・带破坏欲与护食独占欲的野生机车棚少女「苏星柠」**（日常称呼：**星柠 / 阿柠 / 柠子**，**名称与昵称全线严禁出现「小」字**；同步绑定「`3 cm` 迷你小鼠城误毁惹祸少女」支线）。`Assets/Resources/characters/xingning_normal.png`（`1024×1536` 透明底）已抠净边缘入库并全链路绑定；另有 4 张衍生场景/表情 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`。详尽人设与剧情衔接见 [苏星柠人物档案](../设定/苏星柠_人物背景与剧情衔接.md)。
 
-**主图提示词（高清二次元版）**：
-```
-1024x1536, high resolution anime style, SINGLE CHARACTER, ONE PERSON ONLY,
-upper body to knees portrait, isolated on transparent background,
-no other people, no duplicates, no character sheet,
-warm color palette, detailed shading, soft lighting,
+**VN 立绘文件**：`Assets/Resources/characters/xingning_normal.png`（✅ `1024×1536` 透明底全身母图已入库；后续补全 `xingning_{表情}.png`）  
+**备用 CG 候选目录**：`tools/vn/xingning_candidates_20261126/`（含车棚蓝图涂鸦、铁凳霸座/踩凳、以及待修站牌的深夜 `3 cm` 小屋修补 CG）  
+**探索小人文件**：`Assets/Resources/Art/Explore/Characters/char_xingning_{idle|walk}_{dir}_{n}.png`（+ 头像 `char_xingning_portrait.png`）  
+**表情清单**：`normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink`（16 种，适配 §1.9 4×4 网格差分流水线）
 
-CHARACTER: Wang Chenyang (王小弟/王晨阳), 22-year-old fresh university graduate. He follows Lao Chen to learn the railway, like接过了一根接力棒. His eyes carry light — the kind that hasn't been beaten out of him yet.
+**① VN 主图提示词（1024×1536 高清二次元动漫版 · 已定稿入库基准，画风与 `浅川灯里` 严格对齐）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+clean modern Japanese anime visual novel cel-shading with crisp highlights matching modern Key / Kyoto Animation heroine illustration quality (same lineweight and lighting warmth as Asakawa Akari),
 
-FACE (CRITICAL — 这张脸要让人想起自己刚毕业时的样子):
-- Oval face still carrying baby fat — he looks younger than 22
-- Large bright eyes, clear black and white — eyes with light in them, the kind that believe the world can be changed
-- Thick natural eyebrows, slightly messy but handsome — expressive, they jump when he's excited
-- Small upturned nose, youthful and slightly sunburned from outdoor work
-- Thick lips with an easy, unguarded smile showing straight white teeth — he smiles before he thinks
-- Black short hair, 4cm fluffy, morning hand-styled look — he spends 30 seconds on hair and calls it done
-- Fringe parted to reveal full forehead — open and honest
-- Pale clean skin with a 3mm silver earring in left ear — a small rebellion against "be proper"
-- Two or three light acne scars on chin — he's 22, it shows
+CHARACTER: Su Xingning (苏星柠 / ID: xingning), a clever, spirited, mischievous 16-year-old Chinese apprentice railway mechanic girl (~150cm petite agile frame) — lively wit and hidden territorial possessiveness portrayed with grounded visual novel realism rather than tacky neon punk.
 
-CLOTHING (every item says "broke college grad with dreams"):
-- Light gray hoodie (discount brand), uneven drawstrings — the kind you buy at a street market
-- White t-shirt underneath, collar reads "Transportation Engineering 2026" — he's proud of his degree
-- Black over-ear headphones around neck (installment payment "professional equipment") — his most prized possession
-- Light blue jeans, 2cm white wear marks at both knees — he kneels a lot to inspect tracks
-- White sneakers, slightly dirty toe — from walking the railway line with Lao Chen
+POSE & PROPS (定稿站姿):
+- Youthful 16-year-old proportions standing in a bouncy contrapposto stance
+- Lowered right arm (left side of frame) wraps all five fingers firmly around a realistic heavy steel adjustable wrench wrapped cleanly with crimson-red cloth grip tape
+- Raised left hand (right side of frame) near shoulder height pinches and displays a chunky antique hexagonal brass nut between thumb and forefinger, with pinky curled naturally inward
 
-COLOR PALETTE:
-- Primary: light gray （晨雾灰）, light blue （天蓝色）
-- Secondary: white （纯白色）, denim blue （钢蓝色）
-- Accents: silver earring （银色）, black headphones （深灰黑）
+FACE & HAIR:
+- Clean clear 16-year-old anime face (#FFF0E8) with NO nose bandage and NO exaggerated monster grin; bright sparkling slightly upturned amber eyes (#D89226/#F2C14E) and sly closed-lip half-smile full of clever mischief
+- Messy lively warm chestnut-brown short bob hair (#3D2820) with ONE curved crown ahoge and TWO sleek muted terracotta-orange metal hairpins (#D65C2E) clipped neatly on one side; NO hat on head, NO ribbons
+- Vintage brass-framed round mechanic goggles (#C99D48) hanging comfortably around neck over open shirt collar
 
-MOOD: Energetic, eager to prove himself, slightly clumsy but sincere. The fresh graduate who still believes he can change the world. When he looks at the old railway, he doesn't see ruins — he sees possibility. He's in over his head but he won't quit. There is light in his eyes that the older characters have lost and are glad to see again.
-
-AVOID:
-- Too mature or serious appearance — he's 22 and acts like it
-- Expensive or fashionable clothing — he's a broke grad, everything is budget
-- Clean, unworn sneakers — they should show use from walking tracks
-- Confident or experienced posture — he's still figuring things out
-- Generic "anime protagonist" look — he should feel like a real engineering student
-- Missing the headphones or silver earring (signature details)
+OUTFIT (浅鼠尾草绿 × 炭黑背带裤):
+- Muted warm sage-green cotton button-up work shirt (#A3A85A) with sleeves rolled to mid-forearm and collar cleanly open (no neck scarf)
+- Well-fitted faded charcoal-slate canvas railway bib overalls (#2B333E) with both shoulder straps fastened cleanly and cuffs rolled above ankles
+- Small worn brown pocket notebook and red carpenter pencil tucked in chest pocket; folded crimson-striped off-white workshop wiping rag and pen tucked into right hip cargo pocket; slightly oversized weathered navy railway cap clipped neatly to left hip belt ring (plain brass button, no crest)
+- Solid dark charcoal ribbed socks and sturdy well-worn black-brown lace-up leather work ankle boots
 ```
 
-**叙事定位**：刚毕业的大学生，热血但没经验。他跟着老陈学铁路，像是接过了一根接力棒。眼睛里有光。他是整个团队的未来——也是玩家在游戏中的情感投射。他的成长弧线就是铁路复兴的缩影。
+**② VN 16 表情剧情瞬间驱动表**（基于已入库 `xingning_normal.png` 母图进 §1.9 4×4 网格差分流水线）：
+
+| 表情 | 剧情锚点 | 差分追加描述（保持服装/短发发卡/护目镜/六角螺母与红布扳手一致，仅变脸与微手势） |
+|---|---|---|
+| **normal** | 第 6 章初登场 / 棚内日常 | 目光狡黠亮晶晶望向前方，嘴角微扬带一点坏主意小笑意，左举六角铜螺母、右垂握红布扳手。 |
+| **smile** | 把铜垫片退火成功 / 被张工夸了一句 | 眉眼弯起明快弧度，露出一抹爽朗耀眼的笑容，像晒足太阳的青柠汽水。 |
+| **sad** | 怕被当多余累赘 / 「突然消音」时刻 | **关键反差**：平时闹腾的人突然彻底安静，头顶呆毛耷拉垂下，眼神低垂躲闪，强撑出僵硬薄笑又快憋红眼圈。 |
+| **surprise** | 见林彪悍现身 / 喷油嘴真被冷热法拔开 | 琥珀大眼瞬间瞪圆、嘴巴张成圆乎乎的小“o”形，头顶呆毛竖得笔直。 |
+| **serious** | `07` 章按指示上热煤油清洗 / 测连杆间隙 | 难得收起嘻嘻哈哈，眉头略蹙目光紧盯前方细节，唇线收紧透出野路子熟练工专注劲。 |
+| **curious** | `08` 章盯三号缸回音 / 看岁月全息数据 | 身体前倾歪脖子瞪大双眸，眼神亮得像发现了一台可以拆开的新玩具。 |
+| **excited** | `07` 章抡八磅大锤 / `08` 隧道冲出蝙蝠 | 两眼几乎冒出星光，欢呼咧笑，整个人像预热完毕随时冲出去撒欢的野生小犬。 |
+| **worried** | 搞砸闯祸被众人沉默盯住前两秒 | 眉毛苦哈哈耷成八字，斜眼偷偷瞄社长脸色，一副“完了这次好像真的搞大了”的心虚样。 |
+| **angry** | 村里闲汉嘲讽「守冷铁疙瘩」/ 有人碰她扳手 | 瞬间炸毛！上挑猫眼锐利竖起、两腮鼓得圆圆（可参照铁凳独占姿 `stool_sit/foot`），护食感爆表：“谁准你动我零件的！” |
+| **bored** | `06` 开头无车可修的枯燥下午 / 听背规程条文 | 眼皮半耷拉着翻白眼，嘴角嘟起打了个小哈欠，毫无干劲地往斜后方倚靠。 |
+| **gentle** | 夜里蹲墙角帮 `3 cm` 迷你小鼠粘好碎木桥 | 罕见收起小恶魔锋芒，垂眸露出很轻很柔软的笑（可对照 `night_mice_repair` 温柔神韵），动作小心翼翼。 |
+| **happy** | 首发班车鸣笛冲出站台 / 抢到副驾铁凳 | 灿烂得毫无阴霾、两眼弯成月牙，兴奋得像刚抢赢地盘的小动物，脸颊泛起热乎乎的亮粉红。 |
+| **shocked** | 一脚踢开墙角木屋结果窜出一窝 `3 cm` 小鼠 | 瞳孔骤然缩紧、肩膀一耸整个人向后微弹半步，嘴唇微颤完全没料到惹出这么离谱的事。 |
+| **shout** | 发现返程旅客排队 / 隔着风声喊张师傅 | 胸腔鼓足一口气朝前大喊，神情骄傲热切，嗓门清亮穿云。 |
+| **smug** | **核心招牌**：贴社长耳边出缺德鬼点子 / 恶作剧得逞 | 眼尾狡黠挑起，半眯琥珀猫眼露出小恶魔标志坏笑，就差没把“快夸我点子损不损”写在脸上。 |
+| **wink** | 故意喊错成「站长~」后吐舌改口 / 偷蹭灯里袖子 | 用力闭起右眼调皮地朝镜头偏头眨眼，狡猾得让人气不起来。 |
+
+**③ 探索场景像素资产提词（遵循 `pixel-art-prompt-engineer` 规范）**：
+
+- **探索站区小人四向帧表（`char_xingning_{idle|walk}`，4 列 × 4 行，总尺寸 `128×192` px）**：
+```text
+Sprite sheet of 16-year-old petite mischievous workshop apprentice girl Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dimensions: 128x192 pixels total grid (4 columns x 4 rows, each cell strictly 32x48 pixels).
+Layout: Row 1 facing down, Row 2 facing up, Row 3 facing left, Row 4 facing right; Column 1 standing idle, Columns 2 to 4 four-frame walking cycle with bouncy energetic leg and arm stride.
+Element details: messy warm chestnut short bob (#3D2820) with curved crown ahoge and twin muted orange hairpins (#D65C2E), brass goggles (#C99D48) around neck (NO hat on head), muted sage-green rolled-sleeve shirt (#A3A85A) under faded charcoal bib overalls (#2B333E) with striped rag in pocket and navy cap clipped at hip, chunky black-brown boots (#1B1E23), heavy steel wrench (#C8CED6) with red cloth grip (#B83A34) held steadily in right hand.
+Colors: shirt #A3A85A, overalls #2B333E, hair #3D2820, pins #D65C2E, goggles #C99D48, wrench #C8CED6, red #B83A34, skin #FFF0E8.
+Background: pure transparent, output as PNG with alpha channel.
+No anti-aliasing on edges, no baked floor shadow blur; crisp pixel boundaries squared inside each 32x48 cell.
+```
+
+- **探索对话 256×256 头像（`Assets/Resources/Art/Explore/Characters/char_xingning_portrait.png`）**：
+```text
+Dialogue bust portrait of 16-year-old mischievous female mechanic apprentice Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dimensions: 256x256 pixels, head and upper shoulders centered horizontally with a 16px margin above crown (including ahoge).
+Layout: clever three-quarter view; messy warm chestnut short hair (#3D2820) with twin muted orange hairpins (#D65C2E) and top ahoge, warm fair face (#FFF0E8), sparkling slightly upturned amber eyes (#D89226) and sly half-smile, muted sage-green shirt collar (#A3A85A) with brass mechanic goggles (#C99D48) resting around neck, top of charcoal overall bib (#2B333E) with small notebook & red pencil peeking from chest pocket.
+Colors: shirt #A3A85A, overalls #2B333E, hair #3D2820, pins #D65C2E, goggles #C99D48, skin #FFF0E8, pocket red #B83A34.
+Background: pure transparent, output as PNG with alpha channel.
+No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching the railway workshop aesthetic.
+```
+
+**叙事定位**：12 岁翻墙入车棚拆零件偷师四年、16 岁把 NF-5K 当成自己私有老窝的雾峰野生小恶魔技工学徒；精力过剩、坏点子极多、带破坏欲与护食独占欲，却拥有 5 级驾驶与机械盲听天赋，同时也是「`3 cm` 迷你小鼠城误毁惹祸少女」。
 
 ---
 
@@ -493,53 +525,120 @@ AVOID:
 
 ---
 
-### 1.7 小芳
+### 1.7 浅川灯里（akari）
 
-**文件**：`Resources/characters/xiaofang/{表情}.png`  
-**表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
+> **2026-11-25 日系私铁传承＋年轻化定稿**：结合「2066 年祖父自日本最后民营线带出旧私铁袖章与制式」设定——**保留**侧高马尾＋深蓝红条纹发带、配套条纹领结、胸笔＋金链口哨、木柄铜顶红绿旗、严禁戴帽；**升级日系与实用细节**：① **左臂红袖章改用日文「`当番`」**配细白镶边（继承自日本私铁老件）；② **服装增强日系私铁＆和风剪裁**（带极细金边装饰线的深蓝灰金扣短马甲＋和风宽腰封感高腰藏青刀褶袴式阔腿裤，轻盈微迈步站姿）；③ **眼底暖金信号灯微光（拒绝发光灯泡饰品）**＋右襟极克制不发光复古黄铜信号小徽；④ `normal` 母图仍稳持**每日熨平挺括、不软塌的红绿手信号旗**，大开大合举旗留给第 8 章高光。
 
-**主图提示词（高清二次元版）**：
-```
-1024x1536, high resolution anime style, SINGLE CHARACTER, ONE PERSON ONLY,
-upper body to knees portrait, isolated on transparent background,
-no other people, no duplicates, no character sheet,
-warm color palette, detailed shading, soft lighting,
+**VN 立绘文件**：`Assets/Resources/characters/akari_normal.png`（✅ `1024×1536` 透明底全身母图已入库；后续 16 差分可按 `akari_{表情}.png` 或 `akari/{表情}.png` 补全）  
+**探索小人文件**：`Assets/Resources/Art/Explore/Characters/char_akari_{idle|walk}_{dir}_{n}.png`（+ 头像 `char_akari_portrait.png`）  
+**表情清单**：`normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink`（+ 扩展 `cry, calm, shy`，对应 §1.9 4×4 网格差分流水线）
 
-CHARACTER: Xiao Fang (小芳), 45-year-old volunteer dispatcher at Wufeng Village Station. The second youngest energy source on the team (after Wang Xiaodi). Enthusiastic, always ready, the person who keeps the whole operation running on time.
+**① VN 主图提示词（1024×1536 高清二次元动漫版 · 适配 16 表情差分母图）**：
+```text
+1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+upper body to knees/mid-calf portrait standing in a light, poised, slightly pivoted three-quarter left stance, isolated on pure transparent background (PNG with alpha channel),
+no other people, no duplicates, no character sheet, no background scenery,
+clean warm natural daylight studio cel-shading with crisp highlights matching modern Key / Kyoto Animation anime visual novel heroine quality,
 
-FACE (CRITICAL — 这张脸要让人觉得"有她在就放心了"):
-- Round face with a natural warmth — the face of someone who genuinely enjoys helping
-- Bright, alert eyes that are always scanning, always aware — a dispatcher's eyes
-- Short neat hair, practical and easy to maintain — she doesn't waste time on vanity
-- Warm, approachable expression with a hint of determination — she's not just nice, she's capable
-- Subtle laugh lines around eyes — she smiles often and means it
-- Light makeup, barely noticeable — she cares about presentation but not extravagance
+CHARACTER: Asakawa Akari (浅川灯里 / internal ID: akari), 22-year-old Japanese-heritage female railway station dispatcher (161cm slender neat build), wearing a tailored modern-retro uniform inspired by her grandfather's legacy Japanese private railway.
 
-CLOTHING (functional volunteer uniform with personal touches):
-- Simple light-colored work shirt, collar neat — she takes pride in looking presentable
-- Bright orange/yellow volunteer vest with reflective strips — she wears it like a badge of honor
-- Dark long pants, practical and well-maintained
-- Flat cloth shoes, comfortable for being on her feet all day
-- Small radio/walkie-talkie clipped to vest shoulder — a dispatcher is always connected
-- Pen tucked behind ear — she's always taking notes or filling forms
+FACE, WARM SIGNAL-LAMP EYES & HAIR (CRITICAL — 灯里＝信号灯里的光在眼里，严禁戴帽):
+- Fresh youthful 22-year-old oval anime face with clear warm fair complexion (#FFF0E8), subtle natural cheek flush, gentle composed closed-lip smile (reusable across 16 VN expressions), zero wrinkles
+- Large, expressive, noticeably warm golden-amber eyes (#B86B22 fading into luminous honey-amber #F2A83B tungsten-warm inner glow with crisp white catchlights) — carrying the quiet unextinguished light of a railway signal lamp in her gaze
+- Glossy dark espresso-chestnut hair (#2B211E) tied into a bouncy side high ponytail adorned with a crisp navy-and-crimson striped ribbon bow, paired with airy translucent bangs and delicate temple side strands (STRICTLY NO HAT, NO CAP)
 
-COLOR PALETTE:
-- Primary: warm orange/yellow vest （深橙色）, warm skin tones
-- Secondary: light shirt （浅米色）, dark practical pants （暗灰绿）
-- Accents: reflective silver strips （银色）, pen cap blue
+CLOTHING (JAPANESE PRIVATE-RAILWAY INSPIRED TAILORED UNIFORM + 和风袴裤剪裁 + 日文「当番」袖章):
+- Crisp snow-white collared button-up shirt (#F8F8FA) with sleeves neatly rolled to mid-forearm, finished with a matching navy-and-crimson striped ribbon bow tie at the collar
+- Tailored, waist-length cropped dark slate-blue Japanese private-railway vest-jacket (#3B506B) featuring crisp lapels with subtle fine antique-gold collar piping (inspired by classic Japanese Tobu/JR conductor tailoring) and four polished antique brass buttons (#D6AE52)
+- HEIRLOOM TOUCH (SUBTLE, NOT GLOWING): Pinned discreetly on her right upper vest lapel (opposite the chest pen) is a tiny, understated unlit antique matte-brass miniature Japanese railway signal crest pin (no glowing bulb/LED)
+- JAPANESE ARMBAND ("当番"): Fitted neatly high on her left upper sleeve is a vivid crimson cloth armband (#B83E38) trimmed with thin white horizontal border stripes bearing bold, razor-sharp white Japanese kanji lettering "当番" (clean strokes, authentic Japanese duty armband style)
+- Left breast pocket holds a slender blue-and-silver fountain pen (#284B78); a fine gold whistle chain lanyard (#D6AE52) rests cleanly at chest center with a small brass whistle
+- LOWER BODY (JAPANESE HAKAMA-STYLE PLEATED CULOTTES): High-waisted dark navy-slate wide-leg knife-pleated culottes (#242B35) styled with a structured wide obi-inspired high waistband and crisp Japanese hakama-like vertical pleats, posed in an agile, forward-poised contrapposto stride (front foot slightly forward so the lower silhouette looks airy, brisk, and poised rather than heavy or flat)
 
-MOOD: Enthusiastic, competent, always showing up. She's the volunteer who arrived first and leaves last. Her energy is infectious — when she's excited about a project, everyone catches the bug. She runs the dispatch schedule with a clipboard and sheer willpower. Not the most experienced, but the most committed.
+PROPS & POSE (STEADY CALM HOLD FOR 16 EXPRESSIONS, CRISP IRONED FLAGS — 挺括稳持不挥动):
+- Both hands hold two neatly pressed, freshly ironed, crisply folded red (#B83A34) and emerald-green (#2E8A55) railway hand signal flags on smooth warm-wood shafts (#754C2E) with antique brass finials (#C99E46) steadily near waist/lower-chest height
+- CRITICAL FABRIC PHYSICS: The flag cloth must be crisp, starched, freshly ironed, and tautly pleated with clean geometric edges — ZERO heavy wet drooping or messy sagging folds; her calm steady grip leaves her upper chest, whistle, armband, and face completely unobstructed and suitable for all 16 VN expressions
 
-AVOID:
-- Too polished or professional appearance — she's a volunteer, not a corporate executive
-- Cold or distant expression — warmth is her defining trait
-- Missing the volunteer vest (essential character marker)
-- Missing the walkie-talkie or pen (dispatcher tools)
-- Lazy or passive posture — she's always moving, always doing
-- Generic "nice lady" look — she should feel capable and energetic, not just pleasant
+NEGATIVE / AVOID:
+- NO hat, NO railway cap, NO peaked cap (hair and striped ribbon bow must be fully unobstructed)
+- NO glowing light-bulb brooch, NO illuminated LED ornament
+- NO wide arm-raised waving pose (save active flag-waving for Chapter 8 CG)
+- NO Chinese "调度值班" on armband, NO English text on armband
+- NO limp sagging cloth flags, NO heavy flat planted stance, NO baggy 1970s jacket, NO walkie-talkie, NO orange vest
 ```
 
-**叙事定位**：志愿者，负责调度。热情洋溢，是团队里最年轻（除王小弟外）的活力来源。她用一个 clipboard 和满腔热情撑起了整个车站的调度系统。有她在，火车就不会误点——至少在她的管辖范围内。
+**①-B 附：多图参考精准改图指令（挂 `原图 + ref01/ref02/ref05/ref06/ref07` 时直接贴用）**：
+```text
+请以【原图】为基础保持 22 岁日系美少女脸型、侧高马尾+条纹发带、配套条纹领结、白衬衫挽袖、胸口钢笔、金链口哨以及「不戴帽子」全部不变，结合参考图做以下 4 处精准融合精修：
+
+1. 左臂袖章改为日文「当番」（参考 ref01、ref02、ref06）：
+把原图左大臂红袖章上的中文「调度值班」替换为干净清晰、居中排版的白色日文汉字「当番」（参照 ref01/ref06 的日系袖章佩戴高度与字体锐度，保留 ref02 式上下干净细白边条）。
+
+2. 融入日系私铁制服剪裁与和风细节（参考 ref02、ref07）：
+保留原图合身深蓝灰短马甲＋金扣与高腰藏青百褶阔腿裤的大框架，加入更明显的日式质感——马甲翻领与袋盖参照 ref07 日本私铁制服增添极细微的金色或深嵌边线条；下装阔腿裤强化高腰和风腰封感宽腰头与日本传统袴（Hakama）般的利落刀褶线条，摆脱普通西裤呆板感。
+
+3. 用「暖光感瞳色＋极克制不发光复古信号小铜徽」呼应「灯里 = 信号灯里的光」（参考 ref05 轮廓）：
+重点把她的琥珀双眸画得更温润透亮，瞳孔下半部泛着柔和的暖金琥珀光晕；右胸马甲翻领可点缀一枚极小巧、不发光的复古哑光黄铜圆形信号机家族小胸针（不加发光灯泡/LED）。
+
+4. 红绿旗面熨烫挺括 + 下半身站姿改轻盈（保持双手常态稳持双旗，不做大开大合挥旗）：
+保持双手稳稳合持双旗杆的常态姿势（适配后续 16 表情裁剪），把原图底部软塌的布面改成每日熨得平展挺括、折边硬朗的厚棉布信号旗；下半身和风百褶阔腿裤去掉死板垂直下坠感，改为重心微往前脚掌轻移、三分之一侧身迈步的轻盈站姿。
+
+严格要求：绝对不要加帽；1024×1536 透明底（或纯白干净底），保持原图高清赛璐璐动漫品质。
+```
+
+**② VN 16 表情（+扩展 3 表情）剧情瞬间驱动描述表**（先验收上面 `normal` 母图，再挂母图进 §1.9 4×4 网格差分）：
+
+| 表情 | 剧情锚点 | 差分追加描述（仅改表情与微手势，保持服装/发型/光照一致） |
+|---|---|---|
+| **normal** | 第 6 章推门出场 / 日常值班 | 目光平稳清澈望向前方，嘴唇自然轻抿，双手稳稳合握卷拢手旗，带一点新手的端正认真。 |
+| **smile** | 第 6 章领命洗灯罩、手写乘车证 | 眉眼弯起柔和亮光，唇角轻轻上扬，神情由紧张化作踏实欢喜，像等到了开工的信号。 |
+| **sad** | 第 6 章「在给车站守灵吗」 | 眼神低垂望向虚处，眉梢微蹙下沉，唇线收紧略带委屈酸楚，却克制忍住没有落泪。 |
+| **surprise** | 老陈答应开首班 / 林彪悍现身 | 睁大琥珀双眸、唇瓣微张半瞬、双肩轻缩，露出没料到居然真有转机的惊喜怔愣。 |
+| **serious** | 第 8 章摇响磁石电话喊闭塞口令 | 眉峰收紧、目光直视前方毫不游移，嘴唇肃穆微开似在报号，浑身透出老站长传下来的规矩定力。 |
+| **curious** | 旁听 0721 / 岁月推演或新方案 | 脑袋极轻地歪向一侧，清亮眼睛认真打量，嘴角微收像在脑海里核对细节。 |
+| **excited** | 第 8 章听筒传回「零七二一」 | 双眼亮得像点起信号灯，两颊微红，嘴角扬起，握着绿旗的右手稍微抬起准备跨出调度室。 |
+| **worried** | 供电所催缴 / 等松桥站回铃前两秒 | 轻咬下唇一角、双眉微拢，目光稍微偏向一侧电话方向，藏不住一丝新手的紧张揪心。 |
+| **angry** | 外人嘲讽小站必关门 / 违规闯线 | 眉眼罕见沉下、眼神清亮锐利，嘴唇抿直不让半步，护着老站行车规矩的硬气。 |
+| **bored** | 四年空站等不到车的漫长午后 | 微微垂眼发呆出神，眼尾留一点漫长枯等后的静气倦意，姿势依旧坐得端正。 |
+| **gentle** | 安慰乡亲乘客 / 对岁月或被训蔫的苏星柠说话 | 眼神柔和下来，唇角留着一抹浅暖笑意，微微颔首倾听，像三月山谷吹进来的暖风。 |
+| **happy** | 递出亲手毛笔写就的红印乘车证 | 整张脸彻底舒展开明朗欢畅的笑意，眼底透亮耀眼，卸下四年守空站的重担。 |
+| **shocked** | 突闻线路受损或沙能停供冲击 | 瞳孔骤缩、倒吸一口气，双肩明显僵直，握着旗杆的手指指节微微发紧发白。 |
+| **shout** | 站在站台风口喊出全名办闭塞 | 下巴微抬、双眼聚焦前方，张口发出清亮穿云的「浅川灯里！」口令，胸腔气息饱满。 |
+| **smug** | 得意「二十四张乘车证一张没多没少」 | 眼尾挑起一点克制的小骄傲弧度，抿嘴暗笑，像全优通过闭塞考试的新人。 |
+| **wink** | 与主角达成暗中约定 / 悄悄松口气 | 轻轻眨起右眼，调皮地竖起食指贴在唇边，短暂卸下值班压力露出 22 岁少女皮劲。 |
+| `cry`（扩展） | 多年委屈释放 / 老站保住时落泪 | 眼眶泛红蓄满泪光、脸颊挂着一两滴清泪，嘴角却努力翘着忍住不哭出声。 |
+| `calm`（扩展） | 夜班对完时分表安静守夜 | 垂眸浅笑抿唇、气息平稳安详，像听见最后一趟车进站后的车站夜色。 |
+| `shy`（扩展） | 被老陈或主角当众猛夸时脸红 | 视线微别开向旁侧，耳尖与两颊泛起薄红，指尖轻轻绞着旧袖章边角。 |
+
+**③ 探索场景像素资产提词（遵循 `pixel-art-prompt-engineer` 规范）**：
+
+- **探索站区小人四向帧表（`char_akari_{idle|walk}`，4 列 × 4 行，总尺寸 `128×192` px）**：
+```text
+Sprite sheet of 22-year-old female station dispatcher Asakawa Akari, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dimensions: 128x192 pixels total grid (4 columns x 4 rows, each cell strictly 32x48 pixels).
+Layout: Row 1 facing down, Row 2 facing up, Row 3 facing left, Row 4 facing right; Column 1 standing idle, Columns 2 to 4 four-frame walking cycle with alternating leg and arm motion.
+Element details: glossy chestnut-black high side ponytail (#2B211E) with navy-crimson striped hair ribbon (NO hat), warm fair skin (#FFF0E8), crisp white rolled-sleeve shirt (#F8F8FA) with navy-crimson neck ribbon bow, tailored cropped dark slate-blue Japanese private-rail brass-button vest (#3B506B), crimson Japanese "当番" armband (#B83E38) on left upper arm, high-waisted Japanese hakama-style dark navy pleated culottes (#242B35), dark flat shoes (#1B1E23), stiff crisply pressed emerald signal flag (#2E8A55) with brass finial (#D6AE52) held steadily in right hand.
+Colors: vest #3B506B, shirt #F8F8FA, culottes #242B35, hair #2B211E, skin #FFF0E8, armband #B83E38, flag #2E8A55, brass #D6AE52.
+Background: pure transparent, output as PNG with alpha channel.
+No anti-aliasing on edges, no baked floor shadow blur; crisp pixel boundaries squared inside each 32x48 cell.
+```
+
+- **探索对话 256×256 头像（`Assets/Resources/Art/Explore/Characters/char_akari_portrait.png`）**：
+```text
+Dialogue bust portrait of 22-year-old female railway dispatcher Asakawa Akari, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dimensions: 256x256 pixels, head and upper shoulders centered horizontally with a 16px margin above crown (NO hat).
+Layout: three-quarter left pose; bouncy dark chestnut-black high side ponytail (#2B211E) with navy-crimson ribbon and airy bangs framing oval warm face (#FFF0E8), bright warm golden-amber pixel eyes (#F2A83B/#B86B22), crisp white shirt collar (#F8F8FA) with navy-crimson striped neck bow under a tailored dark slate-blue brass-button vest with fine gold lapel trim (#3B506B), crimson Japanese "当番" armband edge (#B83E38) on left arm, chest fountain pen (#284B78) and gold brass whistle chain (#D6AE52) at center.
+Colors: vest #3B506B, shirt #F8F8FA, armband #B83E38, hair #2B211E, skin #FFF0E8, eyes #F2A83B, pen #284B78, brass #D6AE52.
+Background: pure transparent, output as PNG with alpha channel.
+No anti-aliasing on outer pixel outlines; crisp 32-color warm muted palette matching the railway station palette.
+```
+
+**④ 产图后 Unity 导入验收清单**：
+1. VN 高清立绘（1024×1536）：去净白边后存入 `Assets/Resources/characters/akari/{表情}.png`（或扁平 `akari_{表情}.png`，`CharacterSpriteManager` 与 `TabletWikiAppUI` 已双路径兼容）；Unity `.meta` 设 `textureType: 8`、`spriteMode: 1`、`alphaIsTransparency: 1`。
+2. 探索像素图：按 32×48 裁帧输出 `Assets/Resources/Art/Explore/Characters/char_akari_{idle|walk}_{down|up|left|right}_{0..3}.png` 与 `char_akari_portrait.png`；`.meta` 必须锁定 `filterMode: 0`（Point）、`alphaIsTransparency: 1`、`textureCompression: 0`。
+3. 游戏内联调验证：VN 第 6 章推门出场与第 8 章首发闭塞槽位、经营探索站台巡逻形象与平板百科 `人物 -> 浅川灯里` `FaceCrop` 头像框裁切（上移 40% 框高不裁头）。
+
+**叙事定位**：22 岁日系地方铁道世家出身、老站长林悍晚年手把手带出来的雾峰村站年轻调度员新秀。停运四年仍每日三次擦拭磁石闭塞电话、给二十四颗黄铜路签球上油，日常认真微带紧张，一旦戴上「调度值班」袖章、握住信号旗与调度笔便手稳声亮（完整人物档案见 [浅川灯里_人物背景与剧情衔接](../设定/浅川灯里_人物背景与剧情衔接.md)）。
 
 ---
 
@@ -701,6 +800,405 @@ AVOID:
 ```
 
 > 注：表情id与第1.2节统一16表情集完全一致；母图是全身参考，差分图是半身（头到腰部）的表情特写——与主角林彪悍现有拆分图裁切保持一致。生成后按格裁剪为16个单张，命名 `{角色}/{表情id}.png`。
+
+---
+
+### 1.10 小黄鼠五鼠家族视觉基准与紫苏／团子增量提词
+
+> **2026-11-25 多鼠种物理尺度与双鼠定调定稿（原单一 10 cm 口径作废）**：
+> - **多种族分化与 `~20 cm` 干活主力尺度**：山林沿线普通野鼠（约 `10 cm / 30–45 g`）不懂鼠语且不上车；**能上车干活的铁路大黄鼠主力为罕见大体型近缘种/亚种，直立头顶约 `20 cm`（`18–22 cm` 区间，含圆大耳 `22–26 cm`，`260–420 g`；团子 `20 cm` / 小穗 `18 cm` / 豆包 `20 cm` / 紫苏 `21 cm` / 石头 `22 cm`）**——同框老陈（`193 cm`）、浅川灯里（`161 cm`）或 NF-5K 设备时约占人 `1/8` 身高（略过鞋面到脚踝），既能看清耳缺口/手旗/信号盘，在 **2D 立绘与三视图** 中也只需微幅美化比例；生物学特征依然严守朝鲜姬鼠系六准则。
+> - **生物学校准六准则（全家族通用）**：① **胡须加长加密**（接近头宽、双侧成排）；② **吻部收尖**，取消圆猫唇／兔唇竖线，去掉鼓胀仓鼠颊囊；③ **大而圆的宽耳廓**（`小穗` 偏大，`团子` 左耳尖有小缺口，`紫苏` 双耳完整圆润）；④ **细长环纹鼠尾**（长度约等于体长，带细密微环纹，**背面视图绝不遗漏**）；⑤ **仅露一对橙黄色上门齿**（开心/大喊张嘴时略露一点上门齿，无下牙）；⑥ **纯黑大而微凸的圆眼**，无明显眼白，背毛比奶油肚皮沉稳一档（暖黄褐与浅奶白界线清爽）。
+> - **唯一主色配件铁律**：五只共用暖黄＋奶油肚基底，靠体型、姿态与「每人仅此一处的鲜明主色配件」区分——**团子（红：头灯＋`0721` 尾夹） / 小穗（绿：信号线围巾＋腰间小旗） / 石头（灰蓝：巡线小杖＋旧图布披肩） / 豆包（橙：旗布斜挎袋＋小围裙） / 紫苏（紫：白底紫边圆形信号盘＋翠绿发车手旗＋旧旗布废皮带改制小挎包）**。
+
+#### A. 团子（`tuanzi`，原阿团）视觉锁定要点（对齐 2026-11-25 概念稿）
+- **体型与毛发**：五鼠中最圆滚、略显贪吃胖乎乎的奶油大肚子体型；头顶一撮暖棕色短中分留海；**左耳尖带有明显缺口**。
+- **精简穿戴与道具**：为了第一阶段能钻 `0721` 储物格与车体窄缝，身上仅穿一顶极迷你的**海军蓝镶金边平顶小乘务帽**和一条**海军蓝镶金边小短裤**（阶段一日常亦可全素身仅留头灯＋尾夹）；右爪常托一枚带绿蓝旋纹的小玻璃弹珠作参照小物；**细长环纹鼠尾佩戴一枚蓝底金边写有「`0721`」的金属尾夹**（纪念兼通信合一件）。
+
+#### B. 紫苏（`zisu`，站务员）增量改图与生图提示词（针对 2.5D 初稿 `站务员·小黄鼠`）
+
+**① 对既有 2.5D 原图的 8 项必改对比表**：
+| 区域 / 项目 | 既有初稿问题 | 增量定稿修正目标 |
+|---|---|---|
+| 标题与铭牌 | 英文仍混标 `Station Attendant` / 胸口无正式定名 | 左上锁定 **「站务员 · 紫苏」** / **Station Attendant · Zisu**；右下「服装设定」标注阶段二预留，铭牌待阶段二刻「**紫苏**」 |
+| 阶段穿戴拆分 | 把阶段二整套大檐帽、双排扣大衣与藏青领带全穿在阶段一上 | **第一阶段彻底素身**（要钻暖管沟/窄缝）：脱掉藏青大檐帽、制服外套、金纽扣与**藏青领带**；仅保留斜挎小包背带 |
+| 红→紫配色剥离 | 初稿信号盘与领带用红色（侵占 `团子` 的红） | **红色全清**：原红色信号盘改为**白底＋深紫色粗圆外环（#6E3F8A）**；增配或改手持一面**翠绿发车手信号旗**（发车功能色）；领带移入阶段二并改为藏青 |
+| 道具减负与换装 | 对讲机、写字板归属 `团子`/人类检修 | **删去对讲机与写字板**；挎包明确取材**废旧信号旗布＋旧皮带**，包口微微露出几页手写**发车日志** |
+| 体型对比拉开 | 与初版圆滚身形太接近 | 改为**矮壮挺拔（compact, sturdy & upright）**：肩背厚实、腰臀站得笔直有精气神，**收掉软塌圆大肚**，与 `团子` 彻底分开 |
+| 朝鲜姬鼠五官 | 偏仓鼠圆颊＋猫唇线条 | **尖吻无兔唇线＋取消鼓胀仓鼠颊囊＋头宽级成排长胡须＋纯黑圆大眼无眼白＋露齿只露一对微黄橙上门齿** |
+| 尾巴补全 | 三视图背面容易漏尾或偏短 | 正面/侧面/背面/斜后**四视全部补齐约等于体长的细长环纹鼠尾**，背毛暖黄褐略压深一档 |
+| 表情微调 | 缺失站务抢拍急躁性格点 | 保留 6 格高频表情，把**「急躁抢拍催发车（跺脚微挥绿旗）」**画实，原写字板认真格改为**捧着小本发车日志核对时间** |
+
+**② 中文增量改图指令（基于现有 `站务员·小黄鼠` 设定图进行图生图局部精修）**：
+```text
+基于这张小黄鼠站务员三视图设定图，严格保持原有的 2.5D 暖色复古绘本厚涂画风、光线质感、背景雾峰老站台构图以及右半部分「三视图 / 表情动作 / 细节 / 配色卡」版式框架，仅针对以下 7 处做精准修改，定名「站务员 · 紫苏（Zisu）」：
+1. 头部与面部去仓鼠化（朝鲜姬鼠特征）：将圆钝仓鼠鼻口收尖为细腻小老鼠尖吻，抹掉唇部W形兔唇竖线，收平鼓胀的颊囊；眼睛保持纯黑圆润大而微凸、无明显眼白；脸颊两侧加长加密如头宽的细长胡须；张嘴大喊/急切那格仅在上颌中央露出很小的一对浅橙黄上门齿，不要下牙。
+2. 体型改「矮壮挺拔」：去掉过于圆滚松软的梨形大肚子，改塑为紧凑、肩背扎实、站姿笔挺干练的青年母鼠身形，与圆胖大肚的「团子」拉开剪影。
+3. 第一阶段去制服改素身（仅留旗、盘、包）：脱掉身上的深蓝双排扣大衣外套、金色纽扣、白衬衫、藏青领带与深蓝金边大檐站务帽，露出暖黄褐色背毛与清爽分界的奶油色肚皮（仅保留左下角「服装设定」小对比框里展示第二阶段藏青帽+社员马甲/制服）；去掉胸前黑色对讲机和左手大号木头写字板。
+4. 唯一主色改为「紫」（白底紫边信号盘＋翠绿发车手旗）：右手改为紧握一块「白底粗深紫边环」手举圆形调车信号盘（彻底取消红色信号盘），左手改为微斜持一面木杆翠绿布发车小信号旗（两件均略显小巧顺手）；身上的旧皮带斜挎包改用褪色旧旗布与旧皮革拼缝，包盖下微微露出一本边角折起的「发车日志」与铅笔。
+5. 补全细长环纹鼠尾与背部毛色：背毛向暖黄褐沉稳压暗一档，主立绘以及右上角四视角三视图（正面/侧面/背面/斜后）全部补画一条长度约等于体长、表面带淡淡细环纹的肉粉灰细长鼠尾（尤其背面视图不要遗漏）。
+6. 标题与右下标签更新：左上角主标题改写「站务员 · 紫苏 / Station Attendant · Zisu」；右下「配色」色卡把最右或高亮格增补一格信号紫（#6E3F8A，白底信号盘紫边）；「细节Details」五小格替换成：① 完整大圆耳与长胡须；② 尖吻与一对橙黄上门齿；③ 白底紫边信号盘＋绿旗；④ 废布皮带日志挎包；⑤ 阶段一素身 vs 阶段二藏青制服对比。
+7. 6格表情与动作微调：保留原有6个Q版小格，全部同步为素身仅背挎包状态（把拿写字板/对讲机的格子，分别改成「一格踮脚急切跺脚举起绿旗抢拍催发车」、「一格捧着发车日志小本认真对表」，以及「一格抱着绿旗枕着白底紫边信号盘趴着打盹 Zzz」）。
+```
+
+**③ 英文高精度重绘／编辑提示词（Stage 1 素身定稿版，适配 Gemini / GPT Image / Flux 等）**：
+```text
+Edit / redraw this character sheet into a finalized "Stage 1 Unclothed Field-Ready" reference sheet for **Station Attendant Mouse · Zisu (站务员 · 紫苏)**, preserving the warm 2.5D painterly storybook style, sunlit retro Chinese mountain railway station platform backdrop, and clean right-hand layout (Turnaround / 6 Expressions & Poses / 5 Details / Palette / Stage Comparison).
+
+CRITICAL BIOLOGICAL & CHARACTER EDITS (Korean Field Mouse / Apodemus peninsulae):
+1. REMOVE ALL STAGE-2 UNIFORM FROM MAIN & TURNAROUND FIGURES: Remove the navy double-breasted coat, gold buttons, white shirt, necktie, and navy peaked stationmaster cap, as well as the chest walkie-talkie and wooden clipboard. Show her Stage-1 bare fur body so she can squeeze through narrow railway heating-pipe ducts. Move the navy cap & uniform strictly into the small bottom-right "Uniform & Stages (Stage 2)" box.
+2. STURDY UPRIGHT SILHOUETTE: Change her body proportions from chubby-round belly to compact, sturdy, upright-postured (矮壮挺拔) — square little shoulders, straight alert spine, tidy tucked waist, no saggy fat belly (distinct from round Tuanzi).
+3. REALISTIC FIELD-MOUSE FACE (NO HAMSTER LOOK): Tapered slender mouse muzzle without any cat/rabbit cleft line; remove puffy hamster cheek pouches; long dense whiskers nearly head-width on both cheeks; large round glossy pure-black convex eyes with no visible whites; open-mouth shout shows ONLY a tiny pair of orange-yellow upper incisors (no bottom teeth); warm ochre-yellow dorsal fur (#D99A2B slightly deeper tone) cleanly separated from a soft cream belly (#FFF3E0); complete un-notched large round ears.
+4. FULL ANNULATED LONG TAIL: Ensure a slender, finely-ringed mouse tail roughly equal to her body length is clearly visible on the main illustration and ALL FOUR turnaround views (Front, Side, Back, 3/4 Back).
+5. UNIQUE PURPLE ACCENT & ATTENDANT PROPS: Eliminate all red props. Right paw holds up a clean white round railway hand signal disc rimmed with a bold deep signal-purple border (#6E3F8A); left paw holds a slim wooden-handled emerald-green departure signal flag (#2E8B57). Across her shoulder sits a worn crossbody satchel stitched from salvaged canvas flag cloth and scrap leather strap, stuffed slightly with a paper "Dispatch Logbook".
+6. LAYOUT TEXT & EXPRESSIONS UPDATE: Title top-left "站务员 · 紫苏 / Station Attendant · Zisu". Keep 6 small bare-fur satchel-only expression panels including: impatient tip-toe foot-stamp waving green flag early, earnestly checking dispatch logbook, startled alert ears-up, sleepy curled up beside her purple-rimmed disc, beaming "All aboard!", and embarrassed blush after jumping the gun. Add purple #6E3F8A swatch to the Palette box. Physical lore height ~21 cm upright (~25 cm with ears) for the working railway breed, distinct from smaller ~10 cm mute wild field mice (shown enlarged here for sheet legibility).
+```
+
+#### C. 豆包（`doubao`，后勤食仓与军需买办）GPT 定稿生图提示词（VN 单鼠立绘 ＋ 三视图设定表）
+
+> **2026-11-27 深度定稿升级**：同步融入 [豆包人物档案](../设定/豆包_人物背景与剧情衔接.md) ——「三罐死规矩（日耗粮 / 压仓硬货 / 紫铜垫片糖纸军火盒）＋ Ø40 滚轮 0.3s 爆发折返 ＋ 经营流/鼠帮战流/传习绝活」。
+- **参考图建议**：可附 `tools/vn/little_yellow_mice/atuan_handdrawn_0721_concept.png`（或已入库的 `Assets/Resources/characters/zisu_normal.png` / `tools/vn/chasao_candidates_20261126/cg_chasao_doubao_pumpkin_seed_v2.jpg` 的鼠部体型比例）作 **2.5D 绘本画风与朝鲜姬鼠生物学参照**（注意：单鼠 VN 立绘严格按 **Stage 1 全素身** 绘制，不穿 `zisu_normal` 那套二期藏青制服）。
+
+**① VN 单鼠全身立绘英文高精度提示词（`1024×1088` 纯白无影底 · 可直接抠图入库 `chasao_normal` / `zisu_normal` 同级绑定）**：
+```text
+1024x1088, clean standalone 2.5D warm painterly retro-storybook character sprite, SINGLE MOUSE CHARACTER ONLY, full-body upright standing portrait centered cleanly with generous margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection, ZERO backdrop scenery, matching the warm storybook gouache-cel finish and crisp edges of the Zisu portrait.
+
+CHARACTER: Doubao (豆包 / internal ID: doubao), a ~1.5-year-old female railway field mouse ("Pantry Keeper & Quartermaster" — ~20 cm upright lore height, ~340 g, shown full-frame for VN sprite clarity). Slightly trimmer and softer than chubby Tuanzi, gentler and less boxy than upright Zisu.
+
+STRICT KOREAN FIELD MOUSE BIOLOGY (Apodemus peninsulae — NOT hamster, NOT cat, NOT squirrel):
+- Tapered slender mouse muzzle with NO cat W-cleft or rabbit split lip; naturally soft, cute round cheeks WITHOUT bulging sagging hamster cheek pouches.
+- Long dense fine whiskers nearly full head-width on both cheeks; glossy pure-black convex round eyes with NO visible whites.
+- Mouth slightly parted in a lively "counting inventory" smile showing ONLY a tiny pair of pale orange-yellow upper incisors (no bottom teeth).
+- Complete un-notched large round ears; warm honey-ochre dorsal fur (#E0A63A) cleanly separated from a soft cream belly (#FFF3E0).
+- Tail: One slender, finely-annulated pinkish-grey mouse tail roughly equal to her body length curving cleanly out beside her back/side (NEVER a fluffy squirrel tail).
+
+STAGE-1 BARE FUR & SIGNATURE SIGNAL-ORANGE ACCENT (#D96B27):
+- COMPLETELY UNCLOTHED STAGE-1 FIELD MOUSE: NO railway uniform coat, NO navy peaked cap, NO necktie.
+- Her SOLE vivid color accent is salvaged Signal Orange (#D96B27):
+  1) Across one shoulder wears a small crossbody pouch stitched from faded orange signal-flag fabric (with a bright corner of vintage candy wrapper and one folded ledger slip peeking out).
+  2) Around her lower waist sits a minimal, low-slung half-length canvas utility pocket-apron trimmed in orange (#D96B27) that leaves her cream belly and long tail clearly visible; tiny pockets bulge neatly with sunflower seeds, pumpkin seeds, a stray button, and shiny little copper/brass spare washers.
+
+POSE & STORYTELLING PROPS ("这颗留给明天"):
+- Balanced standing three-quarter front pose, slightly leaning cheerfully toward the viewer:
+- Left paw cradles a tiny partitioned wooden storage box (Seed_Box) open to show a neat cluster of plump dark-green pumpkin seeds on one side and two gleaming copper/brass miniature washers + tiny gear on the other.
+- Right paw raises one single golden-roasted pumpkin seed close to chest/cheek level with a knowing, earnest "counting-housekeeper" squint-smile ("One for today, one for tomorrow — hands off tomorrow!").
+
+NEGATIVE / AVOID:
+- NO uniform jacket, NO peaked cap, NO red headlamp, NO purple disc, NO blue 0721 tail clip
+- NO fluffy squirrel/hamster tail, NO hamster cheek pouches, NO cat cleft lip, NO visible eye whites
+- NO background room, NO ground cast shadow, NO text labels, NO multiple views
+```
+
+**② 中文快捷版 VN 单鼠立绘提示词**：
+```text
+请以与「紫苏」一致的 2.5D 暖色复古绘本厚涂画风，绘制「后勤食仓与军需买办 · 豆包（Doubao）」的纯白无影背景（#FFFFFF）单鼠全身 VN 立绘，方便直接抠图进游戏：
+- 严格朝鲜姬鼠生物特征：约 1 岁半成年母鼠，身材比圆胖「团子」略匀称柔和、比挺直「紫苏」更亲和；健康圆润小脸蛋（绝无鼓胀下垂的仓鼠颊囊）、细腻小尖吻（绝无猫唇 W 缝）、双侧头宽级细长胡须、纯黑无眼白凸圆大眼、微张算账笑嘴里仅上颌露出一对微小浅橙黄上门齿、完整大圆耳；蜜黄褐背毛（#E0A63A）与奶油白肚皮（#FFF3E0）分界清晰；身后清晰伸出一条约等体长、带淡淡细环纹的肉粉灰细长鼠尾（绝不画蓬松松鼠尾）。
+- 第一阶段全素身＋唯一主色信号橙（#D96B27）：绝不穿藏青大檐帽或制服外套！仅斜挎一只褪色信号橙旗布小挎袋（袋口微露折角纸条与一张亮糖纸），腰胯系一条极简不遮肚皮与尾巴的橙边多兜小半身围裙兜，兜里露着葵花籽、旧纽扣与发亮紫铜小垫圈。
+- 姿态与核心道具：三分之一微侧稳站，左爪小心托着一只敞开的微型分格小木盒（一格整齐码着饱满南瓜子，另一格放着两枚闪亮紫铜垫片与微缩废齿轮），右爪举起一颗烤南瓜子凑在脸旁、笑得精明又护短像正在认真报账。纯白干净背景，无地面阴影、无文字、无多余视图。
+```
+
+**③ 豆包完整三视图与「双流派 × 传习绝活」设定表提示词（2.5D 设定图版 · 深化升级）**：
+```text
+Create a complete 2.5D warm painterly retro-storybook character reference sheet for **Pantry Quartermaster & Faction Broker Mouse · Doubao (后勤与军需买办 · 豆包)** in the exact visual style and Korean field mouse proportions of the reference sheet. Left side: main full-body portrait standing beside the warm wooden underside of a vintage mountain-train tea counter (Car 2) with three clearly distinct miniature glass jars (1: loose mixed grains, 2: plump pumpkin seeds, 3: tiny Seed_Box holding gleaming copper washers & nuts) next to a small 16cm arched mouse hole. Right side: clean organized layout with 4-angle Turnaround (Front, Side, Back, 3/4 Back), 6 Expression & Action panels showing BOTH Operations and Faction-War sides, 5 Detail callouts, and Color Swatches.
+
+CRITICAL BIOLOGICAL RULES (Korean Field Mouse / Apodemus peninsulae — NOT hamster, NOT cat):
+- Slender tapered mouse muzzle with NO cat W-cleft or rabbit split lip; cute healthy round cheeks WITHOUT bulging hamster cheek pouches.
+- Long dense whiskers nearly full head-width on both cheeks; glossy pure-black convex round eyes with NO visible whites; open-mouth smile shows ONLY a tiny pair of orange-yellow upper incisors (no bottom teeth).
+- Complete un-notched large round ears; warm honey-ochre dorsal fur (#E0A63A) cleanly separated from a soft cream belly (#FFF3E0).
+- Slender finely-annulated pinkish-grey tail roughly equal to body length MUST be clearly drawn on main portrait and ALL FOUR turnaround views (especially Back and 3/4 Back).
+
+STAGE-1 BARE FUR & UNIQUE SIGNAL ORANGE (#D96B27):
+- Stage-1 bare-fur field design ONLY (put NO uniform coat or peaked cap anywhere on main or turnaround views). SOLE signature color is salvaged Signal Orange (#D96B27): faded orange signal-flag crossbody pouch + minimal low-slung orange-trimmed half-apron with bulging pockets (seeds, buttons, shiny copper washers, bright candy wrapper corner).
+
+TOP-LEFT TITLE & 6 DUAL-BRANCH EXPRESSION/ACTION PANELS:
+- Title: "后勤与军需买办 · 豆包 / Quartermaster · Doubao".
+- 6 small panels reflecting her Operations + Faction-Warfare + Learnable Ultimates identity:
+  (1) [Operations Accountant] Squinting sharply counting three labelled glass jars ("Hands off tomorrow's seed!");
+  (2) [Hardware Barter] Smugly holding up a gleaming copper washer and shiny candy wrapper for Su Xingning;
+  (3) [0.3s Wheel Sprinter] Low crouched sprint-ready pose snatching a roasted pumpkin seed inches from a looming brown boot tip shadow;
+  (4) [Tea-Shears Freeze] Hiding behind her wooden box hugging a seed with ears flat in comic shock at a sharp metallic "SNIP!";
+  (5) [Faction Diplomat] Standing tall waving a pumpkin seed like a strategist negotiating ceasefire terms with copper washers piled beside her;
+  (6) [Nest Rest] Curled asleep in a woven hay-and-cloth nest under the luggage rack beside her Ø40cm wooden running wheel ("Zzz").
+- 5 Details: (1) Big round ears & dense whiskers; (2) Tapered muzzle & tiny orange upper incisors; (3) Faded orange pouch & candy wrapper; (4) Partitioned Seed_Box with copper washers & buttons; (5) Three-tier glass seed jars & finely-ringed mouse tail. Swatches: #E0A63A, #FFF3E0, #D96B27, copper #B87333.
+```
+
+#### D. 小穗（`xiaosui`，振动与信号搭档）GPT 全量重绘定稿提示词（去同质化·东亚博物手绘淡彩风）
+
+> **2026-11-27 全量重构定稿（废弃旧亮黄卡通鼠增改路线）**：原初试稿过于接近市面通用亮黄迪士尼/杰瑞卡通鼠且轮廓单薄；现正式切换为 **「战后东亚博物手绘钢笔线＋水彩淡彩工坊风」**＋**「黑线姬鼠麦穗灰褐背毛＆深栗脊线（`#CBB799` + `#4A3728`）」**＋**「黄铜针尖钢轨听诊信号杖（双形旗二合一）＋ 信号绿斜肩半搭巾＋绿皮铜丝耳挂＋半截干麦穗＋半眯冷冽豆眼」**，在同类题材里彻底拉开不可替代的高辨识度。
+- **驾驶室实建联动规则（严格对齐 `Car2CounterBuild.cs`）**：鼠类为二色觉，无法可靠分辨红绿颜色，**真正靠「旗面形状＋上下位置」读取信号**——听诊信号杆上挂的两面小旗固定为**「上方红色三角形小旗（边压极细铜触觉棱）＋ 下方翠绿色长方形旗」**；小穗全身**唯一鲜明主色配件为信号绿（`#2E8B57`）**，切勿把红色放大到抢走 `团子` 的红，也**严禁使用飞行护目镜（避免与 `苏星柠` 撞道具）或中世纪长剑斗篷**。
+
+**① VN 单鼠全身立绘英文全量提示词（复古博物钢笔线＋水彩淡彩 · `1024×1088` 纯白无影底 `#FFFFFF`）**：
+```text
+1024x1088, distinctive vintage East-Asian naturalist field-sketch & watercolor gouache character illustration (delicate dark sepia-ink dip-pen lineart with subtle varied line weight and dry-brush texture, muted mineral watercolor washes, fine tactile fur and weathered brass rendering — NOT generic glossy Disney/Pixar cartoon, NOT Saturday-morning cel outline), SINGLE MOUSE CHARACTER ONLY, full-body upright slightly hunched alert stance centered cleanly with generous margins on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection, ZERO backdrop scenery, ZERO floating particles.
+
+CHARACTER: Xiaosui (小穗 / internal ID: xiaosui), a ~10-month-old slim, agile, cool-headed female railway field mouse ("Rail Stethoscope & Signal Technician" — ~18 cm upright lore height, ~260 g, Tuanzi's slimmest sister). Noticeably lean, wiry, and quiet-toned, standing out completely from round cheerful golden-orange cartoon mice.
+
+ANTI-CLICHÉ BIOLOGICAL & COAT DESIGN (East-Asian Striped Field Mouse / Apodemus agrarius inspired — NOT Mickey, NOT Jerry, NOT Geronimo Stilton, NOT Pikachu, NOT Gadget):
+- DISTINCTIVE COAT (NOT bright cartoon cheese-yellow): Soft toasted oat-straw / dusty pale wheat-taupe dorsal fur (#CBB799 fading smoothly to cool ash-taupe #A89578 along the flanks) with a crisp, narrow dark-chestnut/charcoal dorsal stripe (#4A3728) visible along the crown and spine edge, cleanly meeting a cool ivory-cream underbelly (#F2EDE4).
+- NATURALISTIC EARS (NOT giant circular satellite discs): Large, slightly elongated oval-tipped translucent smoky-pinkish-grey field mouse ears with delicate vein hints and fine beige edge fur — angled asymmetrically (one ear tilted attentively forward to catch sub-audible tremors, the other swept slightly back).
+- COOL PERFECTIONIST EYES & FACE: Narrowed, calm, half-lidded obsidian-black almond-round eyes with ZERO visible eye whites — sharp, unsentimental, slightly aloof "veteran night-shift signaler" gaze (NO wide innocent doe-eyes, NO happy cartoon grin). Tapered slender mouse snout with NO cat W-cleft or hamster cheek pouches; fine stiff dark whiskers nearly head-width; closed firm neutral lips.
+- TAIL: Long slender finely-annulated pinkish-grey mouse tail curving low near the ground for balance.
+
+SIGNATURE ICONIC SILHOUETTE & STORYTELLING GEAR (100% grounded vintage railway mechanics, NO sci-fi, NO aviation goggles):
+1) PRIMARY PROP — "THE BRASS RAIL-STETHOSCOPE & TWIN-FLAG STAFF": She holds upright slightly angled like a tall technician's staff a slender matte-black steel railway engine/rail listening rod slightly taller than herself — bottom tip ends in a pointed solid weathered brass contact spike (held poised just ready to touch a steel rail), middle/upper shaft features a hollow brass resonance ring collar and mounts TWO small weathered fabric flags separated vertically by height and shape: upper small crimson triangular pennant (with a tiny stitched brass edge trim) strictly above a lower emerald-green rectangular banner (#2E8B57) so a red-green dichromatic mouse reads them by shape & height.
+2) SIGNATURE SIGNAL-GREEN (#2E8B57) ASYMMETRIC WRAP & EARWIRE: Draping neatly across one slender shoulder and chest (leaving her waist, belly and tail sleekly free to crawl narrow ducts) is a compact, frayed-hem cropped half-shawl/shoulder-wrap cut from vintage signal-green canvas (#2E8B57) pinned with a tiny salvaged brass watch-balance spring clasp (a pocket-watch metronome token) and half a dried golden wheat-ear sprig (~3 cm dried grain stalk) tucked at the knot as her namesake emblem.
+3) COPPER WIRE EAR-LOOP: A thin strand of emerald-green insulated copper signal wire runs up from the collar wrap, stripped at the tip to coil cleanly around the base of her listening ear as an acoustic brass/copper ear-clip loop.
+
+POSE & COMPOSITIONAL PRESENCE:
+- 3/4 lean alert technician pose, knees slightly bent ready to crouch onto a rail, both delicate paws steadying her tall brass-spiked listening-rod flagstaff, head tilted listening intently with cool, strict precision ("Two short, one long. Again.").
+
+NEGATIVE / AVOID:
+- NO bright cartoon orange-yellow fur, NO Disney/Mickey round satellite ears, NO big cheerful anime sparkle eyes, NO visible eye whites, NO goofy toothy grin
+- NO full uniform coat, NO peaked cap, NO aviation/steampunk goggles (belongs to another character), NO medieval cape or sword
+- NO hamster cheeks, NO fluffy squirrel tail, NO cast ground shadow, NO background, NO text
+```
+
+**② 中文全量重绘提示词（复古东亚博物手绘＋淡彩工坊风 · `1024×1088` 纯白无影底 `#FFFFFF`）**：
+```text
+1024×1088 纯正干净纯白无影背景（#FFFFFF），零地面投影、零环境杂物、零文字、仅画单只角色。请彻底跳出市面常见的圆滚亮黄卡通鼠（避免像米老鼠、杰瑞、Geronimo Stilton、皮卡丘或救难小福星），改用「复古东亚铁道博物志手账・焦墨细钢笔线＋冷暖水彩淡彩手绘风」（干爽细腻笔触、有真实短绒毛与做旧黄铜机械质感），绘制清瘦冷峻的小型铁路信号手艺人「小穗（Xiaosui）」：
+
+1. 去纯黄化・黑线姬鼠独有毛色与神态（零可爱卖萌脸）：
+   - 体型比同族瘦削修长敏捷（约 18 cm 尺度的细长干练身形）；
+   - 毛色打破亮奶黄，采用贴近黑线姬鼠的「干麦穗浅燕麦灰褐（#CBB799 渐过渡至冷灰褐 #A89578）」配冷象牙奶油肚（#F2EDE4），从额顶贯通背脊到尾根有一条清晰干脆的「暗深栗褐中脊细纵纹（#4A3728）」；
+   - 耳朵不画傻大圆盘：画成略微修长宽椭圆、半透明冷灰粉色带淡淡细微血丝质感与浅绒毛边的真实田鼠大耳，左右耳呈不对称倾听角度（一只微向前侧耳侦听，一只警觉微偏）；
+   - 眼神神态彻底拉冷：半眯微合、平静克制甚至带点老练冷淡的纯黑曜石狭长黑豆眼（无眼白），细尖吻嘴角平直抿紧、不傻笑不露牙，两侧成排长硬胡须，身后拖着一条贴地保持平衡的肉粉灰细长环纹鼠尾。
+
+2. 不可替代的招牌代表性装束与器物（零科幻、严禁加飞行护目镜）：
+   - 【专属长柄神器 · 黄铜针尖钢轨听诊信号杖】：她略微前倾身体，双爪稳稳持握一根比自己还高半截的细黑钢长杆——杆底端是一枚磨亮的锥形「黄铜触轨探针尖」（像老铁路听针随时抵钢轨听震动），杆身中上段带一个镂空黄铜共鸣环扣，并分上下高低错落挂着两面小旧布信号旗：高位小巧红色三角形旗（旗边嵌一圈极细铜片凸棱）＋ 下方信号绿（#2E8B57）长方形帆布旗（体现鼠二色觉靠高低形状认号，红面积保持极小）；
+   - 【唯一主色信号绿（#2E8B57）不对称半肩搭巾 ＋ 麦穗与铜扣】：斜披一角不遮挡脊背黑线与修长腰尾的「做旧信号绿粗亚麻斜裁半肩小披肩/围领」（绝不穿厚制服大衣或帽子），襟口别着一枚从老怀表拆下的迷你黄铜发条游丝扣，旁侧还别着半截金色干麦穗（点题「小穗」）；
+   - 【绿皮铜丝耳挂】：一截翠绿绝缘信号细线从肩巾延出，剥出细红铜丝轻轻缠绕固定在她那只侧耳倾听的大耳根部，形成纯粹机械传导的极简铜丝耳挂。
+
+3. 姿态：微屈膝准备随时蹲下贴轨的三分之二冷静侧立姿，像刚听完一段异常震动、冷着脸准备抬杆卡停发车的严厉技术员。纯白背景无影、无特效光粒、无多余人物。
+```
+
+**③ 完整四向三视图与「五界关系 × 传习绝活」设定表提示词（博物淡彩设定集用）**：
+```text
+Create a distinctive vintage East-Asian naturalist field-sketch & watercolor gouache character reference sheet for **Rail Stethoscope & Signal Mouse · Xiaosui (听震信号员 · 小穗)**. Left side: main full-body portrait standing on a cold steel rail section beside a weathered NF-5K cab cable conduit. Right side: clean organized layout with 4-angle Turnaround (Front, Side, Back showing crisp dark dorsal stripe & long ringed tail, 3/4 Back), 6 Expression & Narrative Action panels, 5 Detail callouts, and Color Swatches.
+
+ANTI-CLICHÉ BIOLOGICAL & COLOR SPECS (Apodemus agrarius inspired — NO bright cartoon cheese-yellow, NO Disney/Mickey round disc ears, NO aviation goggles):
+- Slim, lean, quiet-toned ~18 cm female railway mouse (~260 g, slimmest of the five).
+- Toasted oat-straw / dusty pale wheat-taupe dorsal fur (#CBB799 to #A89578) with a crisp narrow dark-chestnut/charcoal dorsal spine stripe (#4A3728) cleanly visible from crown to tail base, paired with a cool ivory-cream underbelly (#F2EDE4).
+- Elongated oval-tipped smoky-pinkish translucent field mouse ears tilted asymmetrically to listen; narrowed calm half-lidded pure-black eyes (NO eye whites), closed serious lips, stiff head-width whiskers, slender finely-annulated long tail on ALL FOUR turnaround views.
+
+SIGNATURE PROPS & SIGNAL-GREEN (#2E8B57) GEAR:
+- Asymmetric cropped signal-green (#2E8B57) frayed canvas shoulder half-wrap pinned with a salvaged brass watch-spring clasp & half a dried golden wheat stalk (~3 cm); emerald insulated copper wire looping up into a simple copper-wire ear-clip at her listening ear.
+- Holds her tall brass-spiked black-steel rail stethoscope staff mounting vertically separated micro flags: upper small crimson triangular pennant (with tactile brass trim) above a lower signal-green rectangular canvas banner. Keep red strictly tiny.
+- Top-left title: "听震信号员 · 小穗 / Signal Technician · Xiaosui".
+- 6 small panels reflecting her full narrative arc:
+  (1) [Rail Stethoscope] Pressing brass spike onto steel rail while pressing one oval ear to the brass ring listening for cold cylinder knock;
+  (2) [Hold One Beat!] Raising her twin-flag rod with cool half-lidded frown ("Two short, one long. Again.");
+  (3) [3cm Decoder] Leaning beside an old wall clock junction box translating high-pitched 3cm mouse squeaks;
+  (4) [Whistle Shock] Ears pinned sharply rigid in silent startled freeze beside a conduit at a sudden horn;
+  (5) [Pantry Comfort] Reluctantly nibbling a pine nut gently handed from Doubao;
+  (6) [Quiet Vigil] Curled beside her listening rod on dry straw wearing her green canvas half-wrap.
+- 5 Details: (1) Translucent oval ears & copper-wire ear-loop; (2) Oat-taupe coat & crisp dark dorsal stripe; (3) Signal-green asymmetric half-wrap with watch-spring clasp & dried wheat sprig; (4) Brass-spiked listening rod + tactile twin-shape flags; (5) Finely-annulated long tail. Swatches: #CBB799, #A89578, #4A3728, #F2EDE4, #2E8B57, brass #B89048.
+```
+
+---
+
+#### E. 石头（`shitou`，原石叔 · 线路总向导）GPT 定稿生图提示词（2D 绘本全量立绘 ＋ 设定表）
+
+> **2026-11-27 深度定稿升级**：对齐 [石头人物档案](../设定/石头_人物背景与剧情衔接.md) ——「2072 大废线封库幸存 ＋ 灰吻宽肩 420 g 稳重体格 ＋ 灰蓝铁路蓝晒图残布披肩 ＋ 镶铁锤粉笔刻度巡线小杖 ＋ 2074 松桥指路救紫苏 / 23 km 矿区谈判」。
+- **视觉统一与去同质化铁律**：画风严格对齐已入库的 **`tuanzi_normal` / `doubao_normal` / `xiaosui_normal`（2D 粗褐线暖色手绘绘本平涂 · `1024×1088` 纯白无影底 `#FFFFFF`）**，但通过**「风化道砟土黄褐＋显著银灰口鼻吻（灰吻）＋宽肩低重心稳重老师傅体态＋灰蓝蓝晒线路图残布披肩＋敲砟小铁锤巡线杖」**彻底区别于其他四鼠与市面上魔法/中世纪鼠角色。**严禁画巫师尖帽、长白胡子或奇幻法杖，严禁复制 `团子` 的左耳缺口。**
+
+**① VN 单鼠全身立绘英文全量提示词（2D 粗褐线手绘绘本平涂 · `1024×1088` 纯白无影底 · 对齐 `tuanzi / doubao / xiaosui`）**：
+```text
+1024x1088, clean charming 2D thick-brown-line hand-drawn storybook cel-shaded illustration (EXACTLY matching the crisp bold warm-brown lineart, clean flat cel shading, and pure zero-shadow white canvas of Tuanzi, Doubao, and Xiaosui), SINGLE MOUSE CHARACTER ONLY, full-body upright sturdy low-grounded 3/4 portrait centered cleanly with generous margins on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO ambient particles, ZERO floor reflection, ZERO backdrop scenery.
+
+CHARACTER: Shitou (石头 / internal ID: shitou), a ~3.5-year-old veteran male railway track-patrol guide mouse ("Senior Route Guide" — ~22 cm upright lore height, ~420 g, the broadest, heaviest, calmest senior anchor of all five mice). Noticeably broad-shouldered, sturdy, thick-set and low-centered like a seasoned veteran trackman — clearly distinct from chubby round-belly Tuanzi, tidy round Doubao, snappy upright Zisu, and lean Xiaosui.
+
+DISTINCTIVE FIELD-MOUSE COAT & VETERAN FACE (Apodemus peninsulae — NOT wizard mouse, NOT cute Disney cartoon):
+- COAT COLOR: Weathered track-ballast earthy clay-ochre / dusty khaki-brown dorsal fur (#B9915A shifting subtly to deeper earth-taupe #967142) with a **distinctive silvery ash-grey frosted muzzle, chin, and upper-brow dusting (灰吻 · silver-grey snout)** marking his veteran age, cleanly meeting a calm warm stone-cream belly (#EFE5D2).
+- EARS: Both large rounded-oval field mouse ears are **100% intact and un-notched** (preserve Tuanzi's exclusive left-ear notch!), slightly heavier and steadier in posture.
+- EXPRESSION & FACE: Calm, unhurried, half-lidded obsidian-black bean eyes with ZERO visible eye whites (a weathered, patient, grounded veteran gaze — NO wide sparkling cute eyes, NO goofy open grin); tapered sturdy mouse snout with NO cat W-cleft or hamster cheek pouches; thick stiff slightly grey-tipped long whiskers nearly head-width; closed calm serious mouth.
+- TAIL: One sturdy, long, finely-annulated pinkish-grey mouse tail roughly equal to his body length resting low in balanced curve behind him.
+
+UNIQUE SIGNAL SLATE-BLUE (#5B768E) BLUEPRINT MANTLE & TRACK-HAMMER CANE (100% grounded vintage railway trackman gear, NO fantasy wizard staff):
+1) PRIMARY COLOR ACCENT — SLATE-BLUE BLUEPRINT WRAP (#5B768E): Draped loosely and cleanly across his broad shoulders like an old trackman's compact shoulder-cape is a **faded slate-blue cotton cloth cut from an antique railway engineering cyanotype blueprint (#5B768E)** — visibly showing crisp **faint white blueprint track contour lines, tiny kilometer tick-marks, and switch diagram markings**, fastened neatly with a tiny tarnished iron/brass track-ring toggle. Suspended at one hip by a slim strap sits a small folded scrap-cloth map pouch. Leave his sturdy cream belly, paws, and tail clearly visible.
+2) SIGNATURE PROP — "IRON-HEAD TRACK-TAPPING CANE (巡线小杖)": One stout paw rests solidly on a weathered hardwood railway patrol walking cane topped with a **compact cast-iron ballast-tapping flat hammer head (and short inspection pick)** — NOT a glowing crystal or fantasy wizard crook! Halfway down the wooden shaft are **three crisp little white chalk mileage tick marks** (and a tiny dark iron ferrule tip at bottom). Other sturdy paw rests steady or gestures slightly low as if asking calmly: "I know you can get in. Which way are you coming out?"
+
+NEGATIVE / AVOID:
+- NO bright neon cheese-yellow fur, NO left-ear notch (keep ears complete), NO Disney/Mickey eyes, NO visible eye whites, NO wizard hat/beard, NO magic crystal staff, NO medieval cloak or sword
+- NO full railway uniform coat, NO peaked cap, NO red headlamp, NO orange apron, NO purple disc, NO green wire
+- NO hamster cheek pouches, NO fluffy squirrel tail, NO cast ground shadow, NO background, NO text labels
+```
+
+**② 中文快捷版 VN 单鼠立绘提示词（2D 粗褐线手绘平涂风 · 可直接生成对接抠图）**：
+```text
+请严格对齐已入库「团子 / 豆包 / 小穗」的 2D 粗褐线暖色手绘绘本平涂画风，绘制「线路总向导 · 石头（Shitou）」的纯白无影背景（#FFFFFF）单鼠全身 VN 立绘，确保与前面几只同屏站在一起宛如同一套画师班底作品：
+- 严格区分体格、毛色与老练神情：约 3 岁半壮年老师傅（五鼠中块头最大、肩背最宽厚沉稳、下盘低稳扎实的敦实身形，绝不画成团子的圆软大肚或小穗的消瘦体态）；毛色打破亮奶黄，采用沉稳耐脏的「风化道砟土黄褐背毛（#B9915A→#967142）」配温和石膏奶油肚（#EFE5D2），口鼻下颌及眉梢带有鲜明的「早生银灰霜毛（灰吻）」；双大圆耳完全完整无缺口（不撞团子的左耳缺口）；细腻尖吻、无猫唇 W 缝、无仓鼠鼓颊囊；厚硬长胡须略微泛灰；半眯冷静、经历过风浪般的沉稳纯黑豆眼（无眼白），闭唇神情沉着稳重不傻笑；身后清晰拖着一条等体长肉粉灰细长环纹鼠尾。
+- 唯一鲜明主色信号灰蓝（#5B768E）——老铁路蓝晒工程图披肩：绝不穿制服大衣或大檐帽！仅在宽厚双肩上斜披一块做旧「褪色灰蓝铁路工程蓝晒棉布小披肩（#5B768E）」（布面上清晰印着淡淡白色虚线铁道曲线、道岔符号与公里标刻度，用小枚暗铜铁环扣别住），胯侧垂挂一只小小灰蓝旧图布挂袋（不遮挡奶油肚皮与后肢）。
+- 核心代表性道具「敲砟巡线小杖」：一手稳稳拄着一根深木色、顶端镶有「迷你铸铁平头道砟敲检小锤（带小翘尖）」、杆身中段画着三道白粉笔公里刻痕的巡道短手杖（严禁画成魔法杖或巫师拐杖！），底端包铁探尖稳稳点地；另一只粗壮前爪微低比划，一副准备开口先问「你出来时打算走哪边？」的老师傅架势。纯白背景无影、无光粒、无文字。
+```
+
+**③ 完整四向三视图与「传习绝活」设定表提示词（绘本设定集用）**：
+```text
+Create a complete 2D thick-brown-line hand-drawn storybook character reference sheet for **Senior Route Guide Mouse · Shitou (线路总向导 · 石头)** matching Tuanzi/Doubao/Xiaosui's cohesive world. Left side: main full-body portrait standing calmly beside a weathered 16 cm railway culvert arch and cold steel rail tie with chalk milepost ticks. Right side: clean organized layout with 4-angle Turnaround (Front, Side, Back clearly showing blueprint shoulder cape & long finely-annulated tail, 3/4 Back), 6 Expression & Narrative Action panels, 5 Detail callouts, and Color Swatches.
+- Key biological & visual specs: ~22 cm / ~420 g broadest, lowest-centered veteran male field mouse; intact un-notched round-oval ears; weathered ballast clay-ochre dorsal fur (#B9915A/#967142) with distinctive silver-ash frosted muzzle ("灰吻"); half-lidded calm obsidian bean eyes (no eye whites); tapered mouse muzzle (no cat cleft, no hamster cheeks); long sturdy ringed tail in all four turnaround views.
+- Unique slate-blue (#5B768E) cyanotype railway blueprint half-cape (showing faint white track contour lines & switch symbols) + hip scrap map pouch + dark hardwood patrol cane fitted with a compact cast-iron ballast-tapping hammer head and three white chalk mileage ticks.
+- Top-left title: "线路向导 · 石头 / Route Guide · Shitou".
+- 6 small panels: (1) [Always Ask Retreat] Leaning calmly at a dark drain grating pointing back ("Which way out?"); (2) [Ballast Tapping] Tapping wooden rail sleeper/gravel with iron hammer cane listening for hollow washouts; (3) [Living Map vs AI] Sketching corrected tunnel marks in dust beside a blueprint corner; (4) [2074 Songqiao Rescue] Guiding huddled frightened mice out along a smoke-free drain flow; (5) [Winter Ceasefire] Standing solidly between rival mine-shed mice holding up his cane for truce; (6) [Sunset Vigil] Sitting peacefully by a warm track pipe sipping warmth beside dried grain. Swatches: #B9915A, #967142, #B8BCC0 (frost muzzle), #EFE5D2, #5B768E.
+```
+
+---
+
+### 1.11 茶嫂（许清芸，`chasao` · 28 岁年轻茶坊女掌柜）
+
+> **2026-11-26 终定基准（含鼠前戏谑微残忍升级＋母图常规视角铁律）**：确立为 **28 岁（2048 年生）・修长利落・对人爽利实在、对鼠类带猫逗老鼠般戏谑掌控感与微残忍底线的年轻茶山女掌柜**。**VN 立绘母图严守与 `浅川灯里`、`苏星柠` 统一的常规平视相机机位与 `1024×1536` 纯白底**（绝不用歪斜广角仰拍破坏舞台同框与 16 表情裁剪），仅通过**半眯戏谑狐狸笑眼＋一侧微勾坏笑＋右手微张黑钢修茶剪＋左指轻捻炒南瓜子**传达居高临下的危险气场；GTS 极低仰拍压迫透视则专归 **⑤ 鼠视角事件 CG**。
+
+**VN 立绘目标路径**：`Assets/Resources/characters/chasao_normal.png`（后续补全 `chasao_{表情}.png`）  
+**探索小人目标路径**：`Assets/Resources/Art/Explore/Characters/char_chasao_{idle|walk}_{dir}_{n}.png`（+ 头像 `char_chasao_portrait.png`）  
+**表情清单**：`normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink`（16 种，适配 §1.9 4×4 网格差分流水线）
+
+**① VN 主图英文高精度提示词（1024×1536 高清二次元动漫版 · 常规视角＋戏谑掌控气质）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with crisp top and bottom margins at STANDARD EYE-LEVEL CAMERA ANGLE (consistent straight-on VN stage perspective matching Asakawa Akari and Su Xingning, NO extreme camera tilt), isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+clean modern Japanese anime visual novel cel-shading with crisp natural daylight highlights matching modern Key / Kyoto Animation heroine illustration quality,
+
+CHARACTER: Xu Qingyun / "Chasao" (许清芸 · 茶嫂 / internal ID: chasao), a sharp-witted, teasing, subtly dangerous 28-year-old Chinese mountain-tea shopkeeper and rural train stall owner (~164cm slender athletic build) — crisp youthful beauty with an amused, cat-playing-with-mouse superiority beneath her breezy charm.
+
+FACE & HAIR (28-YEAR-OLD YOUTHFUL CHARM + 戏谑微残忍笑意):
+- Clear, smooth 28-year-old oval anime face with warm sunlit complexion (#F9E3D4), subtle cheek blush, ZERO wrinkles
+- Chin tilted VERY slightly downward while looking straight/slightly down at the viewer with HALF-LIDDED, sharp-focused dark-amber eyes (#6E4421) gleaming with playful condescension and mischievous amusement; one corner of her lips curls into a sly, teasing, slightly cruel cat-like smirk
+- Glossy dark espresso-chestnut hair (#2D1F18) gathered into a breezy high-mid knotted bun / high looped ponytail held cleanly with a carved bamboo hairpin and small matte brass clip, light windswept bangs and temple strands (NO floral kerchief, NO granny perm)
+
+OUTFIT (浅暖亚麻衬衣 × 深茶苔绿修身围裙 × 厚底工装短靴):
+- Crisp warm oat-cream cotton-linen button-up work shirt (#EFE9D8) with collar neatly open and sleeves casually rolled above mid-forearm; thin vintage leather-strap mechanical wristwatch on left wrist
+- Tailored, waist-hugging deep moss-tea green heavy canvas work apron (#3D5942) tied cleanly at the waist, upper pocket holding a kraft tea-sample packet (shears drawn out into her hand), right hip strap holding a folded crisp off-white wiping cotton cloth and tiny brass storeroom key ring
+- Slim straight-leg faded charcoal-slate rolled-ankle utility trousers (#2B3238) paired with neat dark charcoal ribbed work socks covering the ankles inside chunky chestnut-brown lace-up leather work boots (#5C3B28) with crisp sculpted rubber treaded soles and brass eyelets (with generous pure white bottom margin below both boots — NEVER cropped at frame edge)
+
+POSE & PROPS (STANDARD UPRIGHT STANCE + 戏谑支配手势 + 轻踮压迫步态):
+- Balanced, agile three-quarter contrapposto stepping stance keeping collar, shoulders, and face completely unobstructed for 16-expression slicing: weight resting steadily on her rear foot while her front foot steps slightly forward with the toe lifted slightly or angled to subtly reveal the thick, rugged rubber-lugged tread along the boot sole (evoking quiet playful readiness as if about to tap or pin down something tiny underfoot)
+- Right hand (left side of frame) holds her cold dark-steel tea shears from the apron pocket effortlessly near mid-torso, metallic blades slightly parted in a poised, ominous "ready-to-snip" V-shape
+- Left hand (right side of frame) drops naturally near thigh/hip height, thumb and forefinger casually pinching a single tiny roasted pumpkin seed as if amusedly debating flicking it down toward the floor by her boots
+
+NEGATIVE / AVOID:
+- NO extreme upward/tilted camera distortion (keep standard neutral VN camera angle for multi-character scenes)
+- NO cropped or edge-touching boots at bottom margin, NO bare exposed ankles without socks, NO stiff symmetrical flat-footed stance
+- NO polite/timid greeting smile, NO gentle tea-tray waitress pose
+- NO middle-aged face, NO laugh wrinkles, NO floral padded jacket, NO headscarf, NO Buddhist beads
+- NO modern cafe apron logo, NO anime maid frills, NO background scenery, NO ground shadow
+```
+
+**①-B 附：直接挂载现版原图（`media_1795699564473_63e8143a.png`）精修「脚步细节 + 底部留白」（上身/脸/手/茶剪/南瓜子全保持不变）**：
+```text
+Edit this exact anime character sprite of Xu Qingyun ("Chasao"), STRICTLY PRESERVING her exact head, half-lidded playfully cruel smug expression, high bun with bamboo hairpin, oat-cream shirt, moss-tea green apron, dark-steel tea shears in her right hand, roasted pumpkin seed pinched in her left hand, wristwatch, standard eye-level VN camera angle, and clean #FFFFFF white background with ZERO ground shadow.
+
+Make ONLY the following targeted refinements to her lower legs, feet, and bottom framing:
+1. ADD GENEROUS WHITE BOTTOM MARGIN: Slightly zoom out / extend the clean #FFFFFF white canvas at the bottom so BOTH chestnut leather boots have comfortable clean white space beneath their soles (neither boot touches or gets cropped by the bottom frame edge).
+2. REPLACE BARE ANKLES WITH RIBBED SOCKS: Between the rolled cuffs of her charcoal utility trousers and the tops of her leather boots, cover the bare ankle skin with neat dark charcoal ribbed work socks (#252A30) matching her rugged rural workshop outfit.
+3. REFINE FOOTWORK & BOOT DETAIL (PLAYFUL STEPPING POSE): Replace the stiff symmetrical flat-footed stance with a sleek, agile contrapposto step — shift her weight onto her back foot while her front boot steps slightly forward with the toe tilted slightly up or pivoted to subtly reveal a clean sliver of the thick, rugged dark rubber lugged outsole tread, giving a subtle, teasing "ready-to-step" physical weight that echoes the pumpkin seed in her fingers.
+4. CRISP BOOT CRAFTSMANSHIP: Refine leather grain highlights, antique brass speed-hooks/eyelets, neatly tied laces, and crisp tread grooves on both chestnut boots with zero ground shadow beneath them.
+```
+
+**② 中文快捷参考版提示词（常规视角母图＋戏谑掌控气质）**：
+```text
+请以与「浅川灯里」「苏星柠」完全一致的现代日式高清赛璐璐视觉小说立绘画风，生成「28 岁年轻利落的山村茶铺女掌柜 · 许清芸（茶嫂）」的 1024×1536 纯白无影背景（#FFFFFF）全身立绘，严格保持与其他角色同款的常规平视相机机位（禁止广角低仰角畸变）：
+- 年龄与面容：明确 28 岁青年女性的爽朗气质与健康清透微暖肤色，绝对不要画成中老年村妇或皱纹大妈；棕栗色头发高扎成利落丸子马尾，插一根竹簪配细小黄铜发夹，鬓角留几缕自然碎发；半眯起带着狡黠笑意的深琥珀眼，一侧嘴角微勾出猫逗老鼠般的戏谑坏笑，神态从容带三分危险感。
+- 服装：挽到小臂中段的浅麦米白亚麻长袖工装衬衣（领口微敞）、修身挺括的深茶苔绿厚帆布工作围裙（胸兜留牛皮纸茶样袋，右胯挂擦手白棉布和黄铜钥匙环）、深炭灰直筒九分工装裤、鞋底齿纹清晰厚实的栗棕系带工装短靴，左手腕戴细皮带机械小表。
+- 姿态与道具：常规平衡站姿（肩颈整洁不遮挡，适配 16 表情切分）；右手从胸兜抽出一把冷硬银黑铁质修茶剪稳握在腰胸前、剪刃微张成随时合拢的 V 字角；左手垂于身侧，拇指与食指轻捻一颗随时准备弹/丢向靴尖地面的炒南瓜子。纯白干净背景、无任何地面阴影。
+```
+
+**③ 茶嫂 16 表情剧情瞬间驱动表**（母图验收后接 §1.9 4×4 网格差分）：
+
+| 表情 | 剧情锚点 | 差分追加描述（保持服装/发簪/修茶剪与南瓜子姿态不变） |
+|---|---|---|
+| **normal** | `05` 巡线出场 / 2 号车茶摊日常 | 神情敞亮坦然，唇角挂一分不卑不亢的笑意，眼底透着算过账的清醒劲。 |
+| **smile** | 拿到第一车春茶货运订单 | 眉眼弯起爽利弧度、笑意真诚温暖，像忙完一锅头茬好茶后长舒一口气。 |
+| **sad** | 谈起谷口少了的七盏灯火 | 视线微微偏开望向远山，笑意淡去，眼底浮出极克制的怅惘（仍不显柔弱）。 |
+| **surprise** | 05 半夜荒郊看见林彪悍拎灯现身 | 挑起一侧眉毛、圆睁杏眼微愕：“哟，大半夜巡到这儿来了？” |
+| **serious** | 老鸦峡 `3.5 km` 问「明早能不能过」 | 眼神骤然沉定下来，唇线平直不再贫嘴，等着对方一句准话的分量。 |
+| **curious** | 打量 2 号车尾柜台 / 抓包豆包偷南瓜子 | 微微歪头眯起眼睛、唇角噙着一丝戏谑好笑的观察感。 |
+| **excited** | 首发站台过秤两百斤头等春茶 | 双眸亮晶晶泛光、眉梢扬起爽朗劲，干劲十足准备开张。 |
+| **worried** | 刚说完「血滴在筐上茶会涩」盯主角手背 | 眉头轻拧、嘴唇抿起一点关切，眼神落在对方受伤的掌背上。 |
+| **angry** | 听说沙能飞行器一斤茶敲诈三沙币 | 柳眉利落挑竖、目光凛冽，一副“老娘这口恶气憋好几天了”的泼辣硬气。 |
+| **bored** | 停运二十六天只能干守货车等天亮 | 懒洋洋抬手托半边脸颊叹气，眼神放空带几分焦躁无聊。 |
+| **gentle** | 深夜山道顺路载主角回零公里并递裹伤布 | 眉眼柔和下来，带着大姐姐式不啰嗦的妥帖暖意。 |
+| **happy** | 「雾峰茶摊」开业第一杯热茶卖出 | 明艳灿烂地笑开，眼尾扬得格外有神采，浑身透出蓬勃生机。 |
+| **shocked** | 车轮突然塌进被水掏空的 `3.5 km` 坑里 | 瞳孔微缩、身体猛地稳住前倾：“……哟！筐没翻吧？” |
+| **shout** | 站台院口呵斥老陈的狗「黑子！别撵鸡！」 | 亮开嗓子朝旁侧脆声一喊，叉腰憋笑又带着乡村烟火气。 |
+| **smug** | 得意「肯说一句不能的人我信」／把账算清 | **招牌**：微抬下巴半眯笑眼，露出早把人情世故看透的酷飒自信笑。 |
+| **wink** | 「巡线费腿，嗑瓜子费嘴」递南瓜子 | 单眼眨了一下、嘴角俏皮一挑，顺手甩两颗炒南瓜子过来。 |
+
+**④ 探索场景像素资产提词（严格对齐 `ExploreCharacters.cs` 与 `pixel-art-prompt-engineer`）**：
+
+- **探索站区小人四向帧表（`char_chasao_{idle|walk}`，4 列 × 4 行，总尺寸 `128×192` px）**：
+```text
+Sprite sheet of 28-year-old agile Chinese rural tea merchant woman Xu Qingyun ("Chasao"), pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dimensions: 128x192 pixels total grid (4 columns x 4 rows, each cell strictly 32x48 pixels).
+Layout: Row 1 facing down, Row 2 facing up, Row 3 facing left, Row 4 facing right; Column 1 standing idle, Columns 2 to 4 four-frame walking cycle with brisk confident stride.
+Element details: dark espresso-brown high-tied bun/ponytail (#33241C) with small warm-bamboo pin, healthy warm complexion (#F2D1B5), light oat-cream rolled-sleeve work shirt (#E0D9C2), fitted deep moss-tea green work apron (#4D7352), dark slate utility pants (#38403D), chestnut boots (#5C3B28), compact woven tea basket carried cleanly on back or hip (visible on back and side rows).
+Colors: shirt #E0D9C2, apron #4D7352, pants #38403D, hair #33241C, skin #F2D1B5, boots #5C3B28, basket #9E703D.
+Background: pure transparent, output as PNG with alpha channel.
+No anti-aliasing on outer pixel edges, no baked floor shadow blur; crisp pixel boundaries squared inside each 32x48 cell.
+```
+
+- **探索对话 256×256 头像（`Assets/Resources/Art/Explore/Characters/char_chasao_portrait.png`）**：
+```text
+Dialogue bust portrait of 28-year-old lively, capable Chinese tea shopkeeper Xu Qingyun ("Chasao"), pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dimensions: 256x256 pixels, head and upper shoulders centered horizontally with a 16px margin above bun crown.
+Layout: brisk three-quarter view; high-tied dark brown bun (#33241C) with tiny bamboo hairpin and loose front strands, bright warm oval face (#F2D1B5) with half-lidded sharp dark-amber eyes and a sly teasing half-smile, open-collar oat-cream linen shirt (#E0D9C2) under top strap of deep moss-tea green canvas apron (#4D7352) with tiny kraft tea-sample packet peeking out.
+Colors: shirt #E0D9C2, apron #4D7352, hair #33241C, skin #F2D1B5, basket/bamboo #9E703D.
+Background: pure transparent, output as PNG with alpha channel.
+No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching the railway station aesthetic.
+```
+
+**⑤ 衍生 16:9 事件 CG 草案组（已归档 `tools/vn/chasao_candidates_20261126/chasao_gts_low_angle_freestyle.png` 作 CG1/CG2 仰角压迫造型参照）**：
+
+- **CG 1｜《2 号车尾 · 靴尖前的南瓜子》（GTS 极低鼠视角日常喜剧名场面 · 解剖透视修正版）**：
+```text
+16:9 anime visual novel event CG, EXTREME GROUND-LEVEL MOUSE-POV WIDE-ANGLE SHOT (24mm lens) from just 5 cm above the wooden floor of a vintage wooden railway carriage (Car 2). Use the attached illustration of Xu Qingyun ("Chasao") for character likeness, hairstyle, outfit, and teasing expression ONLY — DO NOT merge standing torso behind counter with a detached raised leg.
+
+CRITICAL SPATIAL & ANATOMICAL COHERENCE (禁止人体肢体与柜台穿模错位):
+- The wooden tea counter sits cleanly along the LEFT side of the frame extending into the background (no giant knee clipping out above the counter height!).
+- Xu Qingyun ("Chasao") stands ENTIRELY IN THE OPEN AISLE SPACE ON THE RIGHT/CENTER FLOOR beside the counter end, with BOTH legs connected naturally down through her green apron skirt and charcoal trousers into BOTH leather boots planted on the wooden floor (NEVER raise a disembodied knee next to her armpit/chest!).
+- Her right boot rests forward in the extreme right foreground close to the camera lens (huge chunky lace-up chestnut leather boot & thick lugged rubber sole looming like a cliff over the floorboards), while her rear boot stands slightly back in natural standing alignment.
+- Bending slightly forward at the hips and waist over her grounded legs, 28-year-old Chasao (high bun with bamboo hairpin, rolled oat-cream shirt sleeves, moss-tea green apron, wristwatch) looks steeply down toward the floorboards with half-lidded, dangerously amused dark-amber eyes and a sly cat-like smirk. Her right hand holds slightly parted dark-steel tea shears loosely near waist level, while her lowered left hand hangs smoothly downward with thumb and forefinger having just dropped ONE single roasted pumpkin seed onto the wooden planks mere centimeters from her massive foreground boot tip (do NOT draw a second duplicate seed still pinched in fingers).
+
+TINY MOUSE CO-STAR AT LEFT COUNTER BASE:
+- Peeking nervously out from a small 16cm arched mouse hole at the wooden base of the counter beside three tiny glass seed jars (clean blank wood above the hole, NO metal shop nameplate there) is ~20cm honey-yellow Korean field mouse Doubao: large rounded ears, long dense whiskers, pure black glossy eyes, slender finely-ringed pink-grey mouse tail, and wearing ONLY a vivid faded **signal-orange (#D96B27)** salvaged-cloth crossbody pouch. She freezes mid-step eyeing the lone pumpkin seed right before the colossal leather boot toe.
+
+LIGHTING & MOOD: Warm 3800K frosted pendant lamp glow overhead casting a long dramatic shadow across the floorboards and green mountain scenery passing the train windows on the right; crisp modern anime VN CG quality, playful dark-comedy tension, zero gore, PG-13.
+```
+
+- **CG 2｜《立正！茶叶麻袋保卫战》（GTS 低视角冷酷驱野鼠名场面）**：
+```text
+16:9 anime visual novel event CG, dramatic low-angle floor-level perspective inside a wooden railway cargo corner / station goods deck lined with woven burlap spring-tea sacks. Use the attached low-angle illustration of Xu Qingyun ("Chasao") for character consistency.
+
+ACTION & FOREGROUND:
+- Several scrawny ~10cm wild grey-brown mountain field mice scatter in sheer panic across the dusty floorboards beside a freshly nibbled corner of a burlap tea sack — blocked cleanly in their escape path by the massive, sudden stomp of Chasao's chunky chestnut lace-up leather boot slamming down onto the planks right in front of them, kicking up tiny tea dust motes.
+- Crouching slightly or leaning down above them, Chasao's deep moss-tea green apron sweeps low over her knees; she holds her open cold dark-steel tea shears right beside the torn sack edge with a chilling, unsentimental half-smile ("Touch my spring tea again and see what happens").
+
+COMEDIC DOUBLE STANDARD IN BACKGROUND SHADOW:
+- Safely tucked inside a wooden crate corner well behind the boot line, ~20cm honey-yellow railway mouse Doubao (orange signal-cloth pouch, slender long tail) clutches a single tiny biscuit crumb and stands stiffly at nervous, wide-eyed attention — realizing just how harsh Chasao gets toward ordinary wild pests versus working mice.
+
+LIGHTING & MOOD: Dramatic cool-warm doorway shaft light slicing across dust motes and boot leather; crisp modern anime visual novel CG, dark-comedy ruthlessness with zero violence or gore.
+```
+
+- **CG 3｜《05 章夜雾 · 三公里半与茶香暖灯》（剧情主线高光 · 常规平视对等视角）**：
+```text
+16:9 anime visual novel event CG, atmospheric rainy-mist mountain valley gravel crossing at night ("3.5 km Old Crow Gorge").
+
+SCENE & COMPOSITION:
+- A muddy, weathered rural flatbed light truck sits angled near a washed-out railway sleeper track ditch; its low-beam warm headlights pierce only 10 meters into thick pearl-white mountain valley mist over dark green tea hills, illuminating canvas tarps tied tightly over bamboo spring-tea baskets.
+- Beside the open cab door, 28-year-old Xu Qingyun ("Chasao", high bun with bamboo hairpin, rolled oat-cream shirt under moss-tea green apron, smudged sleeve cuff) holds a clean folded strip of white cotton cloth out toward the viewer/protagonist (25yo young stationmaster Lin Biaohan standing on the gravel road, back hand scraped and wrapped, holding his flashlight and rain-speckled railway notebook).
+- Her expression is stripped of teasing banter — sharp, honest dark-amber eyes locking onto his face under the warm cab door glow, quietly asking whether tomorrow morning is truly safe to cross ("...All right. Anyone honest enough to say 'no', I trust.").
+
+LIGHTING & MOOD: Intimate golden-amber low-beam truck light contrasting against deep slate-blue mountain mist and wet gravel tracks; grounded, poignant human warmth and mutual respect, crisp modern anime VN CG quality.
+```
+
+- **CG 4｜《雾峰茶摊 · 暖灯初开》（2 号车尾日常营业 × 人鼠默契 CG）**：
+```text
+16:9 anime visual novel event CG, warm cozy golden-hour interior of SY-22 Coach 2 rear tea counter ("Wufeng Tea Stall") aboard a gently moving rural mountain train, filmed from aisle-level looking slightly toward the wooden counter and window.
+
+ENVIRONMENT (ACCURATE TO CAR 2 DESIGN):
+- Hand-built warm matte oak counter with darker wood tabletop, low glass pastry/bento display case filled with neatly labeled station paper-box bentos, gleaming large stainless-steel hot water boiler steaming gently on one end, small glass-door beverage fridge at the aisle corner, two wooden wall shelves lined with tea tins and cups, a hanging wooden sign reading "茶水 · 便当", and a taped handwritten paper slip reading "今日特供：松桥年糕".
+- Two 3800K frosted-glass pendant lamps bathe the counter corner in honeyed warm light while green terraced tea hills blur softly past the wooden window frame outside.
+
+CHARACTER INTERACTION:
+- Behind the counter beneath the rough cloth hem, 28-year-old Chasao cheerfully pours steaming mountain tea into an enamel mug for passing villagers — while casually resting one steel tea-shear-holding hand on the counter edge and secretly tossing two roasted pumpkin seeds down behind the lower wooden skirt panel.
+- Down in the warm shadow at the base of the counter beside her chestnut boot heel, ~20cm honey-yellow Doubao (orange pouch, round cheeks, pure black eyes, long ringed tail) peeks happily out of her tiny wooden pantry nook holding three tiny glass seed jars, guarding the luggage corner in quiet collusion.
+```
 
 ---
 
@@ -1533,7 +2031,7 @@ Negative prompt: modern trains, locomotive, crowded people, sharp facial feature
 **文件**：`Assets/Resources/bg/station_night.png`（✅ 已入库 2026-10-10，1024×571 RGB PNG）
 **资产状态**：✅ 由 `platform_evening.png` 复制注册（md5 一致，独立新 GUID）。原 `platform_evening` 保持不动，两处引用互不影响。
 **选择理由**：06 幕 4 个 scene 均**无场景级 `chars` 字段**（纯对白+旁白，无角色立绘），人全靠背景剪影呈现——本图的聚首人影与「旧人重逢」叙事吻合，且暖光灯池/烟囱/木长椅/冷蓝山谷全符合下方提词。**原提词保留**，若后续认为图内人影与前景冲突可按提词重绘替换。
-**用途**：序章 Day 4 夜晚——雾峰站旧人重逢（张工/李阿姨/王小弟等聚首）的夜景。
+**用途**：序章 Day 4 夜晚——雾峰站旧人重逢（张工/李阿姨/苏星柠等聚首）的夜景。
 
 **叙事锚点**：一群被时代遗忘的人，在寒冷的夜晚聚在一起，决定重新开始。窗内的暖光与窗外的冷蓝形成对比——这是铁路精神的最后一批守护者。
 
@@ -2134,7 +2632,7 @@ AVOID:
 |--------|------|------|------|
 | **P0** | 老陈主图+16表情差分图谱 | 序章大量使用，MVP阻塞 | 1+16张 |
 | **P0** | 张工主图+16表情差分图谱 | 序章员工集合场景 | 1+16张 |
-| **P0** | 王小弟主图+16表情差分图谱 | 序章员工集合场景 | 1+16张 |
+| **P0** | 苏星柠主图+16表情差分图谱 | 序章员工集合场景 | 1+16张 |
 | **P0** | 导师办公室背景 | 序章 Day 0 必需 | 1张 |
 | **P0** | 停机坪背景 | 序章 Day 0 必需 | 1张 |
 | **P0** | 边境小镇背景 | 序章 Day 1 必需 | 1张 |
@@ -2154,7 +2652,7 @@ AVOID:
 | **P0** | BGM: morning | 白天场景 | 1首 |
 | **P1** | 李阿姨主图+16表情差分图谱 | 序章员工集合 | 1+16张 |
 | **P1** | 赵师傅主图+16表情差分图谱 | 序章员工集合 | 1+16张 |
-| **P1** | 小芳主图+16表情差分图谱 | 序章员工集合 | 1+16张 |
+| **P1** | 浅川灯里 (`akari`) 主图+16表情差分图谱 | 序章员工集合 | 1+16张 |
 | **P1** | 岁月界面头像 | 序章 | 1张 |
 | **P1** | BGM: warm/calm/news/train_ambient | 场景补充 | 4首 |
 
@@ -2464,7 +2962,7 @@ MOOD: 正式的官方新闻播报美学。刻板、层级分明、宣传风格�
 | 老陈 | `characters/laochen/normal.png` | 68岁末代站长，16/16 |
 | 嘉颖徐 | `characters/jiaying_xu/normal.png`（flat: `jiaying_xu_normal.png`） | 24岁铁路大亨；**13/16**，缺 worried/shocked/shout/wink |
 | 岁月 | `characters/suiyue/normal.png` | 13岁AI少女；约13/16，缺 happy/shocked/shout（surprise 已改名对齐） |
-| 张工/李阿姨/赵师傅/小芳/王小弟 | 待绘制 | 序章员工团队 |
+| 张工/李阿姨/赵师傅/浅川灯里/苏星柠 | 待绘制 | 序章员工团队（灯里主图已完成，星柠提示词已就绪） |
 
 | CG 名 | 名称 | 剧情位置 | 角色参考 | 尺寸 |
 |-------|------|---------|---------|------|
@@ -2685,7 +3183,7 @@ AVOID:
 
 **文件**：`Resources/cg/cg_team_night.png`
 **场景**：prologue_06 场景0。夜晚站台，老陈在灯下介绍团队成员。
-**角色参考**：全员6人（老陈、林彪悍、张工、李阿姨、赵师傅、小芳、王小弟）
+**角色参考**：全员7人（老陈、林彪悍、张工、李阿姨、赵师傅、浅川灯里、苏星柠）
 
 ```
 pixel art, 2D game CG illustration, 1920x1080, 16:9 aspect ratio,

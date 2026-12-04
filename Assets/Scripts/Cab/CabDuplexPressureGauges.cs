@@ -35,7 +35,7 @@ namespace RailwayRenaissance.Cab
 
         void OnEnable()
         {
-            if (engineState == null) engineState = GetComponentInParent<CabEngineState>();
+            if (engineState == null) engineState = GetComponentInParent<CabEngineState>() ?? CabEngineState.ActiveInstance;
         }
 
         void LateUpdate() { RefreshFromState(); }

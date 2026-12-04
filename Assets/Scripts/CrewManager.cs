@@ -286,12 +286,12 @@ public static class CrewManager
             }
         });
 
-        // 小芳 — 志愿者
+        // 浅川灯里（内部 ID: akari）— 22岁年轻调度员新秀
         crew.Add(new CrewMember
         {
-            id = "xiaofang",
-            name = "小芳",
-            age = 45,
+            id = "akari",
+            name = "浅川灯里",
+            age = 22,
             role = "attendant",
             fatigue = 0,
             loyalty = 50,

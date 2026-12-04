@@ -45,6 +45,7 @@ namespace RailwayRenaissance.Cab
         public Bogie[] Bogies=>bogies;
         public double Station {get;private set;}
         public double WheelAngleDegrees {get;private set;}
+        public double WheelSlipDegrees {get;set;}      // how far the wheels have turned apart from the ground (spin, slide)
         public double HeaveError {get;private set;}
         public double RollDegrees {get;private set;}
         public double PitchDegrees {get;private set;}
@@ -96,20 +97,26 @@ namespace RailwayRenaissance.Cab
         void ProtectReviewRouteEnd()
         {
             if(driver==null||driver.Model==null)return;
+            var mode=driver.GetComponent<CabDrivingModeDirector>();
+            if(mode!=null&&mode.Mode==DriveMode.Hardcore)return;     // hardcore: nothing is done for the driver, not even at the end of the line
             if(RouteEndBrakeRequired(driver.Model.State.SpeedMps))
                 driver.GetComponent<CabEngineState>().SetBrakeNotch(BrakeNotch.Emergency);
         }
+        // how far the last coupled car's centre trails Station (the followers say); zero for the head car alone
+        public double TrailingMetres {get;set;}
         // True when the vehicle at Station could not stop on the remaining route at 0.25 m/s^2 (plus a 10 m + 30 m margin).
         public bool RouteEndBrakeRequired(double speedMps)
         {
-            double remaining=speedMps>=0?track.RangeEnd-Station-10:Station-track.RangeStart-10;
-            return Math.Abs(speedMps)>.01&&remaining<speedMps*speedMps/(2*.25)+30;
+            double remaining=speedMps>=0?track.RangeEnd-Station-10:Station-TrailingMetres-track.RangeStart-10;
+            // backwards behind a train there are only metres at the start of the line: leave room to creep and correct a stop
+            double margin=speedMps<0&&TrailingMetres>0?5:30;
+            return Math.Abs(speedMps)>.01&&remaining<speedMps*speedMps/(2*.25)+margin;
         }
         public void Apply(double station,double speed,double acceleration,double brake,double dt,int seed,bool reset=false)
         {
             if(vehicle==null||bogies==null)return;
             if(double.IsNaN(station)||double.IsInfinity(station)||double.IsNaN(dt)||dt<0)throw new ArgumentException("Invalid rail pose input");
-            Station=station;TrackSeed=seed;WheelAngleDegrees=-station/RollingRadius*180/Math.PI;
+            Station=station;TrackSeed=seed;WheelAngleDegrees=-station/RollingRadius*180/Math.PI+WheelSlipDegrees;
             var front=track.At(station+6.1,seed);var rear=track.At(station-6.1,seed);
             Vector3 forward=front.Position-rear.Position;forward.y=0;forward.Normalize();
             Quaternion yaw=Quaternion.LookRotation(-forward,Vector3.up);

@@ -60,11 +60,17 @@ public static class StoryArchiveCatalog
         new ArchiveInfo { id = "laochen",    name = "老陈",   type = "最后一任站长",   intro = "68岁 · 雾峰村的最后一任站长，主角的铁路前辈，温暖、朴实、固执而善良。",       condition = "与老陈见面后解锁", prefsKey = "ArchiveChar_laochen" },
         new ArchiveInfo { id = "zhanggong",  name = "张工",   type = "退休机械工程师", intro = "62岁 · 维修精通（初始3级），乐观开朗。",                                condition = "序章员工集合", prefsKey = "ArchiveChar_zhanggong" },
         new ArchiveInfo { id = "liaiyi",     name = "李阿姨", type = "社区热心居民",   intro = "55岁 · 服务热心（初始2级），是车站最暖的人。",                          condition = "序章员工集合", prefsKey = "ArchiveChar_liaiyi" },
-        new ArchiveInfo { id = "wangxiaodi", name = "王小弟", type = "毕业生学员",     intro = "22岁 · 刚毕业大学生，阳光热血，驾驶潜力最高（上限5级）。",              condition = "序章员工集合", prefsKey = "ArchiveChar_wangxiaodi" },
+        new ArchiveInfo { id = "xingning",   name = "苏星柠", type = "机务学徒",       intro = "16岁 · 12岁翻墙进车棚偷师四年的野生机械少女；精力过剩、坏点子极多、爱拿红漆做记号的大扳手敲东拆西，护短又黏人（驾驶潜力最高，上限5级）。", condition = "序章员工集合", prefsKey = "ArchiveChar_xingning" },
         new ArchiveInfo { id = "zhaoshifu",  name = "赵师傅", type = "退休铁路工程师", intro = "55岁 · 管理熟练（初始2级），沉稳可靠。",                                condition = "序章员工集合", prefsKey = "ArchiveChar_zhaoshifu" },
-        new ArchiveInfo { id = "xiaofang",   name = "小芳",   type = "志愿者",         intro = "45岁 · 性格热情，服务潜力大（上限4级）。",                              condition = "序章员工集合", prefsKey = "ArchiveChar_xiaofang" },
-        new ArchiveInfo { id = "suiyue",     name = "岁月",   type = "AI 原型",        intro = "0721号沙子飞猪号搭载的AI原型，2053年制造，自制造起23年（2056年封存后约20年），正经精确、偶尔冷幽默。", condition = "领取0721号载具后解锁", prefsKey = "ArchiveChar_suiyue" },
+        new ArchiveInfo { id = "akari",      name = "浅川灯里", type = "调度员",         intro = "22岁 · 昔日随祖父因林悍2066年接济落脚雾峰，老站长带出的调度新秀；凡事必核对三遍、擦净时刻表与手旗，梦想亲手摇旗发首班车，做老站不熄的信号灯（服务潜力上限4级）。", condition = "序章员工集合", prefsKey = "ArchiveChar_akari" },
+        new ArchiveInfo { id = "suiyue",     name = "岁月",   type = "自主推演机",     intro = "0721号沙子飞猪号搭载的车载自主推演机，2053年制造，自制造起23年（2056年封存后约20年），正经精确、偶尔冷幽默。", condition = "领取0721号载具后解锁", prefsKey = "ArchiveChar_suiyue" },
         new ArchiveInfo { id = "jiaying",    name = "嘉颖徐", type = "铁路大亨",       intro = "24岁 · 东北亚铁路圈天才少女，手握多条电气化干线，爷爷林悍晚年忘年交。",     condition = "会面嘉颖徐时解锁",   prefsKey = "ArchiveChar_jiaying" },
+        new ArchiveInfo { id = "chasao",     name = "茶嫂",   type = "特约茶摊主理人", intro = "28岁（本名许清芸）· 下河村茶铺女掌柜兼2号车尾「雾峰茶摊」主理人，对人爽利只认准话，对鼠戏谑掌控。", condition = "完成序章巡线解锁", prefsKey = "ArchiveChar_chasao" },
+        new ArchiveInfo { id = "tuanzi",     name = "团子",   type = "乘务组列车长（大黄鼠）", intro = "约10个月·头顶约20厘米，含耳约24厘米，左耳尖缺口＋0721尾夹；第一位钻进0721的探路鼠，好奇护食爱逞强也怕黑。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_tuanzi" },
+        new ArchiveInfo { id = "doubao",     name = "豆包",   type = "后勤买办（大黄鼠）",   intro = "约1岁半·20cm，驻守2号车尾三罐食仓；信号橙斜挎袋＋三兜小围裙＋铜螺母小耳夹，双流派后勤与外交买办。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_doubao" },
+        new ArchiveInfo { id = "xiaosui",    name = "小穗",   type = "振动信号员（大黄鼠）", intro = "约10个月·18cm，团子同窝妹妹；黑线姬鼠燕麦灰褐背毛配深栗脊线，信号绿半肩搭巾＋游丝铜扣干麦穗＋黄铜钢轨听诊信号杖，擅听敲缸与3cm高频译码。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_xiaosui" },
+        new ArchiveInfo { id = "shitou",     name = "石头",   type = "线路总向导（大黄鼠）", intro = "约3岁半·22cm，2072大废线幸存的壮年老师傅；道砟土黄褐配银灰吻，灰蓝铁路蓝晒图披肩＋敲砟铁锤粉笔刻度巡线小杖，先问退路、护过松桥与矿区鼠窝。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_shitou" },
+        new ArchiveInfo { id = "zisu",       name = "紫苏",   type = "站务员（大黄鼠）", intro = "约1岁（2075年生于松桥暖管沟）· 矮壮挺拔，持白底紫边信号盘与翠绿发车旗、背发车日志挎包，急躁抢拍却盼每班车准点发车。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_zisu" },
     };
     public static readonly ArchiveInfo[] Trains =
     {
@@ -85,7 +91,10 @@ public static class StoryArchiveCatalog
         new MusicInfo { id = "south_wind",      title = "남풍 南风",                  category = "歌曲", clipName = "south_wind",      condition = "统一便当店购物后解锁" },
         new MusicInfo { id = "starlit_rails",   title = "별빛 철길 星光铁轨",         category = "歌曲", clipName = "starlit_rails",   condition = "边境危机时解锁夜航" },
         new MusicInfo { id = "chollima_ride",   title = "천리마 신시대에 달리다 千里马驰骋新时代", category = "歌曲", clipName = "chollima_ride", condition = "边境途中播放新闻时解锁" },
-        new MusicInfo { id = "sleepers",        title = "Sleepers 铁轨沉睡者",        category = "歌曲", clipName = "sleepers",        condition = "片尾曲（待生成）" },
+        new MusicInfo { id = "sleepers",        title = "Sleepers 铁轨沉睡者",        category = "歌曲", clipName = "sleepers",        condition = "序章片尾曲解锁" },
+        new MusicInfo { id = "wf_station_morning", title = "雾峰晨露",              category = "BGM",  clipName = "wf_station_morning", condition = "进入雾峰 3D 走廊解锁" },
+        new MusicInfo { id = "wf_corridor_cruise", title = "轨缝上的春风",          category = "BGM",  clipName = "wf_corridor_cruise", condition = "驾驶 NF-5K 巡航雾峰走廊解锁" },
+        new MusicInfo { id = "wf_dusk_sakura",     title = "粉暮与站灯",            category = "BGM",  clipName = "wf_dusk_sakura",     condition = "雾峰走廊黄昏站灯亮起解锁" },
     };
     public static readonly SceneInfo[] SceneEntries =
     {
@@ -106,10 +115,10 @@ public static class StoryArchiveCatalog
         new ChapterInfo { id = "prologue_03_journey",title = "第三章 · 边境危机",       summary = "边境迷航，四家单位联合追捕，嘉颖徐一个电话化解十年刑期。",                   scriptName = "prologue_03_journey",condition = "穿越边境后解锁" },
         new ChapterInfo { id = "prologue_04_arrival",title = "第四章 · 抵达雾峰",       summary = "穿越群山，抵达雾峰村，看见爷爷留下的老站。",                                  scriptName = "prologue_04_arrival", condition = "抵达雾峰后解锁" },
         new ChapterInfo { id = "prologue_05_inspection", title = "第五章 · 线路巡视",   summary = "沿 23 公里线路巡视，评估爷爷留下的家底。",                                   scriptName = "prologue_05_inspection", condition = "到达后巡视线路" },
-        new ChapterInfo { id = "prologue_06_team",   title = "第六章 · 旧人重逢",       summary = "张工、李阿姨、王小弟……老伙计们聚在车站，等一个回来的站长。",                 scriptName = "prologue_06_team",   condition = "与老员工见面后解锁" },
+        new ChapterInfo { id = "prologue_06_team",   title = "第六章 · 旧人重逢",       summary = "张工、李阿姨、苏星柠……老伙计们聚在车站，等一个回来的站长。",                 scriptName = "prologue_06_team",   condition = "与老员工见面后解锁" },
         new ChapterInfo { id = "prologue_07_first_repair", title = "第七章 · 第一次检修", summary = "NF-5 耕牛的喷油嘴修好了，铁路有救了。",                                     scriptName = "prologue_07_first_repair", condition = "完成车辆检修后解锁" },
         new ChapterInfo { id = "prologue_08_first_run", title = "第八章 · 首班车",      summary = "雾气里第一趟班车驶出站台，铁路重新有了心跳。",                              scriptName = "prologue_08_first_run", condition = "首发班车后解锁" },
-        new ChapterInfo { id = "prologue_09_funding", title = "第九章 · 三条来路",      summary = "市里、乡亲、村民协会——三条资金来路摆在眼前。",                              scriptName = "prologue_09_funding", condition = "序章融资" },
+        new ChapterInfo { id = "prologue_09_funding", title = "第九章 · 两条来路",      summary = "市里专班与乡亲筹款——两笔启动资金摆在眼前。",                              scriptName = "prologue_09_funding", condition = "序章融资" },
         new ChapterInfo { id = "prologue_10_transition", title = "第十章 · 序章落幕",   summary = "一周后，铁路复兴之旅正式开启。",                                           scriptName = "prologue_10_transition", condition = "序章完成" },
     };
 }

@@ -88,7 +88,7 @@
 
 ## 8. 角色与路人（128 档，画布 128×192，见第 2 节）
 命名沿用现有：`Characters/char_<id>_idle_<down|left|right|up>_<0|1>.png`（128×192，2 帧呼吸）；走动用帧条 `char_<id>_walk_<dir>.png`（4 帧横排，512×192）；头像 `char_<id>_portrait.png`（256×256，仅有对话的人）。生物同为 128 px/格比例。
-- **站内固定 NPC（7）**：老陈 `laochen`（围裙手套，司炉）、李阿姨 `liayi`（头巾，站务）、张工 `zhanggong`（工装扳手，检修）、茶嫂 `chasao`（围裙茶篓）、小芳 `xiaofang`（信号旗学徒）、赵师傅 `zhaoshifu`（制服怀表，调度）、老钱 `laoqian`（袖套算盘，售票）。需 idle 四向 + walk 四向 + portrait。P0（idle）/P1（walk）。
+- **站内固定 NPC（7）**：老陈 `laochen`（围裙手套，司炉）、李阿姨 `liayi`（头巾，站务）、张工 `zhanggong`（工装扳手，检修）、茶嫂 `chasao`（围裙茶篓）、浅川灯里 `akari`（信号旗新秀）、赵师傅 `zhaoshifu`（制服怀表，调度）、老钱 `laoqian`（袖套算盘，售票）。需 idle 四向 + walk 四向 + portrait。P0（idle）/P1（walk）。
 - **剧情人物（P1–P2）**：监督员赵铁山 `zhaotieshan`（制服、臂章、记录板；政治档 ≥ 2 出现巡查）P1；市长陈鹤年 `chenhenian`、会社长周鼎铭 `zhoudingming`（中期登场，西装，神情克制）P2。
 - **路人池（客流可视，6 款，各自不同）**：`pax_oldman`（老人，拐杖）、`pax_oldwoman`（老人，提菜篮）、`pax_farmer`（茶农，背篓）、`pax_student`（学生，书包）、`pax_miner`（矿工，安全帽）、`pax_kid`（孩子，跑跳）。命名 `char_<名>_idle_*`/`char_<名>_walk_*`。数量随信任/客流变化，列车进站时上下客。P1。
 - **主角动作（仪式）**：`char_player_act_<名>_<down|left|right>_<0..2>.png`（128×192，3 帧；up 复用 down）：`hammer` 敲轮（持检车锤）、`point` 指差呼称（手指前方、口型张开）、`flag` 挥旗送车（红/绿旗）、`punch` 剪票（剪钳）、`lamp` 点灯（提灯）。P1：hammer/point/flag；P2：punch/lamp。

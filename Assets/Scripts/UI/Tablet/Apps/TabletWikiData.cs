@@ -139,8 +139,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         // ---------------- 标记 → 富文本 ----------------
 
-        public const string LinkColor = "#126A5C";
-        public const string RedLinkColor = "#B8382B";
+        public const string LinkColor = "#0B4DA6";
+        public const string RedLinkColor = "#A82A1E";
         private static readonly Regex LinkRx = new Regex(@"\[\[([^\]\|]+)\|([^\]]+)\]\]", RegexOptions.Compiled);
         private static readonly Regex BoldRx = new Regex(@"'''(.+?)'''", RegexOptions.Compiled);
 
@@ -157,7 +157,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var target = Get(id);
                 if (target == null) return label;
                 string color = target.Unlocked ? LinkColor : RedLinkColor;
-                return "<link=\"" + target.Id + "\"><color=" + color + ">" + label + "</color></link>";
+                return "<link=\"" + target.Id + "\"><b><color=" + color + ">" + label + "</color></b></link>";
             });
             s = BoldRx.Replace(s, "<b>$1</b>");
             return s;

@@ -23,7 +23,7 @@ public static class FixSpriteImports
         foreach (string path in paths)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null || importer.textureType == TextureImporterType.Sprite)
+            if (importer == null || importer.textureType == TextureImporterType.Sprite || SpriteImportFixer.IsDengliAtlas(path))
                 continue;
 
             importer.textureType = TextureImporterType.Sprite;

@@ -132,6 +132,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var inner = host.Q<Button>("music-stage-style"); if (inner != null) inner.text = "样式：" + StageStyles.TitleOf(MusicLibrarySession.State.stageStyle);
             };
             Action(header, "关闭", close, "music-lyrics-close", true);
+            {   // The header (with 关闭) fades out after a few idle seconds so the page reads as full screen; moving the pointer to the top edge (or tapping there) brings it back. Esc still closes.
+                float lastHot = Time.realtimeSinceStartup; bool headerOn = true;
+                header.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                header.style.transitionDuration = new List<TimeValue> { new TimeValue(.25f, TimeUnit.Second) };
+                void SetHeader(bool on) { if (on == headerOn) return; headerOn = on; header.style.opacity = on ? 1f : 0f; header.pickingMode = on ? PickingMode.Position : PickingMode.Ignore; }
+                void Hot(Vector2 world) { if (host.WorldToLocal(world).y < 96f) { lastHot = Time.realtimeSinceStartup; SetHeader(true); } }
+                host.RegisterCallback<PointerMoveEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
+                host.RegisterCallback<PointerDownEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
+                host.schedule.Execute(() => { if (headerOn && Time.realtimeSinceStartup - lastHot > 3f) SetHeader(false); }).Every(400);
+            }
             var body = Box(host, "music-lyrics-body");
             var art = Box(body, "music-lyrics-art");
             var track = MusicLibrarySession.Find(TabletMusicAppUI.tabletCurrentTrackId);
@@ -220,7 +230,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             scroll = new ScrollView(ScrollViewMode.Vertical) { name = "music-lyrics-scroll", horizontalScrollerVisibility = ScrollerVisibility.Hidden }; scroll.AddToClassList("music-lyrics-scroll"); textArea.Add(scroll);
             scroll.RegisterCallback<WheelEvent>(_ => following = false, TrickleDown.TrickleDown);
             scroll.verticalScroller.RegisterCallback<PointerDownEvent>(_ => following = false, TrickleDown.TrickleDown);
-            stage = new MusicStageLyrics { pickingMode = PickingMode.Ignore, name = "music-stage-lyrics" }; stage.style.display = DisplayStyle.None; textArea.Add(stage);
+            stage = new MusicStageLyrics { pickingMode = PickingMode.Ignore, name = "music-stage-lyrics" }; stage.LineSeek = index => { if (document != null && index >= 0 && index < document.lines.Count) SeekToLine(index); }; stage.style.display = DisplayStyle.None; textArea.Add(stage);
             var footer = Box(host, "music-lyrics-footer");
             Action(footer, "上一首", TabletMusicAppUI.PlayPrevTabletTrack, icon: true);
             var play = Action(footer, "播放", TabletMusicAppUI.ToggleTabletMusicPlayPause, "music-lyrics-play", true); play.AddToClassList("music-primary");
@@ -359,15 +369,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < document.lines.Count; i++)
             {
                 var line = document.lines[i]; int index = i;
-                var row = new Button(() => {
-                    var clip = TabletMusicAppUI.tabletCurrentClip;
-                    if (clip == null || TabletMusicAppUI.tabletCurrentTrackId != trackId)
-                    { TabletMusicAppUI.ShowToast("先播放当前曲目，再点击字幕定位"); return; }
-                    var position = MusicTimedText.SeekPosition(line.start, MusicTimedText.EffectiveOffsetMs(trackId), clip.length);
-                    if (!position.HasValue) { TabletMusicAppUI.ShowToast("这一句超出当前音频时长，未跳转"); return; }
-                    TabletMusicAppUI.SeekTabletMusic((float)(position.Value / clip.length));
-                    following = true; active = -2;
-                }) { name = "music-lyric-line-" + index, text = "" };
+                var row = new Button(() => SeekToLine(index)) { name = "music-lyric-line-" + index, text = "" };
                 row.AddToClassList("music-lyric-line"); row.tooltip = "定位到 " + TabletMusicAppUI.FormatAudioTime((float)line.start); scroll.Add(row); rows.Add(row);
                 if (string.IsNullOrWhiteSpace(line.text)) row.AddToClassList("music-lyric-break");
                 var lineWords = line.words;
@@ -396,6 +398,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (MusicLibrarySession.State.lyricTranslation && !string.IsNullOrEmpty(line.translation)) Text(row, line.translation, "music-lyric-translation");
             }
             scroll.contentContainer.style.paddingTop = 140; scroll.contentContainer.style.paddingBottom = 180;
+        }
+        void SeekToLine(int index)
+        {
+            var line = document.lines[index];
+            var clip = TabletMusicAppUI.tabletCurrentClip;
+            if (clip == null || TabletMusicAppUI.tabletCurrentTrackId != trackId)
+            { TabletMusicAppUI.ShowToast("先播放当前曲目，再点击字幕定位"); return; }
+            var position = MusicTimedText.SeekPosition(line.start, MusicTimedText.EffectiveOffsetMs(trackId), clip.length);
+            if (!position.HasValue) { TabletMusicAppUI.ShowToast("这一句超出当前音频时长，未跳转"); return; }
+            TabletMusicAppUI.SeekTabletMusic((float)(position.Value / clip.length));
+            following = true; active = -2;
         }
         public void Tick()
         {

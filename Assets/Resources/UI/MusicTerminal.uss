@@ -577,15 +577,15 @@
 .music-lyrics-info-note { color: rgb(190, 184, 156); font-size: 12px; white-space: normal; margin: 4px 0 0 0; padding: 0; }
 /* Cappella style: a chat. Rows hold an avatar and a bubble, mirrored for the right-hand sender; the bubble widens as characters appear. */
 .music-stage-cappella { align-self: stretch; align-items: center; justify-content: flex-start; padding-top: 12px; }
-.music-stage-cappella-list { align-self: stretch; max-width: 880px; padding: 0 24px; justify-content: flex-start; }
+.music-stage-cappella-list { align-self: center; width: 52%; padding: 0 24px; justify-content: flex-start; }
 .music-stage-cappella-row { flex-direction: row; align-items: flex-end; margin-bottom: 18px; }
 .music-stage-cappella-right { flex-direction: row-reverse; }
-.music-stage-cappella-avatar { width: 40px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin: 0 10px; }
+.music-stage-cappella-avatar { width: 48px; height: 48px; border-radius: 24px; overflow: hidden; flex-shrink: 0; margin: 0 10px; }
 .music-stage-cappella-shoulders { position: absolute; left: 6px; top: 26px; width: 28px; height: 28px; border-radius: 14px; }
 .music-stage-cappella-head { position: absolute; left: 13px; top: 8px; width: 14px; height: 14px; border-radius: 7px; }
-.music-stage-cappella-bubble { max-width: 68%; border-radius: 16px; flex-shrink: 1; border-width: 1px; border-color: rgba(255, 255, 255, 0.12); }
-.music-stage-cappella-bubble-left { border-bottom-left-radius: 4px; transform-origin: left bottom; }
-.music-stage-cappella-bubble-right { border-bottom-right-radius: 4px; transform-origin: right bottom; }
+.music-stage-cappella-bubble { max-width: 68%; border-radius: 22px; flex-shrink: 1; border-width: 1px; border-color: rgba(255, 255, 255, 0.12); }
+.music-stage-cappella-bubble-left { border-bottom-left-radius: 6px; transform-origin: left bottom; }
+.music-stage-cappella-bubble-right { border-bottom-right-radius: 6px; transform-origin: right bottom; }
 .music-stage-cappella-flow { flex-direction: row; flex-wrap: wrap; }
 .music-stage-cappella-unit { flex-direction: row; }
 .music-stage-cappella-char { white-space: nowrap; margin: 0; padding: 0; }
@@ -833,7 +833,9 @@
 .music-lyrics-surface .music-horizontal-slider .unity-base-slider__tracker { border-radius: 2px; }
 
 /* Pendolo: lines on one large arc. */
-.music-stage-pendolo { align-self: stretch; align-items: center; justify-content: center; }
+.music-stage-pendolo { align-self: stretch; align-items: center; justify-content: center; overflow: visible; }
+.music-stage-fume { align-self: stretch; overflow: visible; }
+.music-stage-fume-text { color: rgb(237, 230, 204); white-space: nowrap; -unity-text-align: middle-left; -unity-font-style: bold; margin: 0; padding: 0; }
 .music-stage-pendolo-wheel { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .music-stage-pendolo-glyph { position: absolute; left: -70px; width: 140px; align-items: center; justify-content: center; }
 .music-stage-pendolo-char { color: rgb(237, 230, 204); white-space: nowrap; -unity-text-align: middle-center; -unity-font-style: bold; margin: 0; padding: 0; }
@@ -1134,8 +1136,6 @@
 .music-settings-heading { margin: 18px 4px 8px 4px; padding-left: 8px; border-left-width: 3px; border-left-color: rgba(205, 176, 112, 0.7); }
 .music-settings-group { padding: 2px 0; border-radius: 16px; background-color: rgba(0, 0, 0, 0.2); border-width: 1px; border-color: rgba(255, 255, 255, 0.04); }
 .music-settings-group > .music-settings-row { margin: 0; padding-left: 16px; padding-right: 14px; border-radius: 0; border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.05); }
-.music-settings-group > .music-settings-row:first-child { border-top-width: 0; border-top-left-radius: 14px; border-top-right-radius: 14px; }
-.music-settings-group > .music-settings-row:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
 .music-settings-group > .music-setting-row:hover { background-color: rgba(255, 255, 255, 0.04); }
 .music-setting-title { font-size: 14px; }
 .music-toggle { width: 40px; min-width: 40px; height: 22px; border-radius: 11px; background-color: rgb(58, 62, 52); flex-shrink: 0; transition-property: background-color; transition-duration: 160ms; }
@@ -1358,3 +1358,17 @@
 .music-career-card:hover { translate: 0 -2px; background-color: rgba(255, 255, 255, 0.05); }
 .music-reduce-motion .music-player-buttons .music-button, .music-reduce-motion .music-mine-tools .music-button, .music-reduce-motion .music-career-card { transition-duration: 0s; scale: 1 1; rotate: 0deg; translate: 0 0; }
 .music-reduce-motion .music-enter { opacity: 1; translate: 0 0; }
+
+/* Stage background gallery */
+.music-bg-gallery { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
+.music-bg-tile { width: 96px; height: 60px; margin: 0 8px 8px 0; padding: 0; border-radius: 10px; border-width: 2px; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0.25); font-size: 12px; color: rgb(205, 196, 168); overflow: hidden; transition-property: border-color, scale; transition-duration: 140ms; }
+.music-bg-tile:hover { scale: 1.04 1.04; border-color: rgba(205, 176, 112, 0.5); }
+.music-bg-tile.is-active { border-color: rgb(213, 181, 112); }
+.music-reduce-motion .music-bg-tile { transition-duration: 0s; scale: 1 1; }
+
+/* Bilingual subtitle, placed like Folia's shared overlay: the translation (or, without one, the next line) sits at the bottom of the stage */
+.music-stage-lyrics .music-stage-translation, .music-stage-lyrics .music-stage-upcoming { position: absolute; left: 8%; right: 8%; bottom: 9%; margin: 0; -unity-text-align: lower-center; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); transition-property: opacity, translate; transition-duration: 240ms; transition-timing-function: ease-out; }
+.music-stage-lyrics .music-stage-translation { opacity: 0.9; font-size: 21px; }
+.music-stage-lyrics .music-stage-upcoming { opacity: 0.35; font-size: 17px; }
+.music-stage-lyrics .music-sub-out { opacity: 0; translate: 0 10px; }
+.music-reduce-motion .music-stage-lyrics .music-sub-out { opacity: 1; translate: 0 0; }

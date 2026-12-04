@@ -1,0 +1,143 @@
+{
+  "rangeStartM": -120.0,
+  "rangeEndM": 8200.0,
+  "totalLengthM": 8320.0,
+  "tileSizeM": 2000.0,
+  "tileHeightRes": 513,
+  "tileSplatRes": 256,
+  "baseY": -20.0,
+  "heightScale": 240.0,
+  "minSubgradeClearM": 0.6175226554664981,
+  "activeTiles": [
+    {
+      "tx": -1,
+      "tz": -2,
+      "originX": -2000.0,
+      "originZ": -4000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": -1,
+      "tz": -1,
+      "originX": -2000.0,
+      "originZ": -2000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": -1,
+      "tz": 0,
+      "originX": -2000.0,
+      "originZ": 0.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 0,
+      "tz": -2,
+      "originX": 0.0,
+      "originZ": -4000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 0,
+      "tz": -1,
+      "originX": 0.0,
+      "originZ": -2000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 0,
+      "tz": 0,
+      "originX": 0.0,
+      "originZ": 0.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 1,
+      "tz": -2,
+      "originX": 2000.0,
+      "originZ": -4000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 1,
+      "tz": -1,
+      "originX": 2000.0,
+      "originZ": -2000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 2,
+      "tz": -2,
+      "originX": 4000.0,
+      "originZ": -4000.0,
+      "size": 2000.0
+    },
+    {
+      "tx": 2,
+      "tz": -1,
+      "originX": 4000.0,
+      "originZ": -2000.0,
+      "size": 2000.0
+    }
+  ],
+  "bounds": {
+    "minX": -2000.0,
+    "maxX": 6000.0,
+    "minZ": -4000.0,
+    "maxZ": 2000.0
+  },
+  "elevationRangeM": {
+    "min": -2.0112222,
+    "max": 154.58852745882194
+  },
+  "endRailY": 34.62877780000001,
+  "endAnchor": {
+    "pos": [
+      4812.672774061701,
+      34.62877780000001,
+      -2704.9289073707173
+    ],
+    "fwd": [
+      0.9771420021615397,
+      0.0,
+      0.2125876468935522
+    ]
+  },
+  "landmarks": [
+    {
+      "s": 0.0,
+      "name": "Wufeng Station (W1)",
+      "kind": "station"
+    },
+    {
+      "s": 185.0,
+      "name": "Wufeng Village Crossing",
+      "kind": "crossing"
+    },
+    {
+      "s": 2100.0,
+      "name": "Deficient Cant Curve R300 (50/80mm)",
+      "kind": "cant_deficient"
+    },
+    {
+      "s": 3500.0,
+      "name": "Seepage Gully & Rural Crossing",
+      "kind": "gully_crossing"
+    },
+    {
+      "s": 5200.0,
+      "name": "Cement Culvert & Landslide Retaining Wall",
+      "kind": "culvert"
+    },
+    {
+      "s": 6000.0,
+      "name": "Crest Logging Crossing (Old Chen Turnaround)",
+      "kind": "crest_crossing"
+    },
+    {
+      "s": 8000.0,
+      "name": "Chashan Station (W2)",
+      "kind": "station"
+    }
+  ]
+}

@@ -98,7 +98,7 @@ NF-5K模型已从客室首段扩展为约18.15m完整头车候选，补后端贯
 - **核心思想**：AI 分析世界状态生成事件，而非从模板随机挑选
 - **当前管线**：`WorldAnalyzer` → `StoryEvaluator` → `TemplateFiller` → 效果应用 → 简报/公告分发；VN 与临时订单输出仍有 TODO，车况/客流/疲劳叙事效果尚未全部落地
 - **三阶段路线**：模板阶段（已有代码）→ 本地 LLM 服务 → 嵌入式推理；后两者属于后续设计
-- **岁月**：2053 年制造、沉睡 23 年的强 AI 原型，搭载于沙子飞猪号，是游戏中的 AI 角色
+- **岁月**：2053 年制造、沉睡 23 年的车载自主推演机，搭载于沙子飞猪号，以全息数字伴航体形态协助运营与叙事推演
 
 ### 3.4 先民人事系统（Seonmin Personnel System）
 - **现状**：✅ 已深度重构实现（`CrewManager.cs` ~1740 行，先民人事系统 v3.0）
@@ -319,7 +319,7 @@ JSON 结构：
 | **VN 视觉** | `VN/BackgroundManager.cs` | 295 | 背景切换（淡入/滑入） |
 | **VN 视觉** | `VN/CharacterSpriteManager.cs` | 266 | 角色立绘（左/中/右） |
 | **VN 视觉** | `VN/FullScreenNews.cs` | 122 | 全屏滚动新闻 |
-| **VN 音频** | `VN/AudioManager.cs` | 237 | VN BGM + SFX |
+| **VN 音频** | `VN/AudioManager.cs` | 321 | VN BGM + SFX（含 `VocalBgms`/`AmbientBgms` 驻留豁免与 `LetCurrentBgmFinishNaturally` 尾奏自然收尾） |
 | **VN 存档** | `VN/VNSaveSystem.cs` | 138 | 存档系统（3槽位） |
 | **VN 存档** | `VN/VNSaveLoadUI.cs` | 556 | 存读档 UI |
 | **经济核心** | `GameData.cs` | 1757 | 经济模拟引擎（静态类） |

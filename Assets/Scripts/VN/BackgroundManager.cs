@@ -56,6 +56,13 @@ public class BackgroundManager : MonoBehaviour
     /// 未预渲染的新图回退到动态降采样兜底。</summary>
     private static readonly System.Collections.Generic.Dictionary<string, Texture2D> _retroCache = new();
 
+    // the made textures are kept from unloading (HideAndDontSave): they go with the stage that showed them
+    void OnDestroy()
+    {
+        foreach (var made in _retroCache.Values) if (made != null) Destroy(made);
+        _retroCache.Clear();
+    }
+
     private static string ResolveAssetName(string name)
     {
         // Legacy source filenames are reversed; keep script/save background IDs semantic.
@@ -104,6 +111,7 @@ public class BackgroundManager : MonoBehaviour
             Graphics.Blit(src, rt);
             RenderTexture.active = rt;
             var small = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            small.hideFlags = HideFlags.HideAndDontSave;
             small.filterMode = FilterMode.Point;   // 硬像素块（复古颗粒的关键）
             small.wrapMode = TextureWrapMode.Clamp;
             small.ReadPixels(new Rect(0, 0, w, h), 0, 0);
@@ -177,6 +185,7 @@ public class BackgroundManager : MonoBehaviour
     {
         if (solidBlackTex != null) return solidBlackTex;
         solidBlackTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        solidBlackTex.hideFlags = HideFlags.HideAndDontSave;
         solidBlackTex.SetPixel(0, 0, Color.black);
         solidBlackTex.Apply();
         return solidBlackTex;
@@ -272,6 +281,7 @@ public class BackgroundManager : MonoBehaviour
         // Finalize: new becomes old
         bgOld.style.backgroundImage = new StyleBackground(newTex);
         bgOld.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 1);
+        bgNew.style.backgroundImage = null;
         bgNew.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 0);
 
         isTransitioning = false;
@@ -312,6 +322,7 @@ public class BackgroundManager : MonoBehaviour
         bgOld.style.translate = new Translate(0, 0);
         bgOld.style.backgroundImage = new StyleBackground(newTex);
         bgOld.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 1);
+        bgNew.style.backgroundImage = null;
         bgNew.style.unityBackgroundImageTintColor = new Color(1, 1, 1, 0);
 
         isTransitioning = false;

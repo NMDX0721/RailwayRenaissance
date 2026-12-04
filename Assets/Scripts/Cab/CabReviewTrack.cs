@@ -16,6 +16,9 @@ namespace RailwayRenaissance.Cab
         double start=Start,end=End;
         bool curved=true;
         double[] pieceStart,pieceRun,pieceRise,pieceBase;
+        Func<double, Sample> customSampler;
+        Func<double, double> customGrade;
+        bool customHasGrade;
         public struct Sample
         {
             public Vector3 Position, Forward, Right;
@@ -23,7 +26,13 @@ namespace RailwayRenaissance.Cab
         }
         public double RangeStart=>start;
         public double RangeEnd=>end;
-        public bool HasGrade=>pieceStart!=null;
+        public bool IsCustom=>customSampler!=null;
+        public bool HasGrade=>customSampler!=null?customHasGrade:pieceStart!=null;
+        public static CabReviewTrack Custom(double from,double to,bool hasGrade,Func<double,Sample> sampler,Func<double,double> gradePermille=null)
+        {
+            if(sampler==null)throw new ArgumentNullException(nameof(sampler));
+            return new CabReviewTrack{start=from,end=to,curved=true,customHasGrade=hasGrade,customSampler=sampler,customGrade=gradePermille};
+        }
         // pieces: consecutive (horizontal run, rise) segments beginning at `from`; the line is straight and spans from..to.
         public static CabReviewTrack Straight(double from,double to,double[] runs,double[] rises)
         {
@@ -52,6 +61,7 @@ namespace RailwayRenaissance.Cab
         // Longitudinal grade in permille, positive when the rail rises toward increasing route distance.
         public double GradePermilleAt(double s)
         {
+            if(customSampler!=null)return customGrade!=null?customGrade(s):0;
             if(pieceStart==null)return 0;
             double c=Math.Max(start,Math.Min(end,s));
             int i=Array.BinarySearch(pieceStart,c);if(i<0)i=Math.Max(0,~i-1);
@@ -73,6 +83,7 @@ namespace RailwayRenaissance.Cab
         public Sample At(double s,int seed=0)
         {
             if(double.IsNaN(s)||double.IsInfinity(s))throw new ArgumentException("Non-finite track distance");
+            if(customSampler!=null)return customSampler(s);
             Build();double bounded=Math.Max(start,Math.Min(end,s)),index=(bounded-start)/Spacing;
             int i=Math.Min(points.Length-2,(int)index);float t=(float)(index-i);
             Vector3 forward=(points[i+1]-points[i]).normalized;

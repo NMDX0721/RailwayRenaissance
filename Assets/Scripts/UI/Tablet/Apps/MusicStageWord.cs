@@ -145,20 +145,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (bloom != null)
             {
                 bloom.style.opacity = glowTone * lineFade * (.55f + .45f * Mathf.Clamp01(high));
-                bloom.style.textShadow = new TextShadow { offset = Vector2.zero, blurRadius = 34f + 26f * Mathf.Clamp01(high), color = new Color(accent.r, accent.g, accent.b, .65f) };
+                bloom.style.textShadow = new TextShadow { offset = Vector2.zero, blurRadius = 30f + 14f * Mathf.Clamp01(high), color = new Color(accent.r, accent.g, accent.b, .42f) };
             }
-            // The afterimage leaves the word as it lights: it grows by half and fades in about 0.7 s, drifting a little upward.
-            if (ghost != null)
-            {
-                if (ghostTime < .7f && !calm)
-                {
-                    ghostTime += dt; float t = Mathf.Clamp01(ghostTime / .7f), ease = 1 - (1 - t) * (1 - t);
-                    float gs = Mathf.Lerp(1f, 1.5f, ease);
-                    ghost.style.scale = new Scale(new Vector3(gs, gs, 1)); ghost.style.translate = new Translate(0, -ease * 10f);
-                    ghost.style.opacity = .5f * (1 - t) * lineFade;
-                }
-                else ghost.style.opacity = 0;
-            }
+            // No afterimage: Folia's word has only the glow layer, and a faded copy drifting off the word reads as a ghost.
+            if (ghost != null) ghost.style.opacity = 0;
 
             if (ripple != null)
             {

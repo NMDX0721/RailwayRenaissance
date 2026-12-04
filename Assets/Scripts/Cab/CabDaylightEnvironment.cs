@@ -1,4 +1,5 @@
 using UnityEngine;
+using RailwayRenaissance.UI.Interact;
 using UnityEngine.Rendering;
 
 namespace RailwayRenaissance.Cab
@@ -19,7 +20,11 @@ namespace RailwayRenaissance.Cab
         [SerializeField] bool autoAdvance;
         [SerializeField, Tooltip("Real minutes for a full 24 h cycle")] float dayLengthMinutes = 12f;
         [SerializeField, Tooltip("Switch cab, passenger and head lamps on by themselves when it gets dark")] bool autoLamps = true;
-        Font font;
+        [SerializeField, Range(0f, 1f), Tooltip("Strength of the fixed stand-in 'window' lights (window light + review-rig key lights). 0 = daylight comes only from the real sun through the glass plus sky ambient.")] float fakeWindowLightScale = 0f;
+        public float FakeWindowLightScale { get => fakeWindowLightScale; set { fakeWindowLightScale = value; if (sun != null) ApplyTime(hour); } }
+        [SerializeField, Range(0f, 2f), Tooltip("Daylight bounced into each driver cab from its windows (a soft local light; follows sun level and cloud).")] float cabSkylight = .55f;
+        Light[] cabSky;
+        InteractPanel panel;
         Material sourceSky; bool instancedSky;
         Light moon; GameObject moonDisc; Material moonMaterial;
         bool automaticNight;
@@ -41,7 +46,7 @@ namespace RailwayRenaissance.Cab
         public void UseSkyInstance() { instancedSky = false; sourceSky = sky; if (sky != null) { sky = new Material(sky); instancedSky = true; RenderSettings.skybox = sky; } }
         public void Configure(Light source, Camera camera, Material skyMaterial) { sun = source; reviewCamera = camera; sky = skyMaterial; Apply(DayPreset.Clear); }
         void OnEnable() { Current = this; if (sun != null) ApplyTime(hour); }
-        void OnDisable() { if (Current == this) Current = null; DestroyMoon(); }
+        void OnDisable() { if (Current == this) Current = null; DestroyMoon(); panel?.Remove(); panel = null; }
 
         public void SetHour(float value) { hour = Mathf.Repeat(value, 24f); ApplyTime(hour); }
         public void SetAutoAdvance(bool on) { autoAdvance = on; }
@@ -74,7 +79,7 @@ namespace RailwayRenaissance.Cab
             if (autoLamps && Application.isPlaying && Time.unscaledTime - lastAutoCheck > .5f) { lastAutoCheck = Time.unscaledTime; AutoLamps(); }
         }
 
-        void LateUpdate() { if (moonDisc != null && Camera.main != null) PlaceMoon(Camera.main.transform.position); }
+        void LateUpdate() { if (moonDisc != null && Camera.main != null) PlaceMoon(Camera.main.transform.position); ReviewPanel(); }
 
         // ---- the clock ----
         static float Key(float x, float[] xs, float[] ys)
@@ -137,13 +142,15 @@ namespace RailwayRenaissance.Cab
 
             OpenGlassToSunlight();
             float dayLevel = 1f - NightFactor;
-            ScaleInteriorKeyLights(Mathf.Lerp(.07f, 1f, dayLevel) * Mathf.Lerp(1f, .7f, overcast));
+            ScaleInteriorKeyLights(Mathf.Lerp(.07f, 1f, dayLevel) * Mathf.Lerp(1f, .7f, overcast) * fakeWindowLightScale);
             // Skylight through the windscreen onto the desk and panels (interior layer only): it is what makes the cab readable by day
             // with every lamp off. It follows the sun's colour, softens under cloud and fades to a trace of moonlight at night.
             InteriorSkylight = Color.Lerp(RenderSettings.ambientSkyColor, sun.color, .25f) * (dayLevel * dayLevel * Mathf.Lerp(1f, .6f, overcast));
             EnsureWindowLight();
             windowLight.color = Color.Lerp(Key(elev, E, SunColor), new Color(.75f, .82f, 1f), .45f + .3f * overcast);
-            windowLight.intensity = Mathf.Lerp(.025f, 1.5f, dayLevel) * Mathf.Lerp(1f, .7f, overcast);
+            windowLight.intensity = Mathf.Lerp(.025f, 1.5f, dayLevel) * Mathf.Lerp(1f, .7f, overcast) * fakeWindowLightScale;
+            EnsureCabSkylights();
+            foreach (var l in cabSky) { l.intensity = cabSkylight * dayLevel * Mathf.Lerp(1f, .7f, overcast); l.enabled = l.intensity > .005f; l.color = Color.Lerp(new Color(.86f, .92f, 1f), new Color(1f, .72f, .48f), Mathf.InverseLerp(30f, 3f, elev)); }
 
             var skyAmb = Key(elev, E, AmbSky); var eqAmb = Key(elev, E, AmbEq);
             var grey = new Color(.42f, .44f, .46f) * Mathf.Clamp(Key(elev, E, Exposure), .15f, 1f);
@@ -184,7 +191,13 @@ namespace RailwayRenaissance.Cab
                         list.Add(new InteriorKey { light = l, baseIntensity = l.intensity });
                 interiorKeys = list.ToArray();
             }
-            foreach (var k in interiorKeys) if (k.light != null) k.light.intensity = k.baseIntensity * factor;
+            foreach (var k in interiorKeys)
+            {
+                if (k.light == null) continue;
+                // At zero, switch the light off but keep its authored intensity, so a scene saved in this state does not lose it.
+                k.light.enabled = factor > 0f;
+                k.light.intensity = factor > 0f ? k.baseIntensity * factor : k.baseIntensity;
+            }
         }
 
         // The saloon and cab windows are thin glass quads (alpha ~0.08) that still cast full shadows, so no sunlight ever reaches the seats or
@@ -211,6 +224,20 @@ namespace RailwayRenaissance.Cab
             go.transform.rotation = Quaternion.Euler(38f, 8f, 0f);   // from the nose end, over the screen, down onto the desk
             windowLight = go.AddComponent<Light>(); windowLight.type = LightType.Directional; windowLight.shadows = LightShadows.None;
             windowLight.cullingMask = 1 << 30;
+        }
+
+        void EnsureCabSkylights()
+        {
+            if (cabSky != null && cabSky.Length == 2 && cabSky[0] != null && cabSky[1] != null) return;   // a script reload can bring the array back empty
+            cabSky = new Light[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var go = new GameObject("Cab_Skylight_" + i) { hideFlags = HideFlags.DontSave, layer = 30 };
+                go.transform.SetParent(transform, false);
+                go.transform.position = new Vector3(0f, 1.72f, i == 0 ? .35f : 60.23f);   // mid-cab at shoulder height (higher or further forward it printed a hotspot on the roof); the tail cab mirrors it
+                var l = go.AddComponent<Light>(); l.type = LightType.Point; l.range = 2.4f; l.shadows = LightShadows.None; l.cullingMask = 1 << 30;
+                cabSky[i] = l;
+            }
         }
 
         // ---- moon ----
@@ -243,6 +270,7 @@ namespace RailwayRenaissance.Cab
             if (Application.isPlaying)
             {
                 if (windowLight != null) Destroy(windowLight.gameObject);
+                if (cabSky != null) foreach (var l in cabSky) if (l != null) Destroy(l.gameObject);
                 if (moonDisc != null) Destroy(moonDisc);
                 if (moon != null) Destroy(moon.gameObject);
                 if (moonMaterial != null) Destroy(moonMaterial);
@@ -250,11 +278,12 @@ namespace RailwayRenaissance.Cab
             else
             {
                 if (windowLight != null) DestroyImmediate(windowLight.gameObject);
+                if (cabSky != null) foreach (var l in cabSky) if (l != null) DestroyImmediate(l.gameObject);
                 if (moonDisc != null) DestroyImmediate(moonDisc);
                 if (moon != null) DestroyImmediate(moon.gameObject);
                 if (moonMaterial != null) DestroyImmediate(moonMaterial);
             }
-            moonDisc = null; moon = null; moonMaterial = null; windowLight = null;
+            moonDisc = null; moon = null; moonMaterial = null; windowLight = null; cabSky = null;
         }
 
         // At dawn, release only passenger and headlight settings still owned by the dusk automation.
@@ -319,30 +348,26 @@ namespace RailwayRenaissance.Cab
         [ContextMenu("View/Passenger")] void PassengerView() { SetView(1); }
         [ContextMenu("View/Driver")] void DriverView() { SetView(0); }
         [ContextMenu("View/Exterior")] void ExteriorView() { SetView(2); }
-        void OnGUI()
+        public bool BlocksPointer(Vector2 guiPoint) => isActiveAndEnabled && panel != null && panel.ContainsGui(guiPoint);
+        public void ReviewPanel()
         {
-            if(!Application.isPlaying)return;
-            if(font==null)font=Resources.Load<Font>("Fonts/SarasaMonoSC-Regular");
-            var old=GUI.skin.font;if(font!=null)GUI.skin.font=font;
-            GUILayout.BeginArea(new Rect(Mathf.Max(0,(Screen.width-560)/2),Screen.height-150,560,140),GUI.skin.box);
-            GUILayout.Label($"时间 {(int)hour:00}:{(int)((hour%1f)*60f):00} · 太阳高度 {SunElevation:0}° · 车内灯可独立开关");
-            float h2=GUILayout.HorizontalSlider(hour,0,24); if(Mathf.Abs(h2-hour)>.001f)SetHour(h2);
-            GUILayout.BeginHorizontal();
-            bool auto=GUILayout.Toggle(autoAdvance,"自动流逝"); if(auto!=autoAdvance)autoAdvance=auto;
-            bool lampsOn=GUILayout.Toggle(autoLamps,"自动开灯"); if(lampsOn!=autoLamps)autoLamps=lampsOn;
-            GUILayout.Label("云量"); float c2=GUILayout.HorizontalSlider(cloud,0,1,GUILayout.Width(90)); if(Mathf.Abs(c2-cloud)>.001f){cloud=c2;ApplyTime(hour);}
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if(GUILayout.Button("晴天"))Apply(DayPreset.Clear);
-            if(GUILayout.Button("阴天"))Apply(DayPreset.Overcast);
-            if(GUILayout.Button("低角度日光"))Apply(DayPreset.LowSun);
-            if(GUILayout.Button("夕阳"))Apply(DayPreset.Dusk);
-            if(GUILayout.Button("夜晚"))Apply(DayPreset.Night);
-            GUILayout.EndHorizontal();GUILayout.BeginHorizontal();
-            if(GUILayout.Button("驾驶位"))SetView(0);
-            if(GUILayout.Button("客舱"))SetView(1);
-            if(GUILayout.Button("车外"))SetView(2);
-            GUILayout.EndHorizontal();GUILayout.EndArea();GUI.skin.font=old;
+            if (!Application.isPlaying) return;
+            if (panel == null || !panel.Alive) BuildPanel();
+            panel.Refresh();
+        }
+        void BuildPanel()
+        {
+            panel?.Remove();
+            var p = panel = new InteractPanel(PanelDock.TopRight, 450f, folded: "时间与天气", icon: Icon.Clock);
+            p.Slider(() => $"时间 {(int)hour:00}:{(int)((hour % 1f) * 60f):00} · 太阳高度 {SunElevation:0}°", 0f, 24f, () => hour, v => { if (Mathf.Abs(v - hour) > .001f) SetHour(v); });
+            p.Slider(() => "云量", 0f, 1f, () => cloud, v => { if (Mathf.Abs(v - cloud) > .001f) { cloud = v; ApplyTime(hour); } });
+            p.Toggle(() => "时间自动流逝", () => autoAdvance, v => autoAdvance = v);
+            p.Toggle(() => "天黑自动开灯", () => autoLamps, v => autoLamps = v);
+            p.Toggle(() => "车内新海诚画风", () => AnimeInterior.On, v => AnimeInterior.On = v);
+            p.Space(6f);
+            p.Dials(new InteractPanel.Chip("晴天", () => Apply(DayPreset.Clear)).With(Icon.Sun), new InteractPanel.Chip("阴天", () => Apply(DayPreset.Overcast)).With(Icon.Cloud),
+                new InteractPanel.Chip("低日光", () => Apply(DayPreset.LowSun)).With(Icon.LowSun), new InteractPanel.Chip("夕阳", () => Apply(DayPreset.Dusk)).With(Icon.Sunset), new InteractPanel.Chip("夜晚", () => Apply(DayPreset.Night)).With(Icon.Moon));
+            p.Dials(new InteractPanel.Chip("驾驶位", () => SetView(0)).With(Icon.Cab), new InteractPanel.Chip("客舱", () => SetView(1)).With(Icon.Car), new InteractPanel.Chip("车外", () => SetView(2)).With(Icon.Outside));
         }
     }
 }

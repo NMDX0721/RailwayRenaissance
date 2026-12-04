@@ -24,6 +24,8 @@ public class VNSaveSystem
 {
     private const int MaxSlots = 61;
     private const string SaveKeyPrefix = "VN_Save_";
+    private readonly string[] cachedRawJson = new string[MaxSlots];
+    private readonly VNSaveData[] cachedSaves = new VNSaveData[MaxSlots];
 
     public bool SaveGame(int slot, string scriptName, int sceneIndex, int dialogueIndex, string bgName, string bgmName,
         VNVariableState[] variableState = null)
@@ -46,6 +48,8 @@ public class VNSaveSystem
         };
 
         string json = JsonUtility.ToJson(saveData);
+        cachedRawJson[slot] = json;
+        cachedSaves[slot] = saveData;
         PlayerPrefs.SetString(SaveKeyPrefix + slot, json);
         PlayerPrefs.Save();
 
@@ -63,18 +67,27 @@ public class VNSaveSystem
         string key = SaveKeyPrefix + slot;
         if (!PlayerPrefs.HasKey(key))
         {
+            cachedRawJson[slot] = null;
+            cachedSaves[slot] = null;
             return null;
         }
 
         string json = PlayerPrefs.GetString(key);
         if (string.IsNullOrEmpty(json))
         {
+            cachedRawJson[slot] = null;
+            cachedSaves[slot] = null;
             return null;
         }
+
+        if (cachedRawJson[slot] == json && cachedSaves[slot] != null)
+            return cachedSaves[slot];
 
         try
         {
             var saveData = JsonUtility.FromJson<VNSaveData>(json);
+            cachedRawJson[slot] = json;
+            cachedSaves[slot] = saveData;
             return saveData;
         }
         catch (Exception e)
@@ -87,6 +100,8 @@ public class VNSaveSystem
     public void DeleteSave(int slot)
     {
         if (slot < 0 || slot >= MaxSlots) return;
+        cachedRawJson[slot] = null;
+        cachedSaves[slot] = null;
         PlayerPrefs.DeleteKey(SaveKeyPrefix + slot);
         PlayerPrefs.Save();
     }
@@ -119,6 +134,7 @@ public class VNSaveSystem
         gameplay.expectedPassengers = GameData.GetExpectedPassengers();
         gameplay.day = GameData.GetDay();
         gameplay.carCount = GameData.CarCount;
+        gameplay.interactions = new System.Collections.Generic.List<string>(RailwayRenaissance.UI.Interact.InteractRecord.All).ToArray();
 
         string json = JsonUtility.ToJson(gameplay);
         PlayerPrefs.SetString("SaveSlot_" + slotIndex, json);
@@ -132,6 +148,7 @@ public class VNSaveSystem
 
         GameDataSaveData data = JsonUtility.FromJson<GameDataSaveData>(json);
         GameData.RestoreFromSave(data);
+        RailwayRenaissance.UI.Interact.InteractRecord.Load(data.interactions);     // slots written before this field existed hold none
         return true;
     }
 }
@@ -145,4 +162,5 @@ public class GameDataSaveData
     public int expectedPassengers;
     public int day;
     public int carCount = 2;
+    public string[] interactions;   // 3D interaction record (what was done and chosen on the train)
 }

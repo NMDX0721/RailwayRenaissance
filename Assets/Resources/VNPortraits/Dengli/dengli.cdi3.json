@@ -1,0 +1,766 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "ParamGroupFace",
+			"Name": "角度 X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "ParamGroupFace",
+			"Name": "角度 Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "ParamGroupFace",
+			"Name": "角度 Z"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "modifier:m2:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "左眼开合"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "modifier:m2:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "右眼开合"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "modifier:m2:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "眼球 X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "modifier:m2:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "眼球 Y"
+		},
+		{
+			"Id": "ParamEyeBallForm",
+			"GroupId": "modifier:m2:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "果冻眼"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "modifier:m3:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "左眉 Y"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "modifier:m3:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "右眉 Y"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"Name": "身体角度 X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"Name": "身体角度 Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"Name": "身体角度 Z"
+		},
+		{
+			"Id": "ParamBodyLean",
+			"GroupId": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"Name": "身体前后倾"
+		},
+		{
+			"Id": "ParamProportion",
+			"GroupId": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"Name": "大小变（头身比）"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"Name": "呼吸"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ahoge_5_43_1_50a98f5",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "呆毛 呆毛 5 第 1 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ahoge_5_43_2_1e4c796",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "呆毛 呆毛 5 第 2 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ahoge_5_43_Y_bbf1ff0",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "呆毛 呆毛 5 弹跳"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Front_5_40_1_6e08087",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "刘海 前发 4 第 1 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Front_5_40_2_6241161",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "刘海 前发 4 第 2 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Front_5_40_Y_561ebed",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "刘海 前发 4 弹跳"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_L1_6d3b490",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 左 第 1 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_L2_d48e9ac",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 左 第 2 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_L3_321fe98",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 左 第 3 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_C1_2aa65a0",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 中 第 1 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_C2_d3f38fd",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 中 第 2 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_C3_1a97d02",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 中 第 3 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_R1_eaa2518",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 右 第 1 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_R2_5d78d71",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 右 第 2 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_R3_a20ba4d",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 右 第 3 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Back_4_0_Y_8b0a1f4",
+			"GroupId": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "后发 后发 1 弹跳"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "ParamGroupMouth",
+			"Name": "嘴型"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "ParamGroupMouth",
+			"Name": "嘴巴开合"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "modifier:m10:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "左眼微笑"
+		},
+		{
+			"Id": "ParamEyeRSmile",
+			"GroupId": "modifier:m10:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "右眼微笑"
+		},
+		{
+			"Id": "ParamEyeLForm",
+			"GroupId": "modifier:m12:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "左眼形"
+		},
+		{
+			"Id": "ParamEyeRForm",
+			"GroupId": "modifier:m12:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "右眼形"
+		},
+		{
+			"Id": "ParamEyeLSquint",
+			"GroupId": "modifier:m12:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "左眼眯眼"
+		},
+		{
+			"Id": "ParamEyeRSquint",
+			"GroupId": "modifier:m12:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "右眼眯眼"
+		},
+		{
+			"Id": "ParamEyeBallLX",
+			"GroupId": "modifier:m13:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "左眼视线 X"
+		},
+		{
+			"Id": "ParamEyeBallLY",
+			"GroupId": "modifier:m13:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "左眼视线 Y"
+		},
+		{
+			"Id": "ParamEyeBallRX",
+			"GroupId": "modifier:m13:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "右眼视线 X"
+		},
+		{
+			"Id": "ParamEyeBallRY",
+			"GroupId": "modifier:m13:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"Name": "右眼视线 Y"
+		},
+		{
+			"Id": "ParamEyeLBounce",
+			"GroupId": "modifier:m14:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "左眼余震"
+		},
+		{
+			"Id": "ParamEyeRBounce",
+			"GroupId": "modifier:m14:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "右眼余震"
+		},
+		{
+			"Id": "ParamBrowLX",
+			"GroupId": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "左眉 左右"
+		},
+		{
+			"Id": "ParamBrowRX",
+			"GroupId": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "右眉 左右"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "左眉 角度"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "右眉 角度"
+		},
+		{
+			"Id": "ParamBrowLForm",
+			"GroupId": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "左眉 变形"
+		},
+		{
+			"Id": "ParamBrowRForm",
+			"GroupId": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"Name": "右眉 变形"
+		},
+		{
+			"Id": "ParamBrowLSpring",
+			"GroupId": "modifier:m19:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "左眉 弹动"
+		},
+		{
+			"Id": "ParamBrowRSpring",
+			"GroupId": "modifier:m19:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "右眉 弹动"
+		},
+		{
+			"Id": "ParamA",
+			"GroupId": "modifier:m20:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "口型 A"
+		},
+		{
+			"Id": "ParamI",
+			"GroupId": "modifier:m20:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "口型 I"
+		},
+		{
+			"Id": "ParamU",
+			"GroupId": "modifier:m20:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "口型 U"
+		},
+		{
+			"Id": "ParamE",
+			"GroupId": "modifier:m20:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "口型 E"
+		},
+		{
+			"Id": "ParamO",
+			"GroupId": "modifier:m20:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "口型 O"
+		},
+		{
+			"Id": "ParamMouthX",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "嘴 左右"
+		},
+		{
+			"Id": "ParamMouthPuckerWiden",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "嘟嘴 / 咧嘴"
+		},
+		{
+			"Id": "ParamMouthShrug",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "耸嘴"
+		},
+		{
+			"Id": "ParamMouthPressLipOpen",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "抿嘴 / 唇分开"
+		},
+		{
+			"Id": "ParamMouthFunnel",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "嘴 漏斗口"
+		},
+		{
+			"Id": "ParamMouthCornerL",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "左侧口角"
+		},
+		{
+			"Id": "ParamMouthCornerR",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "右侧口角"
+		},
+		{
+			"Id": "ParamMouthPuckerWidenL",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "左侧鼓抿 / 拉宽"
+		},
+		{
+			"Id": "ParamMouthPuckerWidenR",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "右侧鼓抿 / 拉宽"
+		},
+		{
+			"Id": "ParamCheekPuff",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "鼓腮"
+		},
+		{
+			"Id": "ParamJawOpen",
+			"GroupId": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"Name": "下颌张开"
+		},
+		{
+			"Id": "ParamMouthSpring",
+			"GroupId": "modifier:m24:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "嘴动回弹"
+		},
+		{
+			"Id": "ParamBustY",
+			"GroupId": "modifier:m25:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "胸部 上下"
+		},
+		{
+			"Id": "ParamBustX",
+			"GroupId": "modifier:m25:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "胸部 左右"
+		},
+		{
+			"Id": "ParamArmLSwing",
+			"GroupId": "modifier:m26:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "左臂 摆动"
+		},
+		{
+			"Id": "ParamArmRSwing",
+			"GroupId": "modifier:m26:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "右臂 摆动"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ribbon_9_41_1_281a7bb",
+			"GroupId": "modifier:m27:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "发饰_蝴蝶结 飘带 1 第 1 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ribbon_9_41_2_6acf958",
+			"GroupId": "modifier:m27:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "发饰_蝴蝶结 飘带 1 第 2 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ribbon_9_41_3_28ebac5",
+			"GroupId": "modifier:m27:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "发饰_蝴蝶结 飘带 1 第 3 段"
+		},
+		{
+			"Id": "ParamDengli_chain_parameter_Ribbon_9_41_Y_7f004c4",
+			"GroupId": "modifier:m27:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"Name": "发饰_蝴蝶结 飘带 1 弹跳"
+		},
+		{
+			"Id": "ParamCheek",
+			"GroupId": "modifier:m28:706172616d657465722d666f6c6465723a506172616d47726f757046616365",
+			"Name": "脸红"
+		},
+		{
+			"Id": "ParamGloom",
+			"GroupId": "modifier:m29:706172616d657465722d666f6c6465723a506172616d47726f757046616365",
+			"Name": "阴沉"
+		}
+	],
+	"ParameterGroups": [
+		{
+			"Id": "ParamGroupFace",
+			"GroupId": "",
+			"Name": "面部"
+		},
+		{
+			"Id": "modifier:m2:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"GroupId": "",
+			"Name": "眼睛"
+		},
+		{
+			"Id": "modifier:m3:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"GroupId": "",
+			"Name": "眉毛"
+		},
+		{
+			"Id": "modifier:m5:706172616d657465722d666f6c6465723a506172616d47726f7570426f6479",
+			"GroupId": "",
+			"Name": "身体"
+		},
+		{
+			"Id": "modifier:m6:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "物理"
+		},
+		{
+			"Id": "ParamGroupMouth",
+			"GroupId": "",
+			"Name": "嘴巴"
+		},
+		{
+			"Id": "modifier:m10:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"GroupId": "",
+			"Name": "眼睛"
+		},
+		{
+			"Id": "modifier:m12:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"GroupId": "",
+			"Name": "眼睛"
+		},
+		{
+			"Id": "modifier:m13:706172616d657465722d666f6c6465723a506172616d47726f757045796573",
+			"GroupId": "",
+			"Name": "眼睛"
+		},
+		{
+			"Id": "modifier:m14:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "物理"
+		},
+		{
+			"Id": "modifier:m16:706172616d657465722d666f6c6465723a506172616d47726f757042726f7773",
+			"GroupId": "",
+			"Name": "眉毛"
+		},
+		{
+			"Id": "modifier:m19:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "物理"
+		},
+		{
+			"Id": "modifier:m20:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"GroupId": "",
+			"Name": "嘴巴"
+		},
+		{
+			"Id": "modifier:m21:706172616d657465722d666f6c6465723a506172616d47726f75704d6f757468",
+			"GroupId": "",
+			"Name": "嘴巴"
+		},
+		{
+			"Id": "modifier:m24:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "嘴巴"
+		},
+		{
+			"Id": "modifier:m25:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "物理"
+		},
+		{
+			"Id": "modifier:m26:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "物理"
+		},
+		{
+			"Id": "modifier:m27:706172616d657465722d666f6c6465723a506172616d47726f757050687973696373",
+			"GroupId": "",
+			"Name": "物理"
+		},
+		{
+			"Id": "modifier:m28:706172616d657465722d666f6c6465723a506172616d47726f757046616365",
+			"GroupId": "",
+			"Name": "面部"
+		},
+		{
+			"Id": "modifier:m29:706172616d657465722d666f6c6465723a506172616d47726f757046616365",
+			"GroupId": "",
+			"Name": "面部"
+		}
+	],
+	"Parts": [
+		{
+			"Id": "modifier:m1:7368617265642f706172743a5061727448656164",
+			"Name": "头部"
+		},
+		{
+			"Id": "modifier:m1:7368617265642f706172743a506172744861697246726f6e74",
+			"Name": "前发"
+		},
+		{
+			"Id": "modifier:m1:7368617265642f706172743a50617274426f6479",
+			"Name": "身体"
+		},
+		{
+			"Id": "PartDengli_part_PartHeadAccessories_74b0565",
+			"Name": "头部附件"
+		},
+		{
+			"Id": "modifier:m1:7368617265642f706172743a5061727446616365",
+			"Name": "面部"
+		},
+		{
+			"Id": "modifier:m1:7368617265642f706172743a50617274486169724261636b",
+			"Name": "后发"
+		},
+		{
+			"Id": "PartDengli_part_PartHeadAccessories_3b00309",
+			"Name": "头部附件"
+		}
+	],
+	"CombinedParameters": [
+		[
+			"ParamEyeBallX",
+			"ParamEyeBallY"
+		],
+		[
+			"ParamAngleX",
+			"ParamAngleY"
+		],
+		[
+			"ParamBodyAngleX",
+			"ParamBodyAngleY"
+		],
+		[
+			"ParamEyeBallLX",
+			"ParamEyeBallLY"
+		],
+		[
+			"ParamEyeBallRX",
+			"ParamEyeBallRY"
+		]
+	],
+	"Drawables": [
+		{
+			"Id": "ArtMeshFrontHair",
+			"Name": "呆毛"
+		},
+		{
+			"Id": "ArtMeshLayer",
+			"Name": "碎发"
+		},
+		{
+			"Id": "ArtMeshHeadwear",
+			"Name": "发饰_蝴蝶结"
+		},
+		{
+			"Id": "ArtMeshFrontHair2",
+			"Name": "刘海"
+		},
+		{
+			"Id": "ArtMeshFrontHairL",
+			"Name": "侧发_左"
+		},
+		{
+			"Id": "ArtMeshFrontHairR",
+			"Name": "侧发_右"
+		},
+		{
+			"Id": "ArtMeshEyebrowL",
+			"Name": "眉_左"
+		},
+		{
+			"Id": "ArtMeshEyebrowR",
+			"Name": "眉_右"
+		},
+		{
+			"Id": "ArtMeshEyelashL",
+			"Name": "上睫毛_左"
+		},
+		{
+			"Id": "ArtMeshEyelashL2",
+			"Name": "下睫毛_左"
+		},
+		{
+			"Id": "ArtMeshEyelashR",
+			"Name": "上睫毛_右"
+		},
+		{
+			"Id": "ArtMeshEyelashR2",
+			"Name": "下睫毛_右"
+		},
+		{
+			"Id": "ArtMeshIridesL",
+			"Name": "眼球_左"
+		},
+		{
+			"Id": "ArtMeshIridesR",
+			"Name": "眼球_右"
+		},
+		{
+			"Id": "ArtMeshEyewhiteL",
+			"Name": "眼白_左"
+		},
+		{
+			"Id": "ArtMeshEyewhiteR",
+			"Name": "眼白_右"
+		},
+		{
+			"Id": "ArtMeshMouth",
+			"Name": "上唇"
+		},
+		{
+			"Id": "ArtMeshMouth2",
+			"Name": "下唇"
+		},
+		{
+			"Id": "ArtMeshMouth3",
+			"Name": "口腔内部"
+		},
+		{
+			"Id": "ArtMeshLayer2",
+			"Name": "胸针_樱花"
+		},
+		{
+			"Id": "ArtMeshLayer3",
+			"Name": "胸针_信号灯"
+		},
+		{
+			"Id": "ArtMeshLayer4",
+			"Name": "领结"
+		},
+		{
+			"Id": "ArtMeshLayer5",
+			"Name": "哨子项链"
+		},
+		{
+			"Id": "ArtMeshLayer6",
+			"Name": "钢笔"
+		},
+		{
+			"Id": "ArtMeshHandwearL",
+			"Name": "手_左"
+		},
+		{
+			"Id": "ArtMeshHandwearR",
+			"Name": "手_右"
+		},
+		{
+			"Id": "ArtMeshLayerL",
+			"Name": "下臂_左"
+		},
+		{
+			"Id": "ArtMeshLayer7",
+			"Name": "信号旗_红"
+		},
+		{
+			"Id": "ArtMeshLayer8",
+			"Name": "信号旗_绿"
+		},
+		{
+			"Id": "ArtMeshLayerR",
+			"Name": "下臂_右"
+		},
+		{
+			"Id": "ArtMeshLayerL2",
+			"Name": "臂章_左"
+		},
+		{
+			"Id": "ArtMeshLayerL3",
+			"Name": "上臂_左"
+		},
+		{
+			"Id": "ArtMeshLayerR2",
+			"Name": "上臂_右"
+		},
+		{
+			"Id": "ArtMeshLayer9",
+			"Name": "腰带蝴蝶结_流苏"
+		},
+		{
+			"Id": "ArtMeshLayer10",
+			"Name": "马甲"
+		},
+		{
+			"Id": "ArtMeshFace",
+			"Name": "脸部底色"
+		},
+		{
+			"Id": "ArtMeshNeck",
+			"Name": "脖子"
+		},
+		{
+			"Id": "ArtMeshTopwear",
+			"Name": "躯干"
+		},
+		{
+			"Id": "ArtMeshBottomwear",
+			"Name": "裙子"
+		},
+		{
+			"Id": "ArtMeshFootwearL",
+			"Name": "靴_左"
+		},
+		{
+			"Id": "ArtMeshFootwearR",
+			"Name": "靴_右"
+		},
+		{
+			"Id": "ArtMeshLegwearL",
+			"Name": "腿_左"
+		},
+		{
+			"Id": "ArtMeshLegwearR",
+			"Name": "腿_右"
+		},
+		{
+			"Id": "ArtMeshBackHair",
+			"Name": "后发"
+		},
+		{
+			"Id": "MeshDengli_see_through_ArtMeshFrontHair2_695169a",
+			"Name": "刘海（透过刘海）"
+		},
+		{
+			"Id": "MeshDengli_see_through_ArtMeshEyebrowL_20199a2",
+			"Name": "眉_左（透过刘海）"
+		},
+		{
+			"Id": "MeshDengli_see_through_ArtMeshEyebrowR_978eeb1",
+			"Name": "眉_右（透过刘海）"
+		},
+		{
+			"Id": "ArtMeshImage",
+			"Name": "右眼闭合_连续睫线"
+		},
+		{
+			"Id": "ArtMeshImage_2",
+			"Name": "左眼闭合_连续睫线"
+		},
+		{
+			"Id": "ArtMeshImage_3",
+			"Name": "候选开口_弧形唇缘"
+		}
+	]
+}

@@ -1,5 +1,85 @@
 # 铁路复兴：沙能冲击 — 代码地图
 
+交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。车内外的交互逻辑各自负责手腕目标、触发和释放。
+
+车外动作共享库由 `WorldCharacterMotionLibrary` 提供。 `WorldTraversal` 用边缘、落脚点和站立胶囊规划空格翻越/攀爬路线，`WufengCorridorTrainBridge` 每帧推进并检查碰撞，`CorridorProtagonist` 根据库采样手脚与躯干的姿势。第一人称由同一角色提供手脚，低头幅度和动作阶段决定相机位置及手部姿势。`CorridorBoarding` 按步行视角显示门柱支撑动作。配置入口和实机检查见[雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 林彪悍下摆与手指精修。`prepare_protagonist.py` 修整袖口、下摆和末节手指，按连续袖口边清理局部 UV 并补甲床和指节起伏，并把正面腰线权重收向骨盆。 靴底与前掌采用分区蒙皮，攀爬逐脚对齐台面，按小腿相对姿态限制踝关节折角。膝部按真实屈曲平面对齐并驱动局部裤腿修正。`CorridorProtagonist` 分别控制 30 节指骨，`WufengCorridorTrainBridge` 为车外第三人称提供站立手势 `K` 及双手伸掌检查 `J` / `Shift+J`。`ProtagonistImportSetup` 复查手势角度、腰线接缝及手部与裤面距离，并输出自然放手、翻腕和定姿近景。指蹼按网格连通性回收，三张手势采样检查不同手指之间的拉伸。十指各有两节体积修正，姿态层按各指屈曲角驱动。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 林彪悍关节与动作状态。`CorridorProtagonist` 通过移动意图、实际速度和落地冲击选择 12 个动作状态，并以独立关节姿态层细化起步、冲刺、急停、转身和重落地。姿态层先于弹力求解，下一帧动画计算前还原。FBX 蒙皮按实际腰胸骨骼层级修正。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 林彪悍待机与探索状态。`CorridorProtagonist` 保持足底支撑并驱动腰胯左右移重。`CrewBadge` 在原左上角显示饱食度和活力值。`WufengCorridorTrainBridge` 从实际位移和落地触发消耗，`CrewVitals` 将旧精神与生命合并为活力并持续保存饱食，处理透支、饥饿和留 1% 活力的坠落伤害。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施：`build_wufeng_world_kit.py --only-wufeng-station` 重制镂空可进入 `WF_Station_Wufeng.fbx`（调度室/站务大厅/五鼠门洞/室外与爬桌斜坡/五鼠暖窝/五鼠跑轮）；`WufengStationBuilder` 配齐分段防穿模碰撞与锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签接入 `DayLoopController`/`GameData`/`OrderManager`/`CrewManager`/`CrewVitals`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-03 雾峰 3D 走廊 BGM 绑定与音乐 App 注册：`Assets/Resources/bgm/` 落盘 `wf_station_morning.mp3`、《轨缝上的春风》`wf_corridor_cruise.mp3` 与《粉暮与站灯》`wf_dusk_sakura.mp3`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView` 与 `MusicAlbumArtResolver` 完成全量注册；`CorridorBgmController.cs` 升级为等功率 `3.2s` 交叉淡入淡出、行车迟滞防抖、手动跳时即切与断点续播。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 Meshy 植被多级 LOD（`LOD0/LOD1/LOD2`）与 4K/2K 高保真升级（已批处理通过）：`process_meshy_foliage.py --run` 逐包处理并即时清理临时目录，导出樱花（`320k/65k/38.6k`）、古樟（`240k/143k/138.8k`）、翠绿大树 `WF_Meshy_Lush_Tree`（`240k/55k/52.1k`）、油菜花（`110k/50.2k`）及 `4096` Albedo + `2048` Normal；`WufengCorridorBuilder.SpawnMeshyLodInstance` 挂载 `LODGroup`（`CrossFade` + 仅 `LOD0` 投射阴影 + GPU Instancing）并替换山坡松树位点。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_meshy_lushtree.log`）零报错通过（`WUFENG_WORLD_REVIEW_OK`、`SHOTS_OK count=13`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 林彪悍气喘和跑停。`WufengCorridorTrainBridge` 读取 `Stride` 的体力处理车外减速和力竭原地恢复。`CorridorBreathing` 驱动合成气声与呼吸节律，`CorridorProtagonist` 驱动跑停惯性、胸背起伏和力竭双手撑腿姿态。`CharacterSpringBone` 为腹骨提供按世界单位限制的位移和加速度滤波。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 林彪悍步态修正。`prepare_protagonist.py` 按 Meshy 动作自身的帧范围导出走跑循环。`ProtagonistImportSetup` 拒绝大量停帧的长片段，按角色真实网格校准脚底基准，并在雾峰站台采样实际骨骼与烘焙靴底。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-01/02 雾峰走廊 Stage C 精细新海诚 3D 叶片树木重构与无用视频清理：删除 3 份未使用的 `cloud_sea` 视频（`215.10 MB`）；`build_wufeng_world_kit.py --only-trees` 用三级弯枝 + 真实 3D 折面叶片/针叶扇/花瓣簇重制山松 `A/B/C`、阔叶树 `A/B/C`、樱花树与灌木 `A/B`；`WufengAnimeFoliage.shader` 新增世界空间碎斑、单株色差、接地 AO 与逆光次表面透光。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_shinkai_trees.log`）零报错通过（`STATIC_GEO_OK`、`TRAIN_TRACK_OK`、`BOARDING_OK CAMERA_MODES_OK`、`EXPLORE_UI_OK`、`ATMOS_OK`、`PLAY_CONTROLLERS_OK`、`SHOTS_OK count=13`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-01 雾峰走廊二/三级折叠交互卡片与新手引导（`WufengCorridorExploreUI.cs`）：`WufengCorridorTrainBridge` 暴露 `IsMouseScale`、`CurrentSpeedMps`、`Atmosphere`、`TimePresetIndex`、`ThirdPersonDistance` 与 `SetTimePreset(int)` 并在 `Start()` 自动挂载 `WufengCorridorExploreUI`；通过原生 `InteractPanel` 实现右侧边栏一级折叠圆钮「漫游」→ 二级 3 页签（视角与出行 / 摄影与天时 / 指南与快捷键）→ 三级折叠子卡（指定上车位置、完整快捷键对照表）以及底部非模态 4 步状态驱动引导；`WufengWorldReview` 已接入 `EXPLORE_UI_OK` 校验（待 Unity Editor 关闭锁文件后跑批处理复核）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-01 雾峰走廊（`WufengCorridor_V1.unity`）新海诚动漫风重构与无冲突视角按键升级：新增 `Assets/Shaders/World/WufengAnimeSky.shader`（`Railway/World/AnimeSky`）与 `Assets/Shaders/World/WufengAnimeFoliage.shader`（`Railway/World/AnimeFoliage`），更新 `CorridorAtmosphereController`、`WufengWorldMaterials` 与 `WufengCorridorBuilder`（青蓝空气透视、赛璐珞积云、魔幻黄昏、油菜花/野花/草甸合批）；`WufengCorridorTrainBridge` 支持 1P/3P（`V`/`F5`）与穿墙自由飞行（`F8`/`Esc`），并将上下车改为 `X`、五鼠尺度改为 `M`、时段/昼夜改为 `F6`/`F7`，归还 `G`/`T`/`L` 给驾驶室灯光。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_anime.log`）零报错通过（`STATIC_GEO_OK`、`TRAIN_TRACK_OK`、`BOARDING_OK CAMERA_MODES_OK`、`ATMOS_OK`、`PLAY_CONTROLLERS_OK`、`SHOTS_OK count=13`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-01 林彪悍车外通行和动作精修。 `CorridorBodyClearance` 以两种胶囊体宽度在 `WufengCorridorTrainBridge` 中处理正常通行、地面窄缝和阻挡。桥接器对人类主角施加平面加速和制动，`CorridorProtagonist` 读取实际速度和落地冲击并驱动惯性姿态、逐脚贴地、侧身短步与眨眼。`prepare_protagonist.py` 细化手掌指节并在挤行网格中保护手部，`ProtagonistImportSetup` 将形变初值归零。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-01 林彪悍 3D 细节补充。`prepare_protagonist.py` 为主角 FBX 拟合 `Smile` / `Focus` 面部形变。`CorridorProtagonist` 以脚步状态平滑驱动表情、手指、转向和落地过渡；主角弹力在 `CharacterSpringBone` 内使用细分步长和限幅防积累。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-01 雾峰走廊操控角色 1 接入林彪悍。首个人类角色栏由 `CabCharacterSwitch` 显示，`WufengCorridorTrainBridge` 维护车外步行脚点、腾空和 `F5` 第一/第三人称，`CorridorProtagonist` 加载角色预制体并驱动待机/走/跑/腾空。`prepare_protagonist.py` 生成含 30 根手指骨、5 根身体弹力骨的 59 骨骼 FBX；`CharacterSpringBone` 驱动胸、腹及臀部弹力。模型导入与现有场景的 Play 检查位于 `ProtagonistImportSetup`，详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+2026-12-02 岁月（`Suiyue_Base`）8K 对称紫眸面部重绘、独立 V2 梅子紫卷发接入、光头颅顶填充（`Suiyue_HeadCap`）与 8K 素体/内衣去噪闭环：`upgrade_suiyue_rig_and_face.py` 将连续无破洞面部 `Suiyue_Body`（`49,802` 面，剔除前发突出发片 `py < -0.181` 并平滑额头太阳穴 `4,346` 顶点，含 16 套 BlendShape 与 100% 原版 8K 胸罩/内裤细节，全顶点 `HairMask(G)=0.0`）、`Suiyue_HeadCap`（`1,216` 面额头采样肤色 UV 颅顶球壳，`Z=[1.402..1.566]` 且 `Y >= -0.128` 防穿模）与独立 Meshy V2 紫卷发 `Suiyue_Hair`（`185,330` 面含红色蝴蝶结 `3,963` 顶点，顺下对齐 `Z=[0.8958..1.6342]` 并绑定 77 骨骼光滑权重）导出为 `Suiyue_Base.fbx`（`21.40 MB`，共 `236,348` 面）；`SuiyueImportSetup.cs` 为 `Suiyue_Hair.mat` 接入梅子紫调优 `4096×4096` `Suiyue_Hair_V2_Albedo.png`（`13.75 MB`，保留鲜红蝴蝶结）与 `Suiyue_Hair_V2_Normal.png`；`polish_suiyue_albedo.py` 在 8K `Suiyue_Albedo.png`（`38.27 MB`）清理胸衣/内裤肩带杂点（`254,992 px`）、提亮白衣接缝灰边（`421,502 px`）与内部暗折痕（`135,233 px`）、清理上胸旧发梢（`951,404 px`）与孤立皮肤暗点（`2,294 px`）、匀化大腿肤色（`596,512 px`），并执行 `8K` 重心投影对称紫眸二次元面部重绘（`897,385 px`，暖调肤色 `(216,182,175)` 与唇线 `Z=1.403`）；Unity `6000.6.9f1` `-batchmode` `BuildAndReview` 与 `PlaceAndReviewInWufengScene` 均零报错通过（`EXIT_CODE=0`）。详见 [CHARACTER_3D_PIPELINE.md](CHARACTER_3D_PIPELINE.md)。
+
+2026-12-01 紫苏（`zisu`）2D 绘本立绘重绘替换与画风统一：已将重绘后的 2D 粗褐线绘本风终稿及 2.5D 参考稿归档至 `tools/vn/little_yellow_mice/zisu_2d_storybook_final.jpg` 与 `zisu_25d_ref_v2.jpg`，去除外围白底与抗锯齿白边并封装为 `1024×1088` 真透明 RGBA PNG 覆盖 [zisu_normal.png](../../Assets/Resources/characters/zisu_normal.png)（保留原 `.meta` GUID `c84a91d2f5e64b01893c7e12a4d60f2b`，画风与 `豆包 / 小穗 / 石头` 对齐并保留真实环纹鼠尾）。
+
+2026-11-29 雾峰线 `8.32 km` 走廊与 3 节 NF-5K 列车合流、零空气墙开门进出与无缝地形接缝修复：`WufengCorridorBuilder` 合入 `AtoLineClosedLoopGraded` 的 3 节 NF-5K 编组并注册 `WufengCorridor_V1.unity` 至 `EditorBuildSettings`；`AtoLineLauncher` 优先加载 `WufengCorridor_V1`；`AtoCameraViews.SteppingThroughOpenDoor` + `WufengCorridorTrainBridge` 实现停车时直接走出/走回已打开 `CabSideDoor`（零空气墙），同步 `CrewBadge.ExternalHourProvider` 时钟、`CorridorAtmosphereController` 雾效与 `8000 m` 雾峰↔茶山 ATC 里程；`build_wufeng_8km_topography.py` 改在 halo 网格上算坡度梯度并配合 `CorridorTerrainStreamer` `allowAutoConnect`/`Flush()` 消除山坡十字接缝；同时修复 `HoloAction` 车门自遮挡与单向拖拽卡死。Unity `6000.6.9f1` 批处理 `WufengWorldReview.Batch`（`Library/unity_wufeng_merged.log`）通过（`PROC_EXIT=0`，`ERR_COUNT=0`，`STATIC_GEO_OK`、`TRAIN_TRACK_OK`、`BOARDING_OK`、`ATMOS_OK`、`PLAY_CONTROLLERS_OK`、`SHOTS_OK count=13`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-11-29 雾峰线 Phase 1（`8.32 km`）轨道枕木与路侧建模 V4 精修：`CorridorTrackMeshGenerator` 升级为 7 截面放样中凹型预应力混凝土轨枕（`AddProfiledSleeper`）、5 件式扣件垫板（垫板 + 轨距块 + 弹条肩部）、主线每 `25 m` 标准钢轨接头鱼尾板与 6 点圆肩微波动有砟道床；`tools/world_assets/build_wufeng_world_kit.py` 重塑 `WF_Crossing_Unguarded`（多板木铺装 + 混凝土斜坡引道 + 护轮轨 + 4 根红白护桩 + 黑白交叉标）、`WF_Prop_TelegraphPole`（混凝土基座/爬梯钉/双裙瓷瓶）与 `WF_Tree_Pine`（根盘 + 7 层枝轮），并微调 `WufengCorridorBuilder.BuildTerrainConformingRoadRibbon` 衔接斜坡引道。Unity `6000.6.9f1` 批处理 `WufengWorldReview.Batch`（`Library/unity_wufeng_v4.log`）通过（`PROC_EXIT=0`，`ERR_COUNT=0`，12 张 `1600×900` 实拍图均已人工核验）。
+
+2026-11-29 雾峰线 Phase 1（`8.32 km` `K-0+120..K8+200`）3D 走廊 V3 升级与视觉打磨（独立于列车线）：扩展 `Assets/Scenes/WufengCorridor_V1.unity` 至 10 块 `2 km × 2 km` 浙东无缝 DEM 地形（`tools/world_assets/build_wufeng_8km_topography.py`）与 41 个 Blender `5.2.2 LTS` 模块化 FBX 资产（`tools/world_assets/build_wufeng_world_kit.py`，新增 `WF_Rock_Outcrop_A/B`）。新增 `CorridorAtmosphereController`（`29.5°N` 东→南→西天文太阳轨迹、ACES 曝光与黄昏站灯自动切换）、`Assets/Shaders/World/WufengCreekWater.shader` + `CorridorCreekWater`（无深度贴图依赖的 URP 溪流着色器，含 2D 域扭曲条纹白沫与日光波光）、`CorridorTerrainStreamer`、`WorldHazardCollider`（225 处注册）与 `RailwayCorridorAlignment.ComputeLateralDynamics` 防脱轨/倾覆动力学接口；修复 `CorridorTrackMeshGenerator` 道床/轨枕法向与远景莫尔纹、`WufengCorridorBuilder` 贴地村道丝带与 `K5+200` 溪流定位。专属材质与后处理全部置于 `Assets/Materials/World/`（未触碰 `Cab/*`、`ATO/*` 与 `URP/*`）。Unity `6000.6.9f1` 批处理 `WufengWorldReview.Batch` 通过（`PROC_EXIT=0`，`ERR_COUNT=0`，`STATIC_GEO_OK span=-120..8200 tiles=10 samples=413 minClear=0.62m maxProjErr=0.00000m hazards=225`，`ATMOS_OK az=80.8/180.0/279.2 noonElev=73.0 lamps=0.00/1.59`，`PLAY_CONTROLLERS_OK sigDelta=315.0 gateDelta=82.0`，12 张 `1600×900` 实拍图均已人工审图核验）。NF-5K 列车联跑/碰撞解算、Android 端性能与 Phase 2（`K8+200..K23`）仍待后续推进。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-11-28 雾峰 3D 走廊首期切片（`WufengCorridor_V1`，独立于列车线）：在同分支新建 `Assets/Scripts/World/`（`RailwayCorridorAlignment`、`CorridorTrackMeshGenerator`、`PlatformClearanceVolume`、`SemaphoreSignal`、`LevelCrossingGate`、`StationClock`、`CorridorFreeWalkPreview`）与 `Assets/Editor/World/`（`WufengWorldMaterials`、`WufengStationBuilder`、`WufengCorridorBuilder`、`WufengWorldReview`），生成 `1.93 km` 走廊场景 `Assets/Scenes/WufengCorridor_V1.unity`（含雾峰村站/西侧会让线/平交道口/松桥五孔桥/茶山乘降所/老鸦峡隧道，沿用 `CabReviewTrack` `RailDatum=-1.3612222`、`ZOrigin=8.6`、`-Z` 切线与 `1.435 m` 轨距基准，只读复用 `Track_*.mat` 不碰 `Cab/*`）。Unity `6000.6.9f1` 批处理 `WufengWorldReview.Batch` 通过（`UNITY_EXIT=0`，`STATIC_GEO_OK samples=373 maxProjErr=0.00000m`，`PLAY_CONTROLLERS_OK sigDelta=315.0 gateDelta=82.0`，输出 8 张 `1600×900` 实拍图至 `tools/world_review/wufeng_v1/`）；人工审图已识别松桥河谷撕裂/阶梯拱、茶山站牌文字透穿、长站台 UV 拉伸与粗白盒植被 4 项 V1 视觉待修点，且暂未与 NF-5K 列车联跑及 Android 实机测试。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+2026-11-28 全 3D 化战略转型与 3D 开放世界属性/军警通缉设计稿入库（仅设计文档，尚未编码）：用户拍板暂停新增 2D 探索与 2D 像素表现，全面转向 **3D 轨道走廊式半开放世界**（写实偏暖工业场景 × 精致三渲二/二次元 3D 角色；第一/第三人称自由切换；现有 2D VN/Live2D/立绘冻结不删，留作历史原型、3D 建模参考与平板配图）。已新建并更新 [3D开放世界_属性与军警通缉系统设计.md](../../参考资料/系统/3D开放世界_属性与军警通缉系统设计.md)、[周安澜_人物背景与剧情衔接.md](../../参考资料/设定/周安澜_人物背景与剧情衔接.md)（24 岁浙东山镇派出所外勤片警，管 `1–3` 星与吊销陪考）、[顾寒霜_人物背景与剧情衔接.md](../../参考资料/设定/顾寒霜_人物背景与剧情衔接.md)（31 岁县人民武装部战备干事，管 `4–6` 星铁道封控与第 4/5 区域准入）。已明确：三维属性（体能/耐力/专注 `1–4` 级）、休整短 Buff、作风 `1–5` 档与 `6` 星定性证据状态并入既有 HyperOS 平板 App（`RDA` / `笔记` / 通知中心与超岛）；检修专注模式默认键位 `Tab`（或鼠标侧键）+ 手柄 `L3+R3`；周/顾二人不进 `CabCharacterSwitch` 核心驾驶切换，走外部执法+私信+高羁绊红颜同乘/陪考线。同步更新 [AGENTS.md](../../AGENTS.md) 与 [参考资料/INDEX.md](../../参考资料/INDEX.md)。
+
+2026-11-27 浅川灯里（`akari` / `Dengli`）Live2D 动态表情接入与 A/B 口型候选 Unity Play 验收闭环：已抽象 [VNSuiyuePortraitCamera.cs](../../Assets/Scripts/VN/VNSuiyuePortraitCamera.cs) 与 [VNSuiyueCubismRenderFeature.cs](../../Assets/Scripts/VN/VNSuiyueCubismRenderFeature.cs) 为共享 `IVNPortraitCamera` 接口，新增 [VNDengliPortrait.cs](../../Assets/Scripts/VN/VNDengliPortrait.cs)（`ICubismUpdatable`，`6.4 s` 待机呼吸与纯眨眼不牵动眉毛、4 套 `.exp3.json` 映射 16 种 VN 情绪、头发/丝带物理、`VNVoicePlayer` RMS 开口与 A/B 测试覆盖）、[VNDengliPortraitCamera.cs](../../Assets/Scripts/VN/VNDengliPortraitCamera.cs)、[VNDengliPreviewSetup.cs](../../Assets/Editor/VNDengliPreviewSetup.cs) 及 [VNDengliReview.cs](../../Assets/Editor/VNDengliReview.cs)，并在 [CharacterSpriteManager.cs](../../Assets/Scripts/VN/CharacterSpriteManager.cs) 与 `Resources/VNPortraits/catalogue.json` 完成 `akari` 接通（发布默认关闭，保留 `akari_normal.png` 回退）。同步导入 `Dengli_AB_20261127/delivery` 运行时包至 `Assets/Resources/VNPortraits/DengliAB/`；Unity `6000.6.9f1` 执行 `VNDengliReview.Batch` 通过并返回 `VN_DENGLI_PLAY_OK`（Base `50` drawables 含 `ArtMeshImage_3`；AB `55` drawables，`ParamDengliSpeechShape=[-1,1]`，槽位 `435.6×653.9`，Game View `2560×1440`，`t=0.42` 展唇 `+0.88`、`t=2.06` 圆唇 `-0.94`、`t=1.25` 停顿闭合，`0.14/0.145/0.15` 无双唇重影）。详见 [VN_LIVE2D_INTEGRATION.md](VN_LIVE2D_INTEGRATION.md)；带声音对照录像与 Android/Player 实机尚待补验。
+
+2026-11-27 石头（`shitou`）2D 终稿立绘入库与首批五鼠主立绘全员闭环：已归档原稿与终稿至 `tools/vn/little_yellow_mice/shitou_sketch_v1.jpg` 及 `shitou_2d_storybook_final.jpg`（去胸前斜皮带改侧腰图卷、浓白老眉柔化、黑眸增点克制高光、全图转为 2D 暖深棕粗外线平涂、拉顺敲砟锤小杖），零残留白隙抠净并规范为 `1024×1088` 真透明 RGBA PNG `Assets/Resources/characters/shitou_normal.png`（GUID `e7a3c4b91d8e46f29a1b5c3d7e9f0814`，与 `tuanzi / doubao / xiaosui` 同系画风统一）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `石头 / 石叔 / Shitou` → `shitou`，`PlaceholderTint` 信号灰蓝，`charSlotSize["shitou"] = (316, 336)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_shitou`）、`Wiki/wiki_articles.json`（`portrait = characters/shitou`）及 `VN_ASSET_SPEC.md` 同步。至此首批五鼠（`tuanzi / doubao / xiaosui / shitou / zisu`）主立绘已全数绑定入库。
+
+2026-11-27 石头（`shitou`，原石叔）深化建档、五鼠全员闭环与 2D 立绘提示词定稿：已新建 [石头_人物背景与剧情衔接.md](../../参考资料/设定/石头_人物背景与剧情衔接.md)，确立 `2072` 大废线平壤封库百叶风向求生身世、啮齿类路径积分×工务「看听踩摸敲」巡道法与冬防「三折」依据、跨老陈与黑子/赵师傅/`岁月`（卫星图 vs 活地图）/`2074` 松桥火灾指退路救紫苏旧恩/`23 km` 矿区煤灰派塌方指路旧情之五界全景关系网，以及双流派×三枚「传习绝活」（「蓝晒暗道·折返无伤」「听桥探石·汛冻双锁」「杖问退路·霸王停火」）与 `7–8` 岁半退休传杖闭环；同步更新 [角色设定.md](../../参考资料/设定/角色设定.md)、[wiki_articles.json](../../Assets/Resources/Wiki/wiki_articles.json)（新增 `shitou` 百科词条）与 [美术资产AI提词.md §1.10 E](../../参考资料/资产/美术资产AI提词.md)（对齐 `团子/豆包/小穗` 的 2D 粗褐线手绘平涂立绘提示词，风化道砟土黄褐＋银灰吻＋灰蓝蓝晒线路图残布披肩＋敲砟铁锤粉笔刻度巡线小杖）。待用户出图后绑定 `shitou_normal.png`。
+
+2026-11-27 小穗（`xiaosui`）2D 差异化终稿立绘入库与全链路绑定：已归档原图与概念稿至 `tools/vn/little_yellow_mice/xiaosui_naturalist_v1.jpg`、`xiaosui_watercolor_v2.jpg` 及终稿 `xiaosui_2d_storybook_final.jpg`，基于终稿微修近侧眼尾白点使双眼呈纯黑无眼白锐利眸，精确抠除外围白底及 `7` 处封闭白隙（避开双眼高光与奶油胸腹），规范为 `1024×1088` 真透明 RGBA PNG `Assets/Resources/characters/xiaosui_normal.png`（GUID `b4c8e2d17a9f45e08c21d39f641b7a2c`，与 `tuanzi_normal.png` / `doubao_normal.png` 2D 粗褐线手绘平涂画风一致，保持黑线姬鼠燕麦灰褐背毛＋深栗脊线＋听诊信号杖与绿搭巾差异化识别）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `小穗 / Xiaosui` → `xiaosui`，`PlaceholderTint` 信号绿，`charSlotSize["xiaosui"] = (286, 304)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_xiaosui`）、`Wiki/wiki_articles.json`（`portrait = characters/xiaosui`）及 `VN_ASSET_SPEC.md` 同步。
+
+2026-11-27 小穗（`xiaosui`）差异化视觉定稿与全量重绘提示词：因初试纯黄 2D 卡通稿易与市面既有鼠角色撞脸且轮廓单薄，废弃局部增改方案，正式将小穗确立为 **「复古东亚博物手绘钢笔线＋淡彩工坊风」**：毛色破格转为黑线姬鼠系 **干麦穗燕麦灰褐（`#CBB799`→`#A89578`）配深栗炭褐脊线（`#4A3728`）**、微透冷灰粉椭圆真鼠耳、半眯冷冽黑曜石豆眼，并配属独家器物 **「黄铜针尖钢轨听诊信号杖（双形旗二合一）」＋ 信号绿不对称半肩搭巾（游丝铜扣＋干麦穗）＋ 绿皮铜丝耳挂**。已同步更新 [小穗_人物背景与剧情衔接.md](../../参考资料/设定/小穗_人物背景与剧情衔接.md)、[角色设定.md](../../参考资料/设定/角色设定.md)、[wiki_articles.json](../../Assets/Resources/Wiki/wiki_articles.json) 与 [美术资产AI提词.md §1.10 D](../../参考资料/资产/美术资产AI提词.md) 全量中英文提示词。
+
+2026-11-27 小穗（`xiaosui`）深化建档、五界关系网与 2D 立绘提示词定稿：已新建 [小穗_人物背景与剧情衔接.md](../../参考资料/设定/小穗_人物背景与剧情衔接.md)，明确 `2075` 夏平壤旧机务库吊车尾听震求生身世、骨传导＋四肢震波三角定位＋冷机 `敲缸/抱瓦` 听诊及鼠类二色觉几何双形旗（对齐 `Car2CounterBuild.cs`）、跨五鼠/人类(`苏星柠/浅川灯里/茶嫂/张工/老陈`)/`岁月`/`3 cm` 迷你城/`23 km` 煤灰派全景关系网、六大核心叙事要点及「双流派 × 三枚传习绝活」体系；同步更新 [角色设定.md](../../参考资料/设定/角色设定.md)、[wiki_articles.json](../../Assets/Resources/Wiki/wiki_articles.json)（新增 `xiaosui` 百科词条）与 [美术资产AI提词.md §1.10 D](../../参考资料/资产/美术资产AI提词.md)（新增对齐 `tuanzi / doubao` 的 **2D 粗褐线手绘平涂单鼠全身 `1024×1088` 纯白无影底立绘提示词** 并升级设定表提示词）。待用户生成立绘后绑定 `xiaosui_normal.png`。
+
+2026-11-27 豆包（`doubao`）2D 终稿立绘入库与游戏内绑定：已归档原图与终稿至 `tools/vn/little_yellow_mice/doubao_concept_v1_bow.jpg` 及 `doubao_concept_v2_hex_washer_final.jpg`（去蝴蝶结改黄铜六角螺母＋橙布小发夹、去飘浮特效与鼻下竖线），连通外围与木盒角封闭白底精确抠净并规范为 `1024×1088` 真透明 RGBA PNG `Assets/Resources/characters/doubao_normal.png`（GUID `a5e391b74d2c4f809b3a72e1c4d8f052`，与 `tuanzi_normal.png` 2D 粗褐线手绘平涂画风一致）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `豆包 / Doubao` → `doubao`，`PlaceholderTint` 信号橙，`charSlotSize["doubao"] = (300, 319)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_doubao`）、`Wiki/wiki_articles.json`（`portrait = characters/doubao`）、[豆包_人物背景与剧情衔接.md](../../参考资料/设定/豆包_人物背景与剧情衔接.md) 及 `VN_ASSET_SPEC.md` 同步。
+
+2026-11-27 团子（`tuanzi`，原阿团）主立绘修复入库与游戏绑定：已将 `media_1795754971033_c66fc64e.png` 归档至 [tuanzi_conductor_marble_20261127.png](../../tools/vn/little_yellow_mice/tuanzi_conductor_marble_20261127.png)，修复原图躯干约 `42.5%` 像素 `alpha=241..254` 半透明底色渗透隐患为纯实心 `alpha=255`（保留边缘抗锯齿），写入 `Assets/Resources/characters/tuanzi_normal.png`（`1024×768` RGBA，GUID `f2a718c439e54b1280c634d921780e3a`）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `团子 / 阿团 / Tuanzi` → `tuanzi`，`PlaceholderTint` 信号红，`charSlotSize["tuanzi"] = (380, 285)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_tuanzi`）、`Wiki/wiki_articles.json`（新增 `tuanzi` 百科条目直连 `characters/tuanzi`）及 `VN_ASSET_SPEC.md` 同步。
+
+2026-11-27 豆包（`doubao`）深化建档与五鼠「双流派 × 传习绝活」属性体系定稿：已新建 [豆包_人物背景与剧情衔接.md](../../参考资料/设定/豆包_人物背景与剧情衔接.md)，明确平壤旧机务库寒冬饥荒身世、SY-22 2 号车尾三罐分级金库与 `Ø40 cm` 跑轮突发演练、及对茶嫂/苏星柠/三线鼠邦的互动关系；确立五鼠通用 **「先天经验双流派（铁道经营流 × 鼠帮战流，互不冲突）＋ 后天学习主动技『传习绝活』」** 架构，并同步更新 [角色设定.md](../../参考资料/设定/角色设定.md)、[wiki_articles.json](../../Assets/Resources/Wiki/wiki_articles.json)（新增 `doubao` 百科词条）与 [美术资产AI提词.md §1.10 C](../../参考资料/资产/美术资产AI提词.md)。
+
+2026-11-26 茶嫂（`chasao`，许清芸）终稿立绘入库与全链路绑定：已将常规平视且补全罗纹短袜＋防滑齿纹鞋底留白的茶嫂立绘无损抠净并规范化为 `1024×1536` 真透明 RGBA PNG [chasao_normal.png](../../Assets/Resources/characters/chasao_normal.png)（GUID `d91f48e2a3b74c6091e2b8f5c7a30419`；原图与低仰角 GTS 自由创作图归档于 `tools/vn/chasao_candidates_20261126/`）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `茶嫂 / 许清芸 / 阿芸` → `chasao`，`PlaceholderTint` 茶苔绿，`charSlotSize["chasao"] = (444, 666)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_chasao`）、`StoryArchiveProgress`（`prologue_05_inspection` 解锁）、`Wiki/wiki_articles.json`（`portrait = characters/chasao`）、`prologue_05_inspection.json`（30 处）与 `prologue_08_first_run.json`（2 处）`"chars"` 舞台站位、及 `VN_ASSET_SPEC.md` 同步。
+
+2026-11-26 茶嫂（`chasao`，许清芸）深度建档与 28 岁年轻化定稿：已新建 [茶嫂_人物背景与剧情衔接.md](../../参考资料/设定/茶嫂_人物背景与剧情衔接.md)，并同步更新 [角色设定.md](../../参考资料/设定/角色设定.md)、[故事线时间轴.md](../../参考资料/设定/故事线时间轴.md) 与 [wiki_articles.json](../../Assets/Resources/Wiki/wiki_articles.json)（`chasao` 百科词条，`ArchiveStory_prologue_05_inspection` 解锁）。将茶嫂年龄正式定调为 **28 岁（2048 年生，只比主角大 3 岁，完美兼容 2056 童年慢车哭闹及 2071 前奶奶谷口数灯两条硬时间线）**、确立「山野飒爽茶铺老板娘 × 2 号车尾雾峰茶摊主理人 × 脚下豆包暗薪守茶默契」定位，并同步校准 [ExploreCharacters.cs](../../Assets/Scripts/UI/Tablet/Apps/ExploreCharacters.cs) 与 [TabletExploreAppUI.cs](../../Assets/Scripts/UI/Tablet/Apps/TabletExploreAppUI.cs) 过时「霜降」台词残留为「谷雨春茶 / 立夏前」。
+
+2026-11-26 紫苏阶段二立绘入库与游戏内绑定：已将 `media_1795692638368_b29f574d.jpg` 归档至 `tools/vn/little_yellow_mice/zisu_stage2_uniform_v1.jpg`，并连通外围及 4 处封闭黑底精确抠净封装为真透明 RGBA PNG `Assets/Resources/characters/zisu_normal.png`（`1024×1088`，`zisu_normal.png.meta` GUID `c84a91d2f5e64b01893c7e12a4d60f2b`）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `紫苏 / 站务员紫苏 / Zisu` → `zisu`，`PlaceholderTint` 信号紫，`charSlotSize["zisu"] = (300, 319)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_zisu`，支持 `TabletGalleryModel` 相册收录）、`Assets/Resources/Wiki/wiki_articles.json`（新增 `zisu` 百科词条与 `characters/zisu` 头像直连）及 `VN_ASSET_SPEC.md` 同步。
+
+2026-11-26 苏星柠角色定稿入库与 `akari / xingning` 标签清理：已全面清理过时内部标签 `xiaofang` → `akari`（同步重命名 `Assets/Resources/characters/akari_normal.png`）与 `wangxiaodi` → `xingning`；16 岁（`~150 cm`）野生机车棚少女「苏星柠」透明全身主立绘 `Assets/Resources/characters/xingning_normal.png`（`1024×1536` RGBA，浅鼠尾草绿挽袖衬衫＋炭黑九分背带裤＋裤兜红条纹抹布＋左举黄铜六角螺母＆右持红布扳手＋颈前铜护目镜）已抠净边缘杂边入库（另有 4 张备用 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`）。已完成 `CharacterSpriteManager`（`akari (436, 654)` / `xingning (404, 606)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog`、`StoryArchiveProgress`、`CrewManager`、`VNManager`、`ExploreCharacters`、`TabletExploreAppUI`、`WorldSeedData`、`Assets/Resources/Seeds/seed_*.json`、`Wiki/wiki_articles.json`、`prologue_06/07/08`（补齐苏星柠 `15` 处 `"chars"` 舞台站位）全链路同步。
+
+2026-11-26 浅川灯里全身立绘正式抠图入库与绑定：`media_1795650874678_bd015e7e.jpg` 经去纯白底与靴底投影后无损居中铺入 `1024×1536`（`2:3`）真透明 RGBA PNG `Assets/Resources/characters/akari_normal.png`（高侧马尾条纹樱花发带＋条纹领结＋深蓝灰细金边短马甲＋左襟哑光铜信号灯胸针＋日文「`当番`」红袖章＋金双线樱花山岭铁道高架桥长袴＋炭灰罗纹袜与黑系带短靴＋挺括手旗）；`CharacterSpriteManager` 新增 `charSlotSize["akari"] = (436, 654)`（按 161cm 比例对齐 193cm 老陈），`DialogueBox.GetTermAvatar` 接入 `浅川灯里 / 灯里 / 小芳` 术语卡头像映射，并在 `prologue_06_team.json` 与 `prologue_08_first_run.json` 浅川灯里对白行补齐 `"chars": [{"name": "浅川灯里", "pos": "center"}]` 舞台站位（同时兼容 `TabletWikiAppUI.LoadPortrait` 与 `TabletGalleryModel` 相册自动收录）。
+
+2026-11-25 角色定名与人物丰满同步：22 岁调度员新秀由暂名「小芳」正式定名为「浅川灯里」（`あさかわ あかり` / 呼唤名「灯里」），内部 ID 保留 `akari` / `ArchiveChar_akari`。并补全三块核心丰满设定与日系 VN 五维性格图谱：① 2066 年日本最后民营线停运后因祖父昔日技术交流渊源受林悍一句话接来雾峰（已获用户确认定稿）；② 具体梦想（亲手摇旗发首班车）、恐惧（磁石电话里卡壳）、凡事核对三遍与上发条/擦时刻表/熨手旗痕迹及「灯里=信号灯里的光」核心意象；③ 平时档（「那个……」拖尾+紧张突蹦硬规程）vs 值班档（短句逐字复诵）及「雾峰村站，灯里」/心底日语默数三下招牌。已同步 `prologue_06`/`08`、`StoryArchiveCatalog`、`Wiki/wiki_articles.json`、`ExploreCharacters`、`TabletWikiAppUI.LoadPortrait`、`浅川灯里_人物背景与剧情衔接.md`、`故事线时间轴.md`、`浅川灯里_日语音色与配音基准.md`、本地化源表与 `美术资产AI提词.md §1.7`。
+
+2026-11-25 VN 结构拆分与运行时优化：`VNManager` 拆分为 5 个 partial 文件（`VNManager.cs` / `.Input.cs` / `.Overlays.cs` / `.Archive.cs` / `.Presentation.cs`）；`VNBacklog` 拆分为 3 个 partial 文件（`VNBacklog.cs` / `.Scrollbar.cs` / `.Textures.cs`），并抽取公共样式与点击拦截辅助 `VNUIHelpers.cs`。性能与资源侧：`VNBacklog.Textures` 与 `BackgroundManager` 运行时生成纹理静态缓存并标记 `HideFlags.HideAndDontSave`，转场后清空 `bgNew` 纹理引用；`VNManager.HideCgScreen` 清空 CG 纹理引用；`CharacterSpriteManager` 复用缓冲并增加 `48` 条 LRU 容量裁剪（`TrimCacheIfNeeded`）；`DialogueBox` 缓存术语头像纹理；`VNManager.UpdateProgress` 预计算场景偏移转为 `O(1)`，`RefreshBookmarkMarks` 仅在启动或书签变更时刷新；`StoryArchiveProgress.AutoUnlock` 合并为单次 `PlayerPrefs.Save()` 批写；`BookmarkManager` 与 `VNSaveSystem` 增加原始 JSON 校验缓存（外部改写 `PlayerPrefs` 时自动失效），`BookmarkManager.SaveAuto` 加入 `5f` 秒节流刷盘并在退场/失焦/暂停/结束时刷盘；`VNSaveLoadUI.RefreshSlots` 合并单次全槽扫描。已通过 Unity `6000.6.9f1` 批处理编译、Roslyn 离线编译及文案/流程脚本校验；Play Mode 验收（需隔离工程 `VNCompiledReviewProject` 或独立运行目录）暂未执行。
+
+2026-11-19 老陈立绘：`CharacterSpriteManager` 为老陈所有情绪请求统一加载 `Resources/characters/laochen_redesign` V4，使用 500×750 全身槽位等比显示，待新版表情差分制作；术语卡的老陈头像也引用此图。旧资源副本和人物调整提案见 `tools/vn/laochen_redesign_20261119/`，原旧资源暂留以保持其他引用可用。主画是单层 PNG，尚非 Live2D 模型。运行验收状态见该目录 README。
+
 2026-11-19 VN 术语百科暂停。从正文或回顾打开百科时，`GameMainUI.VnTipsBlockStory` 暂停 VN 自动推进并屏蔽键鼠输入，直到平板关闭。返回剧情当帧仍屏蔽推进，避免系统返回键同时被 VN 接收。
 
 2026-11-19 PR #13 复审跟进。百科切回前台时重新生成已打开的动态合集，游客关注并入账号后清除本地缓存。VN 跳转撤销绑定原剧本实例，换章、读档或退出时清理撤销状态和提示。
@@ -42,7 +122,7 @@ Cubism Java 控件探测。 `tools/vn/cubism_jab_probe.py` 通过随编辑器提
 
 2026-11-05 ATO 3D 试验线：`tools/ato_track/build_track_module.py`（Blender）生成 25/5 米平直及 ±10/±20‰ 坡度模块、贴图和表层碎石；`AtoTestLineBuilder` 做材质、预制体（含 LOD）并按片段表拼线，同一片段表经 `TrackFor` 转成 `CabReviewTrack.Straight(...)`。`CabReviewTrack` 默认仍是旧 180 米半径检查线，Straight 模式为直线加分段坡度，`HeightAt/GradePermilleAt` 给出轨高与坡度。`CabRailMotion.UseTrack` 换线并把坡度接到 `CabSimulationDriver.RouteGradePermille`，坡度线上车体与转向架随坡俯仰；末端保护改按线路 `RangeEnd/RangeStart`，判断封装为 `RouteEndBrakeRequired`。`AtoLineReview.Batch` 做验收，见 [ATO_ROUTE_3D.md](ATO_ROUTE_3D.md)。
 
-2026-11-05 Live2D准备：`VNPortraitStoryStage`从播放游标重建岁月平板阶段，`VNManager`在正常显示和回看恢复前传给`CharacterSpriteManager`；前期缺表情只回退无平板常态。`VNVoicePlayer.PlaybackSource/Speaker/IsAudible`提供未来口型桥输入。`Resources/VNPortraits/catalogue.json`记录disabled的模型配置，`tools/vn/live2d_readiness.py`检查真实交付缺件。官方SDK已在独立离线工程通过真实模型2.5K Play检查，见[Live2D运行验证](VN_LIVE2D_INTEGRATION.md)；主工程SDK、角色模型与动态渲染尚未接入。制作约定见[制作交付与验证](../../参考资料/资产/Live2D制作交付清单.md)。
+2026-11-21 岁月 Live2D 开发预览：`VNPortraitStoryStage` 从播放游标重建平板阶段，`VNManager` 在正常显示和回看恢复前把阶段传给 `CharacterSpriteManager`。第三章开发开关命中时，立绘槽显示 `VNSuiyuePortrait` 的透明 RenderTexture，口型从实际播出的 `VNVoicePlayer` 音源读取。默认关闭，模型无法加载时沿用 PNG。见[接入及验收](VN_LIVE2D_INTEGRATION.md)。
 
 2026-11-05 序章连续性复查：第08章首发标志改为 `first_run_briefing_vehicle` / `first_run_briefing_return`，只控制说明台词；`VNManager.GetVariable` 兼容旧存档 `first_run_conservative` / `first_run_aggressive`，新键显式值优先。正文资金、期限、称谓与修订验证边界见 [连续性记录](VN_PROLOGUE_CONTINUITY_20261105.md)。
 
@@ -269,15 +349,16 @@ LoginManager ──────────→ TitleScreen ───────
   │                       │  NewGameSetupUI        │
   │                       │  StoryArchiveProgress  │
   │                       ▼                        │
-  │                  VN_Test (VNManager)            │
+  │                  VN_Test (VNManager + .Input/.Overlays/.Archive/.Presentation) │
   │                    │ 依赖:                      │
   │                    │  JSONParser                │
-  │                    │  DialogueBox               │
+  │                    │  DialogueBox (+ .Localization/.Presentation) │
   │                    │  BackgroundManager         │
   │                    │  CharacterSpriteManager    │
-  │                    │  VNBacklog                 │
+  │                    │  VNBacklog (+ .Scrollbar/.Textures) │
   │                    │  VNSaveSystem              │
   │                    │  VNSaveLoadUI              │
+  │                    │  VNUIHelpers               │
   │                    │  FullScreenNews            │
   │                    │  VNAudioManager            │
   │                    │  GameConfig                │
@@ -356,10 +437,12 @@ GameConfig.cs (PlayerPrefs)  ← 运行时改
 
 ### 3.2 要加新的 VN 剧本
 ```
-1. 创建 Resources/Scripts/prologue_XX_xxx.json
-2. 在上一本最后一句改 nextScript 指向新剧本
+1. 创建 Resources/Scripts/prologue_XX_xxx.json（所有 d 条目必须带合法 t 字段如 n/d/thought/loc/cg/special，禁填 s="NAR"）
+2. 在上一本最后一句改 nextScript 指向新剧本，并在 VNManager.GetEpisodeTitle / StoryArchiveCatalog 同步章节名
 3. 或修改 VNManager.Start() 中的默认启动剧本
+4. 修改后必跑 python tools/vn/audit_final_text.py 与 python tools/vn/audit_prologue_flow.py，并按需重跑 tools/vn/export_prologue_source_tsv.py
 ```
+- **VN BGM 驻留与尾奏（`VNAudioManager`）**：顺序切场默认受 `1800` 字最短驻留约束；从非人声曲切入 `VocalBgms`（含 `sleepers`）或从白噪音 `AmbientBgms`（`ambient_nature` / `train_ambient`）切出时豁免该门槛；`prologue_10_transition` 执行 `TRANSITION_TO_GAMEPLAY` 切入平板探索时若正播人声终曲，调用 `LetCurrentBgmFinishNaturally()` 关闭循环让余下尾奏自然响完后再释放。
 
 ### 3.3 要加新的随机事件
 ```
@@ -392,11 +475,11 @@ VN/DialogueBox.cs (1,061行) — BuildUI()、ShowDialogue()、TermClickSystem
   → 样式：Resources/UI/VN/DialogueBox.uss
 ```
 
-### 3.7 要改 VN 对话回顾与铁道滚动条 (VNBacklog.cs)
+### 3.7 要改 VN 对话回顾与铁道滚动条 (VNBacklog*.cs)
 ```
-VN/VNBacklog.cs (1,959行)
-  → 有色半透明背景：MakeBacklogWashiTex() 128×128 双线性平铺，包含造纸横向经纬丝、32px菱形方格暗纹、悬浮金箔/沙能微斑；透光度 65%，底层场景/立绘清晰可见
-  → 顶部渐隐与磨砂：MakeBacklogFadeMaskTex() 与 Resources/UI/frosted.uss，暖沙褐过渡
+VN/VNBacklog.cs（主面板与条目） + VN/VNBacklog.Scrollbar.cs（铁道滚动条与动效） + VN/VNBacklog.Textures.cs（静态缓存程序化纹理） + VN/VNUIHelpers.cs（公共边框/圆角/点击拦截辅助）
+  → 有色半透明背景：MakeBacklogWashiTex() 128×128 双线性平铺（静态缓存 + HideAndDontSave），包含造纸横向经纬丝、32px菱形方格暗纹、悬浮金箔/沙能微斑；透光度 65%，底层场景/立绘清晰可见
+  → 顶部渐隐与磨砂：MakeBacklogFadeMaskTex()（静态缓存 + HideAndDontSave）与 Resources/UI/frosted.uss，暖沙褐过渡
   → 第一阶段（驻留景）：道砟平齐轨顶(top=0)防遮挡、列车加长至104px、完备段(200px)内自由拖拽并就地停驻（Park）、无反弹拖影
   → 第二阶段（正常滚动）：SbThumbHeight() 上下文自适应弹性缩放（最高达轨长70%）、拦截原生大刻度步进、16ms动量指数阻尼平滑滑行(* 0.88f)
   → 条目排版：暖木纹姓名横向缎带、高反差象牙白台词、柔和缩进旁白、纤细暖金分割线、黑底金边圆角「跳转」药丸按钮
@@ -440,6 +523,7 @@ GameMainUI.cs (Tablet OS Shell, ~2,000行)
         ├── TabletRDAAppUI.cs          (RDA：调度助手/线路车况/五线态势胶囊入口/T304联动)
         ├── TabletWikiAppUI.cs         (媒姬百科界面：首页/关注/搜索/足迹/更多五个标签、词条页、VN 进入态「返回剧情」；2026-11 重做，取代旧图鉴)
         ├── TabletWikiData.cs          (媒姬百科数据层：合并 Resources/Wiki/wiki_articles.json 手写词条、Terms.json 术语、StoryArchiveCatalog 的章节/场景/CG/音乐目录)
+        │     写作规则见 docs/for-ai/WIKI_WRITING_RULES.md（多人对话口吻、三拍结构、事实红线）
         ├── TabletWikiBlocks.cs        (媒姬百科正文块：图表、@draw 代码示意图、@talk 对话块)
         ├── TabletNotesAppUI.cs        (便签与成就：三栏便签/超级岛语音速记与置顶；人物/列车图鉴已移到媒姬百科)
         └── TabletSystemToolsAppUI.cs  (系统工具集：Hero气象+水文量规/米家机车IoT遥测与超级岛挂载/文件管理多色分段条/图形拓扑铁道路线图/触觉圆角计算器等)
@@ -751,3 +835,25 @@ GameMainUI.LaunchApp（音乐）经 TabletMusicAppUI.BuildMusicApp 进入 Railwa
 2026-11-04 平板机车遥测通过 CabEngineState.ActiveInstance 获取启用的驾驶室。实例启用时注册，禁用时仅清理自己的引用。GameMainUI 使用此入口读取驾驶状态。
 
 2026-11-04 ATO V3 恢复经 `CabAtoControllerV3.DecodeCheckpoint` 迁移历史版本 1 的状态字段。驱动的停车误差与路线遥测跟随 V3 任务，V2 路线开关关闭时仍可使用 V3 目标。
+
+### 雾峰线 Phase 1（K-0+120 .. K8+200，8.32 km）3D 开放走廊（2026-11-28）
+
+- **全线地形与 Blender 套件**：`tools/world_assets/build_wufeng_8km_topography.py` 导出 10 块 `2 km × 2 km` DEM/Splat 地形瓦片与 `Wufeng_8km_Alignment.json`；`tools/world_assets/build_wufeng_textures.py` 烘焙工务/站牌贴图；`tools/world_assets/build_wufeng_world_kit.py` 通过 Blender `5.2.2 LTS` 导出 39 个 `.fbx`（`u2b(x,y,z)=(-x,-z,y)`，尖角 `>35°` 自动 `split_edges`，单面标牌跳过 `recalc_face_normals`）。
+- **运行时走廊组件**（`Assets/Scripts/World/`）：`RailwayCorridorAlignment`（36 段平纵断面、超高 `BankedRight/BankedUp` 与防脱轨 `ComputeLateralDynamics`）、`CorridorTrackMeshGenerator`（含 `K5+200` 涵顶护轨与道砟 `MeshCollider`）、`CorridorTerrainStreamer`（10 块地形邻接与距离切换）、`WorldHazardCollider`（225 处可破坏/实体路侧障碍元数据）、`PlatformClearanceVolume`、`SemaphoreSignal`、`LevelCrossingGate`、`StationClock`、`CorridorFreeWalkPreview`（存在 `CabEngineState` 自动让位）。
+- **编辑器构建与自动验收**（`Assets/Editor/World/`）：`WufengWorldMaterials`、`WufengStationBuilder`、`WufengCorridorBuilder`、`WufengWorldReview.Batch`。Windows Unity `6000.6.9f1` 批处理通过 `STATIC_GEO_OK`、`PLAY_CONTROLLERS_OK` 与 10 张实机渲染审图（详情、边界与坐标契约见 `docs/for-ai/WUFENG_3D_CORRIDOR.md`）；与 Claude 列车联跑及脱轨/碰撞列车端接入、Android 实机与 Phase 2（`K8+200..K23`）待续。
+
+雾峰车外五鼠第三人称通过 WufengCorridorTrainBridge 加载 World/Tuanzi。TuanziRigImport.Build 从已导入的 Meshy 蒙皮 FBX 烘焙测量站立网格，将预制体足底至耳尖校准为 0.24 m。CorridorMouseAvatar 按水平实速切换原生 Walking / Running，静止时轻微呼吸，离地保持腾空姿态。
+
+CorridorMouseAvatar 根据着地状态边沿驱动起跳伸展与落地回弹，TuanziRigPlayReview.Batch 通过走廊 WalkWorld 输入验证起跳、落地与恢复。
+
+团子车外动作由 CorridorMouseAvatar 复用 WorldCharacterMotionLibrary 的手脚时序、WorldTraversal 的落点规划与 CorridorProtagonist 的两节骨骼解算。WufengCorridorTrainBridge 使用五鼠尺度的胶囊和可翻攀范围。见雾峰走廊的团子动作记录。
+
+车内五鼠第一人称的抓握视觉由 MouseToyInput.PresentGrip 送入 MousePaws，MouseGrip.GripPoint 提供随装置运动的锚点，MousePawHand 处理两节手指和肉垫。参见雾峰走廊文档的车内五鼠交互。
+
+MousePawHand 为每根鼠爪手指生成连续双节蒙皮，MouseGrip.PinchGrip 将鼠厕布帘送入 MousePaws 的拇指对捏姿势。
+
+团子第一人称鼠爪现使用 TuanziPawsBuild 从团子原模提取的左右蒙皮。MousePawHand 按原肩肘及肘腕骨长解算，交互在原几何上应用 Wrap / Pinch 变形。详见雾峰走廊。
+
+MousePawHand 按源骨长解算并限制鼠爪肘腕活动，TuanziPawsBuild 在原模肘腕附近平滑骨权重。参见雾峰走廊的第一人称肘腕调校。
+
+TuanziPawsBuild 新增手臂局部邻域平滑、三角面细分和肘部曲面蒙皮。MousePawHand 驱动原骨长与肘部曲面关节，详见雾峰走廊。

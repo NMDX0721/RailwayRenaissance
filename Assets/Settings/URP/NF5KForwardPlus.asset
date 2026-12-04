@@ -25,8 +25,8 @@ MonoBehaviour:
     probeSamplingDebugTexture: {fileID: 0}
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
-  - {fileID: 2591868459003353956}
-  m_RendererFeatureMap: 641b6f93a12af823l
+  - {fileID: 8381767150102584533}
+  m_RendererFeatureMap: 
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 0}
   m_AssetVersion: 3
@@ -55,7 +55,7 @@ MonoBehaviour:
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 1
   m_TileOnlyMode: 0
---- !u!114 &2591868459003353956
+--- !u!114 &8381767150102584533
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -65,19 +65,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f62c9c65cf3354c93be831c8bc075510, type: 3}
-  m_Name: Ato_ScreenSpaceAO
+  m_Name: SaloonSSAO
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion
-  m_Active: 0
+  m_Active: 1
   m_Settings:
-    AOMethod: 0
+    AOMethod: 1
     Downsample: 0
     AfterOpaque: 0
     Source: 1
     NormalSamples: 1
-    Intensity: 0.75
-    DirectLightingStrength: 0.15
-    Radius: 0.28
+    Intensity: 0.7
+    DirectLightingStrength: 0.5
+    Radius: 0.22
     Samples: 0
     BlurQuality: 0
-    Falloff: 60
+    Falloff: 25
     SampleCount: -1
