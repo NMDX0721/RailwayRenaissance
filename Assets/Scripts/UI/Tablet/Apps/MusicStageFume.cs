@@ -203,7 +203,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var frame = root.parent ?? root;
             float width = float.IsNaN(frame.resolvedStyle.width) ? 0 : frame.resolvedStyle.width, height = float.IsNaN(frame.resolvedStyle.height) ? 0 : frame.resolvedStyle.height;
             root.style.height = height < 120 ? 460f : height; root.style.marginLeft = -48f; root.style.marginRight = -48f;
-            float areaW = width < 120 ? 760f : width + 96f;
+            // The root reaches 48 px past the host's content on each side, so it is exactly as wide as the host's own box: that is the view.
+            float areaW = width < 120 ? 760f : width;
             if (!ReferenceEquals(c.document, shownDocument) || Mathf.Abs(areaW - shownWidth) > 24f || Mathf.Abs(height - shownHeight) > 40f || Mathf.Abs(c.fontScale - shownScale) > .01f ||
                 c.estimate != shownEstimate || c.showTranslation != shownTranslation || c.calm != shownCalm)
             {
@@ -242,7 +243,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     if (c.clock > gl.end && g == block.glyphs.Count - 1) frac = 1f;
                 }
             }
-            float lineW = block.textW;
+            // The real width of the drawn line once it is laid out (the face is bold, wider than the estimate the sheet was laid out with); the estimate before that.
+            float drawnW = block.text.resolvedStyle.width, lineW = float.IsNaN(drawnW) || drawnW <= 1f ? block.textW : drawnW;
             block.sungClip.style.width = Mathf.Max(0f, frac * lineW);
             block.sung.style.color = Color.Lerp(Color.white, c.accent, .22f);
             block.sung.style.textShadow = new TextShadow { color = new Color(c.accent.r, c.accent.g, c.accent.b, .5f), blurRadius = (2f + block.font * .1f) * .65f * 2.6f, offset = Vector2.zero };

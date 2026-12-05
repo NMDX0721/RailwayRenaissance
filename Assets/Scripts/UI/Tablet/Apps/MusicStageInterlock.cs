@@ -119,7 +119,6 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return .55f;
         }
 
-        static bool IsSpace(string text) => string.IsNullOrEmpty(text) || text.Trim().Length == 0;
         static bool BreaksAnywhere(string text) { foreach (char ch in text) if (ch < 0x2E80 && char.IsLetterOrDigit(ch)) return false; return true; }
 
         static int WrapRows(string text, float size, float maxWidth)
@@ -265,6 +264,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); ringR = areaHeight * .46f * 1.28f;
             glyphSize = ActiveFont * unitPx * c.fontScale;                    // one unit of type: the 28 px font; every line is this size, scaled
             wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .39f) / ActiveScale;
+            // the line being sung starts on the ring and must end short of the right-hand column of the sheet (it starts at 70 % of the stage), with a small gap
+            float roomToColumn = stageWidth * .70f - 20f - (wheelC.x + ringR);
+            if (roomToColumn > 160f * unitPx) wrapUnits = Mathf.Min(wrapUnits, roomToColumn / ActiveScale);
             // the sheet spans the whole stage, so nothing is cut at the edge of the lyric area
             gear.style.left = 0; gear.style.top = -(stageHeight - areaHeight) * .5f; gear.style.width = stageWidth; gear.style.height = stageHeight; gear.style.display = DisplayStyle.Flex;
 
@@ -299,30 +301,35 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = d.text, start = d.start, end = double.IsInfinity(nextStart) ? d.start + 4 : nextStart });
                 var line = new PLine { index = i, angle = a, active = c.active == i, chorus = c.active == i && document.IsChorus(i), isChorus = document.IsChorus(i) };
                 var rowOf = new List<int>(); var xs = new List<float>(); float x = 0; int row = 0;
-                // Rows break between words, not inside one: a Latin word is kept whole when it fits on a row of its own (CJK may break after any character);
-                // a space that would start a row takes no room.
+                // A glyph is a character, and the last one of a word carries the word's space ("s "). A centred label ignores a trailing space, so the
+                // character is drawn alone and placed by its own width while the space only moves the pen. Rows break between words, not inside one: a
+                // Latin word stays whole when it fits on a row of its own (CJK may break after any character); a space that would end a row is dropped.
                 for (int k = 0; k < glyphs.Count; k++)
                 {
-                    var g = glyphs[k];
-                    float adv = Advance(g.text.Replace(' ', ' '), glyphSize);
-                    bool space = IsSpace(g.text);
-                    if (space && x == 0 && row > 0) { rowOf.Add(row); xs.Add(0); continue; }
-                    float need = adv;
-                    bool wordStart = !space && !BreaksAnywhere(g.text) && (k == 0 || IsSpace(glyphs[k - 1].text) || BreaksAnywhere(glyphs[k - 1].text));
+                    string body = glyphs[k].text.TrimEnd(); bool trailing = body.Length < glyphs[k].text.Length;
+                    float bodyAdv = body.Length == 0 ? 0f : Advance(body, glyphSize), adv = bodyAdv + (trailing ? CharWidth(' ') * glyphSize : 0f);
+                    float need = bodyAdv;
+                    bool latin = body.Length > 0 && !BreaksAnywhere(body);
+                    bool wordStart = latin && (k == 0 || glyphs[k - 1].text.Length > glyphs[k - 1].text.TrimEnd().Length || BreaksAnywhere(glyphs[k - 1].text.TrimEnd()));
                     if (wordStart)
                     {
-                        float word = 0; for (int j = k; j < glyphs.Count && !IsSpace(glyphs[j].text) && !BreaksAnywhere(glyphs[j].text); j++) word += Advance(glyphs[j].text, glyphSize);
+                        float word = 0;
+                        for (int j = k; j < glyphs.Count; j++)
+                        {
+                            string b = glyphs[j].text.TrimEnd(); if (b.Length == 0 || BreaksAnywhere(b)) break;
+                            word += Advance(b, glyphSize); if (b.Length < glyphs[j].text.Length) break;
+                        }
                         if (word <= wrapUnits) need = word;
                     }
-                    if (x + need > wrapUnits && x > 0) { row++; x = 0; if (space) { rowOf.Add(row); xs.Add(0); continue; } }
-                    rowOf.Add(row); xs.Add(x + adv * .5f); x += adv;
+                    if (x + need > wrapUnits && x > 0) { row++; x = 0; }
+                    rowOf.Add(row); xs.Add(x + bodyAdv * .5f); x += adv;
                 }
                 float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation && Readable(d.translation) && Readable(d.text) ? d.translation : null; int trRows = 0;
                 if (!string.IsNullOrEmpty(tr)) { trRows = WrapRows(tr, trUnit, wrapUnits); trH = .25f * trUnit + trRows * 1.45f * trUnit; }
                 float top = -(lyricH + trH) * .5f;
                 if (line.chorus)
                 {
-                    float maxX = 0f; for (int k = 0; k < glyphs.Count; k++) maxX = Mathf.Max(maxX, xs[k] + Advance(glyphs[k].text, glyphSize) * .5f);
+                    float maxX = 0f; for (int k = 0; k < glyphs.Count; k++) maxX = Mathf.Max(maxX, xs[k] + Advance(glyphs[k].text.TrimEnd(), glyphSize) * .5f);
                     line.haloW = maxX + 2.2f * glyphSize; line.haloH = lyricH + trH + 1.4f * glyphSize; line.haloX = maxX * .5f; line.halo = new VisualElement[3];
                     for (int k = 2; k >= 0; k--) { var h = new VisualElement { pickingMode = PickingMode.Ignore }; h.style.position = Position.Absolute; h.style.left = 0; h.style.top = 0; wheel.Add(h); line.halo[k] = h; }
                 }
@@ -340,7 +347,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 }
                 for (int k = 0; k < glyphs.Count; k++)
                 {
-                    var g = glyphs[k]; string text = g.text.Replace(' ', ' ');
+                    var g = glyphs[k]; string text = g.text.TrimEnd(); if (text.Length == 0) text = g.text;
                     var glyph = new PGlyph { lx = xs[k], ly = top + (rowOf[k] + .5f) * 1.2f * glyphSize, start = (float)g.start, end = (float)g.end, adv = Advance(text, glyphSize) };
                     glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-interlock-glyph");
                     glyph.box.style.height = glyphSize * 1.4f; glyph.box.style.top = -glyphSize * .7f;
