@@ -1,0 +1,102 @@
+# PR 自动编译验证：在 GitHub 云端打开 Unity 工程，确认所有 C# 脚本能编译通过。
+# 说明与一次性设置步骤见 docs/ci-compile-check.md
+name: Unity 编译检查
+
+on:
+  pull_request:
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unity-compile-check.yml"
+  # main 上的成功运行会留下 Library 缓存，之后新 PR 可以复用，不必每次从零导入资源
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+  workflow_dispatch:
+
+# 同一个 PR 连续推送时，只保留最新一次运行
+concurrency:
+  group: unity-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  compile:
+    name: Unity 编译
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: 检查许可证密钥是否已配置
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$UNITY_LICENSE" ] && missing="$missing UNITY_LICENSE"
+          [ -z "$UNITY_EMAIL" ] && missing="$missing UNITY_EMAIL"
+          [ -z "$UNITY_PASSWORD" ] && missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::仓库缺少密钥:$missing。设置步骤见 docs/ci-compile-check.md"
+            exit 1
+          fi
+
+      # Unity 编辑器镜像加上工程导入需要十几 GB，先清掉运行器上用不到的工具链
+      - name: 腾出磁盘空间
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      # 仓库没开 LFS，浅克隆即可
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+
+      - name: 恢复 Library 缓存
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-linux-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            Library-linux-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+            Library-linux-
+
+      # 以 EditMode 跑测试运行器：Unity 会先导入工程并编译全部程序集，
+      # 任何编译错误都会让这一步失败。工程里目前没有测试，所以通过即代表编译成功。
+      # Unity 版本自动读取 ProjectSettings/ProjectVersion.txt。
+      - name: 打开工程并编译
+        id: compile
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: EditMode
+          artifactsPath: compile-artifacts
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity 编译结果
+
+      - name: 上传日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-compile-logs
+          path: ${{ steps.compile.outputs.artifactsPath || 'compile-artifacts' }}
+          if-no-files-found: ignore
+          retention-days: 7
