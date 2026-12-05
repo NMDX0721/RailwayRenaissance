@@ -932,7 +932,7 @@ public static class RailwayMusicTerminalReview
                             var activeChars = chatRows[chatRows.Count - 1].Query<Label>(className: "music-stage-cappella-char").ToList();
                             Assert(activeChars.Count >= 2 && activeChars[0].resolvedStyle.opacity > .9f, "Cappella text did not fade in as it was sung");
                             var cappellaFont = activeChars[0].resolvedStyle.unityFontDefinition.font;
-                            Assert(cappellaFont != null && cappellaFont.name.ToLowerInvariant().Contains("zpix"), "Cappella text is not in the pixel font");
+                            Assert(cappellaFont != null && StageFonts.Lyric() != null && cappellaFont.name == StageFonts.Lyric().name, "Cappella text is not in the stage lyric font (got " + (cappellaFont != null ? cappellaFont.name : "none") + ")");
                             Capture("05y-cappella-a"); TabletMusicAppUI.SeekTabletMusic(5.4f / styleClip);
                         }
                         else if (styleStep == 12)
