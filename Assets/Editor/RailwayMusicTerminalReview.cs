@@ -766,7 +766,9 @@ public static class RailwayMusicTerminalReview
                         Assert(stageHost != null && stageHost.StyleId == "luminous", "Stage host did not select the Luminous style");
                         var fontProbe = stageHost.Q(className: "music-stage-word-text");
                         var probeFont = fontProbe?.resolvedStyle.unityFontDefinition.font;
-                        Assert(probeFont != null && probeFont.name.ToLowerInvariant().Contains("zpix"), "Lyric subtitles are not set in the pixel font (got " + (probeFont != null ? probeFont.name : "none") + ")");
+                        // Since 2026-11-21 the stage lyrics use the clean outline face (StageFonts.Lyric), not the pixel face, which turns kana and kanji into blocks at stage sizes.
+                        var lyricFace = StageFonts.Lyric();
+                        Assert(probeFont != null && lyricFace != null && probeFont.name == lyricFace.name, "Lyric subtitles are not set in the stage lyric font " + (lyricFace != null ? lyricFace.name : "none") + " (got " + (probeFont != null ? probeFont.name : "none") + ")");
                         Assert(stageHost.Q(className: "music-stage-word") != null && stageHost.Q(className: "music-stage-glow") != null, "Luminous did not build word and glow layers");
                         Assert(root.Q<Button>("music-lyrics-style").resolvedStyle.display != DisplayStyle.None, "The stage style button is hidden in stage mode");
                     }
