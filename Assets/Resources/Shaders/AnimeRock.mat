@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AnimeRock
+  m_Shader: {fileID: 4800000, guid: 342d66b19620a8f4790dd658c0e1ec50, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _FadeEnd: 80
+    m_Colors:
+    - _Cool: {r: 0.533, g: 0.569, b: 0.561, a: 1}
+    - _Earth: {r: 0.537, g: 0.463, b: 0.353, a: 1}
+    - _Gain: {r: 0.69, g: 0.7, b: 0.76, a: 0}
+    - _Lichen: {r: 0.714, g: 0.725, b: 0.635, a: 1}
+    - _Moss: {r: 0.42, g: 0.482, b: 0.248, a: 1}
+    - _MossDeep: {r: 0.235, g: 0.318, b: 0.18, a: 1}
+    - _MossYoung: {r: 0.545, g: 0.59, b: 0.3, a: 1}
+    - _Sand: {r: 0.69, g: 0.608, b: 0.482, a: 1}
+    - _Shade: {r: 0.384, g: 0.427, b: 0.463, a: 1}
+    - _Warm: {r: 0.586, g: 0.575, b: 0.527, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

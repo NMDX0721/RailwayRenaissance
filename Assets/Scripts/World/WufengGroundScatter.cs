@@ -57,7 +57,8 @@ namespace RailwayRenaissance.World
         readonly List<Renderer> oldOnes = new();
         readonly List<Vector2Int> wanted = new(), stale = new();
         readonly List<CapsuleCollider> colliders = new();
-        Material material;
+        Material material, rock;
+        bool rockKit;
         Transform colliderRoot;
         Vector3 filledAt = new(float.MaxValue, 0f, 0f), collidedAt = new(float.MaxValue, 0f, 0f);
         int filledFrame = -1;
@@ -80,6 +81,7 @@ namespace RailwayRenaissance.World
         void Start()
         {
             material = Resources.Load<Material>("Shaders/AnimeGrass");
+            rock = Resources.Load<Material>("Shaders/AnimeRock");           // 岩块用岩石统一材质，其余用植被材质
             if (material == null || !LoadKit()) { models.Clear(); enabled = false; return; }
             colliderRoot = new GameObject("Wufeng_Scatter_Colliders").transform;
             colliderRoot.SetParent(transform, false);
@@ -96,7 +98,16 @@ namespace RailwayRenaissance.World
             if (kit == null) return false;
             for (int k = 0; k < byKind.Length; k++) byKind[k] = new List<int>();
             var found = new SortedDictionary<string, Model>(System.StringComparer.Ordinal);
-            foreach (var filter in kit.GetComponentsInChildren<MeshFilter>(true))
+            // 岩块单独成套（tools/world_assets/build_wufeng_rocks.py）：用它的网格，植被套件里的旧岩块不再读取
+            var rocks = rock != null ? Resources.Load<GameObject>("Vegetation/WF_Rock_Round") : null;
+            var filters = new List<MeshFilter>(kit.GetComponentsInChildren<MeshFilter>(true));
+            rockKit = rocks != null;
+            if (rockKit)
+            {
+                filters.RemoveAll(f => f.name.StartsWith("VEG_boulder_", System.StringComparison.Ordinal));
+                filters.AddRange(rocks.GetComponentsInChildren<MeshFilter>(true));
+            }
+            foreach (var filter in filters)
             {
                 var part = filter.name.Split('_');               // VEG_kind_variant_Ln
                 if (part.Length != 4 || filter.sharedMesh == null || !System.Enum.TryParse(part[1], true, out Kind kind)) continue;
@@ -195,8 +206,9 @@ namespace RailwayRenaissance.World
                     var at = b.center;
                     var terrain = WufengSite.TileAt(at.x, at.z);
                     if (terrain == null) continue;
-                    while (scale > 0.45f && !WufengSite.Clear(at.x, at.z, Radius[0] * scale * 1.2f)) scale *= 0.7f;
-                    if (scale <= 0.45f) continue;                      // 挤在挡墙、轨道边上的不再放
+                    bool story = t.name.StartsWith("CheckStone_", System.StringComparison.Ordinal);   // 剧情石块按原位照放
+                    while (!story && scale > 0.45f && !WufengSite.Clear(at.x, at.z, Radius[0] * scale * 1.2f)) scale *= 0.7f;
+                    if (!story && scale <= 0.45f) continue;                      // 挤在挡墙、轨道边上的不再放
                     // 取脚下最低点，埋进去一截，陡坡上也不悬空
                     float low = float.MaxValue;
                     for (int z = -1; z <= 1; z++)
@@ -275,6 +287,7 @@ namespace RailwayRenaissance.World
                 var mesh = models[i].mesh[lod] != null ? models[i].mesh[lod] : models[i].mesh[0];
                 settings.matProps = models[i].block;
                 var kind = models[i].kind;
+                settings.material = kind == Kind.Boulder && rockKit ? rock : material;
                 settings.shadowCastingMode = lod < 2 && (kind == Kind.Tree || kind == Kind.Shrub || kind == Kind.Teabush || kind == Kind.Boulder)
                     ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 Graphics.RenderMeshInstanced(settings, mesh, 0, matrices);
@@ -507,6 +520,16 @@ namespace RailwayRenaissance.World
                 float sink = kind == Kind.Boulder ? 0.10f * scale : kind == Kind.Tree ? 0.30f * scale * slope
                     : kind == Kind.Shrub || kind == Kind.Stump || kind == Kind.Deadbush ? 0.10f * scale * slope : 0.015f;
                 var at = new Vector3(x, y - sink, z);
+                if (kind == Kind.Boulder)                                      // 按脚下一圈的地面压低，坡面起伏处不悬空
+                {
+                    float gap = 0f, ring = 0.34f * scale;
+                    foreach (var side in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                    {
+                        var p = at + tilt * (side * ring);
+                        gap = Mathf.Max(gap, p.y - (terrain.SampleHeight(p) + origin.y));
+                    }
+                    at.y -= Mathf.Min(gap, 0.18f * scale);
+                }
 
                 var list = byKind[(int)kind];
                 int model = list[Mathf.Min(list.Count - 1, (int)(which * list.Count))];

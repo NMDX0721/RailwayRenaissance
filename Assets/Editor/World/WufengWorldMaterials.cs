@@ -300,6 +300,7 @@ namespace RailwayRenaissance.World.EditorTools
         /// <summary>地形画风材质放在 Resources 里（带实例化），打包时着色器及其实例化变体不会被裁掉。</summary>
         static void EnsureAnimeTerrainMaterial()
         {
+            EnsureAnimeRockMaterial();
             const string path = "Assets/Resources/Shaders/AnimeTerrain.mat";
             var shader = Shader.Find("RailwayRenaissance/AnimeTerrain");
             if (shader == null) return;
@@ -317,6 +318,20 @@ namespace RailwayRenaissance.World.EditorTools
             else if (g.shader != grass) g.shader = grass;
             g.enableInstancing = true;
             EditorUtility.SetDirty(g);
+        }
+
+        /// <summary>岩石统一材质：同样放在 Resources 里带实例化。</summary>
+        public static void EnsureAnimeRockMaterial()
+        {
+            const string path = "Assets/Resources/Shaders/AnimeRock.mat";
+            var shader = Shader.Find("RailwayRenaissance/AnimeRock");
+            if (shader == null) return;
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+            else if (m.shader != shader) m.shader = shader;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssetIfDirty(m);
         }
 
         public static TerrainLayer[] EnsureTerrainLayers()

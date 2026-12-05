@@ -26,7 +26,8 @@ namespace RailwayRenaissance.World
             => name.StartsWith("Outcrop_", System.StringComparison.Ordinal)
                || name.StartsWith("K2100_RockOutcrop_", System.StringComparison.Ordinal)
                || name.StartsWith("K5200_CreekBoulder_", System.StringComparison.Ordinal)
-               || name.StartsWith("K3500_GullyStone_", System.StringComparison.Ordinal);
+               || name.StartsWith("K3500_GullyStone_", System.StringComparison.Ordinal)
+               || name.StartsWith("CheckStone_", System.StringComparison.Ordinal);       // 冲沟口三块剧情石（原是压扁的基本球体）
 
         public static bool IsOldPlant(Renderer r)
         {

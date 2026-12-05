@@ -23,6 +23,7 @@ namespace RailwayRenaissance.World
         {
             public readonly Mesh[] mesh = new Mesh[Lods];
             public Matrix4x4 node = Matrix4x4.identity;
+            public MaterialPropertyBlock stone;  // 非空：石子，按旧模型走岩石材质
         }
 
         sealed class Patch
@@ -37,7 +38,7 @@ namespace RailwayRenaissance.World
         readonly Dictionary<Vector2Int, Patch> patches = new();
         WufengGroundScatter litter;
         readonly List<Vector2Int> wanted = new(), stale = new();
-        Material material;
+        Material material, rock;                      // 小石子用岩石统一材质
         CorridorTerrainStreamer streamer;
         Vector3 filledAt = new(float.MaxValue, 0f, 0f);
         int filledFrame = -1;
@@ -78,6 +79,7 @@ namespace RailwayRenaissance.World
         void Start()
         {
             material = Resources.Load<Material>(MaterialPath);
+            rock = Resources.Load<Material>("Shaders/AnimeRock");
             if (material == null || material.shader == null || !material.shader.isSupported) { enabled = false; return; }
             if (!LoadKit()) { enabled = false; return; }
             foreach (var tile in streamer.Tiles)
@@ -109,6 +111,11 @@ namespace RailwayRenaissance.World
             foreach (var pair in found)
             {
                 if (pair.Value.mesh[0] == null || !System.Enum.TryParse(pair.Key.Split('_')[0], true, out Kind kind)) continue;
+                if (kind == Kind.Pebbles)
+                {
+                    pair.Value.stone = new MaterialPropertyBlock();
+                    pair.Value.stone.SetFloat("_Legacy", 0.016f / pair.Value.node.GetColumn(0).magnitude);
+                }
                 byKind[(int)kind].Add(models.Count);
                 models.Add(pair.Value);
             }
@@ -148,8 +155,11 @@ namespace RailwayRenaissance.World
                 {
                     var mesh = models[i].mesh[lod];
                     var matrices = lod == 2 ? patch.far[i] : patch.all[i];
-                    if (mesh != null && matrices.Length > 0)
-                        Graphics.RenderMeshInstanced(settings, mesh, 0, matrices);
+                    if (mesh == null || matrices.Length == 0) continue;
+                    bool stone = models[i].stone != null && rock != null;
+                    settings.material = stone ? rock : material;
+                    settings.matProps = stone ? models[i].stone : null;
+                    Graphics.RenderMeshInstanced(settings, mesh, 0, matrices);
                 }
             }
         }
