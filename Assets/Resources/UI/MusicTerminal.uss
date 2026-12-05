@@ -505,6 +505,8 @@
 
 /* Stage layer and scroll rail. */
 .music-stage-lyrics { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; padding: 0 48px; }
+/* The stage stays inside the lyrics area: Interlock's wheel and Fume's sheet reach past it by design, and must not paint over the song card on the left. */
+.music-stage-lyrics { overflow: hidden; }
 .music-stage-line { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; margin: 20px 0; max-width: 100%; }
 .music-stage-word { flex-shrink: 0; transform-origin: 50% 60%; }
 /* Every character of the stage styles is its own label, and a label has a default margin and padding of a few pixels on each side: left alone, each letter

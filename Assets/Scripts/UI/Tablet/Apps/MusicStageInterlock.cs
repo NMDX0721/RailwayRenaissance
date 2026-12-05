@@ -104,9 +104,23 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         static float Advance(string text, float size)
         {
             float total = 0;
-            foreach (char ch in text) total += (ch >= 0x2E80 ? 1f : ch == (char)32 || ch == (char)160 ? .6f : .64f) * size;
+            foreach (char ch in text) total += CharWidth(ch) * size;
             return Mathf.Max(size * .35f, total);
         }
+
+        // Rough widths of a proportional face, in ems: one width for every Latin letter left the letters of a word spaced unevenly ("littl e") on the ring.
+        static float CharWidth(char ch)
+        {
+            if (ch >= 0x2E80) return 1f;
+            if (ch == (char)32 || ch == (char)160) return .3f;
+            if ("iljtfrI.,:;'!|()[]".IndexOf(ch) >= 0) return .34f;
+            if ("mwMW".IndexOf(ch) >= 0) return .86f;
+            if (char.IsUpper(ch) || char.IsDigit(ch)) return .64f;
+            return .55f;
+        }
+
+        static bool IsSpace(string text) => string.IsNullOrEmpty(text) || text.Trim().Length == 0;
+        static bool BreaksAnywhere(string text) { foreach (char ch in text) if (ch < 0x2E80 && char.IsLetterOrDigit(ch)) return false; return true; }
 
         static int WrapRows(string text, float size, float maxWidth)
         {
@@ -285,10 +299,22 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = d.text, start = d.start, end = double.IsInfinity(nextStart) ? d.start + 4 : nextStart });
                 var line = new PLine { index = i, angle = a, active = c.active == i, chorus = c.active == i && document.IsChorus(i), isChorus = document.IsChorus(i) };
                 var rowOf = new List<int>(); var xs = new List<float>(); float x = 0; int row = 0;
-                foreach (var g in glyphs)
+                // Rows break between words, not inside one: a Latin word is kept whole when it fits on a row of its own (CJK may break after any character);
+                // a space that would start a row takes no room.
+                for (int k = 0; k < glyphs.Count; k++)
                 {
+                    var g = glyphs[k];
                     float adv = Advance(g.text.Replace(' ', ' '), glyphSize);
-                    if (x + adv > wrapUnits && x > 0) { row++; x = 0; }
+                    bool space = IsSpace(g.text);
+                    if (space && x == 0 && row > 0) { rowOf.Add(row); xs.Add(0); continue; }
+                    float need = adv;
+                    bool wordStart = !space && !BreaksAnywhere(g.text) && (k == 0 || IsSpace(glyphs[k - 1].text) || BreaksAnywhere(glyphs[k - 1].text));
+                    if (wordStart)
+                    {
+                        float word = 0; for (int j = k; j < glyphs.Count && !IsSpace(glyphs[j].text) && !BreaksAnywhere(glyphs[j].text); j++) word += Advance(glyphs[j].text, glyphSize);
+                        if (word <= wrapUnits) need = word;
+                    }
+                    if (x + need > wrapUnits && x > 0) { row++; x = 0; if (space) { rowOf.Add(row); xs.Add(0); continue; } }
                     rowOf.Add(row); xs.Add(x + adv * .5f); x += adv;
                 }
                 float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation && Readable(d.translation) && Readable(d.text) ? d.translation : null; int trRows = 0;
