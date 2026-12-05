@@ -1,0 +1,53 @@
+# 世界任务系统（WorldQuests）与样章《第一班车》
+
+2026-12-05 起。方案文档：[3D 场景玩法与任务系统方案](https://claude.ai/artifact/RQFA4pJ6MaD5DuySw22oLJ)（阶段 1）。
+
+## 结构
+
+| 文件 | 职责 |
+| --- | --- |
+| `Assets/Scripts/Quests/WorldQuests.cs` | 任务核心（静态，不依赖场景）：读内容、判定条件、结算目标、错过、结局、奖励、重开 |
+| `Assets/Scripts/Quests/WorldQuestData.cs` | JSON 数据结构 |
+| `Assets/Resources/Quests/world_quests.json` | 任务内容。改内容只改这里 |
+| `Assets/Scripts/World/WorldQuestRunner.cs` | 雾峰走廊里的场景侧：生成任务点、指差呼称、挥旗时机、发车与停准检测、选择卡、HUD 追踪、台词纸条、完成后流程图 |
+| `Assets/Scripts/World/CorridorStationInteraction.cs` | 锚点被按 E 时上报任务；新增电话、信号机手柄、道口栏杆、任务点四种锚点 |
+| `Assets/Editor/WorldQuestReview.cs` | 不开场景的逻辑评审，菜单 Railway Renaissance/Quests/Review World Quests，批处理 `WorldQuestReview.Batch`，通过时日志 `WORLD_QUESTS_OK` |
+
+`CorridorStationInteraction.Awake` 自动挂上 `WorldQuestRunner`；玩家第一次下车步行时启动本场景（`scene = "wufeng"`）的任务。
+
+## 进度存在哪
+
+全部写进 `InteractRecord`（随编号存档槽保存，VN 可读）：
+
+- `wq.<任务>.start` / `.done` / `.end.<结局>`
+- `wq.<任务>.<目标>`（完成）、`.<目标>.good`（在容差内）、`.<目标>.missed`（错过）
+- 选项按内容里写的完整 id 记录，例如 `wq.first_train.pick.flag`
+- 每日任务（`"repeat": "daily"`）在 `wq.` 后加 `d<天数>.`，只保留今天和昨天
+
+条件里 `@x` 表示本任务的 `wq.<任务>.x`。
+
+## 目标类型与上报
+
+| kind | 谁上报 | key |
+| --- | --- | --- |
+| Talk | 电话锚点 | 锚点 id |
+| Interact | 任意锚点被按 E | 锚点 id（站房原有锚点 id 见 `WufengStationBuilder`：dispatch_desk、order_board、ticket_counter…） |
+| Signal | 信号机手柄 | `<锚点>.clear` / `<锚点>.stop` |
+| Gate | 道口栏杆 | `<锚点>.closed` / `<锚点>.open` |
+| Point | 准星对准信号机按 E | `<信号机锚点>.<要求的显示>` |
+| Timing | 在任务点按 E 开始扫针，再按一次 | 任务点 id；值 = 偏离中心的比例 |
+| Depart | 列车离开站台范围且在动 | 站 id（wufeng / chashan） |
+| Stop | 列车在站台范围内停稳 1.5 秒 | 站 id；值 = 距停车标米数 |
+| Choose | 选择卡 | choices 里的 id |
+
+目标字段：`after`（先完成哪些）、`when`（分支条件）、`before`（若那个目标先完成，本目标记为错过）、`tolerance`（容差，达到写 `.good`）、`say` / `goodSay` / `missSay`（完成时纸条台词）。走不到的分支和依赖已错过目标的目标不阻塞结束。
+
+任务点 `spots` 的 `place`：`anchor:<id>`（缺锚点时退回 s/lateral/height 的轨旁位置）、`ifmissing:<id>`（场景没有该锚点时才生成替身）、`signal:wufeng|chashan`、`gate:wufeng`、`track`。
+
+## 样章《第一班车》
+
+接电话 → 调度台确认班次 / 拎茶篓 → 扳信号机手柄 → 指差呼称 → 放道口栏杆（须在发车前）→ 选择「亲手挥旗 / 交给岁月」→ 挥旗时机或请岁月广播 → 发车 → 茶山停准（±5 m 为好）→ 交茶篓。结局：一切照章 / 惊险的道口 / 匆匆发车 / 到了就好。奖励资金 120、口碑 2。台词为占位，待剧本侧替换。
+
+## 待本机验证
+
+云端没有 Unity，以下只能在本机 Play 确认：编译；任务点位置（电话、茶篓按站房锚点偏移，可能要调 `ox/oy/oz`）；步行时 `AtoHud` 是否显示星标（它只在 Walking 视角画星标）；`CabRailMotion.Station` 与停车标的对应是否就是车头位置；扫针手感。

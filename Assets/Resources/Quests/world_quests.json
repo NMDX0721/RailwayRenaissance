@@ -1,0 +1,88 @@
+{
+  "quests": [
+    {
+      "id": "first_train",
+      "title": "第一班车",
+      "giver": "茶山站",
+      "source": "story",
+      "desc": "停运二十二天后的第一个早晨。茶山站打电话来问：今天真的有车吗？把一班车和茶嫂的一篓新茶，从雾峰送到茶山。（样章，台词为占位，待剧本替换）",
+      "scene": "wufeng",
+      "repeat": "once",
+      "autoStart": true,
+      "requires": [],
+      "excludes": [],
+      "rewardMoney": 120,
+      "rewardTrust": 2,
+      "objectives": [
+        { "id": "phone", "kind": "Talk", "key": "ft_phone", "text": "站务大厅的磁石电话在响，去接",
+          "say": "「喂，雾峰吗？我是茶山站。……今天，真的有车吗？」你说：有，九点前到。" },
+        { "id": "timetable", "kind": "Interact", "key": "dispatch_desk", "after": ["phone"], "before": "depart", "text": "到调度台确认今天的班次",
+          "say": "班次表上只写着一行：雾峰 → 茶山。" },
+        { "id": "tea", "kind": "Interact", "key": "ft_tea", "after": ["phone"], "before": "depart", "text": "到委托公告板旁拎起茶嫂的新茶",
+          "say": "茶篓还带着露水，篓口系了根红绳。茶嫂说：头一趟，图个吉利。" },
+        { "id": "signal", "kind": "Signal", "key": "ft_signal_lever.clear", "after": ["timetable"], "before": "depart", "text": "扳动出站信号机手柄，开放信号",
+          "say": "臂板咔哒一声扬起四十五度，灯变绿了。" },
+        { "id": "point", "kind": "Point", "key": "ft_signal_lever.clear", "marker": "ft_signal_lever", "after": ["signal"], "before": "depart",
+          "text": "对出站信号指差呼称（准星对准臂板，按 E）",
+          "say": "「出发信号，进行！」灯里在你身后小声复诵了一遍。" },
+        { "id": "gate", "kind": "Gate", "key": "ft_gate.closed", "after": ["phone"], "before": "depart",
+          "text": "列车出发前，到 K0+185 道口放下栏杆",
+          "say": "栏杆落下，红灯交替闪烁。一位骑车的老人停下来，冲你点了点头。",
+          "missSay": "道口栏杆没放。车过道口时，有人在后面大喊了一声。" },
+        { "id": "choose", "kind": "Choose", "key": "ft_send", "after": ["point", "tea"], "before": "depart",
+          "text": "决定怎样送这第一班车",
+          "missSay": "没人挥旗，也没人广播，车就这样悄悄地开了。" },
+        { "id": "flag", "kind": "Timing", "key": "ft_flag_post", "when": ["wq.first_train.pick.flag"], "after": ["choose"], "before": "depart",
+          "tolerance": 0.08, "text": "到站台发车旗位挥旗（按 E 举旗，指针进绿区再按）",
+          "goodSay": "绿旗一挥，汽笛应声。准点。",
+          "say": "旗举得慢了半拍，不过车还是会动的。",
+          "missSay": "旗还卷在手里，车已经开了。" },
+        { "id": "announce", "kind": "Interact", "key": "dispatch_desk", "when": ["wq.first_train.pick.suiyue"], "after": ["choose"], "before": "depart",
+          "text": "回调度台，请岁月广播发车",
+          "say": "「各位旅客，雾峰村站开往茶山的列车即将发车。」岁月的声音在站台上空响起，比你想的还要郑重。",
+          "missSay": "广播没来得及响，车已经开了。" },
+        { "id": "depart", "kind": "Depart", "key": "wufeng", "after": ["phone"], "text": "上车，从雾峰发车",
+          "say": "车轮压过道岔，雾峰的站牌慢慢退到身后。" },
+        { "id": "stop", "kind": "Stop", "key": "chashan", "after": ["depart"], "tolerance": 5,
+          "text": "开到茶山站，对准停车标停车",
+          "goodSay": "停得正好，车门正对着那块褪了色的「茶山」站牌。",
+          "say": "停是停住了，离停车标还差一截。" },
+        { "id": "unload", "kind": "Interact", "key": "ft_unload", "when": ["@tea"], "after": ["stop"], "text": "把茶篓交到茶山站站台",
+          "say": "接货的是个扎头巾的姑娘：「真来了啊。」她把茶篓抱得紧紧的。" }
+      ],
+      "choices": [
+        { "id": "ft_send", "speaker": "灯里：那个……第一班车，社长要亲手挥旗吗？", "seconds": 12, "timeoutOption": 0,
+          "options": [
+            { "id": "wq.first_train.pick.flag", "word": "亲手挥旗" },
+            { "id": "wq.first_train.pick.suiyue", "word": "交给岁月" }
+          ] }
+      ],
+      "endings": [
+        { "id": "by_the_book", "title": "一切照章", "when": ["@gate", "@point", "@stop.good"],
+          "text": "信号、道口、停车标，一样不差。茶山站的电话又响了：明天还有车吗？" },
+        { "id": "close_call", "title": "惊险的道口", "when": ["@gate.missed"],
+          "text": "车是到了，可道口那一声喊让你后背发凉。灯里把这件事记进了值班日志。" },
+        { "id": "rushed", "title": "匆匆发车", "when": ["@choose.missed"],
+          "text": "没确认班次，也没人送行，车就这样开走了。茶山站的人在站台上等了很久才看见车头。" },
+        { "id": "made_it", "title": "到了就好", "when": [],
+          "text": "停得不算漂亮，但停运二十二天之后，第一班车到了茶山。" }
+      ],
+      "spots": [
+        { "id": "ft_phone", "title": "磁石电话", "subtitle": "按 E 接电话", "kind": "Telephone",
+          "place": "anchor:ticket_counter", "ox": 0.0, "oy": 0.3, "oz": 1.2, "s": -12, "lateral": 4.5, "height": 0.85, "radius": 1.5, "showWhen": "phone" },
+        { "id": "dispatch_desk", "title": "调度台（临时）", "subtitle": "按 E 查看班次 / 请岁月广播", "kind": "QuestSpot",
+          "place": "ifmissing:dispatch_desk", "s": -4, "lateral": 4.5, "height": 0.85, "radius": 2.0, "showWhen": "" },
+        { "id": "ft_tea", "title": "茶嫂的新茶", "subtitle": "按 E 拎起茶篓", "kind": "QuestSpot",
+          "place": "anchor:order_board", "ox": 0.0, "oy": -0.5, "oz": 1.0, "s": 12, "lateral": 4.5, "height": 0.85, "radius": 1.5, "showWhen": "tea" },
+        { "id": "ft_signal_lever", "title": "出站信号机手柄", "subtitle": "按 E 扳动手柄，开放或关闭信号", "kind": "SignalLever",
+          "place": "signal:wufeng", "ox": 0.0, "oy": 0.4, "oz": 0.0, "radius": 2.6, "mouseFriendly": false, "showWhen": "" },
+        { "id": "ft_gate", "title": "K0+185 道口栏杆", "subtitle": "按 E 放下或抬起栏杆", "kind": "CrossingGate",
+          "place": "gate:wufeng", "lateral": 5.5, "height": 0.3, "radius": 2.8, "mouseFriendly": false, "showWhen": "" },
+        { "id": "ft_flag_post", "title": "发车旗位", "subtitle": "按 E 举旗，看准时机再按一次", "kind": "QuestSpot",
+          "place": "track", "s": 20, "lateral": 3.2, "height": 0.85, "radius": 2.4, "mouseFriendly": false, "showWhen": "flag" },
+        { "id": "ft_unload", "title": "茶山站 · 交货", "subtitle": "按 E 交下茶篓", "kind": "QuestSpot",
+          "place": "track", "s": 8000, "lateral": 3.4, "height": 0.75, "radius": 2.6, "mouseFriendly": false, "showWhen": "unload" }
+      ]
+    }
+  ]
+}
