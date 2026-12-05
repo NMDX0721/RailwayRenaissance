@@ -172,7 +172,7 @@ namespace RailwayRenaissance.World
                 new InteractPanel.Chip("客室前 (2)", () => bridge?.StepOnTrain(1), null, () => onTab() && showSeatPicker),
                 new InteractPanel.Chip("客室后 (3)", () => bridge?.StepOnTrain(2), null, () => onTab() && showSeatPicker),
                 new InteractPanel.Chip("尾端 (4)", () => bridge?.StepOnTrain(3), null, () => onTab() && showSeatPicker),
-                new InteractPanel.Chip("站台外 (6/Tab)", () => bridge?.StepOnTrain(5), null, () => onTab() && showSeatPicker));
+                new InteractPanel.Chip("站台外 (6)", () => bridge?.StepOnTrain(5), null, () => onTab() && showSeatPicker));
 
             // 第一/第三人称切换（车外步行时显示）
             drawer.Text(() => "人称视角（滚轮或滑块可调 3P 镜距）", InteractTheme.Small, InteractTheme.TextSoft,
@@ -289,7 +289,8 @@ namespace RailwayRenaissance.World
                       "· 五鼠 0.20 m 尺度：车外按 M\n" +
                       "· 自由穿墙视角：随时按 F8 进入/退出（Esc 也可退出）\n" +
                       "· 时段预设 / 自动昼夜：F6 / F7\n" +
-                      "· 快捷上车位：1~5 车厢位，6/Tab 站台位\n" +
+                      "· 快捷上车位：1~5 车厢位，6 站台位\n" +
+                      "· 平板：Tab 呼出/收起，F 切换窗口与全屏；视角循环改为 Z\n" +
                       "（以上全部功能均可在「视角与出行」「摄影与天时」卡片中鼠标点击完成）",
                 InteractTheme.Small, InteractTheme.TextSoft,
                 visible: () => onTab() && showShortcutTable);

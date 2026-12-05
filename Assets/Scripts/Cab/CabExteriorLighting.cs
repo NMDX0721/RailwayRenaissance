@@ -52,7 +52,7 @@ namespace RailwayRenaissance.Cab
         }
         void Update()
         {
-            var kb = Keyboard.current;
+            var kb = InteractPanel.ExternalShown ? null : Keyboard.current;      // the tablet is up over the world: its keys are not the cab's
             if (kb != null)
             {
                 if (kb.hKey.wasPressedThisFrame && Drives()) { CabHands.Flick(); CycleMode(); }
