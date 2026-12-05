@@ -32,16 +32,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - name: 检查 Unity 账号密钥是否已配置
+      # 两种许可证方式：有 UNITY_LICENSE（Unity_lic.ulf 全文）就优先用它，否则用账号在线激活
+      - name: 选择许可证方式
+        id: license
         env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          missing=""
-          [ -z "$UNITY_EMAIL" ] && missing="$missing UNITY_EMAIL"
-          [ -z "$UNITY_PASSWORD" ] && missing="$missing UNITY_PASSWORD"
-          if [ -n "$missing" ]; then
-            echo "::error::仓库缺少密钥:$missing。设置步骤见 docs/ci-compile-check.md"
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "mode=ulf" >> "$GITHUB_OUTPUT"
+            echo "使用 UNITY_LICENSE 许可证文件"
+          elif [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "mode=account" >> "$GITHUB_OUTPUT"
+            echo "使用 Unity 账号在线激活"
+          else
+            echo "::error::仓库缺少密钥：需要 UNITY_LICENSE，或 UNITY_EMAIL 加 UNITY_PASSWORD。设置步骤见 docs/ci-compile-check.md"
             exit 1
           fi
 
@@ -77,9 +83,21 @@ jobs:
       - name: 安装 Unity 编辑器
         uses: RageAgainstThePixel/unity-setup@v3.0.8
 
-      # 个人版许可证用账号在线激活（Unity 已不支持个人版手动 .ulf 激活）。
+      # 方式一：把许可证文件放到 Linux 编辑器读取的位置（内容只从密钥写入文件，不打印）
+      - name: 写入许可证文件
+        if: steps.license.outputs.mode == 'ulf'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          dir="$HOME/.local/share/unity3d/Unity"
+          mkdir -p "$dir"
+          printf '%s' "$UNITY_LICENSE" > "$dir/Unity_lic.ulf"
+          chmod 600 "$dir/Unity_lic.ulf"
+
+      # 方式二：个人版许可证用账号在线激活。
       # GitHub 托管的 Linux 运行器共用同一个机器身份，个人版用完不归还，不会占掉你电脑上的激活。
       - name: 激活 Unity 个人版许可证
+        if: steps.license.outputs.mode == 'account'
         uses: RageAgainstThePixel/activate-unity-license@v3.0.4
         with:
           license: personal
@@ -99,6 +117,9 @@ jobs:
         run: |
           log=$(ls -t Builds/Logs/CompileCheck*.log 2>/dev/null | head -1 || true)
           if [ -z "$log" ]; then echo "没有找到 Unity 日志"; exit 0; fi
+          if grep -qiE "No valid Unity Editor license|license is not valid|LicensingClient.*(fail|error)" "$log"; then
+            echo "::warning::许可证校验可能失败。若用的是 UNITY_LICENSE，可删除该密钥改用 UNITY_EMAIL 和 UNITY_PASSWORD，见 docs/ci-compile-check.md"
+          fi
           if grep -E "error CS[0-9]+|Scripts have compiler errors" "$log"; then
             echo "::error::C# 编译失败，详情见上方或下载日志"
             exit 1
