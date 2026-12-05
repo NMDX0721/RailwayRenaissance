@@ -278,7 +278,7 @@ namespace RailwayRenaissance.Operations
         };
         public FareStage[] fareStages =           // 沙币 a ticket, by distance; the whole line is the settled 35
         {
-            new FareStage { upToKm = 8f, fare = 15 }, new FareStage { upToKm = 15f, fare = 25 }, new FareStage { upToKm = 23f, fare = 35 },
+            new FareStage { upToKm = 8f, fare = 13 }, new FareStage { upToKm = 15f, fare = 23 }, new FareStage { upToKm = 23f, fare = 35 },
         };
         public float cabDayMinutes = 960f;        // the 3D day while driving: 1.5× real time, so a 20-minute run takes about 13 real minutes
         public int passengersPerService = 6;      // base, before season, trust and punctuality

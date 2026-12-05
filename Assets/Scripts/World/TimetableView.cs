@@ -114,7 +114,7 @@ namespace RailwayRenaissance.World
             graph?.MarkDirtyRepaint(); week?.MarkDirtyRepaint();
         }
 
-        // the stage fares from Wufeng, by distance (雾峰—茶山 8 km 15, to 松桥 25, the whole 23 km line 35)
+        // the stage fares from Wufeng, by distance (雾峰—茶山 8 km 13, to 松桥 23, the whole 23 km line 35)
         static string FareLine()
         {
             var parts = new System.Collections.Generic.List<string>();

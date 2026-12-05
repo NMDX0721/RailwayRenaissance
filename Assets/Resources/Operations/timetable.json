@@ -12,8 +12,8 @@
       { "id": "kuangqu", "km": 23 }
     ],
     "fareStages": [
-      { "upToKm": 8, "fare": 15 },
-      { "upToKm": 15, "fare": 25 },
+      { "upToKm": 8, "fare": 13 },
+      { "upToKm": 15, "fare": 23 },
       { "upToKm": 23, "fare": 35 }
     ],
     "cabDayMinutes": 960,
