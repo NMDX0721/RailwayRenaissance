@@ -34,6 +34,7 @@ namespace RailwayRenaissance.World
         float breathingLift, breathingEffort, runLean, recoveryPose;
         float idlePhase, idleWeight;
         float gestureTime, gestureBlend, traversalProgress;
+        float gestureLiftState, gestureLiftVelocity;
         WorldTraversal traversal;
         Vector3 previousVelocity, acceleration;
         Transform hips, lowerSpine, spine, neck, head, leftShoulder, rightShoulder;
@@ -567,6 +568,30 @@ namespace RailwayRenaissance.World
         bool CanGesture => motion == MotionState.Idle && wasGrounded &&
             !squeezing && !outOfBreath && recoveryPose < .05f;
 
+        // Pinky leads and the thumb folds last; each digit closes knuckle first, so the fist
+        // rolls shut instead of every joint snapping together. Releasing plays it in reverse.
+        float StagedCurl(HandDigit digit, int joint)
+        {
+            float start = digit switch
+            {
+                HandDigit.Pinky => .08f, HandDigit.Ring => .13f, HandDigit.Middle => .10f,
+                HandDigit.Index => .18f, _ => .30f
+            } + joint * .05f;
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, start + .46f, gestureBlend));
+        }
+
+        // Once the hand arrives it gives one short push towards the target, then keeps a faint
+        // drift so the held pose does not read as frozen.
+        Vector3 GestureHoldOffset()
+        {
+            float held = Motions.gestureSeconds - gestureTime;
+            float settled = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.45f, .9f, held)) * gestureBlend;
+            float push = held > .42f && held < .82f ? Mathf.Sin((held - .42f) / .40f * Mathf.PI) : 0f;
+            Vector3 drift = new Vector3(Mathf.Sin(held * 1.9f) * .005f, Mathf.Sin(held * 2.6f + 1.1f) * .004f,
+                Mathf.Sin(held * 1.4f + .6f) * .003f);
+            return drift * settled + new Vector3(0f, .012f, .028f) * (push * gestureBlend);
+        }
+
         public const float FirstPersonEyeLead = .39f;
         public float FirstPersonLook { get; set; }
         public void SetInteractionHandPose(bool left, SharedHandPose pose, float weight)
@@ -669,14 +694,22 @@ namespace RailwayRenaissance.World
                 motion == MotionState.Airborne ? .4f : .12f * (1f - recoveryPose), ease);
             gestureTime = CanGesture ? Mathf.Max(0f, gestureTime - deltaTime) : 0f;
             gestureBlend = Mathf.MoveTowards(gestureBlend, gestureTime > 0f ? 1f : 0f, deltaTime * (gestureTime > 0f ? 2.15f : 2.85f));
-            float gestureLift = Mathf.SmoothStep(0f, 1f, gestureBlend);
+            // A damped spring gives the arm a quick start and a soft arrival, and lets it
+            // fall back a little slower than it rose instead of moving at a constant rate.
+            bool raising = gestureTime > 0f;
+            gestureLiftState = Mathf.SmoothDamp(gestureLiftState, raising ? 1f : 0f, ref gestureLiftVelocity,
+                raising ? .16f : .21f, Mathf.Infinity, deltaTime);
+            if (!raising && gestureLiftState < .002f) gestureLiftState = gestureLiftVelocity = 0f;
+            float gestureLift = Mathf.Clamp01(gestureLiftState);
             float gestureTurn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.28f, .96f, gestureBlend));
             float gesture = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.14f, .70f, gestureBlend));
             bool palmOut = handGesture == HandGesture.RightPalm || handGesture == HandGesture.LeftPalm;
+            bool fist = handGesture == HandGesture.MiddleFinger;
+            float thumbFold = fist ? StagedCurl(HandDigit.Thumb, 0) : gesture;
             bool leftHand = handGesture == HandGesture.LeftPalm;
             foreach (var finger in fingers)
             {
-                float amount = finger.RightHand != leftHand ? gesture : 0f;
+                float amount = finger.RightHand != leftHand ? fist ? StagedCurl(finger.Digit, finger.JointIndex) : gesture : 0f;
                 float spread = finger.Spread * recoveryPose * (1f - amount);
                 // Draw the curled fingers in against the raised middle finger rather than fanning them.
                 if (!palmOut) spread -= finger.Spread * amount * .8f;
@@ -702,11 +735,10 @@ namespace RailwayRenaissance.World
                     SetShape(finger.FlexShape, 100f * compression / FullFlexCompression);
                 }
             }
-            bool fist = handGesture == HandGesture.MiddleFinger;
-            float gestureOpposition = fist ? 62f * gesture : 0f;
+            float gestureOpposition = fist ? 62f * thumbFold : 0f;
             OpposeThumb(rightThumbRoot, rightIndexMiddle, rightArm, Mathf.Lerp(gestureOpposition,
                 WorldCharacterMotionLibrary.ThumbOpposition(rightInteraction.pose), rightInteraction.weight),
-                rightRingMiddle, fist ? .35f * gesture * (1f - rightInteraction.weight) : 0f);
+                rightRingMiddle, fist ? .35f * thumbFold * (1f - rightInteraction.weight) : 0f);
             OpposeThumb(leftThumbRoot, leftIndexMiddle, leftArm,
                 WorldCharacterMotionLibrary.ThumbOpposition(leftInteraction.pose) * leftInteraction.weight);
             bool climbing = traversal.Kind == WorldTraversalKind.Climb;
@@ -776,6 +808,7 @@ namespace RailwayRenaissance.World
                     // The first-person eye sits ahead of the body, so the third-person wrist
                     // target ends up below and behind the camera. Hold the hand in front of it.
                     if (!palmOut && firstPerson) wrist = Motions.firstPersonRaisedWrist;
+                    if (fist) wrist += GestureHoldOffset();
                     if (leftHand) leftArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);
                     else rightArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);
                 }
@@ -889,7 +922,7 @@ namespace RailwayRenaissance.World
             landingTime = 0;
             previousVelocity = acceleration = Vector3.zero;
             breathingLift = breathingEffort = recoveryPose = runLean = 0f;
-            idleWeight = gestureTime = gestureBlend = 0f;
+            idleWeight = gestureTime = gestureBlend = gestureLiftState = gestureLiftVelocity = 0f;
             handGesture = HandGesture.None;
             traversal = default;
             startTime = steering = actionBlend = 0f;
