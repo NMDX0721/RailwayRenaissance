@@ -228,20 +228,24 @@ public partial class GameMainUI
         root.style.borderTopColor = root.style.borderBottomColor = root.style.borderLeftColor = root.style.borderRightColor = OverlayBezel;
         root.style.borderTopLeftRadius = root.style.borderTopRightRadius = root.style.borderBottomLeftRadius = root.style.borderBottomRightRadius = radius;
         root.style.overflow = framed ? Overflow.Hidden : Overflow.Visible;
-        ScaleOverlayChrome(s);
+        PlaceOverlayChrome(panelSize, topLeft, panelSize * s, framed, rise, opacity);
     }
 
     void SetOverlayTransition(bool on)
     {
         if (root == null) return;
-        if (!on)
+        foreach (var e in new[] { root, overlayChrome })
         {
-            root.style.transitionDuration = new List<TimeValue> { new TimeValue(0f) };
-            return;
+            if (e == null) continue;
+            if (!on)
+            {
+                e.style.transitionDuration = new List<TimeValue> { new TimeValue(0f) };
+                continue;
+            }
+            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate"), new StylePropertyName("scale") };
+            e.style.transitionDuration = new List<TimeValue> { new TimeValue(OverlayMotionMs, TimeUnit.Millisecond) };
+            e.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCubic) };
         }
-        root.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate"), new StylePropertyName("scale") };
-        root.style.transitionDuration = new List<TimeValue> { new TimeValue(OverlayMotionMs, TimeUnit.Millisecond) };
-        root.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCubic) };
     }
 
     void ClearOverlayStyles()
@@ -260,23 +264,39 @@ public partial class GameMainUI
         root.style.overflow = StyleKeyword.Null;
     }
 
-    // 右下角两个小按钮：切换 窗口/全屏、收起。只在叠层模式下出现，始终在最上层。
+    // 两个小按钮：切换 窗口/全屏、收起。只在叠层模式下出现。
+    // 放在平板根元素外面（与它同级、不跟着缩放）：窗口模式挂在窗口右下角的外侧，全屏时在左下角——
+    // 放在平板里面的右下角会压住桌面右下角的“岁月”悬浮球和各应用自己的角落按钮。
     void EnsureOverlayChrome()
     {
         if (overlayChrome == null)
         {
             overlayChrome = new VisualElement { name = "tablet-overlay-chrome" };
             overlayChrome.style.position = Position.Absolute;
-            overlayChrome.style.right = 16;
-            overlayChrome.style.bottom = 16;
             overlayChrome.style.flexDirection = FlexDirection.Row;
             overlayChrome.pickingMode = PickingMode.Ignore;
             overlayModeLabel = OverlayChip(() => ToggleOverlayMode());
             overlayCloseLabel = OverlayChip(() => HideOverlay());
             overlayChrome.Add(overlayModeLabel);
             overlayChrome.Add(overlayCloseLabel);
+            foreach (var chip in new[] { overlayModeLabel, overlayCloseLabel })
+            {
+                chip.style.fontSize = 13f;
+                chip.style.paddingLeft = chip.style.paddingRight = 12f;
+                chip.style.paddingTop = chip.style.paddingBottom = 5f;
+                chip.style.borderTopLeftRadius = chip.style.borderTopRightRadius = chip.style.borderBottomLeftRadius = chip.style.borderBottomRightRadius = 14f;
+            }
+            overlayCloseLabel.style.marginLeft = 8f;
+            // 按钮不在平板根元素里：平板被别的路径藏起来时（根元素 display 变 None）按钮也跟着藏
+            overlayChrome.schedule.Execute(() =>
+            {
+                bool show = (overlayActive || overlayAnimating) && root != null && root.resolvedStyle.display != DisplayStyle.None;
+                var want = show ? DisplayStyle.Flex : DisplayStyle.None;
+                if (overlayChrome.style.display != want) overlayChrome.style.display = want;
+            }).Every(100);
         }
-        if (overlayChrome.parent != root) root.Add(overlayChrome);
+        var host = root.parent ?? root;
+        if (overlayChrome.parent != host) host.Add(overlayChrome);
         overlayChrome.style.display = DisplayStyle.Flex;
         overlayChrome.BringToFront();
     }
@@ -301,21 +321,31 @@ public partial class GameMainUI
         overlayCloseLabel.text = "收起 · Tab";
     }
 
-    // 按钮放在被缩放的平板里：字号和间距反向放大，窗口模式下看上去和全屏时一样大
-    void ScaleOverlayChrome(float s)
+    // 摆放按钮（面板逻辑像素）。window 是平板窗口的最终位置与大小；rise / opacity 跟平板的呼出动作一起走。
+    // 窗口模式：窗口下方放得下就挂在右下角正下方，否则放在窗口右侧、与下沿对齐，再不行才放进窗口左下角。
+    void PlaceOverlayChrome(Vector2 panel, Vector2 windowTopLeft, Vector2 windowSize, bool windowed, float rise, float opacity)
     {
         if (overlayChrome == null) return;
-        float k = 1f / Mathf.Max(s, .2f);
-        overlayChrome.style.right = 16f * k;
-        overlayChrome.style.bottom = 16f * k;
-        foreach (var chip in new[] { overlayModeLabel, overlayCloseLabel })
+        const float gap = 8f, inset = 16f, chipH = 30f, chipW = 190f;
+        var s = overlayChrome.style;
+        s.left = s.right = s.top = s.bottom = StyleKeyword.Auto;
+        float right = windowTopLeft.x + windowSize.x, bottom = windowTopLeft.y + windowSize.y;
+        if (windowed && bottom + gap + chipH <= panel.y)
         {
-            if (chip == null) continue;
-            chip.style.fontSize = 13f * k;
-            chip.style.paddingLeft = chip.style.paddingRight = 12f * k;
-            chip.style.paddingTop = chip.style.paddingBottom = 5f * k;
-            chip.style.marginLeft = 8f * k;
-            chip.style.borderTopLeftRadius = chip.style.borderTopRightRadius = chip.style.borderBottomLeftRadius = chip.style.borderBottomRightRadius = 14f * k;
+            s.right = panel.x - right;
+            s.top = bottom + gap;
         }
+        else if (windowed && right + gap + chipW <= panel.x)
+        {
+            s.left = right + gap;
+            s.bottom = panel.y - bottom;
+        }
+        else
+        {
+            s.left = windowTopLeft.x + inset;
+            s.bottom = panel.y - bottom + inset;
+        }
+        s.translate = new Translate(0f, rise, 0f);
+        s.opacity = opacity;
     }
 }
