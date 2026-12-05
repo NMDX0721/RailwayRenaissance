@@ -23,6 +23,8 @@ namespace RailwayRenaissance.World
         [Range(15f, 65f)] public float vaultLean = 43f;
         [Range(12f, 55f)] public float climbLean = 29f;
         public Vector3 raisedWrist = new(.39f, 1.285f, .266f);
+        public Vector3 firstPersonRaisedWrist = new(.15f, 1.50f, .37f);
+        public Vector3 firstPersonPalmWrist = new(.21f, 1.46f, .37f);
         [Min(.5f)] public float gestureSeconds = 2.6f;
 
         static WorldCharacterMotionLibrary shared;
@@ -55,11 +57,12 @@ namespace RailwayRenaissance.World
 
         public static float FingerCurl(int joint, bool thumb, bool index, bool middle, bool ring)
         {
-            if (thumb) return joint == 0 ? 32f : joint == 1 ? 31f : 32f;
+            if (thumb) return joint == 0 ? 30f : joint == 1 ? 40f : 36f;
             if (middle) return joint == 0 ? -4f : 2f;
-            if (joint == 0) return index ? 59f : ring ? 67f : 73f;
-            if (joint == 1) return index ? 73f : ring ? 77f : 75f;
-            return index ? 35f : ring ? 41f : 39f;
+            // Tight enough that the fingertips tuck into the palm instead of hovering as hooks.
+            if (joint == 0) return index ? 78f : ring ? 84f : 86f;
+            if (joint == 1) return index ? 94f : ring ? 97f : 95f;
+            return index ? 52f : ring ? 56f : 54f;
         }
 
         // Angles in degrees along each digit's positive flexion axis, proximal to distal.
