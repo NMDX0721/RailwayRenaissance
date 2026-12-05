@@ -4,35 +4,44 @@
 
 ## 它做什么
 
-- 每个改到 `Assets/`、`Packages/`、`ProjectSettings/` 的 PR，以及 main 上的同类推送，都会在 GitHub 云端（Linux）打开工程、导入资源并编译全部 C# 程序集。
+- 每个改到 `Assets/`、`Packages/`、`ProjectSettings/` 的 PR，以及 main 上的同类推送，都会在 GitHub 云端（Linux）安装 Unity、打开工程、导入资源并编译全部 C# 程序集。
 - 编译不过，PR 页面上的 “Unity 编译” 检查会变红；日志可在该次运行页面的 Artifacts 里下载。
 - Unity 版本自动读取 `ProjectSettings/ProjectVersion.txt`（当前 6000.6.9f1），升级引擎后无需改工作流。
 - 也可以在仓库 Actions 页手动运行（Run workflow）。
-- 实现基于 [game-ci/unity-test-runner](https://game.ci/docs/github/test-runner) 的 EditMode 模式：Unity 会先编译再跑测试，工程目前没有测试，所以通过就代表编译成功。
+- 使用的社区 Action：[unity-setup](https://github.com/RageAgainstThePixel/unity-setup)（安装编辑器）、[activate-unity-license](https://github.com/RageAgainstThePixel/activate-unity-license)（激活许可证）、[unity-action](https://github.com/RageAgainstThePixel/unity-action)（运行编辑器），均固定到具体版本号。
 
-## 一次性设置（只需做一次）
+## 为什么要账号密码
 
-1. 在自己电脑上打开 Unity Hub，确认已登录、并在 “偏好设置 → 许可证” 里有一份个人版（Personal）许可证。
-2. 找到许可证文件 `C:\ProgramData\Unity\Unity_lic.ulf`（ProgramData 是隐藏文件夹，可直接把路径粘进资源管理器地址栏），用记事本打开，全选复制。
-3. 打开仓库 GitHub 页面 → Settings → Secrets and variables → Actions → New repository secret，依次添加三项：
-   - `UNITY_LICENSE`：粘贴第 2 步复制的整个文件内容
+Unity 已不再支持个人版（Personal）的手动激活，新版 Unity Hub 也不一定会在 `C:\ProgramData\Unity` 生成 `Unity_lic.ulf`。个人版在云端只能用 Unity 账号在线激活，所以需要邮箱和密码。
+
+## 先想清楚的风险（由你决定是否启用）
+
+- 密码会以 GitHub 加密密钥的形式保存。日志会自动打码，PR 作者、其他人和 AI 都读不到，但任何能改这个仓库工作流并推送的人，理论上可以写出把它发出去的工作流。本仓库只有你一人有写权限时，这个风险很小；以后加协作者时要记得。
+- 更稳妥的做法：专门注册一个只用于 CI 的 Unity 账号（领一份免费个人版），用它的邮箱和密码，和主账号隔离。Unity 个人版许可条款对个人开发者使用多个账号没有明确说明，是否这样做由你判断。
+- 账号如果开了两步验证（验证器 App 或短信），在线激活会失败，这个方案目前没有办法输入验证码。可以给 CI 专用账号关闭两步验证，或者不启用这项检查。
+- 改了 Unity 密码以后，要同步更新 `UNITY_PASSWORD`，否则检查会在“激活”这一步失败。
+- GitHub 托管的 Linux 运行器共用同一个机器身份，个人版用完后不归还，因此不会占掉你自己电脑上的激活名额。
+
+## 一次性设置
+
+1. 打开仓库 GitHub 页面 → Settings → Secrets and variables → Actions → New repository secret，添加两项：
    - `UNITY_EMAIL`：Unity 账号邮箱
    - `UNITY_PASSWORD`：Unity 账号密码
-4. 回到 PR 的 Checks 页，点 “Re-run jobs” 即可开始第一次验证。
+2. 回到 PR 的 Checks 页，点 “Re-run jobs”。
 
-密钥只保存在 GitHub 的加密存储里，日志中会被自动打码，其他人和 AI 都看不到。
+不想启用时，什么都不用做；检查会在第一步提示缺少密钥并停止，不消耗多少时长。也可以直接关掉 PR 不合并。
 
 ## 需要知道的事
 
-- **第一次很慢**：要从零导入约 1.8 GB 资源，预计 30 到 90 分钟。之后有 Library 缓存，通常快很多。main 上的成功运行会留下缓存给后续 PR 复用。
-- **用量**：私有仓库每月有 2000 分钟免费 Actions 时长（Free 计划），超出前 GitHub 会提示。只改文档、工具脚本的 PR 不会触发。
-- **Linux 编辑器的盲区**：云端是 Linux 编辑器，`#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN` 包住的代码（如 GameMainUI、LocalMusicFileImporter、TabletStorageLedger 的 Windows 分支）不会被编译，这部分仍以本机编译为准。
-- **Live2D Cubism Core 原生库**未入库（被 .gitignore 排除）：C# 侧通过 DllImport 调用，编译期不需要原生库，不影响这项检查。只有运行期开启 Live2D 预览才会报 DllNotFound。
-- **仓库没开 LFS**：工作流用普通浅克隆即可，不受影响。
+- **第一次很慢**：要安装编辑器并从零导入约 1.8 GB 资源，预计 30 到 90 分钟。之后有 Library 缓存，通常快很多。main 上的成功运行会留下缓存给后续 PR 复用。
+- **用量**：私有仓库每月有 2000 分钟免费 Actions 时长（Free 计划）。只改文档、工具脚本的 PR 不会触发。
+- **Linux 编辑器的盲区**：`#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN` 包住的代码（如 GameMainUI、LocalMusicFileImporter、TabletStorageLedger 的 Windows 分支）在云端不会被编译，这部分仍以本机编译为准。
+- **Live2D Cubism Core 原生库**未入库（被 .gitignore 排除）：C# 侧通过 DllImport 调用，编译期不需要原生库，不影响这项检查。
+- **仓库没开 LFS**：普通浅克隆即可。
 - 这项检查只验证 “能编译”，不验证场景效果、运行时行为或打包。
 
 ## 常见失败
 
-- “仓库缺少密钥”：第 3 步没做完或名字拼错。
-- 许可证激活失败：在 Unity Hub 里把个人版许可证移除再重新添加，重新复制 `.ulf` 内容更新 `UNITY_LICENSE`。
-- 磁盘空间不足：工作流已先清理运行器，若仍不足，可把 `free-disk-space` 步骤里的 `large-packages` 改为 `true`。
+- “仓库缺少密钥”：设置第 1 步没做完或名字拼错。
+- 停在“激活 Unity 个人版许可证”：密码不对、账号开了两步验证，或 Unity 要求先在网页上确认条款。先用该账号登录一次 Unity Hub 或 id.unity.com 处理提示，再重跑。
+- 磁盘空间不足：可把 `free-disk-space` 步骤里的 `large-packages` 改为 `true`。

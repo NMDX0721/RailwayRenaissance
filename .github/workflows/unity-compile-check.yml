@@ -18,14 +18,13 @@ on:
       - "ProjectSettings/**"
   workflow_dispatch:
 
-# 同一个 PR 连续推送时，只保留最新一次运行
+# 同一个分支连续推送时，只保留最新一次运行
 concurrency:
   group: unity-compile-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
-  checks: write
 
 jobs:
   compile:
@@ -33,14 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - name: 检查许可证密钥是否已配置
+      - name: 检查 Unity 账号密钥是否已配置
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           missing=""
-          [ -z "$UNITY_LICENSE" ] && missing="$missing UNITY_LICENSE"
           [ -z "$UNITY_EMAIL" ] && missing="$missing UNITY_EMAIL"
           [ -z "$UNITY_PASSWORD" ] && missing="$missing UNITY_PASSWORD"
           if [ -n "$missing" ]; then
@@ -48,7 +45,7 @@ jobs:
             exit 1
           fi
 
-      # Unity 编辑器镜像加上工程导入需要十几 GB，先清掉运行器上用不到的工具链
+      # Unity 编辑器加上工程导入需要十几 GB，先清掉运行器上用不到的工具链
       - name: 腾出磁盘空间
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
@@ -76,27 +73,43 @@ jobs:
             Library-linux-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
             Library-linux-
 
-      # 以 EditMode 跑测试运行器：Unity 会先导入工程并编译全部程序集，
-      # 任何编译错误都会让这一步失败。工程里目前没有测试，所以通过即代表编译成功。
-      # Unity 版本自动读取 ProjectSettings/ProjectVersion.txt。
-      - name: 打开工程并编译
-        id: compile
-        uses: game-ci/unity-test-runner@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      # 版本自动读取 ProjectSettings/ProjectVersion.txt，升级引擎后无需改这里
+      - name: 安装 Unity 编辑器
+        uses: RageAgainstThePixel/unity-setup@v3.0.8
+
+      # 个人版许可证用账号在线激活（Unity 已不支持个人版手动 .ulf 激活）。
+      # GitHub 托管的 Linux 运行器共用同一个机器身份，个人版用完不归还，不会占掉你电脑上的激活。
+      - name: 激活 Unity 个人版许可证
+        uses: RageAgainstThePixel/activate-unity-license@v3.0.4
         with:
-          testMode: EditMode
-          artifactsPath: compile-artifacts
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Unity 编译结果
+          license: personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+
+      # 以批处理模式打开工程：Unity 会导入资源并编译全部程序集，有编译错误时以非零码退出
+      - name: 打开工程并编译
+        uses: RageAgainstThePixel/unity-action@v4.0.4
+        with:
+          log-name: CompileCheck
+          args: -quit -batchmode -nographics
+
+      # 兜底：日志里出现 C# 编译错误也判为失败
+      - name: 检查编译日志
+        if: always()
+        run: |
+          log=$(ls -t Builds/Logs/CompileCheck*.log 2>/dev/null | head -1 || true)
+          if [ -z "$log" ]; then echo "没有找到 Unity 日志"; exit 0; fi
+          if grep -E "error CS[0-9]+|Scripts have compiler errors" "$log"; then
+            echo "::error::C# 编译失败，详情见上方或下载日志"
+            exit 1
+          fi
+          echo "编译通过"
 
       - name: 上传日志
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unity-compile-logs
-          path: ${{ steps.compile.outputs.artifactsPath || 'compile-artifacts' }}
+          path: Builds/Logs
           if-no-files-found: ignore
           retention-days: 7
