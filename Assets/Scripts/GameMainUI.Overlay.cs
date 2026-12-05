@@ -8,7 +8,8 @@ using RailwayRenaissance.UI.Interact;
 //   窗口模式（默认）：整块平板按比例缩小、带深色边框，放在屏幕中间偏下，四周照常看得到、照常运行的 3D 世界；
 //   全屏模式（可选）：和原来一样铺满屏幕。F 键或平板右下角的按钮切换，记住上次用的模式。
 // 平板的逻辑分辨率不变，只对根元素做缩放和平移，所以各个应用的布局不用改，点击位置随变换走。
-// 打开期间 InteractPanel.ModalShown 为真：3D 里读这个开关的移动、视角、交互全部停下，准星模式交还鼠标；世界时间不暂停。
+// 打开期间 InteractPanel.ModalShown 为真：3D 里读这个开关的移动、视角、交互全部停下；世界时间不暂停。
+// 准星模式下呼出平板自动切成鼠标（光标解锁、显示指针、准星隐藏），收起时切回准星，窗口/全屏切换期间保持鼠标；鼠标模式不受影响。
 // 呼出/收起有一个通用动作：从下方升起并淡入，收起时反向。以后平板实体模型（阶段 1b）用 SetOverlayTargetRect
 // 把窗口贴到模型玻璃在屏幕上的位置。
 public partial class GameMainUI
@@ -147,6 +148,8 @@ public partial class GameMainUI
     {
         overlayToken++;
         overlayActive = false;
+        // 准星模式的玩家：收起平板马上回到准星（光标锁定、准星显示）；鼠标模式的玩家保持鼠标。呼出时 AimInput.Suspended 已经临时交还鼠标，不改存档里的选择。
+        RailwayRenaissance.Cab.AimInput.Retake();
         bool reduce = PresentationPreferences != null && PresentationPreferences.ReduceMotion;
         if (!animate || reduce || root == null)
         {
