@@ -1,4 +1,5 @@
 using UnityEngine;
+using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.Cab
 {
@@ -38,7 +39,7 @@ namespace RailwayRenaissance.Cab
         // R in the saloon: master switch for every reading lamp
         void Update()
         {
-            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var kb = InteractPanel.ExternalShown ? null : UnityEngine.InputSystem.Keyboard.current;      // the tablet is up over the world: its keys are not the saloon's
             if (kb != null && kb.rKey.wasPressedThisFrame && CabInteriorLighting.PlayerEnd() == 0 && spots != null)
             {
                 CabHands.Flick();
