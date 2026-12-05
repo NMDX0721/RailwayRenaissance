@@ -1374,3 +1374,15 @@
 .music-stage-lyrics .music-stage-upcoming { opacity: 0.35; font-size: 17px; }
 .music-stage-lyrics .music-sub-out { opacity: 0; translate: 0 10px; }
 .music-reduce-motion .music-stage-lyrics .music-sub-out { opacity: 1; translate: 0 0; }
+
+/* Sleep timer: the player's own minutes (2026-12-05) */
+.music-timer-custom { margin: 8px 0 0 0; flex-wrap: nowrap; }
+.music-timer-custom .music-option-label { font-size: 12px; color: rgb(198, 190, 166); margin: 0 6px 6px 2px; flex-shrink: 0; }
+.music-timer-custom .music-option-chip { flex-grow: 0; flex-basis: auto; min-width: 40px; padding: 0 10px; }
+.music-timer-custom .music-option-chip.music-primary { background-color: rgb(205, 176, 112); color: rgb(30, 33, 26); }
+.music-timer-custom .music-option-chip.music-primary .music-button-label { color: rgb(30, 33, 26); }
+.music-timer-minutes { width: 56px; min-width: 56px; flex-shrink: 0; margin: 0 6px 6px 0; }
+.music-timer-minutes .unity-base-text-field__input { height: 30px; border-radius: 15px; -unity-text-align: middle-center; font-size: 13px; background-color: rgb(46, 51, 43); border-width: 0; }
+
+/* Stage idle: the player bar fades out (opacity is driven from code with a transition); the pointer is hidden by a blank cursor. */
+.music-lyrics-idle .music-lyrics-help { opacity: 0; }

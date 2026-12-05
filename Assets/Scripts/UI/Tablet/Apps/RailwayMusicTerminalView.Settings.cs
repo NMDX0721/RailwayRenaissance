@@ -188,6 +188,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             ChipsRow(play, "timer", "睡眠定时", MusicAudioEffectsEngine.IsSleepTimerActive ? "还剩 " + MusicAudioEffectsEngine.FormatSleepTimeRemaining() : null, new[] { "关", "15 分钟", "30 分钟", "45 分钟", "播完本曲" },
                 MusicAudioEffectsEngine.IsSleepTimerActive ? Array.IndexOf(minutes, (int)MusicAudioEffectsEngine.CurrentSleepOption) : 0,
                 i => MusicAudioEffectsEngine.SetSleepTimer((MusicAudioEffectsEngine.SleepTimerOption)minutes[i], TabletMusicAppUI.tabletCurrentClip == null ? 0 : TabletMusicAppUI.tabletCurrentClip.length - TabletMusicAppUI.CurrentPosition));
+            CustomSleepRow(play, RefreshSettings);
         }
 
         void ApplyEq()

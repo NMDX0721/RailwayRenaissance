@@ -257,6 +257,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             CloseModal(); modalReturnFocus = returnFocus;
             overlay = Box(root, "music-overlay", "music-lyrics-overlay");
             lyrics = new MusicLyricsView(overlay, CloseModal);
+            lyrics.IdleChanged += HidePointer; overlay.RegisterCallback<DetachFromPanelEvent>(_ => HidePointer(false));
             overlay.focusable = true; overlay.Focus();
             // Immersive: the lyrics page reaches the very top of the screen and the system status bar is hidden while it is open.
             overlay.style.top = -(RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop);
@@ -306,6 +307,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             foreach (var pair in new[] { ("全部", "曲库"), ("原声", "原声"), ("本地", "本地音乐"), ("云端", "云端"), ("榜单", "榜单") })
             {
                 string target = pair.Item2;
+                if (target == "云端" && !MusicPlatform.Desktop) continue;
                 var b = Button(tabs, pair.Item1, () => { if (page != target) Navigate(target); }, "music-lib-tab-" + target); b.AddToClassList("music-lib-tab"); b.tooltip = target;
                 b.EnableInClassList("is-active", page == target || (page == "在线歌单" && target == "榜单"));
             }
@@ -351,10 +353,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             if (page == "本地音乐")
             {
-                Button(actions, "导入音乐", () => LocalMusicFileImporter.PromptImportAudioFiles(count => {
-                    MusicLibrarySession.RefreshLocal();
-                    ShowToast(count > 0 ? $"已导入 {count} 个音频文件" : "未导入文件；支持 MP3 / WAV / OGG");
-                }), "music-import");
+                if (MusicPlatform.Desktop)
+                    Button(actions, "导入音乐", () => LocalMusicFileImporter.PromptImportAudioFiles(count => {
+                        MusicLibrarySession.RefreshLocal();
+                        ShowToast(count > 0 ? $"已导入 {count} 个音频文件" : "未导入文件；支持 MP3 / WAV / OGG");
+                    }), "music-import");
                 if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor)
                     Button(actions, "自动搜索", StartLocalScan, "music-scan-local").tooltip = "在音乐、下载、桌面、文档等常用位置查找音频（后台进行，可随时停止）";
                 Button(actions, manageMode ? "完成" : "管理", () => { manageMode = !manageMode; chosen.Clear(); Refresh(); }, "music-manage-local").tooltip = "选择多首本地音乐，批量移出随身听";
@@ -362,7 +365,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 moreLocal = Button(actions, "更多", () => {
                     var menu = MenuAt(moreLocal, "本地音乐");
                     PopoverItem(menu, "刷新文件", false, () => { CloseModal(); MusicLibrarySession.RefreshLocal(); });
-                    PopoverItem(menu, "打开文件夹", false, () => { CloseModal(); LocalMusicFileImporter.OpenCustomMusicFolder(); });
+                    if (MusicPlatform.Desktop) PopoverItem(menu, "打开文件夹", false, () => { CloseModal(); LocalMusicFileImporter.OpenCustomMusicFolder(); });
                 }, "music-more-local");
             }
             if (selected != null && query.Length == 0)
@@ -383,7 +386,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 string emptyMessage = query.Length > 0 ? "没有找到曲目，试试曲名、作者或分类。" :
                     selected != null ? "歌单还是空的。从曲目的“更多”菜单加入歌曲。" :
                     page == "在线歌单" ? (onlineLoading ? "正在读取曲目…" : onlineError ?? "这个歌单里还没有曲目。") :
-                    page == "本地音乐" ? "还没有本地音乐。点“自动搜索”扫描电脑，或“导入音乐”选择文件。" :
+                    page == "本地音乐" ? (MusicPlatform.Desktop ? "还没有本地音乐。点“自动搜索”扫描电脑，或“导入音乐”选择文件。" : "还没有本地音乐。导入本地音频" + MusicPlatform.DesktopOnlyNote.Replace("这项功能", "")) :
                     page == "收藏" ? "还没有收藏的曲目。点击曲目旁的心形图标即可收藏。" :
                     "这里还没有曲目。";
                 Text(scroll, emptyMessage, "music-empty");
@@ -654,20 +657,22 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             foreach (string value in new[] { "auto" }.Concat(MusicCatalogSearch.Sources))
             {
                 string id = value;
+                if (id != "auto" && !MusicPlatform.Desktop) continue;
                 string caption = id == "auto" ? "智能" : MusicCatalogSearch.Label(id) + (NeteaseLocalBridge.HasSession(id) ? " · 已连接" : "");
                 var tab = Button(tabs, caption, () => { searchProvider = id; searchAllLibrary = false; RenderContent(); }, "music-search-source-" + id);
                 tab.EnableInClassList("is-active", scope == id);
             }
             var scroll = new ScrollView { name = "music-track-list" }; scroll.AddToClassList("music-track-list"); content.Add(scroll);
-            if (term.Length == 0) { Text(scroll, "在顶部输入曲名或作者；自动搜索曲库、网易云和本应用已登录的来源。", "music-empty"); return; }
+            if (term.Length == 0) { Text(scroll, MusicPlatform.Desktop ? "在顶部输入曲名或作者；自动搜索曲库、网易云和本应用已登录的来源。" : "在顶部输入曲名或作者，搜索随身听里的曲目。", "music-empty"); return; }
             // Smart search shows only what it found: songs already in the app first (no separate heading), then each source that has matches.
             var matches = VisibleTracks();
             int visible = searchAllLibrary ? matches.Count : Math.Min(12, matches.Count);
             for (int i = 0; i < visible; i++) AddTrackRow(scroll.contentContainer, matches[i], i);
             if (visible < matches.Count) Button(scroll, "再显示 " + (matches.Count - visible) + " 首", () => { searchAllLibrary = true; RenderContent(); }, "music-search-more");
-            var sources = scope == "auto" ? new[] { "netease" }.Concat(MusicCatalogSearch.Sources.Where(NeteaseLocalBridge.HasSession)).Distinct().ToArray() : new[] { scope };
+            var sources = !MusicPlatform.Desktop ? new string[0] : scope == "auto" ? new[] { "netease" }.Concat(MusicCatalogSearch.Sources.Where(NeteaseLocalBridge.HasSession)).Distinct().ToArray() : new[] { scope };
             var seen = new HashSet<string>(matches.Take(visible).Select(t => t.id));
             var nothing = Text(scroll, "没有找到匹配的曲目，换个关键词或来源试试。", "music-muted"); nothing.name = "music-search-nothing"; nothing.style.display = DisplayStyle.None;
+            if (sources.Length == 0 && matches.Count == 0) nothing.style.display = DisplayStyle.Flex;
             int pending = sources.Length, found = matches.Count;
             foreach (string source in sources)
                 RenderOnlineSearch(scroll.contentContainer, source, term, scope, generation, seen, count =>
@@ -1228,6 +1233,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             if (!cloudManage && !NeteaseLocalBridge.HasSession(cloudProvider)) foreach (string id in providerIds) if (NeteaseLocalBridge.HasSession(id)) { cloudProvider = id; break; }
             var titleBar = Box(content, "music-section-bar");
             Text(titleBar, cloudManage ? "云端来源与连接" : "云端", "music-section-title");
+            if (!MusicPlatform.Desktop) { Text(content, "网易云、QQ 音乐等在线来源" + MusicPlatform.DesktopOnlyNote.Replace("这项功能", ""), "music-empty"); return; }
             var scroll = new ScrollView { name = "music-cloud-scroll" }; scroll.style.flexGrow = 1; content.Add(scroll);
             var channels = Box(scroll.contentContainer, "music-list-actions");
             channels.AddToClassList("music-channel-selector");

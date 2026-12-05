@@ -559,6 +559,11 @@ public static class RailwayMusicTerminalReview
                     TabletMusicAppUI.UpdateAudioProgress(); TabletMusicAppUI.UpdateAudioProgress();
                     Assert(MusicAudioEffectsEngine.RemainingSleepSeconds == remaining, "Repeated calls advanced the audio clock twice");
                     MusicAudioEffectsEngine.SetSleepTimer(MusicAudioEffectsEngine.SleepTimerOption.Off);
+                    MusicAudioEffectsEngine.SetSleepMinutes(37);
+                    Assert(MusicAudioEffectsEngine.IsSleepTimerActive && Mathf.Approximately(MusicAudioEffectsEngine.RemainingSleepSeconds, 37 * 60f), "A typed sleep length did not start the timer");
+                    MusicAudioEffectsEngine.SetSleepMinutes(0);
+                    Assert(Mathf.Approximately(MusicAudioEffectsEngine.RemainingSleepSeconds, 60f), "A sleep length under a minute was not clamped");
+                    MusicAudioEffectsEngine.SetSleepTimer(MusicAudioEffectsEngine.SleepTimerOption.Off);
                     float position = TabletMusicAppUI.CurrentPosition;
                     Submit(root.Q<Button>("music-close"));
                     Assert(TabletMusicAppUI.tabletIsPlaying, "Closing the music window stopped playback");
@@ -1421,6 +1426,15 @@ public static class RailwayMusicTerminalReview
                     break;
                 case 55:
                     Assert(MusicEqualizer.ReplayGain, "Replay gain did not switch on");
+                    {   // The sleep timer takes the player's own minutes: letters are dropped from the field, and 开始 starts it.
+                        var minutesField = root.Q<TextField>("music-timer-minutes");
+                        Assert(minutesField != null, "The sleep timer has no field for its own minutes");
+                        minutesField.value = "4x2";
+                        Assert(minutesField.value == "42", "The minutes field kept a letter");
+                        Submit(root.Q<Button>("music-timer-start"));
+                    }
+                    Assert(MusicAudioEffectsEngine.IsSleepTimerActive && (int)MusicAudioEffectsEngine.CurrentSleepOption == 42 && MusicLibrarySession.State.sleepCustomMinutes == 42, "Starting the typed sleep length did not set a 42 minute timer");
+                    MusicAudioEffectsEngine.SetSleepTimer(MusicAudioEffectsEngine.SleepTimerOption.Off);
                     Submit(root.Q<Button>("music-settings-tab-look"));
                     break;
                 case 56:

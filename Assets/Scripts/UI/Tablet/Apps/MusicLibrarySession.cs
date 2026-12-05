@@ -64,6 +64,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public double listenSeconds;   // total time the player has had music playing
         public bool lyricTranslation = true, reduceMotion, navCollapsed = true, playerMini;   // the narrow icon rail is the default; the menu button opens the wide sidebar
         public float playbackSpeed = 1f;
+        public int sleepCustomMinutes = 20;   // the last length typed into the sleep timer's own-minutes row
         public bool estimateWords = true;
         // Stage style tuning (Folia's classic tunables): 0 calm / 1 normal / 2 chaotic, word rotation, whole-line float, word spacing.
         public string stageStyle = "luminous";
