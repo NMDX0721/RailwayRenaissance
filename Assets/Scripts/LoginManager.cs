@@ -750,6 +750,7 @@ public class LoginManager : MonoBehaviour
         bgmSource = audioObj.AddComponent<AudioSource>();
         bgmSource.loop = true;
         bgmSource.volume = 0.3f;
+        TabletMusicBgmDuck.Attach(audioObj);
 
         AudioClip clip = Resources.Load<AudioClip>("bgm/iron_and_ash");
         if (clip != null)

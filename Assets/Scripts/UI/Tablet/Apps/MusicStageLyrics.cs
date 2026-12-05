@@ -32,7 +32,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         /// <summary>Switch the stage look. The line is rebuilt in the new style on the next Tick.</summary>
         public void Select(string id)
         {
-            if (!StageStyles.Has(id)) id = StageStyles.Default;
+            id = StageStyles.Canonical(id); if (!StageStyles.Has(id)) id = StageStyles.Default;
             if (stageStyle != null && stageStyle.Id == id) return;
             // The old style stays on stage, frozen, and dissolves while the new one grows in; reduced motion cuts instead.
             EndHandover();

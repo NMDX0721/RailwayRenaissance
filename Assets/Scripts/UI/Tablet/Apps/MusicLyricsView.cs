@@ -243,6 +243,30 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             playTime = Text(footer, "0:00 / --:--", "music-player-time");
             // The meters moved here from the player bar: left and right needles follow the music's low and high bands.
             vu = MusicIconHelper.CreateDualVuMeter(168f, 40f); vu.root.AddToClassList("music-lyrics-vu"); footer.Add(vu.root);
+            {   // On the stage, a few seconds without input while music plays fades the player bar and hides the pointer, so the lyrics own the screen.
+                // Any pointer move, wheel or key brings both back; a tap while hidden only wakes the bar instead of pressing the button under it.
+                float lastInput = Time.realtimeSinceStartup;
+                footer.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                footer.style.transitionDuration = new List<TimeValue> { new TimeValue(.4f, TimeUnit.Second) };
+                void SetIdle(bool on)
+                {
+                    if (on == idle) return; idle = on;
+                    host.EnableInClassList("music-lyrics-idle", on);
+                    footer.style.opacity = on ? 0f : 1f;
+                    IdleChanged?.Invoke(on);
+                }
+                void Wake() { lastInput = Time.realtimeSinceStartup; SetIdle(false); }
+                host.RegisterCallback<PointerMoveEvent>(_ => Wake(), TrickleDown.TrickleDown);
+                host.RegisterCallback<WheelEvent>(_ => Wake(), TrickleDown.TrickleDown);
+                host.RegisterCallback<KeyDownEvent>(_ => Wake(), TrickleDown.TrickleDown);
+                host.RegisterCallback<PointerDownEvent>(e => { bool swallow = idle && e.target is VisualElement t && footer.Contains(t); Wake(); if (swallow) e.StopPropagation(); }, TrickleDown.TrickleDown);
+                host.schedule.Execute(() =>
+                {
+                    bool may = MusicLibrarySession.State.lyricMotion == 2 && TabletMusicAppUI.tabletIsPlaying && !scrubbing;
+                    if (!may) { lastInput = Time.realtimeSinceStartup; SetIdle(false); }
+                    else if (!idle && Time.realtimeSinceStartup - lastInput > IdleHideSeconds) SetIdle(true);
+                }).Every(400);
+            }
             help = Text(host, "", "music-lyrics-help");
             trackId = TabletMusicAppUI.tabletCurrentTrackId;
             ApplyMotionStyle();
@@ -255,6 +279,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 host.schedule.Execute(() => { foreach (var child in fading) child.RemoveFromClassList("music-lyrics-entering"); }).StartingIn(60);
             }
         }
+        public const float IdleHideSeconds = 4f;
+        /// <summary>True when the stage has gone quiet (player bar faded): the terminal hides the pointer then, and shows it again on false.</summary>
+        public event Action<bool> IdleChanged;
+        bool idle;
+        public bool Idle => idle;
         // Unified lyric style: 0 静读, 1 随行, then every listed stage style in order.
         static string StyleTitle() { int m = MusicLibrarySession.State.lyricMotion; return m == 0 ? "静读" : m == 1 ? "随行" : StageStyles.TitleOf(MusicLibrarySession.State.stageStyle); }
         static string LookKey() { int m = MusicLibrarySession.State.lyricMotion; return m == 0 ? "static" : m == 1 ? "follow" : MusicLibrarySession.State.stageStyle; }

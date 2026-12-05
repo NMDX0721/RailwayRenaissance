@@ -17,6 +17,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             foreach (string target in new[] { "首页", "榜单", "原声", "本地音乐", "收藏", "云端" })
             {
                 string page = target;
+                if (page == "云端" && !MusicPlatform.Desktop) continue;
                 var chip = Button(row, target == "首页" ? "全部" : target, () => { if (page == "云端") OpenSource(cloudProvider, true); else Navigate(page); }, "music-chip-" + target);
                 chip.AddToClassList("music-home-chip"); chip.EnableInClassList("is-active", target == "首页");
             }

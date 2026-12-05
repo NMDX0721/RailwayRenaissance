@@ -25,6 +25,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         {
             var state = MusicLibrarySession.State;
             var group = Group("导出舞台视频");
+            if (!MusicPlatform.Desktop) { var note = Box(group, "music-settings-row"); Text(note, "导出舞台视频" + MusicPlatform.DesktopOnlyNote.Replace("这项功能", ""), "music-setting-note"); return; }
             string id = TabletMusicAppUI.tabletCurrentTrackId; var track = MusicLibrarySession.Find(id);
             var clip = MusicAudioEffectsEngine.GetActiveDeck()?.clip;
             if (track == null || clip == null)
