@@ -20,7 +20,8 @@ namespace RailwayRenaissance.Cab
     {
         const string ModelPath = "Models/Tablet/HeldTablet";
         const float PullSeconds = .5f, PullSecondsReduced = .15f;
-        const float LookDown = 30f;               // degrees the head bows on foot; half that in a driving seat
+        const float LookDown = 30f;               // degrees the head bows on foot (total, from level)
+        const float SeatExtraLookDown = 15f;       // in a driving seat the head already bows ~14 degrees: this much more
         const float ViewFraction = .46f;           // the glass's height as a share of the view's height, first person
         const float BelowCentre = 9f;              // degrees under the view's centre for the middle of the glass
         const float TextureHeight = 1080f;
@@ -138,8 +139,8 @@ namespace RailwayRenaissance.Cab
             var t = cam.transform;
             // bow the head: no further than LookDown below level, and not at all if already looking that low
             float pitch = Pitch(t.localRotation);
-            float target = holder == Holder.Cab && views != null && views.Driving ? LookDown * .5f : LookDown;
-            float extra = Mathf.Max(0f, target - pitch) * k;
+            bool seated = holder == Holder.Cab && views != null && views.Driving;
+            float extra = (seated ? Mathf.Min(SeatExtraLookDown, Mathf.Max(0f, 65f - pitch)) : Mathf.Max(0f, LookDown - pitch)) * k;
             BeginPitch();
             pitchBase = t.localRotation;
             t.localRotation = pitchBase * Quaternion.Euler(extra, 0f, 0f);
@@ -262,8 +263,12 @@ namespace RailwayRenaissance.Cab
 
         void Hands(float k)
         {
-            // left hand under the left edge, palm up behind the glass
-            Vector3 left = GlassPoint(-.015f, .38f, -.012f);
+            // The left hand holds it from behind: palm flat on the back at the left third, fingers pointing across behind the glass (hidden
+            // by it), the forearm coming in from the lower left. Nothing of it lies in front of the screen.
+            Vector3 toEye = GlassFacing();
+            Vector3 across = model.TransformDirection(glassU).normalized, up = model.TransformDirection(glassV).normalized;
+            Vector3 left = GlassPoint(.26f, .40f, -.0105f);
+            Vector3 leftFingers = (across * .9f + up * .25f).normalized, leftBack = -toEye;
             // right index: over whatever the pointer is over on the glass, a little off it; down on it while the button is held
             var mouse = Mouse.current;
             Vector2 pointer = AimInput.Position;
@@ -275,11 +280,15 @@ namespace RailwayRenaissance.Cab
             press = Mathf.MoveTowards(press, down ? 1f : 0f, dt / .07f);
             float lift = Mathf.Lerp(.022f, .002f, press) + (1f - k) * .05f;
             Vector3 right = GlassPoint(fingerUv.x, fingerUv.y, lift);
+            // The right index comes up from below and to the right, lying at a shallow angle to the glass (a finger pointing straight
+            // into the screen is seen end-on and shows as a blob); the back of the hand faces up and towards the eye.
+            Vector3 rightFingers = (-toEye * .55f + up * .8f - across * .15f).normalized;
+            Vector3 rightBack = (toEye * .83f + up * .55f + across * .25f).normalized;
 
             if (holder == Holder.Cab)
             {
-                CabHands.Hold(HandGesture.Cradle, left, 0f, 0f, -1);
-                CabHands.Hold(HandGesture.Press, right, 0f, press, 1);
+                CabHands.HoldAligned(HandGesture.Cradle, left, leftFingers, leftBack, 0f, -1);
+                CabHands.HoldAligned(HandGesture.Press, right, rightFingers, rightBack, press, 1);
             }
             else if (figure != null)
             {
@@ -288,8 +297,8 @@ namespace RailwayRenaissance.Cab
                     figureHands = figure.GetComponent<CharacterHands>();
                     if (figureHands == null) figureHands = figure.gameObject.AddComponent<CharacterHands>();
                 }
-                figureHands.Hold(HandGesture.Cradle, left, -1);
-                figureHands.Hold(HandGesture.Press, right, 1, 0f, press);
+                figureHands.HoldAligned(HandGesture.Cradle, left, leftFingers, leftBack, -1);
+                figureHands.HoldAligned(HandGesture.Press, right, rightFingers, rightBack, 1, press);
             }
         }
 

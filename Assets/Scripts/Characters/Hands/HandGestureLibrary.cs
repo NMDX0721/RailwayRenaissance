@@ -73,7 +73,7 @@ namespace RailwayRenaissance.Characters
                 // palms together
                 S(HandGesture.Rub, .15f, .12f, .15f, .2f, .25f, new Vector3(-.5f, .1f, 1f), new Vector3(1f, .15f, 0f), HandContact.Palm, 1f, 0f),
                 // a tablet carried flat on the palm: palm up under its lower edge, fingers spread along the back, thumb over the bezel
-                S(HandGesture.Cradle, .45f, .18f, .2f, .24f, .3f, new Vector3(-.85f, .2f, .5f), new Vector3(0f, -1f, .15f), HandContact.Palm, .9f, 0f),
+                S(HandGesture.Cradle, .45f, .18f, .2f, .24f, .3f, new Vector3(-.85f, .2f, .5f), new Vector3(0f, -1f, .15f), HandContact.Palm, .9f, 0f),      // direction is set by HeldTablet (HoldAligned); this is only the finger curl
             };
         }
     }

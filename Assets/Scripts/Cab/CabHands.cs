@@ -35,6 +35,13 @@ namespace RailwayRenaissance.Cab
             instance.actor.Hold(instance.Pick(side, world), gesture, world, twist, effort);
         }
 
+        // the same, with the hand's direction given (fingers point, back of the hand faces; world directions)
+        public static void HoldAligned(HandGesture gesture, Vector3 world, Vector3 fingers, Vector3 back, float effort = 0f, int side = 0)
+        {
+            if (instance == null || instance.actor == null) return;
+            instance.actor.HoldAligned(instance.Pick(side, world), gesture, world, fingers, back, effort);
+        }
+
         public static void Tap(Vector3 world) => Do(HandGesture.Press, world);
 
         // a switch worked from the keyboard: flick at the panel in front, low and to the right

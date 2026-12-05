@@ -32,6 +32,11 @@ namespace RailwayRenaissance.Characters
             if (Bound()) actor.Hold(Pick(side, world), gesture, world, twist, effort);
         }
 
+        public void HoldAligned(HandGesture gesture, Vector3 world, Vector3 fingers, Vector3 back, int side = 0, float effort = 0f)
+        {
+            if (Bound()) actor.HoldAligned(Pick(side, world), gesture, world, fingers, back, effort);
+        }
+
         void LateUpdate()
         {
             if (!Bound()) return;
