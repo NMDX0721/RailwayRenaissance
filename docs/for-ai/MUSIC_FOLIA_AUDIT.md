@@ -25,7 +25,7 @@
 | 减少动效 | 设置页开关，全局生效 |
 | 逐字歌词 / 估算逐字 | `MusicLyricEstimate` |
 | 本地歌词文件（LRC、增强 LRC、VTT、SRT） | `MusicTimedText` |
-| 舞台模式（部分） | Luminous、云阶(Partita)、Tilt、回环(Claddagh)、心象(Cadenza)、清唱(Cappella)、摆线(Pendolo)、Still，共 8 个（Folia 另有 Fume、Lumiere、Monet、Sonnet、Tempera、Diorama 等） |
+| 舞台模式（部分） | Luminous、云阶(Partita)、Tilt、回环(Claddagh)、心象(Cadenza)、清唱(Cappella)、联锁 Interlock（对照 Folia 的 Pendolo，原名摆线）、烟(Fume)、Still，共 9 个（Folia 另有 Lumiere、Monet、Sonnet、Tempera、Diorama 等） |
 
 ## 2. 搬了一半或做得比 Folia 浅
 
@@ -103,3 +103,8 @@
 3. 队列批量操作与加入方式（好用度）。
 4. 中文断词改进估算逐字。
 5. 再做 Fume / Lumiere 两个舞台风格。
+
+
+## 7. 更新（2026-12-05）
+
+- 齿轮舞台由「摆线 / pendolo」改名为「联锁 Interlock」：样式 id 改为 `interlock`，类 `MusicStageInterlock` / `MusicStageInterlockGear`，USS 类 `music-stage-interlock-*`。存档里的旧 id `pendolo` 读档时经 `StageStyles.Canonical` 转成 `interlock`，不丢设置。

@@ -43,6 +43,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.AddToClassList("music-stage-fume"); root.pickingMode = PickingMode.Position; root.RegisterCallback<ClickEvent>(OnClick);
             world.pickingMode = PickingMode.Ignore; world.style.position = Position.Absolute; world.style.left = 0; world.style.top = 0; world.style.width = 1; world.style.height = 1;
             world.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(0));
+            cursor.AddToClassList("music-stage-fume-cursor"); trail.AddToClassList("music-stage-fume-trail");
             foreach (var e in new[] { cursor, trail }) { e.pickingMode = PickingMode.Ignore; e.style.position = Position.Absolute; e.style.display = DisplayStyle.None; }
             backdrop.pickingMode = PickingMode.Ignore; backdrop.style.position = Position.Absolute; backdrop.style.left = 0; backdrop.style.top = 0; backdrop.style.right = 0; backdrop.style.bottom = 0;
             backdrop.generateVisualContent += DrawBackdrop;
@@ -128,6 +129,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < b.glyphs.Count; i++) { b.cumulative[i] = total; total += Advance(b.glyphs[i].text ?? ""); }
             b.cumulative[b.glyphs.Count] = total; b.totalAdvance = Mathf.Max(.01f, total);
             b.sungClip = new VisualElement { pickingMode = PickingMode.Ignore };
+            b.sungClip.AddToClassList("music-stage-fume-sung");
             var cs = b.sungClip.style; cs.position = Position.Absolute; cs.left = 0; cs.top = 0; cs.height = b.lineH; cs.width = 0; cs.overflow = Overflow.Hidden;
             b.sung = NewLabel(data.text.Trim(), b.font); b.sung.style.height = b.lineH; b.sungClip.Add(b.sung);
             b.holder.Insert(1, b.sungClip);

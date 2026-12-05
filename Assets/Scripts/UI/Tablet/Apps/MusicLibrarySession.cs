@@ -110,6 +110,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 state.stageBreathing = float.IsNaN(state.stageBreathing) ? 1f : Mathf.Clamp(state.stageBreathing, 0f, 2f);
                 state.stageSpacing = float.IsNaN(state.stageSpacing) ? .7f : Mathf.Clamp(state.stageSpacing, 0f, 2f);
                 if (string.IsNullOrEmpty(state.stageStyle)) state.stageStyle = "luminous";
+                state.stageStyle = StageStyles.Canonical(state.stageStyle);
                 state.playlists.RemoveAll(p => p == null || string.IsNullOrEmpty(p.id) || p.tracks == null);
                 state.localTracks.RemoveAll(t => t == null || string.IsNullOrEmpty(t.id) || string.IsNullOrEmpty(t.fileName) ||
                     System.IO.Path.GetFileName(t.fileName) != t.fileName);

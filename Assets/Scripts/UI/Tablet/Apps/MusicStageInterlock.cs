@@ -5,13 +5,13 @@ using UnityEngine.UIElements;
 namespace RailwayRenaissance.UI.Tablet.Apps
 {
     /// <summary>
-    /// Stage style "Pendolo" (摆线): the lyrics stand on a ring round a big wheel whose centre is at the left edge of the stage. The line being sung is at the
+    /// Stage style "Interlock" (联锁; Folia calls its counterpart Pendolo): the lyrics stand on a ring round a big wheel whose centre is at the left edge of the stage. The line being sung is at the
     /// ring's horizontal, larger and brighter; earlier lines hang up the ring, coming ones wait down it, each smaller, dimmer and tilted along the ring (a third
     /// of its angle). A line starts on the ring and runs to the right; long lines wrap, and every line carries its translation right under it. When the line
     /// changes the whole ring turns one step on an under-damped spring, so the next line comes up from below, overshoots a little and settles; a line fades out
-    /// as it leaves the ring's visible arc. The wheel (MusicStagePendoloGear) turns with the ring. Independent implementation of the behaviour.
+    /// as it leaves the ring's visible arc. The wheel (MusicStageInterlockGear) turns with the ring. Independent implementation of the behaviour.
     /// </summary>
-    public sealed class MusicStagePendolo : IStageStyle, IStageInteractive
+    public sealed class MusicStageInterlock : IStageStyle, IStageInteractive
     {
         sealed class PGlyph
         {
@@ -31,7 +31,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const float ActiveFont = 28f, IdleFont = 22f, ActiveScale = 1.25f;               // css px at a 720 px high stage
 
         readonly VisualElement root = new VisualElement(), wheel = new VisualElement();
-        readonly MusicStagePendoloGear gear = new MusicStagePendoloGear();
+        readonly MusicStageInterlockGear gear = new MusicStageInterlockGear();
         readonly List<PLine> lines = new List<PLine>();
         readonly Dictionary<int, float> previousAngles = new Dictionary<int, float>();
         MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
@@ -43,17 +43,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public System.Action<int> SeekLine { get; set; }
         float areaHeight, ringR, glyphSize, wrapUnits, unitPx; Vector2 wheelC;
 
-        public string Id => "pendolo";
-        public string Title => "摆线";
+        public string Id => "interlock";
+        public string Title => "联锁";
         public bool OwnsSubtitles => true;
         public VisualElement Root => root;
 
-        public MusicStagePendolo()
+        public MusicStageInterlock()
         {
-            root.AddToClassList("music-stage-pendolo"); root.pickingMode = PickingMode.Position;
+            root.AddToClassList("music-stage-interlock"); root.pickingMode = PickingMode.Position;
             root.RegisterCallback<WheelEvent>(OnWheel);
             root.RegisterCallback<ClickEvent>(OnClick);
-            wheel.AddToClassList("music-stage-pendolo-wheel"); wheel.pickingMode = PickingMode.Ignore;
+            wheel.AddToClassList("music-stage-interlock-wheel"); wheel.pickingMode = PickingMode.Ignore;
             gear.style.position = Position.Absolute; gear.style.display = DisplayStyle.None;
             root.Add(gear); root.Add(wheel);
         }
@@ -316,9 +316,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 {
                     var g = glyphs[k]; string text = g.text.Replace(' ', ' ');
                     var glyph = new PGlyph { lx = xs[k], ly = top + (rowOf[k] + .5f) * 1.2f * glyphSize, start = (float)g.start, end = (float)g.end, adv = Advance(text, glyphSize) };
-                    glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-pendolo-glyph");
+                    glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-interlock-glyph");
                     glyph.box.style.height = glyphSize * 1.4f; glyph.box.style.top = -glyphSize * .7f;
-                    glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-pendolo-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
+                    glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-interlock-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
                     glyph.box.Add(glyph.label); wheel.Add(glyph.box); line.glyphs.Add(glyph);
                     if (line.active || i == prevActive)
                     {
@@ -327,7 +327,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         {
                             var clip = new VisualElement { pickingMode = PickingMode.Ignore };
                             clip.style.position = Position.Absolute; clip.style.left = -glyph.pad; clip.style.top = -glyph.pad; clip.style.height = boxH + 2f * glyph.pad; clip.style.width = 0; clip.style.overflow = Overflow.Hidden; clip.style.display = DisplayStyle.None;
-                            label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; label.AddToClassList("music-stage-pendolo-char"); label.style.fontSize = glyphSize; StageFonts.Apply(label);
+                            label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; label.AddToClassList("music-stage-interlock-char"); label.style.fontSize = glyphSize; StageFonts.Apply(label);
                             label.style.position = Position.Absolute; label.style.left = glyph.pad; label.style.top = glyph.pad; label.style.width = 140f; label.style.height = boxH;
                             clip.Add(label); glyph.box.Add(clip); return clip;
                         }
@@ -337,7 +337,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (trRows > 0)
                 {
                     var label = new Label(tr) { pickingMode = PickingMode.Ignore, enableRichText = false };
-                    label.AddToClassList("music-stage-pendolo-translation");
+                    label.AddToClassList("music-stage-interlock-translation");
                     var s = label.style; s.position = Position.Absolute; s.left = 0; s.top = 0; s.right = StyleKeyword.Auto; s.bottom = StyleKeyword.Auto;
                     s.fontSize = trUnit; s.width = wrapUnits; s.height = trRows * 1.45f * trUnit; s.unityTextAlign = TextAnchor.UpperLeft; s.whiteSpace = WhiteSpace.Normal;
                     StageFonts.Apply(label); wheel.Add(label);
