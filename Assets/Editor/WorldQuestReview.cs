@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RailwayRenaissance.Operations;
 using RailwayRenaissance.Quests;
 using RailwayRenaissance.UI.Interact;
 using RailwayRenaissance.World;
@@ -77,6 +78,7 @@ public static class WorldQuestReview
 
             foreach (var d in WorldQuests.All) if (WorldQuests.Daily(d)) CheckContent(d);
             Planner();
+            Operations();
 
             InteractRecord.Load(new List<string>());
             ResetQuest(q); WorldQuests.Start(q);
@@ -165,6 +167,59 @@ public static class WorldQuestReview
         finally
         {
             WorldQuests.DayReader = day; WorldQuests.StatReader = stat; WorldQuests.OrderSource = orders; WorldQuests.OrderCompleter = complete;
+        }
+    }
+
+    // the line's timetable, punctuality and fares, with a stubbed day and plan
+    static void Operations()
+    {
+        var day = LineOperations.DayReader; var plan = LineOperations.PlanReader; bool pay = LineOperations.PayFares;
+        int today = 20, planIndex = 1;
+        try
+        {
+            LineOperations.DayReader = () => today; LineOperations.PlanReader = () => planIndex; LineOperations.PayFares = false;
+            InteractRecord.Load(new List<string>());
+            LineOperations.Use(Resources.Load<TextAsset>(LineOperations.ResourcePath)?.text);
+            Check("timetable loads with 3, 4 and 5 trip plans", LineOperations.Services().Length == 4);
+            planIndex = 0; Check("保守 has 3 services", LineOperations.Services().Length == 3);
+            planIndex = 2; Check("加开 has 5 services", LineOperations.Services().Length == 5);
+            planIndex = 1;
+            foreach (var s in LineOperations.Services()) Check($"service {s.id} runs between the two stations, arriving after it leaves",
+                (s.from == "wufeng" || s.from == "chashan") && (s.to == "wufeng" || s.to == "chashan") && s.from != s.to && s.arr > s.dep);
+
+            Check("no departure matches far from any service", LineOperations.RecordDeparture("wufeng", 4f) == null);
+            var first = LineOperations.Services()[0];
+            var got = LineOperations.RecordDeparture(first.from, first.dep + 2f / 60f);
+            Check("a departure two minutes late runs the first service", got == first && LineOperations.Departed(first) == 2);
+            Check("two minutes late is on time", LineOperations.OnTime(2) && !LineOperations.OnTime(5) && !LineOperations.OnTime(-3));
+            Check("the same service is not run twice", LineOperations.MatchDeparture(first.from, first.dep) == null || LineOperations.MatchDeparture(first.from, first.dep) != first);
+            var arr = LineOperations.RecordArrival(first.to, first.arr + 1f / 60f);
+            Check("the arrival closes the service", arr == first && LineOperations.Arrived(first) == 1);
+            Check("arriving again records nothing", LineOperations.RecordArrival(first.to, first.arr + .2f) == null);
+            var second = LineOperations.Services()[1];
+            LineOperations.RecordDeparture(second.from, second.dep + 9f / 60f);
+            Check("today: two run, one on time", LineOperations.TodayCounts() == (2, 1));
+            Check("half on time gives the middle factor", Mathf.Abs(LineOperations.PunctualityFactor() - 1f) < .001f);
+            Check("next from wufeng skips what ran", LineOperations.NextFrom("wufeng", first.dep) != first);
+
+            LineOperations.Sell(); LineOperations.Sell(); LineOperations.Refund(); LineOperations.Lose();
+            Check("fares: two sold, one refunded, one lost", LineOperations.SoldToday == 2 && LineOperations.RefundedToday == 1 && LineOperations.LostToday == 1);
+            Check("collected fares are net of refunds", LineOperations.FaresCollectedToday == LineOperations.Settings.fare);
+            Check("settlement numbers published", GameData.WorldFaresCollectedToday == LineOperations.Settings.fare && GameData.WorldFaresLostToday == LineOperations.Settings.fare
+                && Mathf.Abs(GameData.WorldPunctualityFactor - 1f) < .001f && GameData.WorldOpsSummary.Length > 0);
+
+            today = 21; LineOperations.Recount();
+            Check("a new day starts clean", LineOperations.SoldToday == 0 && LineOperations.TodayCounts().run == 0 && Mathf.Approximately(LineOperations.PunctualityFactor(), 1f));
+            Check("yesterday counts in the recent rate", Mathf.Abs(LineOperations.RecentRate() - .5f) < .001f);
+            today = 40; LineOperations.Use(Resources.Load<TextAsset>(LineOperations.ResourcePath)?.text);
+            bool old = false; foreach (var id in InteractRecord.All) if (id.StartsWith("op.d20.", StringComparison.Ordinal)) old = true;
+            Check("records older than a week are pruned", !old);
+        }
+        finally
+        {
+            LineOperations.DayReader = day; LineOperations.PlanReader = plan; LineOperations.PayFares = pay;
+            GameData.WorldFaresCollectedToday = 0; GameData.WorldFaresLostToday = 0; GameData.WorldPunctualityFactor = 1f; GameData.WorldOpsSummary = "";
+            LineOperations.Use(Resources.Load<TextAsset>(LineOperations.ResourcePath)?.text);
         }
     }
 

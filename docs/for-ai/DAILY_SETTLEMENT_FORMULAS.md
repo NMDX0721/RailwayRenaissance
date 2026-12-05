@@ -107,6 +107,18 @@ AdvanceDay():
 
 ---
 
+## 四之二、3D 运营接入（2026-12-05，PR #21）
+
+3D 雾峰走廊里实跑的列车、站台售票与补票由 `Operations/LineOperations` 记账（`InteractRecord` 的 `op.d<天>.*`），日结只读三个数，读后清零：
+
+| 字段 | 含义 | 接入点 |
+|---|---|---|
+| `GameData.WorldPunctualityFactor` | 当天实跑班次的准点率 r → 客流系数 `0.9 + 0.2·r`（0.9–1.1）；当天没在 3D 跑车时为 1 | 步骤 2：与老化准点率折减相乘（钳在 0.5–1.5） |
+| `GameData.WorldFaresCollectedToday` | 站台售票/出站补票已当场 `AddMoney`（每张 35 沙币，同 `TicketPrice`），退票已冲回 | 步骤 5.1：从 `dailyRevenue` 扣除，防止重复计入 |
+| `GameData.WorldFaresLostToday` | 等不及走掉、出站未补票的乘客票款 | 步骤 5.1：同样从 `dailyRevenue` 扣除（不低于 0） |
+
+另有 `GameData.WorldOpsSummary` 一行写进当天结算公告。准点：晚点不超过 3 分钟且早开不超过 1 分钟。准点率与钱可以外显；政治压力与老化仍只给定性词。只在平板经营、不进 3D 的一天三者为 0 / 0 / 1，与原公式一致。参数在 `Resources/Operations/timetable.json`。
+
 ## 五、验收清单（我终审用）
 
 1. 分项公式与第一节「现状」逐行比对**无意外改动**（手感不变）

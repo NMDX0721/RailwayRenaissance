@@ -10,6 +10,7 @@
 
 2026-12-02 林彪悍待机与探索状态。`CorridorProtagonist` 保持足底支撑并驱动腰胯左右移重。`CrewBadge` 在原左上角显示饱食度和活力值。`WufengCorridorTrainBridge` 从实际位移和落地触发消耗，`CrewVitals` 将旧精神与生命合并为活力并持续保存饱食，处理透支、饥饿和留 1% 活力的坠落伤害。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
 
+- 2026-12-05 3D 任务与一天运营（草稿 PR #21）：`Quests/WorldQuests`（任务核心、每日编排）、`World/WorldQuestRunner`（任务点、追踪、选择、流程图；`.Clock` 部分管 3D 天时与长椅快进动效）、`Operations/LineOperations`（时刻表、准点、站台票款，日结接口见 DAILY_SETTLEMENT_FORMULAS §四之二）、`World/WorldOperations`（站台乘客小人、售票窗口、出站补票、列车到发记录）、`World/TimetableView`（时刻表板界面与小运行图）。内容在 `Resources/Quests/world_quests.json`、`Resources/Operations/timetable.json`；说明见 [WORLD_QUESTS.md](WORLD_QUESTS.md)。
 - 2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施：`build_wufeng_world_kit.py --only-wufeng-station` 重制镂空可进入 `WF_Station_Wufeng.fbx`（调度室/站务大厅/五鼠门洞/室外与爬桌斜坡/五鼠暖窝/五鼠跑轮）；`WufengStationBuilder` 配齐分段防穿模碰撞与锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签接入 `DayLoopController`/`GameData`/`OrderManager`/`CrewManager`/`CrewVitals`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 
 - 2026-12-03 雾峰 3D 走廊 BGM 绑定与音乐 App 注册：`Assets/Resources/bgm/` 落盘 `wf_station_morning.mp3`、《轨缝上的春风》`wf_corridor_cruise.mp3` 与《粉暮与站灯》`wf_dusk_sakura.mp3`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView` 与 `MusicAlbumArtResolver` 完成全量注册；`CorridorBgmController.cs` 升级为等功率 `3.2s` 交叉淡入淡出、行车迟滞防抖、手动跳时即切与断点续播。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。

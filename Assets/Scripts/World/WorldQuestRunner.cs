@@ -49,7 +49,22 @@ namespace RailwayRenaissance.World
         WorldQuestDef chartPending; float chartAt;
         static AudioClip ringClip;
 
-        void Awake() => bridge = GetComponent<WufengCorridorTrainBridge>();
+        public static WorldQuestRunner Instance { get; private set; }
+        // spots other systems want made the same way (the line's ticket windows, gates and timetable boards): id → (spot, shown)
+        public static readonly Dictionary<string, (WorldSpotDef def, bool show)> ExtraSpots = new();
+        public static void SpotsChanged() { if (Instance != null) Instance.dirty = true; }
+        public static Transform Spot(string id) => Instance != null && Instance.spots.TryGetValue(id, out var a) && a != null ? a.transform : null;
+        // a short note in the top-centre queue
+        public static void Notice(string title, string body) { if (Instance != null) Instance.Say(title, body); }
+
+        void Awake()
+        {
+            Instance = this;
+            bridge = GetComponent<WufengCorridorTrainBridge>();
+            if (GetComponent<WorldOperations>() == null) gameObject.AddComponent<WorldOperations>();
+        }
+
+        void OnDestroy() { if (Instance == this) Instance = null; }
 
         void OnEnable()
         {
@@ -96,6 +111,7 @@ namespace RailwayRenaissance.World
                 RefreshSpots();
             }
 
+            UpdateClockPace();
             UpdateWait(Time.unscaledDeltaTime);
             UpdateSweep();
             UpdatePointing();
@@ -141,6 +157,8 @@ namespace RailwayRenaissance.World
                     wanted[s.id] = wanted.TryGetValue(s.id, out var w) ? (w.def, w.show || show) : (s, show);
                 }
             }
+            foreach (var kv in ExtraSpots)
+                if (kv.Value.def != null && !wanted.ContainsKey(kv.Key)) wanted[kv.Key] = kv.Value;
             foreach (var s in WorldQuests.Director.waitSpots)
                 if (!string.IsNullOrEmpty(s.id) && !wanted.ContainsKey(s.id)) wanted[s.id] = (s, true);
             bool changed = false;

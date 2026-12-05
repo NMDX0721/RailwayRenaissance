@@ -605,6 +605,100 @@
         }
       ],
       "spots": []
+    },
+    {
+      "id": "punctual_run",
+      "title": "准点发一趟车",
+      "giver": "灯里",
+      "source": "operations",
+      "mechanic": "timetable",
+      "repeat": "daily",
+      "weight": 2,
+      "desc": "灯里把今天的时刻表擦得锃亮：「那个……今天能有一趟正点吗？」看一眼站台的时刻表板，按点发车。",
+      "conditions": {},
+      "rewardMoney": 0,
+      "rewardTrust": 1,
+      "objectives": [
+        {
+          "id": "board",
+          "kind": "Interact",
+          "key": "ops_timetable_wufeng",
+          "optional": true,
+          "text": "看一眼雾峰站的时刻表板"
+        },
+        {
+          "id": "ontime",
+          "kind": "OnTime",
+          "key": "any",
+          "text": "按时刻表准点发车（晚点不超过 3 分钟）",
+          "say": "灯里在站台上数了三下，举起手旗。正点。"
+        }
+      ],
+      "spots": []
+    },
+    {
+      "id": "ticket_rush",
+      "title": "帮老钱卖票",
+      "giver": "老钱",
+      "source": "operations",
+      "mechanic": "ticket",
+      "repeat": "daily",
+      "weight": 2,
+      "desc": "早班人多，售票窗口排起了队。老钱一个人忙不过来，搭把手。",
+      "conditions": {},
+      "rewardMoney": 0,
+      "rewardTrust": 1,
+      "objectives": [
+        {
+          "id": "s1",
+          "kind": "Sell",
+          "key": "wufeng",
+          "text": "在雾峰站售票窗口卖出 3 张票（0/3）"
+        },
+        {
+          "id": "s2",
+          "kind": "Sell",
+          "key": "wufeng",
+          "after": [
+            "s1"
+          ],
+          "text": "在雾峰站售票窗口卖出 3 张票（1/3）"
+        },
+        {
+          "id": "s3",
+          "kind": "Sell",
+          "key": "wufeng",
+          "after": [
+            "s2"
+          ],
+          "text": "在雾峰站售票窗口卖出 3 张票（2/3）",
+          "say": "老钱推了推老花镜：「社长手还挺快。」"
+        }
+      ],
+      "spots": []
+    },
+    {
+      "id": "gate_check",
+      "title": "出站补票",
+      "giver": "站台",
+      "source": "operations",
+      "mechanic": "gate",
+      "repeat": "daily",
+      "weight": 1,
+      "desc": "茶山是无人站，从那边上车的乘客常常没买票。车到站后去出站口补个票。",
+      "conditions": {},
+      "rewardMoney": 0,
+      "rewardTrust": 1,
+      "objectives": [
+        {
+          "id": "check",
+          "kind": "Check",
+          "key": "wufeng",
+          "text": "在雾峰站出站检票口给乘客补票",
+          "say": "补好的车票上盖了个蓝色日戳。"
+        }
+      ],
+      "spots": []
     }
   ]
 }

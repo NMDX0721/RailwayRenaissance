@@ -17,7 +17,8 @@ namespace RailwayRenaissance.Quests
         public static class Kind
         {
             public const string Talk = "Talk", Interact = "Interact", Enter = "Enter", Point = "Point", Timing = "Timing",
-                Signal = "Signal", Gate = "Gate", Depart = "Depart", Stop = "Stop", Choose = "Choose", Reach = "Reach";
+                Signal = "Signal", Gate = "Gate", Depart = "Depart", Stop = "Stop", Choose = "Choose", Reach = "Reach",
+                Sell = "Sell", Check = "Check", OnTime = "OnTime", Arrive = "Arrive";   // the line's work: key = station ("any" for OnTime)
         }
 
         public const string ResourcePath = "Quests/world_quests";
