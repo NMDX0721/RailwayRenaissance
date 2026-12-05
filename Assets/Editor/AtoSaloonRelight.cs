@@ -222,6 +222,27 @@ public static class AtoSaloonRelight
                 (z < 9.3f ? frontRings : rearRings).Add(coreObj.GetComponent<Renderer>());
             }
         }
+        var readingByK = new List<Light>[6]; var lensByK = new List<Renderer>[6];
+        for (int k = 0; k < 6; k++) { readingByK[k] = new List<Light>(); lensByK[k] = new List<Renderer>(); }
+        {   // Reading lights: one small shadowless spot per seat pair under the luggage-bin shelf (underside y ~1.86, x .78-1.38), aimed at the seat cushions.
+            // Lit only in the Reading mode (CabInteriorLighting switches them off otherwise), so the normal modes keep today's light count.
+            var lens = Mat("Passenger_Reading_Lens", new Color(.86f, .83f, .75f), .3f, true);
+            lens.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; EditorUtility.SetDirty(lens);
+            var rdRoot = new GameObject("Saloon_Reading_Lights"); rdRoot.layer = 30; rdRoot.transform.SetParent(root, false);
+            for (int row = 0; row < 12; row++)
+            {
+                float z = 2.85f + row * 1.1f;   // seat-pair rows, as placed by AtoSaloonCarpentry.ReplaceSeats
+                int k = Mathf.Clamp(Mathf.RoundToInt((z - 3.0f) / 2.6f), 0, 5);   // the ceiling bay (and so the front/rear circuit) this row sits under
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var sp = MakeSpot("Saloon_Reading_" + (side > 0 ? "R" : "L") + row, rdRoot.transform, new Vector3(side * .92f, 1.84f, z), new Vector3(side * .84f, .45f, z), 48, 2.2f, Warm, false);
+                    sp.innerSpotAngle = 24;   // a visible pool with a soft rim on the seat, not a wash over the neighbours
+                    readingByK[k].Add(sp);
+                    var lo = Prim(PrimitiveType.Cylinder, "Reading_Lens", rdRoot.transform, new Vector3(side * .92f, 1.853f, z), new Vector3(.055f, .002f, .055f), lens, false);
+                    lensByK[k].Add(lo.GetComponent<Renderer>());
+                }
+            }
+        }
         var created = new List<CabInteriorLighting.Fixture>();
         for (int k = 0; k < 6; k++)
         {
@@ -246,7 +267,7 @@ public static class AtoSaloonRelight
             {
                 light = main, intensity = 1.9f * (1f - .075f * k) * (k == 0 ? .80f : .17f),   // the wide beams light the mid/far seat backs about as strongly as the near ones (near seats are lit by the seat fill, not the beams); measured far/near 0.79 -> ~0.62 with these factors
                  bounce = washL, bounceIntensity = .4f * (1f - .075f * k), lowerBounce = washR, lowerBounceIntensity = .4f * (1f - .075f * k),
-                diffuser = k == 0 ? frontStrip : k == 3 ? rearStrip : null, extraEmitters = k == 0 ? frontRings.ToArray() : k == 3 ? rearRings.ToArray() : null, circuit = circuit, glowLights = new[] { glowA, glowB, rackL, rackR }, glowIntensity = (k >= 3 ? .24f : .21f) * (1f - .075f * k), seatFillLights = new[] { seatA, seatB, seatC, seatD }, seatFillIntensity = (k >= 4 ? .44f : .40f) * (1f - .075f * k) * (k == 0 ? 1f : k == 1 ? .6f : .3f)   // depth falloff on seat-back brightness (far/near 0.64, measured on the seat-back boxes and by LIGHT_REVIEW)
+                diffuser = k == 0 ? frontStrip : k == 3 ? rearStrip : null, extraEmitters = k == 0 ? frontRings.ToArray() : k == 3 ? rearRings.ToArray() : null, circuit = circuit, glowLights = new[] { glowA, glowB, rackL, rackR }, glowIntensity = (k >= 3 ? .24f : .21f) * (1f - .075f * k), seatFillLights = new[] { seatA, seatB, seatC, seatD }, readingLights = readingByK[k].ToArray(), readingIntensity = .55f, readingEmitters = lensByK[k].ToArray(), seatFillIntensity = (k >= 4 ? .44f : .40f) * (1f - .075f * k) * (k == 0 ? 1f : k == 1 ? .6f : .3f)   // depth falloff on seat-back brightness (far/near 0.64, measured on the seat-back boxes and by LIGHT_REVIEW)
             });
         }
         {   // End-wall / partition grab rails: the grain normal map stretched along the tube looked like a corrugated pipe. Plain satin metal, no normal map.
