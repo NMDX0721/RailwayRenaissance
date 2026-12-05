@@ -24,6 +24,7 @@ namespace RailwayRenaissance.World
             public readonly Mesh[] mesh = new Mesh[Lods];
             public Matrix4x4 node = Matrix4x4.identity;
             public MaterialPropertyBlock block;
+            public char form;                                    // 岩块形态：r 圆润、a 棱角、s 薄片岩、l 层岩、m 苔藓
         }
 
         struct Thing
@@ -31,6 +32,7 @@ namespace RailwayRenaissance.World
             public Kind kind;
             public Vector3 at;
             public float scale;
+            public bool flat;                                    // 薄片岩：踩得上去，不挂碰撞体
         }
 
         sealed class Patch
@@ -70,6 +72,11 @@ namespace RailwayRenaissance.World
         public int ReplacedRocks { get; private set; }
         public int TeaBushes { get; private set; }
 
+        public const string RockForms = "raslm";
+        /// <summary>累计摆放的岩块数，按 RockForms 的顺序。</summary>
+        public int[] Rocks { get; } = new int[5];
+        readonly Dictionary<char, List<int>> rockForms = new();
+
         void OnEnable() => RenderPipelineManager.beginCameraRendering += Draw;
 
         void OnDisable()
@@ -106,6 +113,8 @@ namespace RailwayRenaissance.World
             {
                 filters.RemoveAll(f => f.name.StartsWith("VEG_boulder_", System.StringComparison.Ordinal));
                 filters.AddRange(rocks.GetComponentsInChildren<MeshFilter>(true));
+                var more = Resources.Load<GameObject>("Vegetation/WF_Rock_Game");        // 棱角岩、片岩、苔藓岩
+                if (more != null) filters.AddRange(more.GetComponentsInChildren<MeshFilter>(true));
             }
             foreach (var filter in filters)
             {
@@ -113,6 +122,8 @@ namespace RailwayRenaissance.World
                 if (part.Length != 4 || filter.sharedMesh == null || !System.Enum.TryParse(part[1], true, out Kind kind)) continue;
                 string key = part[1] + "_" + part[2];
                 if (!found.TryGetValue(key, out var model)) found[key] = model = new Model { kind = kind };
+                char tag = part[2][0];                           // 层岩（s3、s4）单列：大块时只用它，不用放大的薄片
+                model.form = char.IsDigit(tag) ? 'r' : tag == 's' && part[2][1] >= '3' ? 'l' : tag;
                 int lod = Mathf.Clamp(part[3][1] - '0', 0, Lods - 1);
                 model.mesh[lod] = filter.sharedMesh;
                 if (lod == 0) model.node = filter.transform.localToWorldMatrix;
@@ -123,11 +134,32 @@ namespace RailwayRenaissance.World
                 model.block = new MaterialPropertyBlock();
                 model.block.SetFloat("_Reach", Reach[(int)model.kind]);
                 byKind[(int)model.kind].Add(models.Count);
+                if (model.kind == Kind.Boulder)
+                {
+                    if (!rockForms.TryGetValue(model.form, out var same)) rockForms[model.form] = same = new List<int>();
+                    same.Add(models.Count);
+                }
                 models.Add(model);
             }
             foreach (var list in byKind)
                 if (list.Count == 0) return false;
             return true;
+        }
+
+        // 岩块形态按生态分配，位置和数量与只用圆润岩时完全相同：大约圆润 55%、棱角 20%（陡坡冲刷处更多）、
+        // 片岩与层岩 15%、苔藓岩 10%（湿处多、干处少）
+        int PickRock(float which, float steep, float moist, float worn, float scale)
+        {
+            float moss = Mathf.Lerp(0.03f, 0.20f, Mathf.InverseLerp(0.25f, 0.60f, moist));
+            float angular = 0.18f + (steep > 22f || worn > 0.35f ? 0.12f : 0f);
+            const float Slab = 0.15f;
+            char form = which < moss ? 'm' : which < moss + angular ? 'a' : which < moss + angular + Slab ? 's' : 'r';
+            float from = form == 'm' ? 0f : form == 'a' ? moss : form == 's' ? moss + angular : moss + angular + Slab;
+            float span = form == 'm' ? moss : form == 'a' ? angular : form == 's' ? Slab : 1f - from;
+            if (form == 's' && (scale > 1.6f || (which - from) / span > 0.65f)) form = 'l';
+            if (!rockForms.TryGetValue(form, out var list)) list = byKind[(int)Kind.Boulder];
+            float rest = Mathf.Repeat((which - from) / span * 7.31f, 1f);
+            return list[Mathf.Min(list.Count - 1, (int)(rest * list.Count))];
         }
 
         void ShowOld(bool show)
@@ -148,7 +180,7 @@ namespace RailwayRenaissance.World
         }
 
         // ---------------------------------------------------------------- 固定物：旧石头换新、茶垄
-        void PlaceFixed(Kind kind, int pick, Vector3 at, Quaternion turn, float scale)
+        void PlaceFixed(int model, Vector3 at, Quaternion turn, float scale)
         {
             var key = new Vector2Int(Mathf.FloorToInt(at.x / 32f), Mathf.FloorToInt(at.z / 32f));
             if (!gathering.TryGetValue(key, out var lists))
@@ -156,8 +188,6 @@ namespace RailwayRenaissance.World
                 gathering[key] = lists = new List<Matrix4x4>[models.Count];
                 for (int i = 0; i < models.Count; i++) lists[i] = new List<Matrix4x4>();
             }
-            var list = byKind[(int)kind];
-            int model = list[Mathf.Abs(pick) % list.Count];
             lists[model].Add(Matrix4x4.TRS(at, turn, Vector3.one * scale) * models[model].node);
         }
 
@@ -217,9 +247,15 @@ namespace RailwayRenaissance.World
                         var p = at + new Vector3(x, 0f, z) * (0.36f * scale);
                         low = Mathf.Min(low, terrain.SampleHeight(p) + terrain.transform.position.y);
                     }
-                    at.y = low - 0.06f * scale;
-                    PlaceFixed(Kind.Boulder, n, at, Quaternion.Euler(0f, n * 67f, 0f), scale);
-                    fixedSolids.Add(new Thing { kind = Kind.Boulder, at = at, scale = scale });
+                    var site = WufengEcology.At(at.x, at.z);
+                    float which = Mathf.Repeat(n * 0.618034f, 1f);
+                    int model = story || !rockKit ? byKind[(int)Kind.Boulder][n % 3]       // 剧情石保持圆润
+                        : PickRock(which, 0f, site.moist, site.worn, scale);
+                    char form = models[model].form;
+                    at.y = low - (form == 's' || form == 'l' ? 0.01f : 0.06f) * scale;
+                    PlaceFixed(model, at, Quaternion.Euler(0f, n * 67f, 0f), scale);
+                    fixedSolids.Add(new Thing { kind = Kind.Boulder, at = at, scale = scale, flat = form == 's' });
+                    if (rockKit) Rocks[RockForms.IndexOf(form)]++;
                     ReplacedRocks++;
                 }
         }
@@ -256,7 +292,8 @@ namespace RailwayRenaissance.World
                         float front = Height(at - forward * 3.8f), back = Height(at + forward * 3.8f);
                         at.y = Mathf.Min(Height(at), (front + back) * 0.5f) - 0.14f;
                         var turn = Quaternion.LookRotation(new Vector3(forward.x, (back - front) / 7.6f, forward.z), Vector3.up);
-                        PlaceFixed(Kind.Teabush, n++, at, turn, 1f);
+                        var bushes = byKind[(int)Kind.Teabush];
+                        PlaceFixed(bushes[n++ % bushes.Count], at, turn, 1f);
                         TeaBushes++;
                     }
                 }
@@ -512,12 +549,20 @@ namespace RailwayRenaissance.World
                 float y = terrain.SampleHeight(new Vector3(x, 0f, z)) + origin.y;
                 if (WufengGrassField.Covered(x, y, z)) continue;
 
+                var list = byKind[(int)kind];
+                int model = kind == Kind.Boulder && rockKit ? PickRock(which, steep, site.moist, site.worn, scale)
+                    : list[Mathf.Min(list.Count - 1, (int)(which * list.Count))];
+                char form = models[model].form;
+                bool plate = form == 's' || form == 'l';
+
                 var normal = data.GetInterpolatedNormal(u, v);
-                float follow = kind == Kind.Clods || kind == Kind.Branch ? 1f : kind == Kind.Boulder ? 0.7f : kind == Kind.Tree ? 0f : 0.2f;
+                float follow = kind == Kind.Clods || kind == Kind.Branch || plate ? 1f : form == 'a' || form == 'm' ? 0.9f
+                    : kind == Kind.Boulder ? 0.7f : kind == Kind.Tree ? 0f : 0.2f;
                 var tilt = Quaternion.FromToRotation(Vector3.up, Vector3.Slerp(Vector3.up, normal, follow));
                 // 陡坡上往下埋一点，根部不露空
                 float slope = Mathf.Tan(steep * Mathf.Deg2Rad);
-                float sink = kind == Kind.Boulder ? 0.10f * scale : kind == Kind.Tree ? 0.30f * scale * slope
+                // 棱角岩、片岩的模型原点就是地面线，只轻轻压一点，免得薄片整块埋掉
+                float sink = kind == Kind.Boulder ? (form == 'r' ? 0.10f : plate ? 0.01f : 0.03f) * scale : kind == Kind.Tree ? 0.30f * scale * slope
                     : kind == Kind.Shrub || kind == Kind.Stump || kind == Kind.Deadbush ? 0.10f * scale * slope : 0.015f;
                 var at = new Vector3(x, y - sink, z);
                 if (kind == Kind.Boulder)                                      // 按脚下一圈的地面压低，坡面起伏处不悬空
@@ -528,15 +573,14 @@ namespace RailwayRenaissance.World
                         var p = at + tilt * (side * ring);
                         gap = Mathf.Max(gap, p.y - (terrain.SampleHeight(p) + origin.y));
                     }
-                    at.y -= Mathf.Min(gap, 0.18f * scale);
+                    at.y -= Mathf.Min(gap, (plate ? 0.07f : 0.18f) * scale);
                 }
 
-                var list = byKind[(int)kind];
-                int model = list[Mathf.Min(list.Count - 1, (int)(which * list.Count))];
                 lists[model].Add(Matrix4x4.TRS(at, tilt * Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale) * models[model].node);
                 taken.Add(new Vector3(x, z, own));
                 if (kind == Kind.Boulder || kind == Kind.Tree || kind == Kind.Stump || kind == Kind.Shrub)
-                    solids.Add(new Thing { kind = kind, at = at, scale = scale });
+                    solids.Add(new Thing { kind = kind, at = at, scale = scale, flat = form == 's' });
+                if (kind == Kind.Boulder && rockKit) Rocks[RockForms.IndexOf(form)]++;
                 low = Mathf.Min(low, y); high = Mathf.Max(high, y);
                 Things++;
                 if (kind == Kind.Tree) Trees++;
@@ -567,7 +611,7 @@ namespace RailwayRenaissance.World
             void Add(in Thing t)
             {
                 float dx = t.at.x - eye.x, dz = t.at.z - eye.z;
-                if (dx * dx + dz * dz > 30f * 30f) return;
+                if (t.flat || dx * dx + dz * dz > 30f * 30f) return;
                 if (used == colliders.Count)
                 {
                     var go = new GameObject(ColliderName);

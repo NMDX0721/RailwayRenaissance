@@ -27,6 +27,7 @@ OUT = ROOT / "Assets" / "Models" / "World" / "Scatter" / "WF_Scatter_Stones.fbx"
 COOL, WARM, SAND = 0.0, 0.5, 1.0
 # 每级细节的目标三角面数：大块石、中型石、小石子
 ROUND = ROOT / "Assets" / "Resources" / "Vegetation" / "WF_Rock_Round.fbx"      # 游戏里的圆润风化岩块
+GAME = ROOT / "Assets" / "Resources" / "Vegetation" / "WF_Rock_Game.fbx"        # 游戏里的棱角岩、片岩、苔藓岩
 TRIS = {"round": (2600, 760, 180), "cobble": (420, 150, 56), "block": (2600, 760, 200), "mid": (900, 300, 90), "small": (110, 56, 24), "hero": (7000, 1500, 320)}
 # 主岩石（cluster 第一变体）单独塑形。方向按验收机位定：R 画面右、F 朝相机、U 向上
 HERO_R, HERO_F, HERO_U = Vector((1, 0.055, 0)).normalized(), Vector((0.055, -1, 0)).normalized(), Vector((0, 0, 1))
@@ -752,6 +753,50 @@ def boulder(seed, lod):
     return b
 
 
+# 进游戏的棱角岩、片岩、苔藓岩：评审套件里的同一块石头，只留石身和贴脚碎石，整体缩放到和圆润岩块
+# 差不多的占地。名字沿用 VEG_boulder_*，首字母分类（数字=圆润、a=棱角、s=片岩/层岩、m=苔藓）
+GAME_ROCKS = (("a", ((chunk, 12), (chunk, 22), (chunk, 47)), 0.42),
+              ("s", ((slab, 6), (slab, 19), (slab, 32), (ledge, 7), (ledge, 30)), 0.50),
+              ("m", ((cluster, 18), (cluster, 40), (cluster, 53)), 0.50))
+
+
+def game_rock(make, seed, lod, target):
+    """游戏版只留主石和它身上的苔垫：评审场景里脚下的碎屑、伴石是按平地摆的，进游戏上了坡、放大后会悬空。"""
+    first, nested, depth = {}, set(), [0]
+    real = Build.stone
+
+    def spy(self, *args, **kwargs):
+        start = len(self.v)
+        depth[0] += 1
+        real(self, *args, **kwargs)
+        depth[0] -= 1
+        if depth[0] == 0:                                            # 主岩石内部还会再放脚下碎石，只认最外层
+            first.setdefault("main", range(start, len(self.v)))      # 第一块就是主石（连同苔垫）
+        else:
+            nested.update(range(start, len(self.v)))
+
+    Build.stone = spy
+    b = make(seed, lod)
+    Build.stone = real
+    own = set(first["main"]) - nested
+    xs, ys = [b.v[k].x for k in own], [b.v[k].y for k in own]
+    centre = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, 0))
+    half = max(max(xs) - min(xs), max(ys) - min(ys)) / 2
+    scale = min(2.4, target / half)
+    keep = [i for i, f in enumerate(b.f) if all(k in own for k in f)]
+    used = {}
+    faces = [tuple(used.setdefault(k, len(used)) for k in b.f[i]) for i in keep]
+    order = sorted(used, key=used.get)
+    b.normals = {j: b.normals[i] for j, i in enumerate(keep) if i in b.normals}
+    b.crisp = {j for j, i in enumerate(keep) if i in b.crisp}
+    b.f = faces
+    b.v = [(b.v[k] - centre) * scale for k in order]
+    b.uv = [(b.uv[k][0], b.uv[k][1] * scale) for k in order]
+    b.col = [(m, tone, e, w * scale if m < 1.0 or w > 0 else w) for m, tone, e, w in (b.col[k] for k in order)]
+    b.joint = [tuple(d * scale if abs(d) < 8.0 else d for d in b.joint[k]) for k in order]
+    return b
+
+
 def export(path, objects):
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
@@ -780,6 +825,17 @@ def main():
             rounded.append(ob)
             print(f"SCT_TRIS {ob.name} {sum(len(p.vertices) - 2 for p in ob.data.polygons)}")
     export(ROUND, rounded)
+    for ob in rounded:
+        bpy.data.objects.remove(ob)
+    game = []
+    for tag, picks, target in GAME_ROCKS:
+        for variant, (make, seed) in enumerate(picks):
+            for lod in range(3):
+                ob = game_rock(make, seed, lod, target).object(f"VEG_boulder_{tag}{variant}_L{lod}")
+                game.append(ob)
+                print(f"SCT_TRIS {ob.name} {sum(len(p.vertices) - 2 for p in ob.data.polygons)} "
+                      f"size {ob.dimensions.x:.2f} {ob.dimensions.y:.2f} {ob.dimensions.z:.2f}")
+    export(GAME, game)
     print("WUFENG_ROCKS_OK", OUT, ROUND)
 
 

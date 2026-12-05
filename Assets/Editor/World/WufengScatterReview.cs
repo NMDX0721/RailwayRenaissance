@@ -594,6 +594,84 @@ namespace RailwayRenaissance.World.EditorTools
             }
             Shoot(cam, "23_check_stones", from, heap, 50f);
             Debug.Log($"WUFENG_SCATTER_CHECKSTONES renderersEnabled={stones.Count(t => t.GetComponent<Renderer>().enabled)} replaced={litter.ReplacedRocks}");
+            Debug.Log($"WUFENG_SCATTER_COUNTS things={litter.Things} trees={litter.Trees} replacedRocks={litter.ReplacedRocks} teaBushes={litter.TeaBushes}");
+            // ---- 游戏里实际摆放的各种岩块：每种形态找离线路最近的几处，按真实铺设结果拍
+            Debug.Log($"WUFENG_SCATTER_ROCKS forms={WufengGroundScatter.RockForms} placed={string.Join(",", litter.Rocks)}");
+            var hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var forms = used.Cast<object>().Select(m => (char)m.GetType().GetField("form").GetValue(m)).ToArray();
+            var names = used.Cast<object>().Select(m => ((Mesh[])m.GetType().GetField("mesh").GetValue(m))[0].name).ToArray();
+            for (int i = 0; i < forms.Length; i++)           // 只看岩块，别的散件不算
+                if (!names[i].StartsWith("VEG_boulder_", StringComparison.Ordinal)) forms[i] = ' ';
+            foreach (var (tag, s) in new[] { ("K2100", 2100f), ("K3500", 3500f), ("K5200", 5200f) })
+            {
+                var at = alignment.SampleAt(s);
+                var stand = at.Position + Vector3.up * 3f;
+                for (int warm = 0; warm < 12; warm++)
+                {
+                    cam.transform.SetPositionAndRotation(stand, Quaternion.LookRotation(at.Forward, Vector3.up));
+                    cam.targetTexture = spare;
+                    cam.Render();
+                    cam.targetTexture = null;
+                    yield return null;
+                }
+                var found = new List<(char form, string name, Vector3 at, float size)>();
+                var layer = typeof(WufengGroundScatter).GetField("litter", hidden).GetValue(litter);
+                var patches = ((IDictionary)layer.GetType().GetField("patches").GetValue(layer)).Values.Cast<object>()
+                    .Concat(((IList)typeof(WufengGroundScatter).GetField("fixedPatches", hidden).GetValue(litter)).Cast<object>());
+                foreach (var patch in patches)
+                {
+                    var items = (Matrix4x4[][])patch.GetType().GetField("items").GetValue(patch);
+                    for (int i = 0; i < items.Length; i++)
+                    {
+                        if (forms[i] == ' ' || items[i] == null) continue;
+                        foreach (var m in items[i])
+                            found.Add((forms[i], names[i], m.GetColumn(3), ((Vector3)m.GetColumn(0)).magnitude));
+                    }
+                }
+                var near = found.Where(f => (f.at - at.Position).sqrMagnitude < 60f * 60f).ToList();
+                {                                            // 岩块三角面：按绘制时同样的分级距离算；对照值是同样位置全用圆润岩
+                    var meshes = used.Cast<object>().Select(m => (Mesh[])m.GetType().GetField("mesh").GetValue(m)).ToArray();
+                    var round = Enumerable.Range(0, forms.Length).Where(i => forms[i] == 'r').ToList();
+                    long now = 0, was = 0;
+                    var fixedList = (IList)typeof(WufengGroundScatter).GetField("fixedPatches", hidden).GetValue(litter);
+                    foreach (var patch in patches.ToList())
+                    {
+                        var bounds = (Bounds)patch.GetType().GetField("bounds").GetValue(patch);
+                        var items = (Matrix4x4[][])patch.GetType().GetField("items").GetValue(patch);
+                        float d = Mathf.Sqrt(bounds.SqrDistance(stand));
+                        bool placedOnce = fixedList.Contains(patch);
+                        int lod = d < (placedOnce ? 25f : 17f) ? 0 : d < (placedOnce ? 85f : 70f) ? 1 : 2;
+                        for (int i = 0; i < items.Length; i++)
+                        {
+                            if (forms[i] == ' ' || items[i] == null || items[i].Length == 0 || d > 260f) continue;
+                            now += (long)meshes[i][lod].GetIndexCount(0) / 3 * items[i].Length;
+                            was += (long)round.Average(r => meshes[r][lod].GetIndexCount(0) / 3.0) * items[i].Length;
+                        }
+                    }
+                    Debug.Log($"WUFENG_SCATTER_ROCKTRIS {tag} now={now} allRounded={was}");
+                }
+                Debug.Log($"WUFENG_SCATTER_NEAR {tag} " + string.Join(" ", WufengGroundScatter.RockForms.Select(c => $"{c}={near.Count(f => f.form == c)}")));
+                foreach (char c in WufengGroundScatter.RockForms)
+                {
+                    var pick = near.Where(f => f.form == c).OrderByDescending(f => f.size - (f.at - at.Position).magnitude * 0.01f).Take(1).ToList();
+                    if (pick.Count == 0) continue;
+                    var target = pick[0].at + Vector3.up * 0.15f;
+                    var side = Vector3.ProjectOnPlane(RenderSettings.sun.transform.forward * -1f, Vector3.up).normalized;
+                    var eye = target + (Quaternion.Euler(0f, 35f, 0f) * side) * (1.4f + pick[0].size * 1.2f);
+                    eye.y = Mathf.Max(Height(eye.x, eye.z) + 0.9f, target.y + 0.5f);
+                    for (int warm = 0; warm < 4; warm++)
+                    {
+                        cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye, Vector3.up));
+                        cam.targetTexture = spare;
+                        cam.Render();
+                        cam.targetTexture = null;
+                        yield return null;
+                    }
+                    Shoot(cam, $"game_{tag}_{c}", eye, target, 50f);
+                    Debug.Log($"WUFENG_SCATTER_SHOT {tag} {c} {pick[0].name} scale={pick[0].size:F2} at={pick[0].at}");
+                }
+                Shoot(cam, $"game_{tag}_window", stand, stand + at.Forward * 6f + at.Right * 8f + Vector3.down * 1.6f, 60f);
+            }
             spare.Release();
             Application.logMessageReceived -= Heard;
             Debug.Log($"WUFENG_SCATTER_DRIVE errors={errors.Count} {string.Join(" | ", errors.Take(5))}");
