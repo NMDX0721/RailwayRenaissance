@@ -436,6 +436,8 @@ public static class RailwayMusicTerminalReview
     {
         var fume = host.Q(className: "music-stage-fume");
         if (host.StyleId != "fume" || fume == null) { stressIssues.Add(name + ": the Fume stage is not showing (style " + host.StyleId + ")"); return; }
+        var fumeStyle = typeof(MusicStageLyrics).GetField("stageStyle", Hidden)?.GetValue(host) as MusicStageFume;
+        Debug.Log("MUSIC_FUME_VIEW: " + name + " " + (fumeStyle != null ? fumeStyle.ViewState : "state unavailable") + " view=" + fume.worldBound + " host=" + host.worldBound);
         Rect view = fume.worldBound; const float slack = 8f;
         var active = host.Query<Label>(className: "music-stage-fume-text").ToList().FindAll(l => l.resolvedStyle.color.a >= .9f && l.worldBound.width > 0 && EffectiveOpacity(l, host) >= .3f);
         if (active.Count == 0) { stressIssues.Add(name + ": no line is lit as the one being sung"); return; }

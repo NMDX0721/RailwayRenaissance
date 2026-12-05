@@ -34,6 +34,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         float camX, camY, camS = 1f, retargetAt = -10f, flightDuration = .5f, flightDistance; bool camPlaced; int cameraBlock = -1;
         int activeBlock = -1;
         public Action<int> SeekLine { get; set; }
+        float lastTickAt = -1f, lastTarget = 1f, lastTx; bool lastCentred;
+        /// <summary>The camera's state, for the review log.</summary>
+        public string ViewState => "cam=(" + camX.ToString("F0") + "," + camY.ToString("F0") + ") scale=" + camS.ToString("F3") + " target=" + lastTarget.ToString("F3") + " tx=" + lastTx.ToString("F0") +
+            " centred=" + lastCentred + " seen=" + seenW.ToString("F0") + " centre=" + viewC.ToString("F0");
 
         public string Id => "fume";
         public string Title => "烟";
@@ -219,7 +223,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 bool ok = !float.IsNaN(seen.width) && !float.IsNaN(seen.x) && seen.width > 60f && seen.height > 60f;
                 viewC = ok ? seen.center : new Vector2(viewW * .5f, viewH * .5f); seenW = ok ? seen.width : viewW;
             }
-            float dt = Mathf.Clamp(c.dt, 0f, 1f / 20f), now = Time.realtimeSinceStartup;
+            // The host's frame time; when it gives none (the editor outside play mode has no frame time), the real time since the last tick, so the camera
+            // still settles on the line. An exporter that passes its own time step is followed as before.
+            float now = Time.realtimeSinceStartup, rawDt = c.dt > 0f ? c.dt : (lastTickAt > 0f ? now - lastTickAt : 0f); lastTickAt = now;
+            float dt = Mathf.Clamp(rawDt, 0f, 1f / 20f);
 
             // the line the camera rests on: the one being sung, between lines the last one sung, before the first the first
             int centre = c.active;
@@ -291,7 +298,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // a long line is drawn smaller (down to 60 %) so it fits the view, instead of running off both sides; past that the camera follows the sung character as before
             targetScale = Mathf.Max(Mathf.Min(targetScale, seenW * .84f / Mathf.Max(1f, lineW)), targetScale * .6f);      // under the .86 below, so a fitted line is centred, not followed
             float visible = seenW / targetScale, textWorld = lineW;
+            lastTarget = targetScale; lastCentred = textWorld <= visible * .86f;
             float tx = textWorld <= visible * .86f ? block.x + textWorld * .5f : Mathf.Clamp(block.x + frac * textWorld, block.x + visible * .32f, block.x + textWorld - visible * .38f);
+            lastTx = tx;
             float ty = block.y + block.lineH * .5f + (block.translation != null ? block.font * .22f : 0f);
             if (!camPlaced || c.calm) { camX = tx; camY = ty; camS = targetScale; camPlaced = true; }
             else
