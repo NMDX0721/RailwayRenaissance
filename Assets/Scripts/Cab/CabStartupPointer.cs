@@ -17,7 +17,7 @@ namespace RailwayRenaissance.Cab
         void Update()
         {
             if (GetComponent<CabContextInteraction>() != null) return;
-            var mouse = Mouse.current;
+            var mouse = InteractPanel.ExternalShown ? null : Mouse.current;      // the tablet is up over the world: clicks are its
             drivingHint = null;
             if (mouse == null || viewCamera == null) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
