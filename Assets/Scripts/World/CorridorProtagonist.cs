@@ -37,7 +37,8 @@ namespace RailwayRenaissance.World
         WorldTraversal traversal;
         Vector3 previousVelocity, acceleration;
         Transform hips, lowerSpine, spine, neck, head, leftShoulder, rightShoulder;
-        Transform rightThumbRoot, rightIndexMiddle, leftThumbRoot, leftIndexMiddle;
+        Transform rightThumbRoot, rightIndexMiddle, rightRingMiddle, leftThumbRoot, leftIndexMiddle;
+        bool firstPerson;
         (SharedHandPose pose, float weight) leftInteraction, rightInteraction;
         SupportArm leftArm, rightArm;
         Leg leftLeg, rightLeg;
@@ -359,6 +360,7 @@ namespace RailwayRenaissance.World
                     case "RightHandThumb2": rightArm.Thumb = bone; break;
                     case "RightHandThumb1": rightThumbRoot = bone; break;
                     case "RightHandIndex2": rightIndexMiddle = bone; break;
+                    case "RightHandRing2": rightRingMiddle = bone; break;
                     case "LeftHandThumb1": leftThumbRoot = bone; break;
                     case "LeftHandIndex2": leftIndexMiddle = bone; break;
                     case "LeftShoulder": leftShoulder = bone; break;
@@ -574,18 +576,23 @@ namespace RailwayRenaissance.World
             else rightInteraction = layer;
         }
 
-        static void OpposeThumb(Transform root, Transform index, SupportArm arm, float limit)
+        static void OpposeThumb(Transform root, Transform index, SupportArm arm, float limit,
+            Transform across = null, float acrossWeight = 0f)
         {
             if (limit <= 0f || root == null || index == null || !arm.IsReady) return;
             Vector3 alongPalm = (arm.Middle.position - arm.Wrist.position).normalized;
+            // For a fist the thumb lies across the curled index and ring knuckles
+            // instead of stopping beside the index finger.
+            Vector3 goal = across != null ? Vector3.Lerp(index.position, across.position, acrossWeight) : index.position;
             Quaternion turn = Quaternion.FromToRotation(arm.Thumb.position - root.position,
-                index.position - root.position - alongPalm * .006f);
+                goal - root.position - alongPalm * .006f);
             root.rotation = Quaternion.RotateTowards(Quaternion.identity, turn, limit) * root.rotation;
         }
         Mesh fullBodyMesh, firstPersonMesh;
 
         public void SetFirstPerson(bool enabled)
         {
+            firstPerson = enabled;
             if (face == null) return;
             if (fullBodyMesh == null) fullBodyMesh = face.sharedMesh;
             if (enabled && firstPersonMesh == null && fullBodyMesh.isReadable)
@@ -671,7 +678,8 @@ namespace RailwayRenaissance.World
             {
                 float amount = finger.RightHand != leftHand ? gesture : 0f;
                 float spread = finger.Spread * recoveryPose * (1f - amount);
-                if (!palmOut) spread += finger.Spread * amount * 1.25f;
+                // Draw the curled fingers in against the raised middle finger rather than fanning them.
+                if (!palmOut) spread -= finger.Spread * amount * .8f;
                 float bend = Mathf.Lerp(finger.MaxBend * grip, palmOut ? finger.OpenExtension : finger.GestureCurl, amount);
                 Quaternion fan = palmOut && finger.OpenSpread > 0f && finger.OpenAxis.sqrMagnitude > .5f
                     ? Quaternion.AngleAxis(finger.OpenSpread * amount, finger.OpenAxis) : Quaternion.identity;
@@ -694,9 +702,11 @@ namespace RailwayRenaissance.World
                     SetShape(finger.FlexShape, 100f * compression / FullFlexCompression);
                 }
             }
-            float gestureOpposition = handGesture == HandGesture.MiddleFinger ? 43f * gesture : 0f;
+            bool fist = handGesture == HandGesture.MiddleFinger;
+            float gestureOpposition = fist ? 62f * gesture : 0f;
             OpposeThumb(rightThumbRoot, rightIndexMiddle, rightArm, Mathf.Lerp(gestureOpposition,
-                WorldCharacterMotionLibrary.ThumbOpposition(rightInteraction.pose), rightInteraction.weight));
+                WorldCharacterMotionLibrary.ThumbOpposition(rightInteraction.pose), rightInteraction.weight),
+                rightRingMiddle, fist ? .35f * gesture * (1f - rightInteraction.weight) : 0f);
             OpposeThumb(leftThumbRoot, leftIndexMiddle, leftArm,
                 WorldCharacterMotionLibrary.ThumbOpposition(leftInteraction.pose) * leftInteraction.weight);
             bool climbing = traversal.Kind == WorldTraversalKind.Climb;
@@ -763,6 +773,9 @@ namespace RailwayRenaissance.World
                     Vector3 wrist = Motions.raisedWrist;
                     if (palmOut) wrist += new Vector3(.025f, .075f, .055f);
                     if (palmOut && FirstPersonLook > 0f) wrist = new Vector3(.29f, 1.23f, .56f);
+                    // The first-person eye sits ahead of the body, so the third-person wrist
+                    // target ends up below and behind the camera. Hold the hand in front of it.
+                    if (!palmOut && firstPerson) wrist = Motions.firstPersonRaisedWrist;
                     if (leftHand) leftArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);
                     else rightArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);
                 }
