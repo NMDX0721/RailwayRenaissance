@@ -284,6 +284,13 @@ public static class GameData
     private static int bankruptcyCount = 0;
 
     public static int SelectedDispatchPlanIndex { get; private set; } = 1;
+
+    // 3D 走廊的当日运营（RailwayRenaissance.Operations.LineOperations 维护，日结读取后清零）：
+    // 站台售票/补票已当场入账，不再计入客票收入；放弃乘车与逃票的票款从客票收入中扣除；实跑准点率折算客流系数。
+    // 当天没在 3D 里跑车时三者为 0 / 0 / 1，日结与原公式一致。见 docs/for-ai/DAILY_SETTLEMENT_FORMULAS.md「3D 运营接入」。
+    public static int WorldFaresCollectedToday, WorldFaresLostToday;
+    public static float WorldPunctualityFactor = 1f;
+    public static string WorldOpsSummary = "";
     public static StaffAllocationType CurrentStaffAllocation { get; private set; } = StaffAllocationType.Balanced;
     public static MaintenanceStrategy CurrentMaintenanceStrategy { get; private set; } = MaintenanceStrategy.Standard;
     public static StationServiceStrategy CurrentStationServiceStrategy { get; private set; } = StationServiceStrategy.Standard;
@@ -1176,7 +1183,7 @@ public static class GameData
 
         // 2. 计算单趟客流（A9：统一单趟口径），按 passengerMultiplier 接入（G4）
         // T304：路网老化导致颠簸与小幅晚点，折减客流吸引力（对齐《跨系统联动公式》§12）
-        float punctualityFactor = Mathf.Clamp01(1.0f - InfrastructureDecay * 0.18f);
+        float punctualityFactor = Mathf.Clamp01(1.0f - InfrastructureDecay * 0.18f) * Mathf.Clamp(WorldPunctualityFactor, 0.5f, 1.5f);
         int rawDailyPassengers = Mathf.RoundToInt(CalculateDailyPassengers() * punctualityFactor);
         int dailyPassengers = Mathf.RoundToInt(rawDailyPassengers * config.passengerMultiplier);
         // 日客流 = 单趟 × 趟数（用于显示/目标）
@@ -1189,6 +1196,12 @@ public static class GameData
 
         // 3-5. 日收入（客运 + 货运×cargoMultiplier 难度乘数 G4）
         int dailyRevenue = CalculateRevenue(actualPassengers, trips, config.cargoMultiplier);
+        // 5.1 3D 运营：现场票款已入账，扣掉避免重复；流失乘客的票款同样扣除（不低于 0）
+        if (WorldFaresCollectedToday != 0 || WorldFaresLostToday != 0)
+            dailyRevenue = Mathf.Max(0, dailyRevenue - WorldFaresCollectedToday - WorldFaresLostToday);
+        if (!string.IsNullOrEmpty(WorldOpsSummary))
+            settlementNotices.Add("🚉 " + WorldOpsSummary + "。");
+        WorldFaresCollectedToday = 0; WorldFaresLostToday = 0; WorldPunctualityFactor = 1f; WorldOpsSummary = "";
 
         // 5.5 [新] 订单系统每日结算（G1）
         int orderIncome = OrderManager.DailySettle();

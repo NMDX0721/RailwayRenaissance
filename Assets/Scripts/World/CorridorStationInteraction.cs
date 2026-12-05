@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using RailwayRenaissance.Cab;
+using RailwayRenaissance.Quests;
 using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.World
@@ -23,10 +24,18 @@ namespace RailwayRenaissance.World
         float nextRefreshTime;
         string lastPromptId, lastPromptKey;
         CabContextInteraction cabInput;
+        static bool anchorsDirty;
+
+        // every anchor use, after it has been reported to the quests (the quest runner listens for its own spots)
+        public static event System.Action<CorridorInteractableAnchor> AnchorUsed;
+
+        // anchors made or removed at run time: look the list up again
+        public static void InvalidateAnchors() => anchorsDirty = true;
 
         void Awake()
         {
             bridge = GetComponent<WufengCorridorTrainBridge>();
+            if (GetComponent<WorldQuestRunner>() == null) gameObject.AddComponent<WorldQuestRunner>();
         }
 
         void OnDisable() => CloseAll();
@@ -67,6 +76,7 @@ namespace RailwayRenaissance.World
                 nextRefreshTime = Time.unscaledTime + 0.5f;
                 if (anchors.Count == 0) RefreshAnchorList();
             }
+            if (anchorsDirty) { anchorsDirty = false; RefreshAnchorList(); }
 
             nearestAnchor = FindNearestAnchor();
             if (nearestAnchor == null)
@@ -78,6 +88,8 @@ namespace RailwayRenaissance.World
             ShowPrompt(nearestAnchor);
             promptHint?.Refresh();
 
+            // the quest runner may have taken this press (aiming at a signal, the flag sweep)
+            if (WorldQuestRunner.Busy || WorldQuestRunner.PressTakenFrame == Time.frameCount) return;
             if (Pressed()) TriggerAnchor(nearestAnchor);
         }
 
@@ -153,6 +165,34 @@ namespace RailwayRenaissance.World
         void TriggerAnchor(CorridorInteractableAnchor a)
         {
             ClearPrompt();
+            // quests hear every use; the phone is a conversation, signals and gates report the state they were left in
+            switch (a.kind)
+            {
+                case CorridorAnchorKind.Telephone:
+                    WorldQuests.Report(WorldQuests.Kind.Talk, a.anchorId);
+                    break;
+                case CorridorAnchorKind.SignalLever:
+                    if (a.target is SemaphoreSignal signal)
+                    {
+                        signal.IsProceed = !signal.IsProceed;
+                        ShowQuickNotice(a.title, signal.IsProceed ? "臂板扬起，信号开放（绿）。" : "臂板落平，信号关闭（红）。");
+                        WorldQuests.Report(WorldQuests.Kind.Signal, a.anchorId + (signal.IsProceed ? ".clear" : ".stop"));
+                    }
+                    break;
+                case CorridorAnchorKind.CrossingGate:
+                    if (a.target is LevelCrossingGate gate)
+                    {
+                        gate.IsClosed = !gate.IsClosed;
+                        ShowQuickNotice(a.title, gate.IsClosed ? "栏杆放下，警示灯闪烁。" : "栏杆抬起，道口放行。");
+                        WorldQuests.Report(WorldQuests.Kind.Gate, a.anchorId + (gate.IsClosed ? ".closed" : ".open"));
+                    }
+                    break;
+                default:
+                    WorldQuests.Report(WorldQuests.Kind.Interact, a.anchorId);
+                    break;
+            }
+            AnchorUsed?.Invoke(a);
+
             switch (a.kind)
             {
                 case CorridorAnchorKind.DispatchDesk:

@@ -13,7 +13,12 @@ namespace RailwayRenaissance.World
         DepotShed,
         MouseNest,
         MouseWheel,
-        SakuraTree
+        SakuraTree,
+        // added at run time by quests (WorldQuestRunner); kept after the scene's own kinds so saved scenes keep their values
+        Telephone,
+        SignalLever,
+        CrossingGate,
+        QuestSpot
     }
 
     /// <summary>
@@ -28,5 +33,6 @@ namespace RailwayRenaissance.World
         public float interactRadius = 2.2f;
         public bool mouseFriendly = true;
         public Transform spinTarget;
+        public Component target;   // SignalLever: its SemaphoreSignal; CrossingGate: its LevelCrossingGate
     }
 }
