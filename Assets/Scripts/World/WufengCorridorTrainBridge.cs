@@ -113,6 +113,7 @@ namespace RailwayRenaissance.World
 
         void OnDisable()
         {
+            RailwayRenaissance.Cab.CabHands.Suppressed = false;
             if (mouseAvatar != null) mouseAvatar.gameObject.SetActive(false);
             walkHint?.Remove();
             walkHint = null;
@@ -158,6 +159,9 @@ namespace RailwayRenaissance.World
 
         void Update()
         {
+            // While the protagonist walks the world, the protagonist's own model is the only pair of arms.
+            // The cab's first-person arms would otherwise hang over the bottom of the screen.
+            RailwayRenaissance.Cab.CabHands.Suppressed = IsWorldWalking && PlayingProtagonist;
             var kb = Keyboard.current;
             if (kb == null || InteractPanel.ModalShown) return;
             if (IsBoarding) return;      // on the steps: nothing else until the climb is over
