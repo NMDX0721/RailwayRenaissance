@@ -28,6 +28,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly List<Block> blocks = new List<Block>(); readonly Dictionary<int, Block> byLine = new Dictionary<int, Block>();
         MusicTimedDocument shownDocument; float shownWidth, shownHeight, shownScale; bool shownEstimate, shownTranslation, shownCalm; int shownCentre = -2;
         float viewW = 760f, viewH = 420f, unit = 1f;
+        // the middle and width of what can be seen, in the root's own coordinates: measured from the host's box each frame, not assumed from margins
+        Vector2 viewC = new Vector2(380f, 210f); float seenW = 760f;
         // the camera: where it looks (world px), how close, and the pull-back of a long flight
         float camX, camY, camS = 1f, retargetAt = -10f, flightDuration = .5f, flightDistance; bool camPlaced; int cameraBlock = -1;
         int activeBlock = -1;
@@ -171,7 +173,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void DrawBackdrop(MeshGenerationContext ctx)
         {
             if (shapes.Count == 0) return;
-            var p = ctx.painter2D; var secondary = Color.Lerp(bgAccent, Color.white, .6f); float s = camS; var centre = new Vector2(viewW * .5f, viewH * .5f);
+            var p = ctx.painter2D; var secondary = Color.Lerp(bgAccent, Color.white, .6f); float s = camS; var centre = viewC;
             foreach (var sh in shapes)
             {
                 float level = sh.band == 0 ? bgHigh : sh.band == 1 || sh.band == 2 ? bgMid : sh.band == 3 ? bgLow : -1f;
@@ -212,6 +214,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Layout(c, areaW, height);
             }
             if (blocks.Count == 0) return;
+            {
+                Rect seen = frame != root ? root.WorldToLocal(frame.worldBound) : new Rect(0, 0, viewW, viewH);
+                bool ok = !float.IsNaN(seen.width) && !float.IsNaN(seen.x) && seen.width > 60f && seen.height > 60f;
+                viewC = ok ? seen.center : new Vector2(viewW * .5f, viewH * .5f); seenW = ok ? seen.width : viewW;
+            }
             float dt = Mathf.Clamp(c.dt, 0f, 1f / 20f), now = Time.realtimeSinceStartup;
 
             // the line the camera rests on: the one being sung, between lines the last one sung, before the first the first
@@ -282,8 +289,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // the camera: closer for small type so the line you read is always about the same size on screen; centred when the line fits, following the character when not
             float targetScale = Mathf.Clamp((block.hero ? .13f : .10f) * viewH / block.font, .55f, 1.7f);
             // a long line is drawn smaller (down to 60 %) so it fits the view, instead of running off both sides; past that the camera follows the sung character as before
-            targetScale = Mathf.Max(Mathf.Min(targetScale, viewW * .9f / Mathf.Max(1f, lineW)), targetScale * .6f);
-            float visible = viewW / targetScale, textWorld = lineW;
+            targetScale = Mathf.Max(Mathf.Min(targetScale, seenW * .9f / Mathf.Max(1f, lineW)), targetScale * .6f);
+            float visible = seenW / targetScale, textWorld = lineW;
             float tx = textWorld <= visible * .86f ? block.x + textWorld * .5f : Mathf.Clamp(block.x + frac * textWorld, block.x + visible * .32f, block.x + textWorld - visible * .38f);
             float ty = block.y + block.lineH * .5f + (block.translation != null ? block.font * .22f : 0f);
             if (!camPlaced || c.calm) { camX = tx; camY = ty; camS = targetScale; camPlaced = true; }
@@ -298,7 +305,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float bridge = 0f; { float t = Mathf.Clamp01((now - retargetAt) / flightDuration); if (!c.calm && t < 1f) bridge = Mathf.Sin(t * Mathf.PI) * Mathf.Clamp01((flightDistance - .5f) / 1.2f) * .42f; }
             float s = camS * (1f - bridge);
             float floatX = c.calm ? 0f : Mathf.Sin(now * .7f) * 3f / Mathf.Max(.3f, s), floatY = c.calm ? 0f : Mathf.Cos(now * .53f) * 2.4f / Mathf.Max(.3f, s);
-            world.style.translate = new Translate(viewW * .5f - (camX + floatX) * s, viewH * .5f - (camY + floatY) * s);
+            world.style.translate = new Translate(viewC.x - (camX + floatX) * s, viewC.y - (camY + floatY) * s);
             world.style.scale = new Scale(new Vector3(s, s, 1f));
             bgAccent = c.accent; bgLow = c.low; bgMid = c.mid; bgHigh = c.high; bgTime = c.calm ? 0f : now * .1f + (float)c.clock;
             backdrop.MarkDirtyRepaint();
@@ -328,7 +335,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void OnClick(ClickEvent e)
         {
             if (SeekLine == null || blocks.Count == 0) return;
-            float s = camS; var p = e.localPosition; float wx = (p.x - viewW * .5f) / s + camX, wy = (p.y - viewH * .5f) / s + camY;
+            float s = camS; var p = e.localPosition; float wx = (p.x - viewC.x) / s + camX, wy = (p.y - viewC.y) / s + camY;
             Block hit = null; float bestDist = float.MaxValue;
             foreach (var b in blocks)
             {
