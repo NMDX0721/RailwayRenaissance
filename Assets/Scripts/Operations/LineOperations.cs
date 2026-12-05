@@ -10,9 +10,11 @@ namespace RailwayRenaissance.Operations
     //
     // Everything is written to InteractRecord (saved with the numbered save slots), one id per fact:
     //   op.d<day>.<service>.dep=<minutes late>   op.d<day>.<service>.arr=<minutes late>   (negative = early)
-    //   op.d<day>.sold.<n>   a ticket sold at a window or checked at a gate (paid at once, GameData.AddMoney)
-    //   op.d<day>.lost.<n>   a passenger who gave up and left, or got off without paying
-    //   op.d<day>.refund.<n> a ticket holder who gave up: the fare is paid back
+    //   op.d<day>.sold.<n>=<fare>   a ticket sold at a window or checked at a gate (paid at once, GameData.AddMoney)
+    //   op.d<day>.lost.<n>=<fare>   a passenger who gave up and left, or got off without paying
+    //   op.d<day>.refund.<n>=<fare> a ticket holder who gave up: the fare is paid back
+    // Fares go by distance (user, 2026-12-05): the stage table in timetable.json, from the station kilometres; the whole 23 km line
+    // is the settled 35 沙币. A record without "=<fare>" counts as the Wufeng–Chashan fare.
     // The day's settlement (GameData.AdvanceDay) reads three numbers this class keeps current: the fares already collected (so they
     // are not counted twice), the fares lost, and a punctuality factor on the passenger flow. Services that nobody drove in 3D do not
     // count either way: the tablet-only day keeps the settlement as it was.
@@ -26,7 +28,7 @@ namespace RailwayRenaissance.Operations
         public static event Action Changed;
 
         static TimetableFile file;
-        static int countsDay = int.MinValue, sold, lost, refunded;
+        static int countsDay = int.MinValue, sold, lost, refunded, soldFare, lostFare, refundedFare;
 
         public static OpsSettings Settings { get { Ensure(); return file.settings; } }
 
@@ -42,6 +44,8 @@ namespace RailwayRenaissance.Operations
             }
             file = parsed ?? new TimetableFile();
             file.settings ??= new OpsSettings();
+            file.settings.stations ??= new FareStation[0];
+            file.settings.fareStages ??= new FareStage[0];
             file.plans ??= new TimetablePlan[0];
             foreach (var p in file.plans) p.services ??= new ServiceDef[0];
             countsDay = int.MinValue;
@@ -157,26 +161,56 @@ namespace RailwayRenaissance.Operations
         public static int SoldToday { get { Count(); return sold; } }
         public static int LostToday { get { Count(); return lost; } }
         public static int RefundedToday { get { Count(); return refunded; } }
-        public static int FaresCollectedToday => (SoldToday - RefundedToday) * Settings.fare;
-        public static int FaresLostToday => LostToday * Settings.fare;
+        public static int FaresCollectedToday { get { Count(); return soldFare - refundedFare; } }
+        public static int FaresLostToday { get { Count(); return lostFare; } }
 
-        public static void Sell() { InteractRecord.Add(Today + "sold." + SoldToday); sold++; if (PayFares) GameData.AddMoney(Settings.fare); Publish(); }
-        public static void Lose() { InteractRecord.Add(Today + "lost." + LostToday); lost++; Publish(); }
-        public static void Refund() { InteractRecord.Add(Today + "refund." + RefundedToday); refunded++; if (PayFares) GameData.AddMoney(-Settings.fare); Publish(); }
+        // fare < 0: the Wufeng–Chashan fare, the only section the 3D corridor has
+        public static void Sell(int fare = -1) { fare = Fare(fare); InteractRecord.Add(Today + "sold." + SoldToday + "=" + fare); sold++; soldFare += fare; if (PayFares) GameData.AddMoney(fare); Publish(); }
+        public static void Lose(int fare = -1) { fare = Fare(fare); InteractRecord.Add(Today + "lost." + LostToday + "=" + fare); lost++; lostFare += fare; Publish(); }
+        public static void Refund(int fare = -1) { fare = Fare(fare); InteractRecord.Add(Today + "refund." + RefundedToday + "=" + fare); refunded++; refundedFare += fare; if (PayFares) GameData.AddMoney(-fare); Publish(); }
+
+        static int Fare(int fare) => fare >= 0 ? fare : FareBetween("wufeng", "chashan");
+
+        // station kilometres along the line (雾峰 0, 茶山 8, 松桥 15, 矿区 23); -1 when unknown
+        public static float Km(string station)
+        {
+            foreach (var s in Settings.stations) if (s != null && s.id == station) return s.km;
+            return -1f;
+        }
+
+        // the stage fare for a ride between two stations: the first stage whose distance covers it, the top stage beyond the table
+        public static int FareBetween(string from, string to)
+        {
+            var stages = Settings.fareStages;
+            if (stages == null || stages.Length == 0) return FullLineFare;
+            float a = Km(from), b = Km(to);
+            float km = a < 0f || b < 0f ? stages[stages.Length - 1].upToKm : Mathf.Abs(a - b);
+            foreach (var st in stages) if (km <= st.upToKm + .01f) return st.fare;
+            return stages[stages.Length - 1].fare;
+        }
+
+        // the settled single ticket for the whole 23 km line, as GameData.TicketPrice
+        public const int FullLineFare = 35;
 
         static void Count()
         {
             int day = DayReader(); if (day == countsDay) return;
-            countsDay = day; sold = lost = refunded = 0;
+            countsDay = day; sold = lost = refunded = soldFare = lostFare = refundedFare = 0;
             string head = Day(day);
             foreach (var id in InteractRecord.All)
             {
                 if (!id.StartsWith(head, StringComparison.Ordinal)) continue;
                 string rest = id.Substring(head.Length);
-                if (rest.StartsWith("sold.", StringComparison.Ordinal)) sold++;
-                else if (rest.StartsWith("lost.", StringComparison.Ordinal)) lost++;
-                else if (rest.StartsWith("refund.", StringComparison.Ordinal)) refunded++;
+                if (rest.StartsWith("sold.", StringComparison.Ordinal)) { sold++; soldFare += Amount(rest); }
+                else if (rest.StartsWith("lost.", StringComparison.Ordinal)) { lost++; lostFare += Amount(rest); }
+                else if (rest.StartsWith("refund.", StringComparison.Ordinal)) { refunded++; refundedFare += Amount(rest); }
             }
+        }
+
+        static int Amount(string rest)
+        {
+            int eq = rest.IndexOf('=');
+            return eq > 0 && int.TryParse(rest.Substring(eq + 1), out int f) && f >= 0 ? f : Fare(-1);
         }
 
         // a save was loaded or the day turned: count again from the record
@@ -219,7 +253,7 @@ namespace RailwayRenaissance.Operations
         }
 
         public static string Clock(float hour) { int m = Mathf.FloorToInt(Mathf.Repeat(hour, 24f) * 60f + .5f) % 1440; return (m / 60).ToString("00") + ":" + (m % 60).ToString("00"); }
-        public static string StationName(string id) => id == "wufeng" ? "雾峰" : id == "chashan" ? "茶山" : id;
+        public static string StationName(string id) => id switch { "wufeng" => "雾峰", "chashan" => "茶山", "songqiao" => "松桥", "kuangqu" => "矿区", _ => id };
     }
 
     [Serializable]
@@ -229,7 +263,7 @@ namespace RailwayRenaissance.Operations
         public TimetablePlan[] plans = new TimetablePlan[0];
     }
 
-    // Tunable numbers. The fare follows GameData's flat 35 沙币 single ticket.
+    // Tunable numbers. Fares go by distance: stations[] gives each station's kilometre, fareStages[] the fare up to each distance.
     [Serializable]
     public sealed class OpsSettings
     {
@@ -237,7 +271,15 @@ namespace RailwayRenaissance.Operations
         public float matchBeforeMinutes = 40f;    // a departure this early still runs that service
         public float matchAfterMinutes = 150f;    // and this late; later the service is given up
         public float factorAllLate = .9f, factorAllOnTime = 1.1f;   // passenger flow factor at settlement
-        public int fare = 35;                     // 沙币 a ticket
+        public FareStation[] stations =
+        {
+            new FareStation { id = "wufeng", km = 0f }, new FareStation { id = "chashan", km = 8f },
+            new FareStation { id = "songqiao", km = 15f }, new FareStation { id = "kuangqu", km = 23f },
+        };
+        public FareStage[] fareStages =           // 沙币 a ticket, by distance; the whole line is the settled 35
+        {
+            new FareStage { upToKm = 8f, fare = 15 }, new FareStage { upToKm = 15f, fare = 25 }, new FareStage { upToKm = 23f, fare = 35 },
+        };
         public float cabDayMinutes = 960f;        // the 3D day while driving: 1.5× real time, so a 20-minute run takes about 13 real minutes
         public int passengersPerService = 6;      // base, before season, trust and punctuality
         public int maxWaiting = 14;               // figures on one platform
@@ -247,6 +289,12 @@ namespace RailwayRenaissance.Operations
         public float clerkMinutes = 9f;           // at a staffed station the clerk sells one ticket in this many minutes on his own
         public float gateWaitMinutes = 20f;       // ticketless passengers wait this long at the gate after getting off
     }
+
+    [Serializable]
+    public sealed class FareStation { public string id; public float km; }
+
+    [Serializable]
+    public sealed class FareStage { public float upToKm; public int fare; }
 
     [Serializable]
     public sealed class TimetablePlan

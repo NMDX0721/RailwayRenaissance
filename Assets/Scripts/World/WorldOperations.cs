@@ -65,7 +65,7 @@ namespace RailwayRenaissance.World
         void RegisterSpots()
         {
             var x = WorldQuestRunner.ExtraSpots;
-            x[TicketSpot] = (new WorldSpotDef { id = TicketSpot, title = "雾峰站 · 售票窗口", subtitle = "按 E 卖一张票（35 沙币）", kind = "QuestSpot",
+            x[TicketSpot] = (new WorldSpotDef { id = TicketSpot, title = "雾峰站 · 售票窗口", subtitle = $"老钱在卖票，按 E 帮他卖一张（去茶山 {FareFrom("wufeng")} 沙币）", kind = "QuestSpot",
                 place = "anchor:ticket_counter", oz = 1.2f, s = -22f, lateral = 6.2f, height = .9f, radius = 2.4f, mouseFriendly = true }, true);
             x["ops_timetable_wufeng"] = (new WorldSpotDef { id = "ops_timetable_wufeng", title = "雾峰站 · 时刻表板", subtitle = "按 E 看今天的班次与准点", kind = "QuestSpot",
                 place = "track", s = -8f, lateral = 6.4f, height = 1.3f, radius = 2.2f, mouseFriendly = true }, true);
@@ -76,7 +76,10 @@ namespace RailwayRenaissance.World
         }
 
         static WorldSpotDef GateDef(string st) => new WorldSpotDef { id = "ops_gate_" + st, title = LineOperations.StationName(st) + "站 · 出站检票口",
-            subtitle = "按 E 给没票的乘客补票（35 沙币）", kind = "QuestSpot", place = "track", s = st == "wufeng" ? 42f : 8042f, lateral = 6f, height = .9f, radius = 2.6f, mouseFriendly = true };
+            subtitle = $"按 E 给没票的乘客补票（{FareFrom(st)} 沙币）", kind = "QuestSpot", place = "track", s = st == "wufeng" ? 42f : 8042f, lateral = 6f, height = .9f, radius = 2.6f, mouseFriendly = true };
+
+        // the stage fare from a station to the other end of the 3D corridor (雾峰 ↔ 茶山, 8 km)
+        static int FareFrom(string st) => LineOperations.FareBetween(st, st == "wufeng" ? "chashan" : "wufeng");
 
         RailwayCorridorAlignment Alignment() { if (alignment == null) alignment = FindAnyObjectByType<RailwayCorridorAlignment>(); return alignment; }
 
@@ -241,11 +244,11 @@ namespace RailwayRenaissance.World
         {
             p.ticket = true; p.state = State.Waiting; p.t = 0f; p.from = p.go != null ? p.go.transform.position : p.spot;
             p.spot = WaitSpot(p);
-            LineOperations.Sell();
+            LineOperations.Sell(FareFrom(p.station));
             if (byPlayer)
             {
                 WorldQuests.Report(WorldQuests.Kind.Sell, p.station);
-                Coin(WorldQuestRunner.Spot(TicketSpot));
+                Coin(WorldQuestRunner.Spot(TicketSpot), FareFrom(p.station));
             }
             // the rest of the queue steps up
             int i = 0; foreach (var q in pax) if (q.station == p.station && q.state == State.Queue) { q.slot = i; q.spot = QueueSpot(q.station, i++); q.from = q.go != null ? q.go.transform.position : q.spot; q.t = 0f; }
@@ -259,7 +262,7 @@ namespace RailwayRenaissance.World
                 case TicketSpot:
                 {
                     var p = FirstInQueue("wufeng");
-                    if (p == null) { WorldQuestRunner.Notice("售票窗口", "窗口前没人排队。"); return; }
+                    if (p == null) { WorldQuestRunner.Notice("售票窗口", "窗口前没人排队，老钱在喝茶。"); return; }
                     SellTo(p, true);
                     return;
                 }
@@ -277,16 +280,18 @@ namespace RailwayRenaissance.World
             if (first == null) { WorldQuestRunner.Notice("出站检票口", "没有要补票的乘客。"); return; }
             first.ticket = true; first.state = State.Leaving; first.t = 0f; first.from = first.go != null ? first.go.transform.position : first.spot;
             first.spot = Platform(st, Stop(st) + 70f, 7f);
-            LineOperations.Sell();
+            int fare = FareFrom(st);
+            LineOperations.Sell(fare);
             WorldQuests.Report(WorldQuests.Kind.Check, st);
-            Coin(WorldQuestRunner.Spot("ops_gate_" + st));
+            Coin(WorldQuestRunner.Spot("ops_gate_" + st), fare);
         }
 
         void GiveUp(Pax p, float hour, string why)
         {
-            if (p.state == State.Hidden) { p.state = State.Gone; if (p.ticket) LineOperations.Refund(); LineOperations.Lose(); return; }
-            if (p.ticket) LineOperations.Refund();
-            LineOperations.Lose();
+            int fare = FareFrom(p.station);
+            if (p.state == State.Hidden) { p.state = State.Gone; if (p.ticket) LineOperations.Refund(fare); LineOperations.Lose(fare); return; }
+            if (p.ticket) LineOperations.Refund(fare);
+            LineOperations.Lose(fare);
             p.state = State.Leaving; p.t = 0f; p.from = p.go != null ? p.go.transform.position : p.spot;
             p.spot = Platform(p.station, Along(p.from) + (Along(p.from) > Stop(p.station) ? 40f : -40f), 8f);
             if (!toldGiveUp && why == "late")
@@ -333,7 +338,7 @@ namespace RailwayRenaissance.World
                     break;
                 case State.AtGate:
                     Idle(p, dt);
-                    if (hour >= p.gateUntil || hour < p.gateUntil - 6f) { p.state = State.Leaving; p.t = 0f; p.from = p.go != null ? p.go.transform.position : p.spot; p.spot = Platform(p.station, Stop(p.station) + 80f, 8f); LineOperations.Lose(); }
+                    if (hour >= p.gateUntil || hour < p.gateUntil - 6f) { p.state = State.Leaving; p.t = 0f; p.from = p.go != null ? p.go.transform.position : p.spot; p.spot = Platform(p.station, Stop(p.station) + 80f, 8f); LineOperations.Lose(FareFrom(p.station)); }
                     break;
                 case State.Leaving:
                     if (Walk(p, dt)) { Hide(p); p.state = State.Gone; }
@@ -472,7 +477,7 @@ namespace RailwayRenaissance.World
         static void Hide(Pax p) { if (p.go != null) p.go.SetActive(false); }
 
         // ---------------------------------------------------------------- feedback
-        void Coin(Transform at)
+        void Coin(Transform at, int fare)
         {
             if (sfx == null) { sfx = gameObject.AddComponent<AudioSource>(); sfx.playOnAwake = false; sfx.spatialBlend = 0f; sfx.volume = .5f; }
             sfx.PlayOneShot(CoinClip());
@@ -481,7 +486,7 @@ namespace RailwayRenaissance.World
             var go = new GameObject("FareFloat");
             if (gameObject.scene.IsValid()) SceneManager.MoveGameObjectToScene(go, gameObject.scene);
             go.transform.position = at.position + Vector3.up * .6f;
-            var tm = go.AddComponent<TextMesh>(); tm.text = "+" + LineOperations.Settings.fare; tm.font = numbers; tm.fontSize = 64; tm.characterSize = .03f;
+            var tm = go.AddComponent<TextMesh>(); tm.text = "+" + fare; tm.font = numbers; tm.fontSize = 64; tm.characterSize = .03f;
             tm.anchor = TextAnchor.MiddleCenter; tm.color = new Color(1f, .86f, .35f);
             go.GetComponent<MeshRenderer>().sharedMaterial = numbers.material;
             go.AddComponent<FareFloat>();

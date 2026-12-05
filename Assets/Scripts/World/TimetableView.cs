@@ -109,8 +109,18 @@ namespace RailwayRenaissance.World
                 + (recent >= 0f ? $" · 近 7 天准点率 {Mathf.RoundToInt(recent * 100f)}%" : "")
                 + $"\n站台票款 {LineOperations.FaresCollectedToday} 沙币（售票与补票 {LineOperations.SoldToday - LineOperations.RefundedToday} 张）"
                 + (LineOperations.LostToday > 0 ? $" · 流失乘客 {LineOperations.LostToday} 人" : "")
-                + (w.Length > 0 ? "\n" + w : "");
+                + (w.Length > 0 ? "\n" + w : "")
+                + "\n" + FareLine();
             graph?.MarkDirtyRepaint(); week?.MarkDirtyRepaint();
+        }
+
+        // the stage fares from Wufeng, by distance (雾峰—茶山 8 km 15, to 松桥 25, the whole 23 km line 35)
+        static string FareLine()
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (var st in LineOperations.Settings.stations)
+                if (st != null && st.id != "wufeng") parts.Add($"{LineOperations.StationName(st.id)} {LineOperations.FareBetween("wufeng", st.id)}");
+            return "票价（按里程，自雾峰）：" + string.Join(" · ", parts) + " 沙币；车票由老钱在雾峰售票窗口发售";
         }
 
         // a train graph: time across, 雾峰 on the top line and 茶山 on the bottom one

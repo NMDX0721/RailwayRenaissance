@@ -5,7 +5,17 @@
     "matchAfterMinutes": 150,
     "factorAllLate": 0.9,
     "factorAllOnTime": 1.1,
-    "fare": 35,
+    "stations": [
+      { "id": "wufeng", "km": 0 },
+      { "id": "chashan", "km": 8 },
+      { "id": "songqiao", "km": 15 },
+      { "id": "kuangqu", "km": 23 }
+    ],
+    "fareStages": [
+      { "upToKm": 8, "fare": 15 },
+      { "upToKm": 15, "fare": 25 },
+      { "upToKm": 23, "fare": 35 }
+    ],
     "cabDayMinutes": 960,
     "passengersPerService": 6,
     "maxWaiting": 14,

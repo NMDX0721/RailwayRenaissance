@@ -204,9 +204,17 @@ public static class WorldQuestReview
 
             LineOperations.Sell(); LineOperations.Sell(); LineOperations.Refund(); LineOperations.Lose();
             Check("fares: two sold, one refunded, one lost", LineOperations.SoldToday == 2 && LineOperations.RefundedToday == 1 && LineOperations.LostToday == 1);
-            Check("collected fares are net of refunds", LineOperations.FaresCollectedToday == LineOperations.Settings.fare);
-            Check("settlement numbers published", GameData.WorldFaresCollectedToday == LineOperations.Settings.fare && GameData.WorldFaresLostToday == LineOperations.Settings.fare
+            int wc = LineOperations.FareBetween("wufeng", "chashan");
+            Check("collected fares are net of refunds", LineOperations.FaresCollectedToday == wc);
+            Check("settlement numbers published", GameData.WorldFaresCollectedToday == wc && GameData.WorldFaresLostToday == wc
                 && Mathf.Abs(GameData.WorldPunctualityFactor - 1f) < .001f && GameData.WorldOpsSummary.Length > 0);
+
+            // fares by distance: 雾峰—茶山 8 km 15, to 松桥 15 km 25, the whole 23 km line the settled 35
+            Check("stage fare Wufeng-Chashan", wc == 15 && LineOperations.FareBetween("chashan", "wufeng") == 15);
+            Check("stage fare to Songqiao", LineOperations.FareBetween("wufeng", "songqiao") == 25 && LineOperations.FareBetween("chashan", "kuangqu") == 25);
+            Check("whole line is the settled 35", LineOperations.FareBetween("wufeng", "kuangqu") == LineOperations.FullLineFare && LineOperations.FullLineFare == 35);
+            LineOperations.Sell(25); LineOperations.Recount();
+            Check("fares are read back from the record", LineOperations.FaresCollectedToday == wc + 25 && LineOperations.SoldToday == 3);
 
             today = 21; LineOperations.Recount();
             Check("a new day starts clean", LineOperations.SoldToday == 0 && LineOperations.TodayCounts().run == 0 && Mathf.Approximately(LineOperations.PunctualityFactor(), 1f));
