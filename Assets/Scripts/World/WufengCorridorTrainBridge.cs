@@ -524,7 +524,7 @@ namespace RailwayRenaissance.World
 
         public bool TryShowMiddleFinger()
         {
-            return IsWorldWalking && IsThirdPerson && PlayingProtagonist &&
+            return IsWorldWalking && PlayingProtagonist &&
                 protagonist != null && protagonist.TryShowMiddleFinger();
         }
 
@@ -808,7 +808,10 @@ namespace RailwayRenaissance.World
                 look = Quaternion.Euler(pitch + lean * 10f, yaw, 0f);
             }
             protagonist.SetFirstPerson(true);
-            eye += facing * Vector3.forward * (CorridorProtagonist.FirstPersonEyeLead + .22f * lean);
+            // The eye normally rides ahead of the belly. An arm cannot reach past that point, so
+            // while a hand gesture is raised the eye drifts back as if the head pulled in to look.
+            float gestureBack = CorridorProtagonist.FirstPersonGestureEyeBack * protagonist.GestureLift;
+            eye += facing * Vector3.forward * (CorridorProtagonist.FirstPersonEyeLead - gestureBack + .22f * lean);
             mainCam.transform.SetPositionAndRotation(eye, look);
         }
 

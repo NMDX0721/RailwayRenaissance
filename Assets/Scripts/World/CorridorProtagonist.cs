@@ -598,7 +598,11 @@ namespace RailwayRenaissance.World
         }
 
         public const float FirstPersonEyeLead = .39f;
+        public const float FirstPersonGestureEyeBack = .24f;
         public float FirstPersonLook { get; set; }
+        // How far a hand gesture has risen; the first-person camera eases back by this much so
+        // the raised hand can sit in front of it instead of beside the lens.
+        public float GestureLift => Mathf.Clamp01(gestureLiftState);
         public void SetInteractionHandPose(bool left, SharedHandPose pose, float weight)
         {
             var layer = (pose, Mathf.Clamp01(weight));

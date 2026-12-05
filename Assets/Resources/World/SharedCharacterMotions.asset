@@ -21,6 +21,6 @@ MonoBehaviour:
   palmSpacing: 0.24
   kneeLift: 0.28
   raisedWrist: {x: 0.39, y: 1.285, z: 0.266}
-  firstPersonRaisedWrist: {x: 0.19, y: 1.3, z: 0.56}
-  firstPersonPalmWrist: {x: 0.29, y: 1.23, z: 0.56}
+  firstPersonRaisedWrist: {x: 0.15, y: 1.5, z: 0.37}
+  firstPersonPalmWrist: {x: 0.21, y: 1.46, z: 0.37}
   gestureSeconds: 2.6

@@ -23,8 +23,8 @@ namespace RailwayRenaissance.World
         [Range(15f, 65f)] public float vaultLean = 43f;
         [Range(12f, 55f)] public float climbLean = 29f;
         public Vector3 raisedWrist = new(.39f, 1.285f, .266f);
-        public Vector3 firstPersonRaisedWrist = new(.19f, 1.30f, .56f);
-        public Vector3 firstPersonPalmWrist = new(.29f, 1.23f, .56f);
+        public Vector3 firstPersonRaisedWrist = new(.15f, 1.50f, .37f);
+        public Vector3 firstPersonPalmWrist = new(.21f, 1.46f, .37f);
         [Min(.5f)] public float gestureSeconds = 2.6f;
 
         static WorldCharacterMotionLibrary shared;
