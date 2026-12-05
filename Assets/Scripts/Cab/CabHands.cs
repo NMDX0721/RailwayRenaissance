@@ -8,6 +8,7 @@ namespace RailwayRenaissance.Cab
     // The player's own two arms in first person, taken from the model of whoever is being played: a second copy of the figure of
     // which only the arms are drawn, held under the camera. What they do is the project's shared hand gestures (HandActor);
     // anything in the car that is worked by hand asks for one here. Only the people have them: not the mice, not the outside views.
+    [DefaultExecutionOrder(260)]      // after HeldTablet (250) has said where the hands go this frame
     public sealed class CabHands : MonoBehaviour
     {
         static readonly Vector3 Shoulders = new Vector3(0f, -.29f, -.07f);      // between the two shoulder joints, from the eye
@@ -35,6 +36,13 @@ namespace RailwayRenaissance.Cab
         {
             if (instance == null || instance.actor == null) return;
             instance.actor.Hold(instance.Pick(side, world), gesture, world, twist, effort);
+        }
+
+        // the same, with the hand's direction given (fingers point, back of the hand faces; world directions)
+        public static void HoldAligned(HandGesture gesture, Vector3 world, Vector3 fingers, Vector3 back, float effort = 0f, int side = 0)
+        {
+            if (instance == null || instance.actor == null) return;
+            instance.actor.HoldAligned(instance.Pick(side, world), gesture, world, fingers, back, effort);
         }
 
         public static void Tap(Vector3 world) => Do(HandGesture.Press, world);

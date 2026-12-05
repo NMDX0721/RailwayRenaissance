@@ -7,7 +7,7 @@ namespace RailwayRenaissance.Characters
     // so they stay on their object while it travels.
     public sealed class HandActor
     {
-        struct Cue { public HandGesture gesture; public Vector3 point, move; public float twist, effort; }
+        struct Cue { public HandGesture gesture; public Vector3 point, move, fingers, back; public float twist, effort; public bool aligned; }
 
         sealed class State
         {
@@ -40,6 +40,15 @@ namespace RailwayRenaissance.Characters
         public void Hold(int side, HandGesture gesture, Vector3 world, float twist = 0f, float effort = 0f)
         {
             var s = Of(side); s.held = new Cue { gesture = gesture, point = In(world), twist = twist, effort = effort }; s.heldFrame = Time.frameCount;
+        }
+
+        // Like Hold, but the hand's direction is given instead of worked out from the shoulder: `fingers` is where the fingers point and
+        // `back` where the back of the hand faces (world directions). For things held in a particular way, such as a tablet.
+        public void HoldAligned(int side, HandGesture gesture, Vector3 world, Vector3 fingers, Vector3 back, float effort = 0f)
+        {
+            var s = Of(side);
+            s.held = new Cue { gesture = gesture, point = In(world), fingers = InWay(fingers).normalized, back = InWay(back).normalized, effort = effort, aligned = true };
+            s.heldFrame = Time.frameCount;
         }
 
         // Pose one hand for this frame. `view` gives the player's (or figure's) up and facing; `rest` is where the wrist waits.
@@ -88,6 +97,7 @@ namespace RailwayRenaissance.Characters
                 var twist = Quaternion.AngleAxis(-cue.twist, towards.normalized);
                 var actFingers = twist * (frame * Mirrored(shape.fingers).normalized);
                 var actBack = twist * (frame * Mirrored(shape.back).normalized);
+                if (holding && cue.aligned) { actFingers = OutWay(cue.fingers).normalized; actBack = OutWay(cue.back).normalized; }
                 var move = playing ? OutWay(cue.move) : Vector3.zero;
                 if (playing && move.sqrMagnitude < 1e-6f) move = towards.normalized * shape.stroke;
                 var goal = point + move * push - move.normalized * (playing ? shape.stroke * .6f : 0f);

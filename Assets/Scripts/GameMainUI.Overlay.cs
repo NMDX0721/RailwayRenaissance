@@ -10,8 +10,9 @@ using RailwayRenaissance.UI.Interact;
 // 平板的逻辑分辨率不变，只对根元素做缩放和平移，所以各个应用的布局不用改，点击位置随变换走。
 // 打开期间 InteractPanel.ModalShown 为真：3D 里读这个开关的移动、视角、交互全部停下；世界时间不暂停。
 // 准星模式下呼出平板自动切成鼠标（光标解锁、显示指针、准星隐藏），收起时切回准星，窗口/全屏切换期间保持鼠标；鼠标模式不受影响。
-// 呼出/收起有一个通用动作：从下方升起并淡入，收起时反向。以后平板实体模型（阶段 1b）用 SetOverlayTargetRect
-// 把窗口贴到模型玻璃在屏幕上的位置。
+// 呼出/收起有一个通用动作：从下方升起并淡入，收起时反向。
+// 阶段 1b（手持平板）：窗口模式下平板界面可以画到一张 RenderTexture 上（SetOverlaySurface），由 3D 平板模型的玻璃显示，
+// 点击由调用方把屏幕坐标换算成玻璃 UV；这样手指能挡在屏幕前、平板能随身体晃。全屏模式仍按原样铺在屏幕上。
 public partial class GameMainUI
 {
     const string OverlayModePref = "Tablet.Overlay.Windowed.v1";
@@ -30,6 +31,18 @@ public partial class GameMainUI
     Vector2 overlayScreenSize;
     VisualElement overlayChrome;
     Label overlayModeLabel, overlayCloseLabel;
+
+    // 画到 3D 平板玻璃上（阶段 1b）
+    RenderTexture overlaySurface;
+    System.Func<Vector2, Vector2?> overlaySurfaceUv;
+    bool overlaySurfaceAttached, overlaySurfaceClearSaved;
+    Color overlaySurfaceClearColorSaved;
+
+    /// <summary>呼出时界面在平板“开机”前先等这么久（毫秒），给手持平板的掏出动作留时间；0 表示马上升起。</summary>
+    public static int OverlayShowDelayMs;
+
+    /// <summary>平板界面此刻画在 3D 平板的玻璃上（不是屏幕叠层）。</summary>
+    public static bool OverlayOnSurface => Instance != null && Instance.overlaySurfaceAttached;
 
     /// <summary>平板正以叠层方式盖在 3D 世界上（收起动作开始时即为假，世界马上恢复响应）。</summary>
     public static bool OverlayActive => Instance != null && Instance.overlayActive;
@@ -104,6 +117,57 @@ public partial class GameMainUI
         if (Instance.overlayActive && !Instance.overlayAnimating) Instance.ApplyOverlayFrame(0f, 1f, 1f);
     }
 
+    /// <summary>
+    /// 窗口模式下把平板界面画到 rt 上（3D 平板模型玻璃的贴图）。screenToUv 把屏幕坐标（左下原点，与 Input 一致）
+    /// 换算成玻璃 UV（0..1，左下原点），没指到玻璃返回 null。传 null 取消，回到屏幕叠层。
+    /// </summary>
+    public static void SetOverlaySurface(RenderTexture rt, System.Func<Vector2, Vector2?> screenToUv)
+    {
+        if (Instance == null) return;
+        Instance.overlaySurface = rt;
+        Instance.overlaySurfaceUv = rt != null ? screenToUv : null;
+        if (Instance.overlayActive || Instance.overlayAnimating)
+            Instance.ApplyOverlayFrame(0f, 1f, Instance.overlayActive ? 1f : 0f);
+        else
+            Instance.DetachOverlaySurface();
+    }
+
+    void AttachOverlaySurface()
+    {
+        var ps = uiDoc != null ? uiDoc.panelSettings : null;
+        if (ps == null || overlaySurface == null) return;
+        if (!overlaySurfaceAttached)
+        {
+            overlaySurfaceClearSaved = ps.clearColor;
+            overlaySurfaceClearColorSaved = ps.colorClearValue;
+            overlaySurfaceAttached = true;
+        }
+        if (ps.targetTexture != overlaySurface) ps.targetTexture = overlaySurface;
+        ps.clearColor = true;
+        ps.colorClearValue = Color.black;
+        var rt = overlaySurface;
+        var toUv = overlaySurfaceUv;
+        // UI Toolkit 传进来的是左上原点的屏幕坐标；返回贴图像素（左上原点），NaN 表示没点到平板
+        ps.SetScreenToPanelSpaceFunction(p =>
+        {
+            Vector2? uv = toUv?.Invoke(new Vector2(p.x, Screen.height - p.y));
+            if (!uv.HasValue || rt == null) return new Vector2(float.NaN, float.NaN);
+            return new Vector2(uv.Value.x * rt.width, (1f - uv.Value.y) * rt.height);
+        });
+    }
+
+    void DetachOverlaySurface()
+    {
+        if (!overlaySurfaceAttached) return;
+        overlaySurfaceAttached = false;
+        var ps = uiDoc != null ? uiDoc.panelSettings : null;
+        if (ps == null) return;
+        ps.SetScreenToPanelSpaceFunction(null);
+        ps.targetTexture = null;
+        ps.clearColor = overlaySurfaceClearSaved;
+        ps.colorClearValue = overlaySurfaceClearColorSaved;
+    }
+
     void BeginOverlay()
     {
         InteractPanel.ExternalModal = () => OverlayActive;
@@ -135,13 +199,14 @@ public partial class GameMainUI
         ApplyOverlayFrame(OverlayRise, OverlayEnterScale, 0f);
         int token = overlayToken;
         bool reduce = PresentationPreferences != null && PresentationPreferences.ReduceMotion;
+        int delay = Mathf.Max(0, OverlayShowDelayMs);
         root.schedule.Execute(() =>
         {
             if (token != overlayToken || !overlayActive) return;
             SetOverlayTransition(!reduce);
             ApplyOverlayFrame(0f, 1f, 1f);
-        }).ExecuteLater(16);
-        root.schedule.Execute(() => { if (token == overlayToken) overlayAnimating = false; }).ExecuteLater(reduce ? 20 : OverlayMotionMs + 30);
+        }).ExecuteLater(16 + delay);
+        root.schedule.Execute(() => { if (token == overlayToken) overlayAnimating = false; }).ExecuteLater(delay + (reduce ? 20 : OverlayMotionMs + 30));
     }
 
     void EndOverlay(bool animate)
@@ -167,6 +232,7 @@ public partial class GameMainUI
     {
         overlayAnimating = false;
         Hide();
+        DetachOverlaySurface();
         ClearOverlayStyles();
         if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
         if (uiDoc != null && uiDoc.panelSettings != null && overlaySortingRaised) uiDoc.panelSettings.sortingOrder = overlaySortingSaved;
@@ -184,6 +250,7 @@ public partial class GameMainUI
         overlayActive = false;
         overlayAnimating = false;
         RailwayRenaissance.Cab.AimInput.Retake();
+        DetachOverlaySurface();
         ClearOverlayStyles();
         if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
         if (uiDoc != null && uiDoc.panelSettings != null && overlaySortingRaised) uiDoc.panelSettings.sortingOrder = overlaySortingSaved;
@@ -206,6 +273,21 @@ public partial class GameMainUI
         overlayScreenSize = new Vector2(Screen.width, Screen.height);
         Vector2 panelSize = root.panel != null ? root.panel.visualTree.layout.size : Vector2.zero;
         if (panelSize.x < 1f || panelSize.y < 1f) panelSize = new Vector2(1245f, 700f);
+
+        // 画在 3D 平板玻璃上：界面铺满贴图，不缩放不平移，没有外框；动作交给 3D 模型，这里只做“亮屏”淡入淡出
+        if (Windowed && overlaySurface != null)
+        {
+            AttachOverlaySurface();
+            root.style.scale = StyleKeyword.Null;
+            root.style.translate = StyleKeyword.Null;
+            root.style.borderTopWidth = root.style.borderBottomWidth = root.style.borderLeftWidth = root.style.borderRightWidth = StyleKeyword.Null;
+            root.style.borderTopLeftRadius = root.style.borderTopRightRadius = root.style.borderBottomLeftRadius = root.style.borderBottomRightRadius = StyleKeyword.Null;
+            root.style.overflow = StyleKeyword.Null;
+            root.style.opacity = opacity;
+            if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
+            return;
+        }
+        DetachOverlaySurface();
 
         float s; Vector2 topLeft;
         if (Windowed)
@@ -307,7 +389,7 @@ public partial class GameMainUI
             // 按钮不在平板根元素里：平板被别的路径藏起来时（根元素 display 变 None）按钮也跟着藏
             overlayChrome.schedule.Execute(() =>
             {
-                bool show = (overlayActive || overlayAnimating) && root != null && root.resolvedStyle.display != DisplayStyle.None;
+                bool show = (overlayActive || overlayAnimating) && !overlaySurfaceAttached && root != null && root.resolvedStyle.display != DisplayStyle.None;
                 var want = show ? DisplayStyle.Flex : DisplayStyle.None;
                 if (overlayChrome.style.display != want) overlayChrome.style.display = want;
             }).Every(100);

@@ -10,7 +10,7 @@
 
 ## 3D 世界 Tab 呼出平板（2026-12-05）
 
-3D 场景里按 Tab 呼出平板叠层，默认窗口模式（四周可见 3D 世界，世界不暂停），F 切换全屏，Esc 在桌面时收起。平板开着时 `InteractPanel.ModalShown` 为真，3D 输入冻结。视角循环键由 Tab 改为 Z。新增 3D 键位前先避开 Tab/F/Z；新的 3D 键盘输入要检查 `InteractPanel.ModalShown`（或至少 `InteractPanel.ExternalShown`）。见 `docs/for-ai/TABLET_3D_OVERLAY.md`。
+3D 场景里按 Tab 呼出平板叠层，默认窗口模式（四周可见 3D 世界，世界不暂停），F 切换全屏，Esc 在桌面时收起。平板开着时 `InteractPanel.ModalShown` 为真，3D 输入冻结。视角循环键由 Tab 改为 Z。新增 3D 键位前先避开 Tab/F/Z；新的 3D 键盘输入要检查 `InteractPanel.ModalShown`（或至少 `InteractPanel.ExternalShown`）。窗口模式下平板由 `Cab/HeldTablet.cs` 拿在手里（左手托、右手点、低头），`CabHands`/`CharacterHands` 执行顺序 260 在它之后；改相机俯仰或手部执行顺序时注意它。见 `docs/for-ai/TABLET_3D_OVERLAY.md`。
 
 ## ATO V3 trajectory research (2026-11-04)
 
