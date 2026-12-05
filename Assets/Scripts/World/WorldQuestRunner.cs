@@ -20,7 +20,7 @@ namespace RailwayRenaissance.World
     //    objective's line, and shows the flow chart when a quest ends.
     // Anchors themselves report through CorridorStationInteraction. Runs before it so that a press it takes is not used twice.
     [DefaultExecutionOrder(-50)]
-    public sealed class WorldQuestRunner : MonoBehaviour
+    public sealed partial class WorldQuestRunner : MonoBehaviour
     {
         public const string SceneId = "wufeng";
         const float SweepPeriod = 1.1f, SweepLimit = 4.4f, ZoneHalf = .08f, StillSeconds = 1.5f;
@@ -66,6 +66,7 @@ namespace RailwayRenaissance.World
             WorldQuests.Changed -= MarkDirty;
             CorridorStationInteraction.AnchorUsed -= OnAnchorUsed;
             EndSweep();
+            if (waiting) EndWait();
             aimHint?.Remove(); aimHint = null;
             toast?.Remove(); toast = null;
             fallbackTrack?.Remove(); fallbackTrack = null;
@@ -81,6 +82,7 @@ namespace RailwayRenaissance.World
             {
                 if (!bridge.IsWorldWalking) return;
                 started = true;
+                StartClock();
                 WorldQuests.StartFor(SceneId);
                 dirty = true;
             }
@@ -94,6 +96,7 @@ namespace RailwayRenaissance.World
                 RefreshSpots();
             }
 
+            UpdateWait(Time.unscaledDeltaTime);
             UpdateSweep();
             UpdatePointing();
             UpdateTrain(Time.deltaTime);
@@ -138,6 +141,8 @@ namespace RailwayRenaissance.World
                     wanted[s.id] = wanted.TryGetValue(s.id, out var w) ? (w.def, w.show || show) : (s, show);
                 }
             }
+            foreach (var s in WorldQuests.Director.waitSpots)
+                if (!string.IsNullOrEmpty(s.id) && !wanted.ContainsKey(s.id)) wanted[s.id] = (s, true);
             bool changed = false;
             foreach (var kv in wanted)
             {
@@ -345,6 +350,7 @@ namespace RailwayRenaissance.World
         void OnAnchorUsed(CorridorInteractableAnchor a)
         {
             if (Busy || a == null) return;
+            if (TryWait(a)) return;
             foreach (var hit in WorldQuests.ReadyObjectives(WorldQuests.Kind.Timing))
             {
                 if (hit.objective.key != a.anchorId) continue;
@@ -373,7 +379,7 @@ namespace RailwayRenaissance.World
 
         void UpdateSweep()
         {
-            if (!Busy) return;
+            if (!Busy || sweepObjective == null) return;   // Busy also covers waiting on a bench
             sweepTime += Time.unscaledDeltaTime;
             sweepPanel?.Refresh();
             bool press = Time.frameCount != sweepStartFrame && Pressed();

@@ -108,18 +108,30 @@ public static class WorldQuestReview
             WorldQuests.OrderCompleter = id => { completed.Add(id); board.RemoveAll(o => o.id == id); };
             InteractRecord.Load(new List<string>());
 
-            var seen = new HashSet<string>();
+            var seen = new HashSet<string>(); var counts = new HashSet<int>();
             for (today = 10; today < 40; today++)
             {
                 var got = WorldQuests.PlanToday("wufeng");
                 int routine = 0; var mech = new HashSet<string>();
                 foreach (var d in got) { if (d.source == "routine") routine++; Check($"day {today}: one quest per mechanic", mech.Add(d.mechanic)); seen.Add(d.id); }
-                Check($"day {today}: no more than three quests (got {got.Count})", got.Count <= 3 && got.Count >= 2);
+                var dir = WorldQuests.Director; counts.Add(got.Count);
+                Check($"day {today}: between the floor and the cap (got {got.Count})", got.Count >= dir.minPerDay && got.Count <= dir.maxPerDay);
+                Check($"day {today}: as many as drawn while the pool allows", got.Count == WorldQuests.CountToday());
                 Check($"day {today}: at most one routine quest", routine <= 1);
                 Check($"day {today}: planned once", WorldQuests.PlanToday("wufeng").Count == 0);
                 foreach (var d in got) Check($"day {today}: {d.id} active", WorldQuests.Active(d));
             }
             foreach (var d in WorldQuests.All) if (WorldQuests.Daily(d)) Check("planner picks " + d.id + " some day", seen.Contains(d.id));
+            Check("the daily count is not the same every day", counts.Count > 1);
+
+            // the floor holds when most of the pool is closed: no orders, a sound train, the patrol already done today
+            today = 45; InteractRecord.Load(new List<string>());
+            var savedBoard = new List<(string id, string title)>(board); board.Clear();
+            WorldQuests.StatReader = k => 95f;
+            WorldQuests.Start(WorldQuests.Find("patrol_gully"));
+            var thin = WorldQuests.PlanToday("wufeng");
+            Check($"floor of {WorldQuests.Director.minPerDay} reached with routine quests (got {thin.Count})", thin.Count >= WorldQuests.Director.minPerDay);
+            board.AddRange(savedBoard);
 
             today = 50; InteractRecord.Load(new List<string>());
             WorldQuests.StatReader = k => 95f;
@@ -128,7 +140,7 @@ public static class WorldQuestReview
             // a story quest that is running takes one place
             today = 60; InteractRecord.Load(new List<string>());
             WorldQuests.Start(WorldQuests.Find("first_train"));
-            Check("story quest takes a place", WorldQuests.PlanToday("wufeng").Count <= 2);
+            { int c = WorldQuests.CountToday(); Check("story quest takes a place", WorldQuests.PlanToday("wufeng").Count == Math.Max(1, c - 1)); }
 
             // freight carries an order, names it and completes it
             today = 70; InteractRecord.Load(new List<string>());

@@ -51,7 +51,8 @@
 
 `"repeat": "daily"` 的任务不自己开始，由 `WorldQuests.PlanToday(场景)` 每天发一次（`WorldQuestRunner` 发现天数变化时调用，记 `wq.d<天>.planned`，重进场景不重抽）：
 
-- 每天 `director.perDay` 件（默认 3），有主线任务在做时少 1 件；`source = "routine"` 的最多 `director.routineMax` 件（默认 1）。
+- 每天件数在 `director.minPerDay`–`maxPerDay`（默认 2–4）之间按天抽，不固定；有主线任务在做时少 1 件（不少于 1）；`source = "routine"` 的最多 `director.routineMax` 件（默认 1）。
+- 保底：第一轮按限制抽完若不到 `minPerDay`，第二轮放开日常/玩法限制补齐（樱花、信号日检这类无条件任务就是保底池）。
 - 每种 `mechanic` 一天只出一件；昨天出过的玩法排到最后（不连续两天同一种）。
 - `weight` 是抽中几率；随机种子按天数固定。
 - `conditions`：`minDay`、`trainConditionBelow`、`trustBelow`、`decayGradeAtLeast`、`politicalTierAtLeast`、`sandAtLeast`，满足才进池（经营状态先变，任务来回应）。
@@ -59,7 +60,11 @@
 
 现有 5 个每日任务：巡线冲沟（patrol，Reach+清沟）、量急弯轨距（measure，车况 < 80 才出，Timing）、送货（delivery，绑货运订单：装货→发车→茶山停车→卸货）、信号机日检（ritual/routine，开放→呼称→关闭→呼称）、樱花下歇口气（rest/routine）。每日任务结束不弹流程图。
 
-一天发几件、一天多长、失败后果等数值待用户拍板，见 `director` 和 conditions。
+## 一天的时间（用户 12/5 定）
+
+- 一天 24–30 分钟：玩家第一次下车步行时 `WorldQuestRunner`（`WorldQuestRunner.Clock.cs`）打开天空自动走时，一天 `director.dayMinutes`（默认 27）分钟。
+- 加速：站台候车长椅（`director.waitSpots`：wait_wufeng、wait_chashan）按 E，可选「等一小时」或「等到下一个时段」（早班 6:30 / 上午 9:30 / 午后 12:30 / 傍晚 17:00 / 入夜 20:00），天空每秒快进 3 小时。最晚等到 `waitUntil`（21:30），之后回值班室沙发结算当天（沙发原有结算推进 GameData 的天数）。
+- 失败不留永久后果：每日任务没做完当天过期，只是拿不到奖励；一次性任务的「错过」只影响结局和台词，奖励照发，可在流程图「重新开始本章」重玩。今后加惩罚也只用可恢复的数值（当天收入、临时口碑），不动永久状态。
 
 ## 样章《第一班车》
 

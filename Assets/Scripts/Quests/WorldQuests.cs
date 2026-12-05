@@ -61,6 +61,7 @@ namespace RailwayRenaissance.Quests
         }
 
         public static IReadOnlyList<WorldQuestDef> All { get { Ensure(); return file.quests; } }
+        public static WorldDirectorDef Director { get { Ensure(); return file.director; } }
 
         public static void Ensure()
         {
@@ -82,6 +83,8 @@ namespace RailwayRenaissance.Quests
             file = parsed ?? new WorldQuestFile();
             if (file.quests == null) file.quests = new WorldQuestDef[0];
             file.director ??= new WorldDirectorDef();
+            file.director.waitSpots ??= new WorldSpotDef[0];
+            file.director.maxPerDay = Math.Max(file.director.maxPerDay, file.director.minPerDay);
             foreach (var q in file.quests) Normalise(q);
             trackedId = PlayerPrefs.GetString(TrackedPref, "");
             PruneOldDailies();
@@ -208,17 +211,26 @@ namespace RailwayRenaissance.Quests
 
         public static string PlannedId() => "wq.d" + DayReader() + ".planned";
 
-        // Hands out today's daily quests once a day: a story quest that is running takes one place; at most `routineMax` routine ones;
-        // one quest per mechanic; mechanics used yesterday only when nothing fresh is left. The draw is fixed for the day, so a reload
-        // gives the same day. Returns the quests started.
+        // How many daily quests a day brings: drawn between minPerDay and maxPerDay, fixed for the day.
+        public static int CountToday()
+        {
+            var d = file.director;
+            return d.minPerDay + new System.Random(DayReader() * 104729 + 3).Next(d.maxPerDay - d.minPerDay + 1);
+        }
+
+        // Hands out today's daily quests once a day. The count varies by day; a story quest that is running takes one place.
+        // First pass: at most `routineMax` routine ones, one quest per mechanic, mechanics used yesterday last. If that leaves the
+        // day under the floor (minPerDay), a second pass drops the routine and mechanic limits. The draw is fixed for the day,
+        // so a reload gives the same day. Returns the quests started.
         public static List<WorldQuestDef> PlanToday(string scene)
         {
             Ensure();
             var started = new List<WorldQuestDef>();
             if (InteractRecord.Has(PlannedId())) return started;
             int day = DayReader();
-            int places = file.director.perDay, routine = 0;
-            foreach (var q in file.quests) if (!Daily(q) && Active(q)) { places--; break; }
+            int places = CountToday(), routine = 0;
+            foreach (var q in file.quests) if (!Daily(q) && Active(q)) { places = Math.Max(1, places - 1); break; }
+            int floor = Math.Min(places, file.director.minPerDay);
 
             var yesterday = new HashSet<string>();
             foreach (var q in file.quests)
@@ -245,6 +257,13 @@ namespace RailwayRenaissance.Quests
                 if (q.mechanic.Length > 0 && !mechanics.Add(q.mechanic)) continue;
                 if (!Start(q)) continue;
                 if (isRoutine) routine++;
+                started.Add(q);
+            }
+            // the floor: whatever is left, limits aside
+            foreach (var (q, _) in pool)
+            {
+                if (started.Count >= floor) break;
+                if (started.Contains(q) || !Start(q)) continue;
                 started.Add(q);
             }
             InteractRecord.Add(PlannedId());

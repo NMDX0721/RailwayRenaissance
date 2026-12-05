@@ -1,7 +1,36 @@
 {
   "director": {
-    "perDay": 3,
-    "routineMax": 1
+    "dayMinutes": 27,
+    "minPerDay": 2,
+    "maxPerDay": 4,
+    "routineMax": 1,
+    "waitUntil": 21.5,
+    "waitSpots": [
+      {
+        "id": "wait_wufeng",
+        "title": "雾峰站 · 候车长椅",
+        "subtitle": "按 E 坐下等一会儿（时间快进）",
+        "kind": "QuestSpot",
+        "place": "track",
+        "s": 30,
+        "lateral": 4.8,
+        "height": 0.6,
+        "radius": 2.0,
+        "mouseFriendly": true
+      },
+      {
+        "id": "wait_chashan",
+        "title": "茶山站 · 候车长椅",
+        "subtitle": "按 E 坐下等一会儿（时间快进）",
+        "kind": "QuestSpot",
+        "place": "track",
+        "s": 7975,
+        "lateral": 4.8,
+        "height": 0.6,
+        "radius": 2.0,
+        "mouseFriendly": true
+      }
+    ]
   },
   "quests": [
     {

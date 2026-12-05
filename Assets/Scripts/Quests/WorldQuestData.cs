@@ -12,12 +12,18 @@ namespace RailwayRenaissance.Quests
         public WorldQuestDef[] quests = new WorldQuestDef[0];
     }
 
-    // How many daily quests the day planner hands out. The numbers are a first guess awaiting the user's call.
+    // The day: how long it lasts, how many daily quests it brings, where one can wait for time to pass.
+    // User 12/5: a day of 24–30 minutes with ways to speed it up; the daily count varies but never drops below a floor;
+    // failures cost the day's reward, nothing permanent.
     [Serializable]
     public sealed class WorldDirectorDef
     {
-        public int perDay = 3;        // daily quests a day, one fewer while a story quest runs
-        public int routineMax = 1;    // of those, at most this many with source "routine"
+        public float dayMinutes = 27f;   // one 3D day in real minutes while walking the world
+        public int minPerDay = 2;        // the floor: a day never brings fewer daily quests than this
+        public int maxPerDay = 4;        // the count is drawn between the two each day (one fewer while a story quest runs, not below 1)
+        public int routineMax = 1;       // at most this many with source "routine", unless needed to reach the floor
+        public float waitUntil = 21.5f;  // waiting stops here: the night is closed on the duty-room sofa
+        public WorldSpotDef[] waitSpots = new WorldSpotDef[0];   // benches where one can wait an hour or until the next part of the day
     }
 
     // When the day planner may pick a daily quest: the world changes first and the quest answers it. A field left at its default
