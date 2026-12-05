@@ -20,6 +20,8 @@ function decode(settings, value) {
 function endpoint(settings, method, params = {}) {
   const url = new URL(settings.base + '/rest/' + method + '.view');
   const salt = crypto.randomBytes(8).toString('hex');
+  // Subsonic 1.13+ 协议规定 t = md5(password + salt)，服务端用同样算法校验，这里不能换成慢哈希。
+  // 该值只作每次请求的一次性令牌（salt 每次随机），不存储、不落盘，密码本身只留在进程内存。
   const token = crypto.createHash('md5').update(settings.password + salt, 'utf8').digest('hex');
   for (const [k,v] of Object.entries({ u: settings.user, t: token, s: salt, v: '1.16.1', c: 'RailwayMusic', f: 'json', ...params })) url.searchParams.set(k,String(v));
   return url;

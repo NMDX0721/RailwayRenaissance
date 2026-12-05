@@ -1,5 +1,7 @@
 # 铁路复兴：沙能冲击 — 代码地图
 
+2026-12-05 3D 世界 Tab 呼出平板（叠层，默认窗口模式，F 切全屏，升起淡入动作）。`GameMainUI.Overlay.cs` 提供 `ShowOverlay`/`HideOverlay`/`ToggleOverlayMode`/`SetOverlayTargetRect`，`AtoLineLauncher` 读 Tab，`InteractPanel.ExternalModal` 让平板开着时 3D 输入冻结、点击不穿透；视角循环由 Tab 改为 Z，车外上车位去掉 Tab。详见 [TABLET_3D_OVERLAY.md](TABLET_3D_OVERLAY.md)。
+
 交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。车内外的交互逻辑各自负责手腕目标、触发和释放。
 
 车外动作共享库由 `WorldCharacterMotionLibrary` 提供。 `WorldTraversal` 用边缘、落脚点和站立胶囊规划空格翻越/攀爬路线，`WufengCorridorTrainBridge` 每帧推进并检查碰撞，`CorridorProtagonist` 根据库采样手脚与躯干的姿势。第一人称由同一角色提供手脚，低头幅度和动作阶段决定相机位置及手部姿势。`CorridorBoarding` 按步行视角显示门柱支撑动作。配置入口和实机检查见[雾峰走廊](WUFENG_3D_CORRIDOR.md)。
