@@ -639,9 +639,11 @@ public partial class VNManager : MonoBehaviour
         VNExitData exitData = new VNExitData();
 
         // 基础数据
-        exitData.startMoney = 40000f;
-        exitData.startTrust = 60;
-        exitData.startTrainCondition = 70;
+        // 起始资金取新游戏所选难度；信任/车况留 0 交给创世核种子（初值铁律：正常开局禁止固定数值）。
+        // 剧情若要奖惩，应在种子值上加减，而不是写死。
+        exitData.startMoney = GameConfig.Load().startMoney;
+        exitData.startTrust = 0;
+        exitData.startTrainCondition = 0;
         exitData.difficulty = GameConfig.Load().difficulty;
         exitData.playerAlias = GameConfig.Load().PlayerDisplayName;
 
