@@ -289,7 +289,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             // the camera: closer for small type so the line you read is always about the same size on screen; centred when the line fits, following the character when not
             float targetScale = Mathf.Clamp((block.hero ? .13f : .10f) * viewH / block.font, .55f, 1.7f);
             // a long line is drawn smaller (down to 60 %) so it fits the view, instead of running off both sides; past that the camera follows the sung character as before
-            targetScale = Mathf.Max(Mathf.Min(targetScale, seenW * .9f / Mathf.Max(1f, lineW)), targetScale * .6f);
+            targetScale = Mathf.Max(Mathf.Min(targetScale, seenW * .84f / Mathf.Max(1f, lineW)), targetScale * .6f);      // under the .86 below, so a fitted line is centred, not followed
             float visible = seenW / targetScale, textWorld = lineW;
             float tx = textWorld <= visible * .86f ? block.x + textWorld * .5f : Mathf.Clamp(block.x + frac * textWorld, block.x + visible * .32f, block.x + textWorld - visible * .38f);
             float ty = block.y + block.lineH * .5f + (block.translation != null ? block.font * .22f : 0f);
