@@ -43,7 +43,10 @@ namespace RailwayRenaissance.Cab
         static readonly int[] LevelMsaa = { 2, 4, 8 }, LevelCascades = { 1, 2, 4 };
         static readonly float[] LevelScale = { 1f, 1f, 1.5f }, LevelDistance = { 25f, 35f, 120f };
         static int level = -1;
-        public static int Level { get { if (level < 0) level = Mathf.Clamp(PlayerPrefs.GetInt("AtoQuality", 2), 0, 2); return level; } private set { level = value; } }
+        // Phones and tablets start on 流畅: the night saloon runs dozens of point/spot lights, some shadowed, which the PC default (8x MSAA at 1.5x) cannot carry there.
+        public static int Level { get { if (level < 0) level = Mathf.Clamp(PlayerPrefs.GetInt("AtoQuality", Application.isMobilePlatform ? 0 : 2), 0, 2); return level; } private set { level = value; } }
+        // Mobile cap on the render scale per level: a 2560x1600 tablet at 1.5x would draw 9 MP a frame.
+        static readonly float[] MobileScaleCap = { .75f, .85f, 1f };
         public static void CycleLevel() { Level = (Level + 1) % 3; PlayerPrefs.SetInt("AtoQuality", Level); foreach (var q in FindObjectsByType<AtoRenderQuality>(FindObjectsSortMode.None)) q.ApplyLevel(); }
         UniversalRenderPipelineAsset asset;
         int originalSamples;
@@ -94,9 +97,19 @@ namespace RailwayRenaissance.Cab
             {
                 asset.msaaSampleCount = LevelMsaa[Level];
                 asset.shadowCascadeCount = LevelCascades[Level]; asset.shadowDistance = LevelDistance[Level];
-                asset.renderScale = LevelScale[Level];
+                asset.renderScale = Application.isMobilePlatform ? Mathf.Min(LevelScale[Level], MobileScaleCap[Level]) : LevelScale[Level];
             }
             SetAmbientOcclusion(Level > 0);   // contact shadows under seats, in corners and along the ceiling
+            SetLocalShadows(Level > 0);       // 流畅: the saloon's shadowed spot lights (and any other point/spot shadows) go shadowless; the baked floor AO keeps the seats grounded
+        }
+
+        // Point/spot lights whose shadows the 流畅 level switched off, with what they had; given back on a higher level and in Restore.
+        readonly System.Collections.Generic.List<(Light light, LightShadows shadows)> unshadowed = new System.Collections.Generic.List<(Light, LightShadows)>();
+        void SetLocalShadows(bool on)
+        {
+            if (on) { foreach (var (l, s) in unshadowed) if (l != null) l.shadows = s; unshadowed.Clear(); return; }
+            foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (l.type != LightType.Directional && l.shadows != LightShadows.None) { unshadowed.Add((l, l.shadows)); l.shadows = LightShadows.None; }
         }
 
         void OnDisable() => Restore();
@@ -114,6 +127,7 @@ namespace RailwayRenaissance.Cab
             }
             if (cameraData != null) cameraData.antialiasing = originalMode;
             SetAmbientOcclusion(originalAo);
+            SetLocalShadows(true);
             QualitySettings.anisotropicFiltering = originalAniso;
             RenderSettings.fog = originalFog; RenderSettings.fogMode = originalFogMode;
             RenderSettings.fogDensity = originalFogDensity; RenderSettings.fogColor = originalFogColor;

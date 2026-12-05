@@ -5,13 +5,13 @@ using UnityEngine.UIElements;
 namespace RailwayRenaissance.UI.Tablet.Apps
 {
     /// <summary>
-    /// Stage style "Pendolo" (摆线): the lyrics stand on a ring round a big wheel whose centre is at the left edge of the stage. The line being sung is at the
+    /// Stage style "Interlock" (联锁; Folia calls its counterpart Pendolo): the lyrics stand on a ring round a big wheel whose centre is at the left edge of the stage. The line being sung is at the
     /// ring's horizontal, larger and brighter; earlier lines hang up the ring, coming ones wait down it, each smaller, dimmer and tilted along the ring (a third
     /// of its angle). A line starts on the ring and runs to the right; long lines wrap, and every line carries its translation right under it. When the line
     /// changes the whole ring turns one step on an under-damped spring, so the next line comes up from below, overshoots a little and settles; a line fades out
-    /// as it leaves the ring's visible arc. The wheel (MusicStagePendoloGear) turns with the ring. Independent implementation of the behaviour.
+    /// as it leaves the ring's visible arc. The wheel (MusicStageInterlockGear) turns with the ring. Independent implementation of the behaviour.
     /// </summary>
-    public sealed class MusicStagePendolo : IStageStyle, IStageInteractive
+    public sealed class MusicStageInterlock : IStageStyle, IStageInteractive
     {
         sealed class PGlyph
         {
@@ -31,7 +31,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         const float ActiveFont = 28f, IdleFont = 22f, ActiveScale = 1.25f;               // css px at a 720 px high stage
 
         readonly VisualElement root = new VisualElement(), wheel = new VisualElement();
-        readonly MusicStagePendoloGear gear = new MusicStagePendoloGear();
+        readonly MusicStageInterlockGear gear = new MusicStageInterlockGear();
         readonly List<PLine> lines = new List<PLine>();
         readonly Dictionary<int, float> previousAngles = new Dictionary<int, float>();
         MusicTimedDocument shownDocument; int shownCentre = -9; float shownScale, shownWidth, shownHeight; bool shownEstimate, shownCalm, shownTranslation; StageTuning shownTuning;
@@ -43,17 +43,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public System.Action<int> SeekLine { get; set; }
         float areaHeight, ringR, glyphSize, wrapUnits, unitPx; Vector2 wheelC;
 
-        public string Id => "pendolo";
-        public string Title => "摆线";
+        public string Id => "interlock";
+        public string Title => "联锁";
         public bool OwnsSubtitles => true;
         public VisualElement Root => root;
 
-        public MusicStagePendolo()
+        public MusicStageInterlock()
         {
-            root.AddToClassList("music-stage-pendolo"); root.pickingMode = PickingMode.Position;
+            root.AddToClassList("music-stage-interlock"); root.pickingMode = PickingMode.Position;
             root.RegisterCallback<WheelEvent>(OnWheel);
             root.RegisterCallback<ClickEvent>(OnClick);
-            wheel.AddToClassList("music-stage-pendolo-wheel"); wheel.pickingMode = PickingMode.Ignore;
+            wheel.AddToClassList("music-stage-interlock-wheel"); wheel.pickingMode = PickingMode.Ignore;
             gear.style.position = Position.Absolute; gear.style.display = DisplayStyle.None;
             root.Add(gear); root.Add(wheel);
         }
@@ -104,9 +104,22 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         static float Advance(string text, float size)
         {
             float total = 0;
-            foreach (char ch in text) total += (ch >= 0x2E80 ? 1f : ch == (char)32 || ch == (char)160 ? .6f : .64f) * size;
+            foreach (char ch in text) total += CharWidth(ch) * size;
             return Mathf.Max(size * .35f, total);
         }
+
+        // Rough widths of a proportional face, in ems: one width for every Latin letter left the letters of a word spaced unevenly ("littl e") on the ring.
+        static float CharWidth(char ch)
+        {
+            if (ch >= 0x2E80) return 1f;
+            if (ch == (char)32 || ch == (char)160) return .3f;
+            if ("iljtfrI.,:;'!|()[]".IndexOf(ch) >= 0) return .34f;
+            if ("mwMW".IndexOf(ch) >= 0) return .86f;
+            if (char.IsUpper(ch) || char.IsDigit(ch)) return .64f;
+            return .55f;
+        }
+
+        static bool BreaksAnywhere(string text) { foreach (char ch in text) if (ch < 0x2E80 && char.IsLetterOrDigit(ch)) return false; return true; }
 
         static int WrapRows(string text, float size, float maxWidth)
         {
@@ -251,6 +264,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             wheelC = new Vector2(stageWidth * .02f, areaHeight * .52f); ringR = areaHeight * .46f * 1.28f;
             glyphSize = ActiveFont * unitPx * c.fontScale;                    // one unit of type: the 28 px font; every line is this size, scaled
             wrapUnits = Mathf.Max(160f * unitPx, stageWidth * .39f) / ActiveScale;
+            // the line being sung starts on the ring and must end short of the right-hand column of the sheet (it starts at 70 % of the stage), with a small gap
+            float roomToColumn = stageWidth * .70f - 20f - (wheelC.x + ringR);
+            if (roomToColumn > 160f * unitPx) wrapUnits = Mathf.Min(wrapUnits, roomToColumn / ActiveScale);
             // the sheet spans the whole stage, so nothing is cut at the edge of the lyric area
             gear.style.left = 0; gear.style.top = -(stageHeight - areaHeight) * .5f; gear.style.width = stageWidth; gear.style.height = stageHeight; gear.style.display = DisplayStyle.Flex;
 
@@ -285,18 +301,35 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (glyphs.Count == 0) glyphs.Add(new LyricGlyph { text = d.text, start = d.start, end = double.IsInfinity(nextStart) ? d.start + 4 : nextStart });
                 var line = new PLine { index = i, angle = a, active = c.active == i, chorus = c.active == i && document.IsChorus(i), isChorus = document.IsChorus(i) };
                 var rowOf = new List<int>(); var xs = new List<float>(); float x = 0; int row = 0;
-                foreach (var g in glyphs)
+                // A glyph is a character, and the last one of a word carries the word's space ("s "). A centred label ignores a trailing space, so the
+                // character is drawn alone and placed by its own width while the space only moves the pen. Rows break between words, not inside one: a
+                // Latin word stays whole when it fits on a row of its own (CJK may break after any character); a space that would end a row is dropped.
+                for (int k = 0; k < glyphs.Count; k++)
                 {
-                    float adv = Advance(g.text.Replace(' ', ' '), glyphSize);
-                    if (x + adv > wrapUnits && x > 0) { row++; x = 0; }
-                    rowOf.Add(row); xs.Add(x + adv * .5f); x += adv;
+                    string body = glyphs[k].text.TrimEnd(); bool trailing = body.Length < glyphs[k].text.Length;
+                    float bodyAdv = body.Length == 0 ? 0f : Advance(body, glyphSize), adv = bodyAdv + (trailing ? CharWidth(' ') * glyphSize : 0f);
+                    float need = bodyAdv;
+                    bool latin = body.Length > 0 && !BreaksAnywhere(body);
+                    bool wordStart = latin && (k == 0 || glyphs[k - 1].text.Length > glyphs[k - 1].text.TrimEnd().Length || BreaksAnywhere(glyphs[k - 1].text.TrimEnd()));
+                    if (wordStart)
+                    {
+                        float word = 0;
+                        for (int j = k; j < glyphs.Count; j++)
+                        {
+                            string b = glyphs[j].text.TrimEnd(); if (b.Length == 0 || BreaksAnywhere(b)) break;
+                            word += Advance(b, glyphSize); if (b.Length < glyphs[j].text.Length) break;
+                        }
+                        if (word <= wrapUnits) need = word;
+                    }
+                    if (x + need > wrapUnits && x > 0) { row++; x = 0; }
+                    rowOf.Add(row); xs.Add(x + bodyAdv * .5f); x += adv;
                 }
                 float lyricH = (row + 1) * 1.2f * glyphSize, trH = 0; string tr = c.showTranslation && Readable(d.translation) && Readable(d.text) ? d.translation : null; int trRows = 0;
                 if (!string.IsNullOrEmpty(tr)) { trRows = WrapRows(tr, trUnit, wrapUnits); trH = .25f * trUnit + trRows * 1.45f * trUnit; }
                 float top = -(lyricH + trH) * .5f;
                 if (line.chorus)
                 {
-                    float maxX = 0f; for (int k = 0; k < glyphs.Count; k++) maxX = Mathf.Max(maxX, xs[k] + Advance(glyphs[k].text, glyphSize) * .5f);
+                    float maxX = 0f; for (int k = 0; k < glyphs.Count; k++) maxX = Mathf.Max(maxX, xs[k] + Advance(glyphs[k].text.TrimEnd(), glyphSize) * .5f);
                     line.haloW = maxX + 2.2f * glyphSize; line.haloH = lyricH + trH + 1.4f * glyphSize; line.haloX = maxX * .5f; line.halo = new VisualElement[3];
                     for (int k = 2; k >= 0; k--) { var h = new VisualElement { pickingMode = PickingMode.Ignore }; h.style.position = Position.Absolute; h.style.left = 0; h.style.top = 0; wheel.Add(h); line.halo[k] = h; }
                 }
@@ -314,11 +347,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 }
                 for (int k = 0; k < glyphs.Count; k++)
                 {
-                    var g = glyphs[k]; string text = g.text.Replace(' ', ' ');
+                    var g = glyphs[k]; string text = g.text.TrimEnd(); if (text.Length == 0) text = g.text;
                     var glyph = new PGlyph { lx = xs[k], ly = top + (rowOf[k] + .5f) * 1.2f * glyphSize, start = (float)g.start, end = (float)g.end, adv = Advance(text, glyphSize) };
-                    glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-pendolo-glyph");
+                    glyph.box = new VisualElement { pickingMode = PickingMode.Ignore }; glyph.box.AddToClassList("music-stage-interlock-glyph");
                     glyph.box.style.height = glyphSize * 1.4f; glyph.box.style.top = -glyphSize * .7f;
-                    glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-pendolo-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
+                    glyph.label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; glyph.label.AddToClassList("music-stage-interlock-char"); glyph.label.style.fontSize = glyphSize; StageFonts.Apply(glyph.label);
                     glyph.box.Add(glyph.label); wheel.Add(glyph.box); line.glyphs.Add(glyph);
                     if (line.active || i == prevActive)
                     {
@@ -327,7 +360,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         {
                             var clip = new VisualElement { pickingMode = PickingMode.Ignore };
                             clip.style.position = Position.Absolute; clip.style.left = -glyph.pad; clip.style.top = -glyph.pad; clip.style.height = boxH + 2f * glyph.pad; clip.style.width = 0; clip.style.overflow = Overflow.Hidden; clip.style.display = DisplayStyle.None;
-                            label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; label.AddToClassList("music-stage-pendolo-char"); label.style.fontSize = glyphSize; StageFonts.Apply(label);
+                            label = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = false }; label.AddToClassList("music-stage-interlock-char"); label.style.fontSize = glyphSize; StageFonts.Apply(label);
                             label.style.position = Position.Absolute; label.style.left = glyph.pad; label.style.top = glyph.pad; label.style.width = 140f; label.style.height = boxH;
                             clip.Add(label); glyph.box.Add(clip); return clip;
                         }
@@ -337,7 +370,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 if (trRows > 0)
                 {
                     var label = new Label(tr) { pickingMode = PickingMode.Ignore, enableRichText = false };
-                    label.AddToClassList("music-stage-pendolo-translation");
+                    label.AddToClassList("music-stage-interlock-translation");
                     var s = label.style; s.position = Position.Absolute; s.left = 0; s.top = 0; s.right = StyleKeyword.Auto; s.bottom = StyleKeyword.Auto;
                     s.fontSize = trUnit; s.width = wrapUnits; s.height = trRows * 1.45f * trUnit; s.unityTextAlign = TextAnchor.UpperLeft; s.whiteSpace = WhiteSpace.Normal;
                     StageFonts.Apply(label); wheel.Add(label);

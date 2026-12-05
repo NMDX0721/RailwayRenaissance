@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace RailwayRenaissance.UI.Tablet.Apps
 {
     /// <summary>
-    /// A real computation behind the Pendolo sheet: the time-varying mesh stiffness of an involute spur pair by the potential-energy method, and the
+    /// A real computation behind the Interlock sheet: the time-varying mesh stiffness of an involute spur pair by the potential-energy method, and the
     /// dynamic response of the pair to it over a sweep of running speed.
     ///
     /// The pair and the method are those of Y. Yang, J. Wang, Q. Zhou et al., "Mesh stiffness modeling considering actual tooth profile geometry for a spur

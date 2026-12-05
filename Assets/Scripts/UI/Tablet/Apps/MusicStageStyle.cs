@@ -92,7 +92,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             new Entry { id = "claddagh", title = "回环", create = () => new MusicStageCladdagh() },
             new Entry { id = "cadenza", title = "心象", create = () => new MusicStageCadenza() },
             new Entry { id = "cappella", title = "清唱", create = () => new MusicStageCappella() },
-            new Entry { id = "pendolo", title = "摆线", create = () => new MusicStagePendolo() },
+            new Entry { id = "interlock", title = "联锁", create = () => new MusicStageInterlock() },
             new Entry { id = "fume", title = "烟", create = () => new MusicStageFume() },
             new Entry { id = "still", title = "静读", create = () => new MusicStageStill(), hidden = true }
         };
@@ -102,12 +102,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public const string Default = "luminous";
         public static int Count => shown.Count;
         public static string IdAt(int index) => shown[Mathf.Clamp(index, 0, shown.Count - 1)].id;
-        public static int IndexOf(string id) => shown.FindIndex(e => e.id == id);
-        public static string Next(string id) { int at = IndexOf(id); return shown[(at + 1) % shown.Count].id; }
-        public static string TitleOf(string id) { foreach (var e in entries) if (e.id == id) return e.title; return entries[0].title; }
-        public static bool Has(string id) { foreach (var e in entries) if (e.id == id) return true; return false; }
+        /// <summary>Old ids a save may still hold, and the style that took each over ("pendolo" was renamed to "interlock" on 2026-12-05).</summary>
+        public static string Canonical(string id) => id == "pendolo" ? "interlock" : id;
+        public static int IndexOf(string id) { id = Canonical(id); return shown.FindIndex(e => e.id == id); }
+        public static string Next(string id) { id = Canonical(id); int at = IndexOf(id); return shown[(at + 1) % shown.Count].id; }
+        public static string TitleOf(string id) { id = Canonical(id); foreach (var e in entries) if (e.id == id) return e.title; return entries[0].title; }
+        public static bool Has(string id) { id = Canonical(id); foreach (var e in entries) if (e.id == id) return true; return false; }
         public static IStageStyle Create(string id)
         {
+            id = Canonical(id);
             foreach (var e in entries) if (e.id == id) return e.create();
             return entries[0].create();
         }

@@ -22,6 +22,25 @@ public class VNAudioManager : MonoBehaviour
     private readonly Dictionary<string, AudioClip> clipCache = new Dictionary<string, AudioClip>();
     private bool unloadScheduled;
 
+    // 随身听播放时背景音乐让位（与 3D 走廊的 CorridorBgmController 一致）：淡化与音量设置只改逻辑音量，实际音量 = 逻辑音量 × 让位系数。
+    private float bgmLogicalVolume;
+    private float duckFactor = 1f;
+    private const float DuckFadeRate = 2.5f;
+    private float BgmVolume
+    {
+        get => bgmLogicalVolume;
+        set { bgmLogicalVolume = value; if (bgmSource != null) bgmSource.volume = value * duckFactor; }
+    }
+
+    private void Update()
+    {
+        if (bgmSource == null) return;
+        float target = RailwayRenaissance.UI.Tablet.Apps.TabletMusicAppUI.tabletIsPlaying ? 0f : 1f;
+        if (Mathf.Approximately(duckFactor, target)) return;
+        duckFactor = Mathf.MoveTowards(duckFactor, target, Time.unscaledDeltaTime * DuckFadeRate);
+        bgmSource.volume = bgmLogicalVolume * duckFactor;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
@@ -30,7 +49,7 @@ public class VNAudioManager : MonoBehaviour
 
         bgmSource = gameObject.AddComponent<AudioSource>();
         bgmSource.loop = true;
-        bgmSource.volume = 0f;
+        BgmVolume = 0f;
 
         sfxSource = gameObject.AddComponent<AudioSource>();
         sfxSource.loop = false;
@@ -127,7 +146,7 @@ public class VNAudioManager : MonoBehaviour
                 if (bgmFadeCoroutine != null) { StopCoroutine(bgmFadeCoroutine); bgmFadeCoroutine = null; }
                 targetBGM = null;
                 bgmSource.loop = true;
-                bgmSource.volume = bgmTargetVolume;
+                BgmVolume = bgmTargetVolume;
                 OnBGMStarted?.Invoke(name);
                 return;
             }
@@ -139,7 +158,7 @@ public class VNAudioManager : MonoBehaviour
             {
                 if (bgmFadeCoroutine != null) { StopCoroutine(bgmFadeCoroutine); bgmFadeCoroutine = null; }
                 bgmSource.loop = true;
-                bgmSource.volume = bgmTargetVolume;
+                BgmVolume = bgmTargetVolume;
             }
             return;
         }
@@ -199,7 +218,7 @@ public class VNAudioManager : MonoBehaviour
             currentBGM = null;
             return;
         }
-        bgmSource.volume = bgmTargetVolume;
+        BgmVolume = bgmTargetVolume;
         bgmSource.loop = false;
         bgmFadeCoroutine = StartCoroutine(WaitForBgmTailCoroutine());
     }
@@ -212,7 +231,7 @@ public class VNAudioManager : MonoBehaviour
         {
             bgmSource.Stop();
             bgmSource.clip = null;
-            bgmSource.volume = 0f;
+            BgmVolume = 0f;
             bgmSource.loop = true;
         }
         currentBGM = null;
@@ -260,14 +279,14 @@ public class VNAudioManager : MonoBehaviour
     private IEnumerator CrossfadeBGM(AudioClip newClip, string newName, float duration)
     {
         // Fade out current
-        if (bgmSource.isPlaying && bgmSource.volume > 0.01f)
+        if (bgmSource.isPlaying && BgmVolume > 0.01f)
         {
             float elapsed = 0f;
-            float startVol = bgmSource.volume;
+            float startVol = BgmVolume;
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
-                bgmSource.volume = Mathf.Lerp(startVol, 0f, elapsed / duration);
+                BgmVolume = Mathf.Lerp(startVol, 0f, elapsed / duration);
                 yield return null;
             }
         }
@@ -285,26 +304,26 @@ public class VNAudioManager : MonoBehaviour
         while (elapsed2 < duration)
         {
             elapsed2 += Time.deltaTime;
-            bgmSource.volume = Mathf.Lerp(0f, bgmTargetVolume, elapsed2 / duration);
+            BgmVolume = Mathf.Lerp(0f, bgmTargetVolume, elapsed2 / duration);
             yield return null;
         }
-        bgmSource.volume = bgmTargetVolume;
+        BgmVolume = bgmTargetVolume;
         bgmFadeCoroutine = null;
     }
 
     private IEnumerator FadeOutBGM(float duration)
     {
         float elapsed = 0f;
-        float startVol = bgmSource.volume;
+        float startVol = BgmVolume;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            bgmSource.volume = Mathf.Lerp(startVol, 0f, elapsed / duration);
+            BgmVolume = Mathf.Lerp(startVol, 0f, elapsed / duration);
             yield return null;
         }
         bgmSource.Stop();
         bgmSource.clip = null;   // 不再持有已停止的曲目，缓存释放后才能真正回收
-        bgmSource.volume = 0f;
+        BgmVolume = 0f;
         bgmSource.loop = true;
         currentBGM = null;
         bgmFadeCoroutine = null;
@@ -334,7 +353,7 @@ public class VNAudioManager : MonoBehaviour
     {
         bgmTargetVolume = 0.6f * master * bgm;
         if (bgmSource.isPlaying)
-            bgmSource.volume = bgmTargetVolume;
+            BgmVolume = bgmTargetVolume;
         sfxSource.volume = 1f;
     }
 }

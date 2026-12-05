@@ -10,7 +10,7 @@ using UI.Tablet.Rendering;
 
 /// <summary>小米平板系统桌面（模拟经营主界面）。澎湃32·朝鲜特供版 像素演绎。
 /// 锁屏(扫脸)→桌面(状态栏+App网格+任务栏)→App窗口。</summary>
-public class GameMainUI : MonoBehaviour
+public partial class GameMainUI : MonoBehaviour
 {
     public static GameMainUI Instance { get; private set; }
     private UIDocument uiDoc;
@@ -3281,6 +3281,8 @@ public class GameMainUI : MonoBehaviour
         }
         if (activeTabletTask == null)
         {
+            // 3D 世界里呼出的平板：在桌面上再按返回就收起平板，回到世界
+            if (overlayActive) { HideOverlay(); return; }
             // 在桌面上按 Esc：先问一声是否退出游戏
             if (unlocked) ConfirmQuitFromDesktop();
             return;
@@ -4117,6 +4119,8 @@ public class GameMainUI : MonoBehaviour
 
     private void OpenCabApp()
     {
+        // 已经在 3D 世界里（平板是按 Tab 呼出的）：驾驶台就是收起平板回到世界
+        if (RailwayRenaissance.Cab.AtoLineLauncher.Running) { HideOverlay(); return; }
         tabletShellState.ClosePanel();
         if (root != null) root.style.display = DisplayStyle.None;
         // 新版 3D 铁路（ATO 试验线：驾驶室 / 客舱 / 轨道 / 昼夜）；场景不在构建里时退回旧版像素驾驶台。
@@ -4381,7 +4385,9 @@ public class GameMainUI : MonoBehaviour
                 CheckTabletMemoryBudget(false);
             }
         }
+        AbortOverlayIfHidden();      // 叠层开着时平板被别的路径藏起来：解除叠层，3D 不再冻结
         if (root == null || root.style.display == DisplayStyle.None) return;
+        TickOverlay();      // 3D 叠层：F 切换窗口/全屏（GameMainUI.Overlay.cs）
 
         if (tabletEdgeGesture.Tick(Time.unscaledTime) == TabletGestureAction.Recents)
         {

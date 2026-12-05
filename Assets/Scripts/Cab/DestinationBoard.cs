@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.Cab
 {
@@ -14,7 +15,7 @@ namespace RailwayRenaissance.Cab
         void Update()
         {
             if (!Application.isPlaying) return;
-            var kb = Keyboard.current; if (kb != null && kb.bKey.wasPressedThisFrame && CabInteriorLighting.PlayerEnd() != 0) { CabHands.Flick(); SetLit(!lit); }
+            var kb = InteractPanel.ExternalShown ? null : Keyboard.current; if (kb != null && kb.bKey.wasPressedThisFrame && CabInteriorLighting.PlayerEnd() != 0) { CabHands.Flick(); SetLit(!lit); }
             var s = FindAnyObjectByType<CabEngineState>(); if (s == null || texts == null || string.IsNullOrEmpty(s.NextStationName) || texts.Length < 2 || texts[0] == null) return;
             if (texts[0].text != s.NextStationName) { texts[0].text = s.NextStationName; if (!string.IsNullOrEmpty(s.NextStationNameEn)) texts[1].text = s.NextStationNameEn; }
         }

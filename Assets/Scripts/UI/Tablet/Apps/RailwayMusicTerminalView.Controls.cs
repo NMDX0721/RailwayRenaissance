@@ -169,6 +169,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                             () => MusicAudioEffectsEngine.SetSleepTimer((MusicAudioEffectsEngine.SleepTimerOption)chosen,
                                 TabletMusicAppUI.tabletCurrentClip == null ? 0 : TabletMusicAppUI.tabletCurrentClip.length - TabletMusicAppUI.CurrentPosition), true);
                     }
+                    CustomSleepRow(menu, RefreshControlsPanel);
                     break;
                 }
                 case "timing":
@@ -198,6 +199,36 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     break;
                 }
             }
+        }
+
+        // The sleep timer's own length: type the minutes (or nudge by 5) and start. Shared by the timer menu and the settings page.
+        void CustomSleepRow(VisualElement parent, Action after)
+        {
+            var state = MusicLibrarySession.State;
+            int Clamp(int m) => Mathf.Clamp(m, 1, MusicAudioEffectsEngine.MaxSleepMinutes);
+            if (state.sleepCustomMinutes <= 0) state.sleepCustomMinutes = 20;
+            var row = Box(parent, "music-option-row"); row.AddToClassList("music-timer-custom");
+            Text(row, "自定义", "music-option-label");
+            var field = new TextField { name = "music-timer-minutes", value = state.sleepCustomMinutes.ToString(), maxLength = 3 };
+            field.AddToClassList("music-timer-minutes"); field.tooltip = "输入 1–" + MusicAudioEffectsEngine.MaxSleepMinutes + " 分钟";
+            int Read() => int.TryParse(field.value, out int m) ? Clamp(m) : Clamp(state.sleepCustomMinutes);
+            field.RegisterValueChangedCallback(e =>
+            {
+                string digits = new string((e.newValue ?? "").Where(char.IsDigit).ToArray());
+                if (digits != e.newValue) field.SetValueWithoutNotify(digits);
+            });
+            void Nudge(int delta) { int m = Clamp(Read() + delta); field.SetValueWithoutNotify(m.ToString()); }
+            void Start()
+            {
+                int m = Read(); state.sleepCustomMinutes = m; field.SetValueWithoutNotify(m.ToString());
+                MusicAudioEffectsEngine.SetSleepMinutes(m); MusicLibrarySession.Save(); after?.Invoke();
+            }
+            field.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { Start(); e.StopPropagation(); } }, TrickleDown.TrickleDown);
+            Chip(row, "−5", () => Nudge(-5), "music-timer-less", "少 5 分钟");
+            row.Add(field);
+            Text(row, "分钟", "music-option-label");
+            Chip(row, "+5", () => Nudge(5), "music-timer-more", "多 5 分钟");
+            Chip(row, "开始", Start, "music-timer-start", "按这个分钟数开始睡眠定时").AddToClassList("music-primary");
         }
 
         // A chip is a plain text button: no icon, so the text can use the whole width.

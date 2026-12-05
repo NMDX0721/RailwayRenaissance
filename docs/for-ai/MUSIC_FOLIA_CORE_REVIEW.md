@@ -278,6 +278,8 @@ refine_suno_context.py新增显式--include-boundary-conflicts，除原音素标
 
 实跑：四曲波形与HTML生成成功；`node tools/music/check_review_ui.cjs` 输出 REVIEW_UI_LOGIC_OK，覆盖连续/定界/循环播放逻辑、整体拖动时长保持、编辑撤销确认、自动保存恢复、错误导入拒绝、空时间、音频不符导出拦截、部分备份。Python编译检查通过。该测试模拟DOM/音频/Canvas，不能代替实际浏览器布局与声音验收；本轮浏览器工具未发现可检查的标签，因此未宣称视觉/实际听音通过。没有修改正式歌词或通过人工听校。
 
+2026-12-05 安全补记（PR 23，CodeQL #1）：「选择本地原曲」改为用已通过 SHA-256 校验的同一份字节新建 Blob 生成播放地址（不再直接用所选文件），且只接受 `blob:` 地址；哈希不符仍拒绝替换并禁用完整复核导出。播放的就是校验过的字节，界面与流程不变。验证仅为脚本 `node --check` 与该处理函数的模拟测试（匹配时载入并启用导出、不匹配时拒绝）；`check_review_ui.cjs` 依赖本机生成的 alignment_review/index.html，云端未跑，也没有浏览器实际试听验收。
+
 GitHub官方仓库调研（2026-10-25读取，尚未安装或对本项目歌曲实测）：
 - [LyricsSync](https://github.com/elecpure2/LyricsSync)：Windows本地逐字/逐词校时、波形编辑和锚点工作流；README说明使用BS-RoFormer、MMS/uroman、Beat This。其MMS与现有方案同类，不能据此保证解决现有难句；节拍也不能替代唱词时间。优先参考人工锚点与局部重对齐交互。
 - [Vilm Lyrics Aligner](https://github.com/banjuman/vilm-lyrics-aligner)：针对韩英混唱、保留输入原词、输出行级SRT。[架构文档](https://github.com/banjuman/vilm-lyrics-aligner/blob/main/docs/ARCHITECTURE.md)说明Demucs+Whisper small/stable-ts、局部窗口和人声活动修正；与现有路径有重叠，不是已验证的逐字替代品。

@@ -69,6 +69,14 @@ namespace RailwayRenaissance.Cab
             var k = UnityEngine.InputSystem.Keyboard.current;
             if (!ready || closing || k == null) return;
             if (k.f10Key.wasPressedThisFrame) { Close(); return; }
+            // Tab: call the tablet up over the world, or put it away. Not while the pause menu, a dialog, a reading page,
+            // an instrument close-up, the mouse nest or a crash holds the screen; not while a text box on the tablet has the keys.
+            if (k.tabKey.wasPressedThisFrame && !Paused)
+            {
+                if (global::GameMainUI.OverlayActive) { if (!global::GameMainUI.OverlayTyping) global::GameMainUI.HideOverlay(); }
+                else if (!blocked && !AimInput.Suspended && !CabGaugeZoom.Active && !CabMouseSleep.Asleep && !CabDerailment.Active) HeldTablet.Raise();
+                return;
+            }
             if (!k.escapeKey.wasPressedThisFrame) return;
             if (Paused) Resume();
             else if (!blocked && !AimInput.Suspended && !CabGaugeZoom.Active && !CabMouseSleep.Asleep) Pause();
@@ -80,7 +88,7 @@ namespace RailwayRenaissance.Cab
             runningScale = Time.timeScale; Time.timeScale = 0f; AudioListener.pause = true;
             menu = new InteractPanel(PanelDock.Center, 520f, "已暂停");
             menu.Window(Resume, false);       // Esc is read here, so the press that opens the menu cannot also shut it
-            menu.Chips(new InteractPanel.Chip("继续 · Esc", Resume), new InteractPanel.Chip("返回平板 · F10", Close)).style.justifyContent = UnityEngine.UIElements.Justify.Center;
+            menu.Chips(new InteractPanel.Chip("继续 · Esc", Resume), new InteractPanel.Chip("平板 · Tab", () => { Resume(); HeldTablet.Raise(); }), new InteractPanel.Chip("返回平板 · F10", Close)).style.justifyContent = UnityEngine.UIElements.Justify.Center;
             menu.Refresh();
         }
 
@@ -94,6 +102,7 @@ namespace RailwayRenaissance.Cab
         {
             if (closing) return;
             Resume();
+            global::GameMainUI.HideOverlayImmediate();      // back to the tablet the old way: full screen, no window
             closing = true;
             StartCoroutine(Unload());
         }

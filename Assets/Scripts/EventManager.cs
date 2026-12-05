@@ -10,6 +10,9 @@ public static class EventManager
     // G9: 资源分布 pattern 缓存（来自种子），用于事件概率修正
     private static string resourcePattern = "dispersed";
 
+    // 单事件日触发概率上限（叠加老化/资源分布/难度频率后封顶，防止高老化时事件刷屏）
+    private const float MaxEventProbability = 0.5f;
+
     public static void Initialize()
     {
         TextAsset json = Resources.Load<TextAsset>("events");
@@ -57,7 +60,9 @@ public static class EventManager
         foreach (GameEvent evt in eventTemplates)
         {
             // G9: 根据资源分布 pattern 与难度频率乘数修正事件触发概率（G4）
-            float adjustedProb = evt.probability * GetPatternMultiplier(evt.type) * frequencyMultiplier;
+            // 路网老化事故放大：P × [1 + D² × 3]（跨系统联动公式 §核心反作用力 1）
+            float adjustedProb = evt.probability * GetPatternMultiplier(evt.type) * GetDecayAccidentMultiplier(evt.type) * frequencyMultiplier;
+            adjustedProb = Mathf.Min(adjustedProb, MaxEventProbability);
             if (Random.Range(0f, 1f) < adjustedProb)
             {
                 currentEvent = evt;
@@ -73,6 +78,22 @@ public static class EventManager
         return TryTriggerEvent(1.0f);
     }
 
+    /// <summary>事故/故障类事件：accident、breakdown，以及 events.json 现有的 operation（设备故障、配件短缺、恶劣天气）。</summary>
+    private static bool IsAccidentType(string eventType)
+    {
+        if (string.IsNullOrEmpty(eventType)) return false;
+        string lowerType = eventType.ToLower();
+        return lowerType.Contains("accident") || lowerType.Contains("breakdown") || lowerType.Contains("operation");
+    }
+
+    /// <summary>路网老化对事故类事件的概率放大系数：1 + D² × 3（D=0.3 约 ×1.27，D=0.6 约 ×2.08）。</summary>
+    private static float GetDecayAccidentMultiplier(string eventType)
+    {
+        if (!IsAccidentType(eventType)) return 1.0f;
+        float d = Mathf.Clamp01(GameData.InfrastructureDecay);
+        return 1.0f + d * d * 3.0f;
+    }
+
     /// <summary>G9: 根据资源分布 pattern 和事件类型，返回概率修正系数。</summary>
     private static float GetPatternMultiplier(string eventType)
     {
@@ -83,8 +104,8 @@ public static class EventManager
         switch (resourcePattern)
         {
             case "concentrated":
-                // 集中型：单点故障事件（accident/breakdown）概率 ×1.5
-                if (lowerType.Contains("accident") || lowerType.Contains("breakdown"))
+                // 集中型：单点故障事件（事故/故障类）概率 ×1.5
+                if (IsAccidentType(lowerType))
                     return 1.5f;
                 return 1.0f;
 

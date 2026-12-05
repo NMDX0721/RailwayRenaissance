@@ -28,10 +28,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly List<Block> blocks = new List<Block>(); readonly Dictionary<int, Block> byLine = new Dictionary<int, Block>();
         MusicTimedDocument shownDocument; float shownWidth, shownHeight, shownScale; bool shownEstimate, shownTranslation, shownCalm; int shownCentre = -2;
         float viewW = 760f, viewH = 420f, unit = 1f;
+        // the middle and width of what can be seen, in the root's own coordinates: measured from the host's box each frame, not assumed from margins
+        Vector2 viewC = new Vector2(380f, 210f); float seenW = 760f;
         // the camera: where it looks (world px), how close, and the pull-back of a long flight
         float camX, camY, camS = 1f, retargetAt = -10f, flightDuration = .5f, flightDistance; bool camPlaced; int cameraBlock = -1;
         int activeBlock = -1;
         public Action<int> SeekLine { get; set; }
+        float lastTickAt = -1f, lastTarget = 1f, lastTx; bool lastCentred;
+        /// <summary>The camera's state, for the review log.</summary>
+        public string ViewState => "cam=(" + camX.ToString("F0") + "," + camY.ToString("F0") + ") scale=" + camS.ToString("F3") + " target=" + lastTarget.ToString("F3") + " tx=" + lastTx.ToString("F0") +
+            " centred=" + lastCentred + " seen=" + seenW.ToString("F0") + " centre=" + viewC.ToString("F0");
 
         public string Id => "fume";
         public string Title => "烟";
@@ -43,6 +49,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             root.AddToClassList("music-stage-fume"); root.pickingMode = PickingMode.Position; root.RegisterCallback<ClickEvent>(OnClick);
             world.pickingMode = PickingMode.Ignore; world.style.position = Position.Absolute; world.style.left = 0; world.style.top = 0; world.style.width = 1; world.style.height = 1;
             world.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(0));
+            cursor.AddToClassList("music-stage-fume-cursor"); trail.AddToClassList("music-stage-fume-trail");
             foreach (var e in new[] { cursor, trail }) { e.pickingMode = PickingMode.Ignore; e.style.position = Position.Absolute; e.style.display = DisplayStyle.None; }
             backdrop.pickingMode = PickingMode.Ignore; backdrop.style.position = Position.Absolute; backdrop.style.left = 0; backdrop.style.top = 0; backdrop.style.right = 0; backdrop.style.bottom = 0;
             backdrop.generateVisualContent += DrawBackdrop;
@@ -128,6 +135,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < b.glyphs.Count; i++) { b.cumulative[i] = total; total += Advance(b.glyphs[i].text ?? ""); }
             b.cumulative[b.glyphs.Count] = total; b.totalAdvance = Mathf.Max(.01f, total);
             b.sungClip = new VisualElement { pickingMode = PickingMode.Ignore };
+            b.sungClip.AddToClassList("music-stage-fume-sung");
             var cs = b.sungClip.style; cs.position = Position.Absolute; cs.left = 0; cs.top = 0; cs.height = b.lineH; cs.width = 0; cs.overflow = Overflow.Hidden;
             b.sung = NewLabel(data.text.Trim(), b.font); b.sung.style.height = b.lineH; b.sungClip.Add(b.sung);
             b.holder.Insert(1, b.sungClip);
@@ -169,7 +177,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void DrawBackdrop(MeshGenerationContext ctx)
         {
             if (shapes.Count == 0) return;
-            var p = ctx.painter2D; var secondary = Color.Lerp(bgAccent, Color.white, .6f); float s = camS; var centre = new Vector2(viewW * .5f, viewH * .5f);
+            var p = ctx.painter2D; var secondary = Color.Lerp(bgAccent, Color.white, .6f); float s = camS; var centre = viewC;
             foreach (var sh in shapes)
             {
                 float level = sh.band == 0 ? bgHigh : sh.band == 1 || sh.band == 2 ? bgMid : sh.band == 3 ? bgLow : -1f;
@@ -201,7 +209,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var frame = root.parent ?? root;
             float width = float.IsNaN(frame.resolvedStyle.width) ? 0 : frame.resolvedStyle.width, height = float.IsNaN(frame.resolvedStyle.height) ? 0 : frame.resolvedStyle.height;
             root.style.height = height < 120 ? 460f : height; root.style.marginLeft = -48f; root.style.marginRight = -48f;
-            float areaW = width < 120 ? 760f : width + 96f;
+            // The root reaches 48 px past the host's content on each side, so it is exactly as wide as the host's own box: that is the view.
+            float areaW = width < 120 ? 760f : width;
             if (!ReferenceEquals(c.document, shownDocument) || Mathf.Abs(areaW - shownWidth) > 24f || Mathf.Abs(height - shownHeight) > 40f || Mathf.Abs(c.fontScale - shownScale) > .01f ||
                 c.estimate != shownEstimate || c.showTranslation != shownTranslation || c.calm != shownCalm)
             {
@@ -209,7 +218,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 Layout(c, areaW, height);
             }
             if (blocks.Count == 0) return;
-            float dt = Mathf.Clamp(c.dt, 0f, 1f / 20f), now = Time.realtimeSinceStartup;
+            {
+                Rect seen = frame != root ? root.WorldToLocal(frame.worldBound) : new Rect(0, 0, viewW, viewH);
+                bool ok = !float.IsNaN(seen.width) && !float.IsNaN(seen.x) && seen.width > 60f && seen.height > 60f;
+                viewC = ok ? seen.center : new Vector2(viewW * .5f, viewH * .5f); seenW = ok ? seen.width : viewW;
+            }
+            // The host's frame time; when it gives none (the editor outside play mode has no frame time), the real time since the last tick, so the camera
+            // still settles on the line. An exporter that passes its own time step is followed as before.
+            float now = Time.realtimeSinceStartup, rawDt = c.dt > 0f ? c.dt : (lastTickAt > 0f ? now - lastTickAt : 0f); lastTickAt = now;
+            float dt = Mathf.Clamp(rawDt, 0f, 1f / 20f);
 
             // the line the camera rests on: the one being sung, between lines the last one sung, before the first the first
             int centre = c.active;
@@ -240,7 +257,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     if (c.clock > gl.end && g == block.glyphs.Count - 1) frac = 1f;
                 }
             }
-            float lineW = block.textW;
+            // The real width of the drawn line once it is laid out (the face is bold, wider than the estimate the sheet was laid out with); the estimate before that.
+            float drawnW = block.text.resolvedStyle.width, lineW = float.IsNaN(drawnW) || drawnW <= 1f ? block.textW : drawnW;
             block.sungClip.style.width = Mathf.Max(0f, frac * lineW);
             block.sung.style.color = Color.Lerp(Color.white, c.accent, .22f);
             block.sung.style.textShadow = new TextShadow { color = new Color(c.accent.r, c.accent.g, c.accent.b, .5f), blurRadius = (2f + block.font * .1f) * .65f * 2.6f, offset = Vector2.zero };
@@ -277,8 +295,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             // the camera: closer for small type so the line you read is always about the same size on screen; centred when the line fits, following the character when not
             float targetScale = Mathf.Clamp((block.hero ? .13f : .10f) * viewH / block.font, .55f, 1.7f);
-            float visible = viewW / targetScale, textWorld = lineW;
+            // a long line is drawn smaller so it fits the view, instead of running off both sides; past that the camera follows the sung character as before
+            {   // fitted under the .86 below, so a fitted line is centred, not followed; the floor is the type staying at least 24 px on screen, not a share of the
+                // close-up size (a share stopped long lines short of fitting, and the camera then followed the line's end with its start cut off)
+                float fit = seenW * .84f / Mathf.Max(1f, lineW), readable = 24f / Mathf.Max(1f, block.font);
+                targetScale = Mathf.Max(Mathf.Min(targetScale, fit), Mathf.Min(targetScale, readable));
+            }
+            float visible = seenW / targetScale, textWorld = lineW;
+            lastTarget = targetScale; lastCentred = textWorld <= visible * .86f;
             float tx = textWorld <= visible * .86f ? block.x + textWorld * .5f : Mathf.Clamp(block.x + frac * textWorld, block.x + visible * .32f, block.x + textWorld - visible * .38f);
+            lastTx = tx;
             float ty = block.y + block.lineH * .5f + (block.translation != null ? block.font * .22f : 0f);
             if (!camPlaced || c.calm) { camX = tx; camY = ty; camS = targetScale; camPlaced = true; }
             else
@@ -292,7 +318,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             float bridge = 0f; { float t = Mathf.Clamp01((now - retargetAt) / flightDuration); if (!c.calm && t < 1f) bridge = Mathf.Sin(t * Mathf.PI) * Mathf.Clamp01((flightDistance - .5f) / 1.2f) * .42f; }
             float s = camS * (1f - bridge);
             float floatX = c.calm ? 0f : Mathf.Sin(now * .7f) * 3f / Mathf.Max(.3f, s), floatY = c.calm ? 0f : Mathf.Cos(now * .53f) * 2.4f / Mathf.Max(.3f, s);
-            world.style.translate = new Translate(viewW * .5f - (camX + floatX) * s, viewH * .5f - (camY + floatY) * s);
+            world.style.translate = new Translate(viewC.x - (camX + floatX) * s, viewC.y - (camY + floatY) * s);
             world.style.scale = new Scale(new Vector3(s, s, 1f));
             bgAccent = c.accent; bgLow = c.low; bgMid = c.mid; bgHigh = c.high; bgTime = c.calm ? 0f : now * .1f + (float)c.clock;
             backdrop.MarkDirtyRepaint();
@@ -322,7 +348,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         void OnClick(ClickEvent e)
         {
             if (SeekLine == null || blocks.Count == 0) return;
-            float s = camS; var p = e.localPosition; float wx = (p.x - viewW * .5f) / s + camX, wy = (p.y - viewH * .5f) / s + camY;
+            float s = camS; var p = e.localPosition; float wx = (p.x - viewC.x) / s + camX, wy = (p.y - viewC.y) / s + camY;
             Block hit = null; float bestDist = float.MaxValue;
             foreach (var b in blocks)
             {

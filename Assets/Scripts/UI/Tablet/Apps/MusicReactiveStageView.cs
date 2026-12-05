@@ -61,7 +61,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 case "claddagh": return new Look(.9f, 2.1f, .7f, 1f, 1f);
                 case "cadenza": return new Look(.6f, 1.8f, 1.5f, .6f, .95f);
                 case "cappella": return new Look(.5f, .7f, .3f, .5f, .85f);
-                case "pendolo": return new Look(1f, 1f, .5f, 1.5f, 1.05f);
+                case "interlock": case "pendolo": return new Look(1f, 1f, .5f, 1.5f, 1.05f);
                 default: return new Look(.35f, .7f, .25f, .45f, .82f);
             }
         }

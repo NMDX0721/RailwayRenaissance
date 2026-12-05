@@ -96,7 +96,8 @@ namespace RailwayRenaissance.Cab
             var eye = cam.transform.localPosition; var step = eye - lastEye; lastEye = eye; step.y = 0f;
             float pace = step.magnitude / dt; if (pace > 5f) pace = 0f;                 // a change of view, not a run
             moving = Mathf.Lerp(moving, pace > .08f && !views.MouseHopping ? 1f : 0f, 1f - Mathf.Exp(-10f * dt));
-            stride += dt * Mathf.Lerp(11f, 20f, Mathf.Clamp01((pace - .5f) / .6f)) * moving;
+            var lib = MouseMotionLibrary.Shared;
+            stride += dt * Mathf.Lerp(lib.pawWalkRate, lib.pawRunRate, Mathf.Clamp01((pace - .5f) / .6f)) * moving;
             Place(left, -1, dt); Place(right, 1, dt);
         }
 
@@ -104,16 +105,16 @@ namespace RailwayRenaissance.Cab
         void Place(Paw p, int side, float dt)
         {
             float now = Time.unscaledTime;
-            var tip = new Vector3(side * .035f, -.043f, .081f); var along = new Vector3(-side * .14f, .16f, 1f);
-            float roll = -side * 12f, quick = .06f, curl = .09f, open = .62f, pinch = 0f;
+            var lib = MouseMotionLibrary.Shared;
+            var rest = CabMouseSleep.Asleep ? lib.sleepPaw : views.MouseHopping ? lib.hopPaw : lib.restPaw;
+            var tip = rest.Tip(side); var along = rest.Along(side);
+            float roll = rest.roll * side, quick = rest.settle, curl = rest.curl, open = rest.open, pinch = 0f;
 
-            if (CabMouseSleep.Asleep) { tip = new Vector3(side * .01f, -.037f, .078f); along = new Vector3(-side * .7f, .1f, 1f); roll = -side * 40f; quick = .25f; }
-            else if (views.MouseHopping) { tip = new Vector3(side * .043f, -.027f, .095f); along = new Vector3(side * .25f, .55f, 1f); roll = side * 10f; curl = .03f; open = 1f; }
-            else
+            if (!CabMouseSleep.Asleep && !views.MouseHopping)
             {
                 // one paw forward and lifted while the other draws back
                 float wave = Mathf.Sin(stride + (side > 0 ? 0f : Mathf.PI));
-                tip += new Vector3(0f, Mathf.Max(0f, Mathf.Cos(stride + (side > 0 ? 0f : Mathf.PI))) * .012f - .004f, wave * .016f) * moving;
+                tip += new Vector3(0f, Mathf.Max(0f, Mathf.Cos(stride + (side > 0 ? 0f : Mathf.PI))) * lib.pawStrideLift - .004f, wave * lib.pawStrideReach) * moving;
                 tip.y += Mathf.Sin(now * 2.6f + side * .8f) * .0009f;                   // breathing
             }
 
@@ -140,37 +141,26 @@ namespace RailwayRenaissance.Cab
                 bool both = working == MouseGesture.Lift || working == MouseGesture.Pull;
                 if (both || side == workingSide)
                 {
-                    var grip = at + new Vector3(both ? side * .012f : 0f, 0f, 0f); var way = new Vector3(-side * .25f, .15f, 1f); float turn = -side * 15f;
-                    curl = .75f; open = .1f;
+                    var shape = working == MouseGesture.Swing && pinchFitting ? lib.pinchSwing : lib.Paw(working);
+                    var grip = at + new Vector3(both ? side * .012f : 0f, 0f, 0f) + shape.Offset(side);
+                    var way = shape.Along(side); float turn = shape.Roll(side);
+                    curl = shape.curlFrom >= 0f ? Mathf.Lerp(shape.curlFrom, shape.curl, progress) : shape.curl;
+                    open = shape.open; pinch = shape.pinch;
                     switch (working)
                     {
-                        case MouseGesture.Swing:
-                            way = new Vector3(-side * .38f, .25f, 1f);
-                            turn = side * 27f;
-                            curl = .55f;
-                            if (pinchFitting)
-                            {
-                                pinch = 1f;
-                                // The fabric contact is at the pads, several millimetres ahead of the closed-hand reference.
-                                grip -= grip.normalized * .007f;
-                                turn = -side * 24f;
-                                way = new Vector3(-side * .58f, .20f, 1f);
-                            }
-                            break;               // flat against it
-                        case MouseGesture.Turn: turn -= progress * 48f; break;
-                        case MouseGesture.Crank: turn += Mathf.Sin(circle) * 20f; break;
-                        case MouseGesture.Lift: grip.y -= .008f; grip.x += side * .004f; way = new Vector3(-side * .3f, .75f, .65f); turn = -side * 55f; break;
-                        case MouseGesture.PullDown: grip.y += .007f; way = new Vector3(-side * .2f, -.55f, .8f); turn = -side * 10f; break;     // hooked over the top
-                        case MouseGesture.Pull: grip.z -= .004f + .006f * Mathf.Abs(Mathf.Sin(now * 5f)); turn = -side * 60f; break;
+                        // The fabric contact is at the pads, several millimetres ahead of the closed-paw reference.
+                        case MouseGesture.Swing: if (pinchFitting) grip -= grip.normalized * shape.motion; break;
+                        case MouseGesture.Turn: turn -= progress * shape.motion; break;
+                        case MouseGesture.Crank: turn += Mathf.Sin(circle) * shape.motion; break;
+                        case MouseGesture.Pull: grip.z -= shape.motion * Mathf.Abs(Mathf.Sin(now * shape.rate)); break;
                         case MouseGesture.Twist:
                         {
-                            var round = Quaternion.AngleAxis(-progress * 150f, Vector3.forward);
-                            grip = at + round * new Vector3(side * .013f, 0f, 0f); turn = -side * 50f - progress * 150f; break;
+                            var round = Quaternion.AngleAxis(-progress * shape.motion, Vector3.forward);
+                            grip = at + round * shape.Offset(side); turn -= progress * shape.motion; break;
                         }
-                        case MouseGesture.Shake: grip.x += Mathf.Sin(now * 32f) * .011f; turn = -side * 60f; break;
-                        case MouseGesture.Hold: curl = Mathf.Lerp(.25f, .65f, progress); break;
+                        case MouseGesture.Shake: grip.x += Mathf.Sin(now * shape.rate) * shape.motion; break;
                     }
-                    tip = grip; along = way; roll = turn; quick = .035f;
+                    tip = grip; along = way; roll = turn; quick = lib.pawWorkSettle;
                 }
             }
             else if (!CabMouseSleep.Asleep && nibble >= 0f && nibble < 1f)

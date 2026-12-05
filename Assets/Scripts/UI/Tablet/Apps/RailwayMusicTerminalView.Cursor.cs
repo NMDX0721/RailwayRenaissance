@@ -6,8 +6,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     // The game draws its own pixel cursor: over anything that can be pressed or dragged it becomes the hand, over a text field the I-beam.
     public sealed partial class RailwayMusicTerminalView
     {
-        enum CursorKind { Arrow, Hand, IBeam }
-        static Texture2D handCursor, ibeamCursor;
+        enum CursorKind { Arrow, Hand, IBeam, Hidden }
+        static Texture2D handCursor, ibeamCursor, blankCursor;
         CursorKind shownCursor = CursorKind.Arrow;
 
         void BindCursor()
@@ -45,9 +45,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return CursorKind.Arrow;
         }
 
+        // The lyric stage hides the pointer after a few quiet seconds; any movement shows the arrow again.
+        void HidePointer(bool hide)
+        {
+            if (hide) SetCursor(CursorKind.Hidden);
+            else if (shownCursor == CursorKind.Hidden) SetCursor(CursorKind.Arrow);
+        }
+
         void SetCursor(CursorKind kind)
         {
             if (kind == shownCursor) return;
+            if (shownCursor == CursorKind.Hidden && kind != CursorKind.Arrow && lyrics != null && lyrics.Idle) return;
             shownCursor = kind;
             if (kind == CursorKind.Hand)
             {
@@ -58,6 +66,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {
                 if (ibeamCursor == null) ibeamCursor = LoginManager.LoadCursorTexture("Cursors/cursor_ibeam", 3);
                 UnityEngine.Cursor.SetCursor(ibeamCursor, new Vector2(ibeamCursor.width / 2, ibeamCursor.height / 2), CursorMode.ForceSoftware);
+            }
+            else if (kind == CursorKind.Hidden)
+            {
+                if (blankCursor == null)
+                {
+                    blankCursor = new Texture2D(4, 4, TextureFormat.RGBA32, false) { name = "music-blank-cursor", hideFlags = HideFlags.HideAndDontSave };
+                    blankCursor.SetPixels32(new Color32[16]); blankCursor.Apply(false, false);
+                }
+                UnityEngine.Cursor.SetCursor(blankCursor, Vector2.zero, CursorMode.ForceSoftware);
             }
             else UnityEngine.Cursor.SetCursor(LoginManager.GetArrowTexture(), Vector2.zero, CursorMode.ForceSoftware);
         }

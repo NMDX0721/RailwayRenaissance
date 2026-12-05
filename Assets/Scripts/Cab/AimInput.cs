@@ -35,6 +35,9 @@ namespace RailwayRenaissance.Cab
         // start a drag with the hand dot at a given place (on the bead of a turning prompt)
         public static void Grab(Vector2 at) { if (!Locked) return; hand = at; heldFrame = Time.frameCount; }
 
+        // the tablet was put away: take the pointer back at once (an Alt or Windows press on the tablet would otherwise wait for a click)
+        public static void Retake() { LetGo = false; }
+
         public static AimInput Ensure(GameObject host)
         {
             if (instance == null) instance = host.GetComponent<AimInput>() ?? host.AddComponent<AimInput>();
@@ -55,6 +58,8 @@ namespace RailwayRenaissance.Cab
                 if (began) { armed = true; since = Time.unscaledTime; }
                 else if (armed) foreach (var key in keys.allKeys) if (key != null && key.wasPressedThisFrame) { armed = false; break; }      // anyKey stays pressed while Ctrl is down
                 if (mouse != null && (mouse.leftButton.isPressed || mouse.rightButton.isPressed || mouse.middleButton.isPressed)) armed = false;
+                // the tablet over the world borrows the mouse without changing the saved choice: a Ctrl tap there is the tablet's, not a switch
+                if (InteractPanel.ExternalShown) armed = false;
                 if (ended && armed) { armed = false; if (Time.unscaledTime - since <= TapSeconds) Crosshair = !Crosshair; }
             }
             bool away = !Application.isBatchMode && !Application.isFocused

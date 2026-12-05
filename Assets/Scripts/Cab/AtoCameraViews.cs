@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace RailwayRenaissance.Cab
 {
     // Review/demo camera modes for the ATO line scenes. The scene's driver camera sits at the world origin, so every mode carries
-    // the camera with the vehicle body (same frame as CabRailMotion.Vehicle). Keys 1-5 select, Tab cycles.
+    // the camera with the vehicle body (same frame as CabRailMotion.Vehicle). Keys 1-5 select, Z cycles (Tab calls up the tablet).
     public sealed class AtoCameraViews : MonoBehaviour
     {
         struct View { public string name; public Vector3 position, look; }
@@ -101,7 +101,7 @@ namespace RailwayRenaissance.Cab
             if (RailwayRenaissance.UI.Interact.ChoiceCard.Open || RailwayRenaissance.UI.Interact.ChoiceCard.AnsweredFrame == Time.frameCount) return;        // the number keys answer the choice
             if (InteractPanel.ModalShown) return;     // a menu or a page is up: the world behind does not answer
             if (CabGaugeZoom.Active) return;          // the eye is at an instrument
-            if (CabMouseSleep.Asleep && !(k.digit1Key.wasPressedThisFrame || k.digit2Key.wasPressedThisFrame || k.digit3Key.wasPressedThisFrame || k.digit4Key.wasPressedThisFrame || k.digit5Key.wasPressedThisFrame || k.digit6Key.wasPressedThisFrame || k.digit7Key.wasPressedThisFrame || k.tabKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame)) return;
+            if (CabMouseSleep.Asleep && !(k.digit1Key.wasPressedThisFrame || k.digit2Key.wasPressedThisFrame || k.digit3Key.wasPressedThisFrame || k.digit4Key.wasPressedThisFrame || k.digit5Key.wasPressedThisFrame || k.digit6Key.wasPressedThisFrame || k.digit7Key.wasPressedThisFrame || k.zKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame)) return;
             if (k.digit1Key.wasPressedThisFrame) Apply(0);
             else if (k.digit2Key.wasPressedThisFrame) Apply(1);
             else if (k.digit3Key.wasPressedThisFrame) Apply(2);
@@ -110,7 +110,7 @@ namespace RailwayRenaissance.Cab
             else if (k.digit6Key.wasPressedThisFrame) Apply(5);
             else if (k.digit7Key.wasPressedThisFrame) Apply(6);
             else if (k.digit8Key.wasPressedThisFrame) Apply(current < MouseFirst || current + 1 >= views.Length ? MouseFirst : current + 1);
-            else if (k.tabKey.wasPressedThisFrame) { var role = CrewRoster.Of(current); Apply(current + 1 < views.Length && role.Owns(current + 1) ? current + 1 : role.first); }
+            else if (k.zKey.wasPressedThisFrame) { var role = CrewRoster.Of(current); Apply(current + 1 < views.Length && role.Owns(current + 1) ? current + 1 : role.first); }
             else if (Driving && (k.wKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) StandUp();
             if (Settling) { moving = false; SitDown(Mathf.Min(Time.unscaledDeltaTime, .05f)); return; }
             Look();
@@ -677,7 +677,7 @@ namespace RailwayRenaissance.Cab
                     var chips = new InteractPanel.Chip[many];
                     for (int i = 0; i < many; i++) { int index = role.first + i; chips[i] = new InteractPanel.Chip((i + 1).ToString(), () => Apply(index), () => current == index); }
                     p.Chips(chips);
-                    p.Text(() => "C 换角色 · Tab 换视角" + (AtoLineLauncher.Running ? " · Esc 菜单" : "") + ((AimInput.Crosshair ? " · Ctrl 显示鼠标" : " · Ctrl 准星瞄准") + (Driving ? "\nWASD 起身走动 · 空格跳" : current == 5 ? (AimInput.Crosshair ? "" : "\n右键拖动环视") + "\nWASD 走动 · 空格跳 · Shift " + (Stride.ToggleMode ? "单按切换加速" : "按住加速") + " · 双击 Shift 极速" : Outside ? "\nWASD 移动 · Q / E 降升 · Shift 加速" + (AimInput.Crosshair ? "" : " · 右键拖动环视") : current >= MouseFirst ? "\n再按 8 换一处 · 左键抓/点 · ↑↓ 换动作 · WASD / QE 挪动 · Shift 加快" : "")), InteractTheme.Small, InteractTheme.TextSoft);
+                    p.Text(() => "C 换角色 · Z 换视角 · Tab 平板" + (AtoLineLauncher.Running ? " · Esc 菜单" : "") + ((AimInput.Crosshair ? " · Ctrl 显示鼠标" : " · Ctrl 准星瞄准") + (Driving ? "\nWASD 起身走动 · 空格跳" : current == 5 ? (AimInput.Crosshair ? "" : "\n右键拖动环视") + "\nWASD 走动 · 空格跳 · Shift " + (Stride.ToggleMode ? "单按切换加速" : "按住加速") + " · 双击 Shift 极速" : Outside ? "\nWASD 移动 · Q / E 降升 · Shift 加速" + (AimInput.Crosshair ? "" : " · 右键拖动环视") : current >= MouseFirst ? "\n再按 8 换一处 · 左键抓/点 · ↑↓ 换动作 · WASD / QE 挪动 · Shift 加快" : "")), InteractTheme.Small, InteractTheme.TextSoft);
                 }
                 strip.Refresh();
             }

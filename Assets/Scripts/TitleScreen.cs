@@ -197,6 +197,7 @@ public class TitleScreen : MonoBehaviour
                 src.clip = newClip;
                 src.Play();
             }
+            TabletMusicBgmDuck.Attach(existing);
             GameData.ApplyVolume();
             return;
         }
@@ -207,6 +208,7 @@ public class TitleScreen : MonoBehaviour
         var audioSrc = audioObj.AddComponent<AudioSource>();
         audioSrc.loop = true;
         audioSrc.volume = 0.3f;
+        TabletMusicBgmDuck.Attach(audioObj);
         if (newClip != null)
         {
             audioSrc.clip = newClip;

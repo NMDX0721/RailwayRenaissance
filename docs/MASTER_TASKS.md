@@ -19,9 +19,13 @@
 - [x] 近处过曝：行李舱门/壁板已压（门板反照率 .80→.60，补光/灯组强度下调）；前景椅背白壳仍偏亮，待做
 - [ ] 纵深衰减：远端不死黑、近端不死白
 - [ ] 阅读灯光池；圆环射灯接 `CabInteriorLighting` 开关
+  - 12/05 代码已写（未出图）：`AtoSaloonRelight` 每对座椅在行李架下沿加一盏无阴影小聚光 + 灯罩（`Saloon_Reading_*` / `Reading_Lens`，共 24 盏），挂到对应天花分区的 Fixture（`readingLights`/`readingEmitters`），`CabInteriorLighting` 只在"阅读"模式启用，其他模式直接关灯不占开销。待做：重跑 `AtoSaloonRelight.Batch` 出图，调 `readingIntensity`（现 .55）、角度 48°/24°、位置。
+  - 圆环射灯：核实已接开关（`Downlight_Ring/Core` 在 k=0/k=3 Fixture 的 `extraEmitters` 里，随前/后区开关与模式走），只差 Play 模式里目视确认
 - [ ] 接触阴影（SSAO 已有，评估烘焙 AO）；座椅脚下要有接触影
 - [ ] 两端车厢色温/门材质逻辑（先问用户，不擅自统一）
 - [ ] Play 模式帧率实测（约 30 盏灯 + 补光 + Bloom + SSAO）
+  - 12/05 已备好：`SaloonPerfProbe.Run`（批处理，不加 -quit；或菜单 Tools/Ato/Saloon Perf Probe），夜间过道视角，按 标准/阅读/夜间 × 三档画质 × PC 2560x1440 / 平板 2560x1600 / 1920x1200 计时，再在平板分辨率逐项关阴影/SSAO/MSAA/后处理/补光，报告写到 `tools/ato_track/review/perf/saloon_perf.txt`。实际光源数：每个天花分区 11 盏（1 投影广角 + 2 洗墙 + 2 天花辉光 + 4 座椅补光 + 2 行李架补光）× 6 分区 ≈ 66 盏/节，不是 30。
+  - 平板：`AtoRenderQuality` 在移动平台默认"流畅"档，渲染缩放上限 .75/.85/1，流畅档关掉点光/聚光阴影（地面烘焙 AO 保留）；`enableFrameTimingStats` 打开，平板上 F3 叠层能看到 GPU 时间。真机数据要打包到平板上用 F3 看
 
 ### 2. 客舱建模与材质（Blender）
 - [ ] 座椅：圆球拉手、头枕巾做垂感（减薄、下沿外张）、单柱底座→悬臂/双脚、窗边外侧扶手

@@ -1,5 +1,9 @@
 # 铁路复兴：沙能冲击 — 代码地图
 
+2026-12-05 3D 世界 Tab 呼出平板（叠层，默认窗口模式，F 切全屏，升起淡入动作）。`GameMainUI.Overlay.cs` 提供 `ShowOverlay`/`HideOverlay`/`ToggleOverlayMode`/`SetOverlayTargetRect`，`AtoLineLauncher` 读 Tab，`InteractPanel.ExternalModal` 让平板开着时 3D 输入冻结、点击不穿透；视角循环由 Tab 改为 Z，车外上车位去掉 Tab。详见 [TABLET_3D_OVERLAY.md](TABLET_3D_OVERLAY.md)。
+
+2026-12-05 手持平板（1b）：`Cab/HeldTablet.cs` 窗口模式下把平板模型抬到眼前，左手托、右手食指点，低头看；第一人称时平板界面经 `GameMainUI.SetOverlaySurface` 画到模型玻璃的 RenderTexture 上，点击射线换算到玻璃 UV。模型脚本 `tools/tablet/build_tablet.py`，导入设置 `Assets/Editor/HeldTabletImport.cs`。见 [TABLET_3D_OVERLAY.md](TABLET_3D_OVERLAY.md)。
+
 交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。车内外的交互逻辑各自负责手腕目标、触发和释放。
 
 车外动作共享库由 `WorldCharacterMotionLibrary` 提供。 `WorldTraversal` 用边缘、落脚点和站立胶囊规划空格翻越/攀爬路线，`WufengCorridorTrainBridge` 每帧推进并检查碰撞，`CorridorProtagonist` 根据库采样手脚与躯干的姿势。第一人称由同一角色提供手脚，低头幅度和动作阶段决定相机位置及手部姿势。`CorridorBoarding` 按步行视角显示门柱支撑动作。配置入口和实机检查见[雾峰走廊](WUFENG_3D_CORRIDOR.md)。
@@ -10,6 +14,7 @@
 
 2026-12-02 林彪悍待机与探索状态。`CorridorProtagonist` 保持足底支撑并驱动腰胯左右移重。`CrewBadge` 在原左上角显示饱食度和活力值。`WufengCorridorTrainBridge` 从实际位移和落地触发消耗，`CrewVitals` 将旧精神与生命合并为活力并持续保存饱食，处理透支、饥饿和留 1% 活力的坠落伤害。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
 
+- 2026-12-05 3D 任务与一天运营（草稿 PR #21）：`Quests/WorldQuests`（任务核心、每日编排）、`World/WorldQuestRunner`（任务点、追踪、选择、流程图；`.Clock` 部分管 3D 天时与长椅快进动效）、`Operations/LineOperations`（时刻表、准点、按里程分段票价 `FareBetween`、站台票款，日结接口见 DAILY_SETTLEMENT_FORMULAS §四之二）、`World/WorldOperations`（站台乘客小人、售票窗口、出站补票、列车到发记录）、`World/TimetableView`（时刻表板界面与小运行图）。内容在 `Resources/Quests/world_quests.json`、`Resources/Operations/timetable.json`；说明见 [WORLD_QUESTS.md](WORLD_QUESTS.md)。
 - 2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施：`build_wufeng_world_kit.py --only-wufeng-station` 重制镂空可进入 `WF_Station_Wufeng.fbx`（调度室/站务大厅/五鼠门洞/室外与爬桌斜坡/五鼠暖窝/五鼠跑轮）；`WufengStationBuilder` 配齐分段防穿模碰撞与锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签接入 `DayLoopController`/`GameData`/`OrderManager`/`CrewManager`/`CrewVitals`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 
 - 2026-12-03 雾峰 3D 走廊 BGM 绑定与音乐 App 注册：`Assets/Resources/bgm/` 落盘 `wf_station_morning.mp3`、《轨缝上的春风》`wf_corridor_cruise.mp3` 与《粉暮与站灯》`wf_dusk_sakura.mp3`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView` 与 `MusicAlbumArtResolver` 完成全量注册；`CorridorBgmController.cs` 升级为等功率 `3.2s` 交叉淡入淡出、行车迟滞防抖、手动跳时即切与断点续播。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。

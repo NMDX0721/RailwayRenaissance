@@ -57,9 +57,12 @@ namespace RailwayRenaissance.UI.Interact
             return false;
         }
         // true when the point (IMGUI screen pixels) lies on any panel that can be pressed
-        public static bool PointerOver(Vector2 gui) { if (UnityEngine.Cursor.lockState == CursorLockMode.Locked) return false; if (OnPressable(gui)) return true; foreach (var p in live) if (!p.passive && p.ContainsGui(gui)) return true; return false; }
+        public static bool PointerOver(Vector2 gui) { if (ExternalShown) return true; if (UnityEngine.Cursor.lockState == CursorLockMode.Locked) return false; if (OnPressable(gui)) return true; foreach (var p in live) if (!p.passive && p.ContainsGui(gui)) return true; return false; }
         // a dialog is up: the world behind it does not answer
-        public static bool ModalShown { get { foreach (var p in live) if ((p.modal || p.blocking) && p.Alive) return true; return false; } }
+        // something outside these panels holds the screen (the tablet called up over the 3D world with Tab): the world behind does not answer either
+        public static System.Func<bool> ExternalModal;
+        public static bool ExternalShown => ExternalModal != null && ExternalModal();
+        public static bool ModalShown { get { if (ExternalModal != null && ExternalModal()) return true; foreach (var p in live) if ((p.modal || p.blocking) && p.Alive) return true; return false; } }
 
         // review captures: every panel finishes arriving
         public static void SettleAll() { foreach (var p in live) if (p.Alive) { p.Refresh(); p.Settle(); } }
