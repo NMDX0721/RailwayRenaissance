@@ -568,16 +568,21 @@ namespace RailwayRenaissance.World
         bool CanGesture => motion == MotionState.Idle && wasGrounded &&
             !squeezing && !outOfBreath && recoveryPose < .05f;
 
-        // Pinky leads and the thumb folds last; each digit closes knuckle first, so the fist
-        // rolls shut instead of every joint snapping together. Releasing plays it in reverse.
-        float StagedCurl(HandDigit digit, int joint)
+        // Fist: pinky leads and the thumb folds last. Open palm: the index opens first and the
+        // fingers fan out towards the pinky. Each digit moves knuckle first, so the hand rolls
+        // into shape instead of every joint snapping together. Releasing plays it in reverse.
+        float StagedCurl(HandDigit digit, int joint, bool palmOut)
         {
-            float start = digit switch
+            float start = palmOut ? digit switch
+            {
+                HandDigit.Index => .10f, HandDigit.Middle => .12f, HandDigit.Ring => .15f,
+                HandDigit.Pinky => .18f, _ => .14f
+            } + joint * .04f : digit switch
             {
                 HandDigit.Pinky => .08f, HandDigit.Ring => .13f, HandDigit.Middle => .10f,
                 HandDigit.Index => .18f, _ => .30f
             } + joint * .05f;
-            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, start + .46f, gestureBlend));
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, start + (palmOut ? .40f : .46f), gestureBlend));
         }
 
         // Once the hand arrives it gives one short push towards the target, then keeps a faint
@@ -705,11 +710,12 @@ namespace RailwayRenaissance.World
             float gesture = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.14f, .70f, gestureBlend));
             bool palmOut = handGesture == HandGesture.RightPalm || handGesture == HandGesture.LeftPalm;
             bool fist = handGesture == HandGesture.MiddleFinger;
-            float thumbFold = fist ? StagedCurl(HandDigit.Thumb, 0) : gesture;
+            float thumbFold = fist ? StagedCurl(HandDigit.Thumb, 0, false) : gesture;
             bool leftHand = handGesture == HandGesture.LeftPalm;
             foreach (var finger in fingers)
             {
-                float amount = finger.RightHand != leftHand ? fist ? StagedCurl(finger.Digit, finger.JointIndex) : gesture : 0f;
+                float amount = finger.RightHand != leftHand && handGesture != HandGesture.None ?
+                    StagedCurl(finger.Digit, finger.JointIndex, palmOut) : 0f;
                 float spread = finger.Spread * recoveryPose * (1f - amount);
                 // Draw the curled fingers in against the raised middle finger rather than fanning them.
                 if (!palmOut) spread -= finger.Spread * amount * .8f;
@@ -804,11 +810,11 @@ namespace RailwayRenaissance.World
                 {
                     Vector3 wrist = Motions.raisedWrist;
                     if (palmOut) wrist += new Vector3(.025f, .075f, .055f);
-                    if (palmOut && FirstPersonLook > 0f) wrist = new Vector3(.29f, 1.23f, .56f);
                     // The first-person eye sits ahead of the body, so the third-person wrist
-                    // target ends up below and behind the camera. Hold the hand in front of it.
-                    if (!palmOut && firstPerson) wrist = Motions.firstPersonRaisedWrist;
-                    if (fist) wrist += GestureHoldOffset();
+                    // target ends up below and behind the camera. Hold the hand in front of it,
+                    // whichever way the player is looking.
+                    if (firstPerson) wrist = palmOut ? Motions.firstPersonPalmWrist : Motions.firstPersonRaisedWrist;
+                    wrist += GestureHoldOffset();
                     if (leftHand) leftArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);
                     else rightArm.RaiseHand(transform, wrist, gestureLift, gestureTurn, palmOut);
                 }
