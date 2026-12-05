@@ -44,14 +44,14 @@ public static class WorldQuestReview
 
             Route("by the book", q, () =>
             {
-                Talk(q); R("Interact", "dispatch_desk"); R("Interact", "ft_tea"); R("Signal", "ft_signal_lever.clear"); R("Point", "ft_signal_lever.clear");
-                R("Gate", "ft_gate.closed"); Pick(q, 0); R("Timing", "ft_flag_post", .03f); R("Depart", "wufeng"); R("Stop", "chashan", 2f); R("Interact", "ft_unload");
+                Talk(q); R("Interact", "dispatch_desk"); R("Interact", "ft_tea"); R("Signal", "signal_wufeng.clear"); R("Point", "signal_wufeng.clear");
+                R("Gate", "gate_wufeng.closed"); Pick(q, 0); R("Timing", "ft_flag_post", .03f); R("Depart", "wufeng"); R("Stop", "chashan", 2f); R("Interact", "ft_unload");
             }, "by_the_book");
             Route("岁月 announces", q, () =>
             {
-                Talk(q); R("Interact", "ft_tea"); R("Interact", "dispatch_desk"); R("Signal", "ft_signal_lever.clear"); R("Point", "ft_signal_lever.clear");
+                Talk(q); R("Interact", "ft_tea"); R("Interact", "dispatch_desk"); R("Signal", "signal_wufeng.clear"); R("Point", "signal_wufeng.clear");
                 Pick(q, 1); Check("flag does not apply after 岁月 was picked", !WorldQuests.Applies(q, WorldQuests.Objective(q, "flag")));
-                R("Interact", "dispatch_desk"); R("Gate", "ft_gate.closed"); R("Depart", "wufeng"); R("Stop", "chashan", 12f); R("Interact", "ft_unload");
+                R("Interact", "dispatch_desk"); R("Gate", "gate_wufeng.closed"); R("Depart", "wufeng"); R("Stop", "chashan", 12f); R("Interact", "ft_unload");
             }, "made_it");
             Route("drives off at once", q, () =>
             {
@@ -62,19 +62,23 @@ public static class WorldQuestReview
             }, "close_call");
             Route("crossing left open, choice ran out", q, () =>
             {
-                Talk(q); R("Interact", "dispatch_desk"); R("Interact", "ft_tea"); R("Signal", "ft_signal_lever.clear"); R("Point", "ft_signal_lever.clear");
+                Talk(q); R("Interact", "dispatch_desk"); R("Interact", "ft_tea"); R("Signal", "signal_wufeng.clear"); R("Point", "signal_wufeng.clear");
                 Pick(q, -1); Check("time out takes the flag", InteractRecord.Has("wq.first_train.pick.flag"));
                 R("Timing", "ft_flag_post", 1f); Check("a late flag is done but not good", WorldQuests.Done(q, WorldQuests.Objective(q, "flag")) && !WorldQuests.Good(q, WorldQuests.Objective(q, "flag")));
                 R("Depart", "wufeng"); R("Stop", "chashan", 1f); R("Interact", "ft_unload");
             }, "close_call");
             Route("order is kept", q, () =>
             {
-                Check("nothing counts before the phone", R("Point", "ft_signal_lever.clear") == 0 && R("Depart", "wufeng") == 0);
+                Check("nothing counts before the phone", R("Point", "signal_wufeng.clear") == 0 && R("Depart", "wufeng") == 0);
                 Talk(q);
-                Check("pointing before the signal is open does not count", R("Point", "ft_signal_lever.clear") == 0);
+                Check("pointing before the signal is open does not count", R("Point", "signal_wufeng.clear") == 0);
                 Check("current objective follows the list", WorldQuests.Current(q)?.id == "timetable");
             }, null);
 
+            foreach (var d in WorldQuests.All) if (WorldQuests.Daily(d)) CheckContent(d);
+            Planner();
+
+            InteractRecord.Load(new List<string>());
             ResetQuest(q); WorldQuests.Start(q);
             var chart = WorldQuestRunner.Chart(q);
             Check("flow chart has every objective but the choice, two options and the endings",
@@ -87,6 +91,69 @@ public static class WorldQuestReview
             WorldQuests.Use(Resources.Load<TextAsset>(WorldQuests.ResourcePath)?.text);
         }
         Debug.Log(failures == 0 ? "WORLD_QUESTS_OK" : "WORLD_QUESTS_FAILED count=" + failures);
+    }
+
+    // the day planner with stubbed day, stats and order board
+    static void Planner()
+    {
+        var day = WorldQuests.DayReader; var stat = WorldQuests.StatReader; var orders = WorldQuests.OrderSource; var complete = WorldQuests.OrderCompleter;
+        var board = new List<(string id, string title)> { ("o1", "茶叶十箱"), ("o2", "木料") };
+        var completed = new List<string>();
+        int today = 10;
+        try
+        {
+            WorldQuests.DayReader = () => today;
+            WorldQuests.StatReader = k => k == "trainCondition" ? 60f : 50f;
+            WorldQuests.OrderSource = type => type == "freight" ? board : new List<(string id, string title)>();
+            WorldQuests.OrderCompleter = id => { completed.Add(id); board.RemoveAll(o => o.id == id); };
+            InteractRecord.Load(new List<string>());
+
+            var seen = new HashSet<string>();
+            for (today = 10; today < 40; today++)
+            {
+                var got = WorldQuests.PlanToday("wufeng");
+                int routine = 0; var mech = new HashSet<string>();
+                foreach (var d in got) { if (d.source == "routine") routine++; Check($"day {today}: one quest per mechanic", mech.Add(d.mechanic)); seen.Add(d.id); }
+                Check($"day {today}: no more than three quests (got {got.Count})", got.Count <= 3 && got.Count >= 2);
+                Check($"day {today}: at most one routine quest", routine <= 1);
+                Check($"day {today}: planned once", WorldQuests.PlanToday("wufeng").Count == 0);
+                foreach (var d in got) Check($"day {today}: {d.id} active", WorldQuests.Active(d));
+            }
+            foreach (var d in WorldQuests.All) if (WorldQuests.Daily(d)) Check("planner picks " + d.id + " some day", seen.Contains(d.id));
+
+            today = 50; InteractRecord.Load(new List<string>());
+            WorldQuests.StatReader = k => 95f;
+            foreach (var d in WorldQuests.PlanToday("wufeng")) Check("gauge check needs a worn train", d.id != "curve_gauge");
+
+            // a story quest that is running takes one place
+            today = 60; InteractRecord.Load(new List<string>());
+            WorldQuests.Start(WorldQuests.Find("first_train"));
+            Check("story quest takes a place", WorldQuests.PlanToday("wufeng").Count <= 2);
+
+            // freight carries an order, names it and completes it
+            today = 70; InteractRecord.Load(new List<string>());
+            var f = WorldQuests.Find("freight_run");
+            Check("freight starts with an order", WorldQuests.Start(f) && WorldQuests.BoundOrder(f) == "o1");
+            Check("freight title names the order", WorldQuests.Title(f).Contains("茶叶十箱"));
+            bool pay = WorldQuests.PayRewards; WorldQuests.PayRewards = true;   // freight pays nothing itself; the order pays on the board
+            try { R("Interact", "goods_load"); R("Depart", "wufeng"); R("Stop", "chashan", 2f); R("Interact", "goods_unload"); }
+            finally { WorldQuests.PayRewards = pay; }
+            Check("freight finished", WorldQuests.Finished(f));
+            Check("order o1 completed once", completed.Count == 1 && completed[0] == "o1");
+            board.Clear(); today = 71;
+            Check("no open order, no freight", !WorldQuests.CanStart(f));
+
+            // dailies shared the signal lever with the sample chapter: both count
+            today = 72; InteractRecord.Load(new List<string>());
+            var s = WorldQuests.Find("signal_drill");
+            WorldQuests.Start(s);
+            R("Signal", "signal_wufeng.clear"); R("Point", "signal_wufeng.clear"); R("Signal", "signal_wufeng.stop"); R("Point", "signal_wufeng.stop");
+            Check("signal drill finished", WorldQuests.Finished(s));
+        }
+        finally
+        {
+            WorldQuests.DayReader = day; WorldQuests.StatReader = stat; WorldQuests.OrderSource = orders; WorldQuests.OrderCompleter = complete;
+        }
     }
 
     static void CheckContent(WorldQuestDef q)

@@ -35,6 +35,7 @@ namespace RailwayRenaissance.World
         CabRailMotion motion;
         CabContextInteraction cabInput;
         bool started, dirty = true;
+        int plannedDay = int.MinValue;
         float nextRefresh, stillFor;
         readonly Dictionary<string, CorridorInteractableAnchor> spots = new();
         readonly Dictionary<string, Transform> stopMarks = new();
@@ -83,6 +84,9 @@ namespace RailwayRenaissance.World
                 WorldQuests.StartFor(SceneId);
                 dirty = true;
             }
+            // a new day (the day was closed on the sofa or the tablet): plan its quests
+            int day = WorldQuests.DayReader();
+            if (day != plannedDay) { plannedDay = day; WorldQuests.PlanToday(SceneId); dirty = true; }
 
             if (dirty || Time.unscaledTime >= nextRefresh)
             {
@@ -93,6 +97,7 @@ namespace RailwayRenaissance.World
             UpdateSweep();
             UpdatePointing();
             UpdateTrain(Time.deltaTime);
+            UpdateReach();
             UpdateChoice();
             UpdateTracking();
             UpdateToast();
@@ -119,10 +124,10 @@ namespace RailwayRenaissance.World
         bool Free => bridge.IsWorldWalking && !bridge.IsFreeFlying && !InteractPanel.ModalShown && !ChoiceCard.Open && !FlowChartView.Open;
 
         // ---------------------------------------------------------------- spots
+        // quests may share a spot by giving it the same id (the station's signal lever, the crossing): it shows while any of them wants it
         void RefreshSpots()
         {
-            var wanted = new HashSet<string>();
-            bool changed = false;
+            var wanted = new Dictionary<string, (WorldSpotDef def, bool show)>();
             foreach (var q in WorldQuests.ActiveQuests())
             {
                 foreach (var s in q.spots)
@@ -130,14 +135,18 @@ namespace RailwayRenaissance.World
                     if (string.IsNullOrEmpty(s.id)) continue;
                     var gate = string.IsNullOrEmpty(s.showWhen) ? null : WorldQuests.Objective(q, s.showWhen);
                     bool show = gate == null || WorldQuests.Ready(q, gate);
-                    wanted.Add(s.id);
-                    spots.TryGetValue(s.id, out var a);
-                    if (a == null && show) { a = MakeSpot(s); if (a != null) { spots[s.id] = a; changed = true; } }
-                    if (a != null && a.gameObject.activeSelf != show) { a.gameObject.SetActive(show); changed = true; }
+                    wanted[s.id] = wanted.TryGetValue(s.id, out var w) ? (w.def, w.show || show) : (s, show);
                 }
             }
+            bool changed = false;
+            foreach (var kv in wanted)
+            {
+                spots.TryGetValue(kv.Key, out var a);
+                if (a == null && kv.Value.show) { a = MakeSpot(kv.Value.def); if (a != null) { spots[kv.Key] = a; changed = true; } }
+                if (a != null && a.gameObject.activeSelf != kv.Value.show) { a.gameObject.SetActive(kv.Value.show); changed = true; }
+            }
             var gone = new List<string>();
-            foreach (var kv in spots) if (!wanted.Contains(kv.Key)) gone.Add(kv.Key);
+            foreach (var kv in spots) if (!wanted.ContainsKey(kv.Key)) gone.Add(kv.Key);
             foreach (var id in gone) { if (spots[id] != null) Destroy(spots[id].gameObject); spots.Remove(id); changed = true; }
             if (changed) CorridorStationInteraction.InvalidateAnchors();
         }
@@ -244,23 +253,14 @@ namespace RailwayRenaissance.World
                 }
             }
             if (o.kind == WorldQuests.Kind.Stop) return StopMark(o.key);
+            if (o.kind == WorldQuests.Kind.Reach) return TryRange(o.key, out double a0, out double b0) ? MarkAt("reach_" + o.key, (a0 + b0) * .5, 1.5f) : null;
             if (o.kind == WorldQuests.Kind.Depart) return null;
             foreach (var a in FindObjectsByType<CorridorInteractableAnchor>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (a.anchorId == id) return a.transform;
             return null;
         }
 
-        Transform StopMark(string station)
-        {
-            if (stopMarks.TryGetValue(station, out var t) && t != null) return t;
-            if (!TryStation(station, out _, out _, out double stopS) || Alignment() == null) return null;
-            var smp = alignment.SampleAt(stopS);
-            var go = new GameObject("QuestStopMark_" + station);
-            if (gameObject.scene.IsValid()) SceneManager.MoveGameObjectToScene(go, gameObject.scene);
-            go.transform.position = smp.Position + smp.Up * 1.2f;
-            stopMarks[station] = go.transform;
-            return go.transform;
-        }
+        Transform StopMark(string station) => TryStation(station, out _, out _, out double stopS) ? MarkAt("stop_" + station, stopS, 1.2f) : null;
 
         bool TryStation(string id, out double startS, out double endS, out double stopS)
         {
@@ -271,6 +271,38 @@ namespace RailwayRenaissance.World
             if (id == "wufeng") { startS = -55; endS = 55; stopS = 0; return true; }
             if (id == "chashan") { startS = 7955; endS = 8045; stopS = 8000; return true; }
             startS = endS = stopS = 0; return false;
+        }
+
+        // ---------------------------------------------------------------- walking to a stretch of the line
+        // key "from-to" in corridor metres, e.g. "3460-3540"; on foot, within 15 m of the track
+        static bool TryRange(string key, out double from, out double to)
+        {
+            from = to = 0; if (string.IsNullOrEmpty(key)) return false;
+            int dash = key.IndexOf('-', 1);
+            return dash > 0 && double.TryParse(key.Substring(0, dash), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out from)
+                && double.TryParse(key.Substring(dash + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out to);
+        }
+
+        void UpdateReach()
+        {
+            if (!bridge.IsWorldWalking || bridge.IsFreeFlying || Alignment() == null) return;
+            WorldQuestDef q = null; WorldObjectiveDef o = null;
+            foreach (var hit in WorldQuests.ReadyObjectives(WorldQuests.Kind.Reach)) { q = hit.quest; o = hit.objective; break; }
+            if (o == null || !TryRange(o.key, out double from, out double to)) return;
+            alignment.ProjectToTrack(bridge.PlayerFeetPosition, out double s, out float lateral, out _);
+            if (s >= from && s <= to && Mathf.Abs(lateral) <= 15f) WorldQuests.Report(WorldQuests.Kind.Reach, o.key);
+        }
+
+        Transform MarkAt(string name, double s, float up)
+        {
+            if (stopMarks.TryGetValue(name, out var t) && t != null) return t;
+            if (Alignment() == null) return null;
+            var smp = alignment.SampleAt(s);
+            var go = new GameObject("QuestMark_" + name);
+            if (gameObject.scene.IsValid()) SceneManager.MoveGameObjectToScene(go, gameObject.scene);
+            go.transform.position = smp.Position + smp.Up * up;
+            stopMarks[name] = go.transform;
+            return go.transform;
         }
 
         // ---------------------------------------------------------------- pointing and calling
@@ -306,7 +338,7 @@ namespace RailwayRenaissance.World
             PressTakenFrame = Time.frameCount;
             string now = signal.IsProceed ? "clear" : "stop";
             if (now == aspect || string.IsNullOrEmpty(aspect)) WorldQuests.Report(WorldQuests.Kind.Point, o.key);
-            else Say(q.title, signal.IsProceed ? "灯里：那个……信号已经开放了，应该呼「进行」。" : "灯里：那个……信号还是红的，要先扳手柄开放信号哦。");
+            else Say(WorldQuests.Title(q), signal.IsProceed ? "灯里：那个……信号已经开放了，应该呼「进行」。" : "灯里：那个……信号还是红的，要先扳手柄开放信号哦。");
         }
 
         // ---------------------------------------------------------------- the flag sweep
@@ -411,7 +443,7 @@ namespace RailwayRenaissance.World
             var q = WorldQuests.Tracked;
             var o = WorldQuests.Current(q);
             if (q == null || o == null) { Release(); return; }
-            string title = o.text, text = string.IsNullOrEmpty(q.giver) ? "手记 · " + q.title : "手记 · " + q.title + " · " + q.giver;
+            string title = o.text, name = WorldQuests.Title(q), text = string.IsNullOrEmpty(q.giver) ? "手记 · " + name : "手记 · " + name + " · " + q.giver;
             var marker = MarkerFor(q, o);
             WorldQuests.HudClaimed = claimed = true;
             if (AtoHud.Instance != null)
@@ -448,14 +480,14 @@ namespace RailwayRenaissance.World
         {
             dirty = true;
             string line = !done ? o.missSay : o.tolerance > 0f && WorldQuests.Good(q, o) && !string.IsNullOrEmpty(o.goodSay) ? o.goodSay : o.say;
-            if (!string.IsNullOrEmpty(line)) Say("手记 · " + q.title, line);
+            if (!string.IsNullOrEmpty(line)) Say("手记 · " + WorldQuests.Title(q), line);
         }
 
         void OnCompleted(WorldQuestDef q, WorldEndingDef ending)
         {
             dirty = true;
-            Say("手记完成 · " + q.title, ending != null ? ending.title + "：" + ending.text : "这一页写完了。");
-            chartPending = q; chartAt = Time.unscaledTime + 3f;
+            Say("手记完成 · " + WorldQuests.Title(q), ending != null ? ending.title + "：" + ending.text : "这一页写完了。");
+            if (!WorldQuests.Daily(q)) { chartPending = q; chartAt = Time.unscaledTime + 3f; }   // daily quests end with their line only
         }
 
         void Say(string title, string body) => toasts.Enqueue((title, body));
@@ -488,7 +520,7 @@ namespace RailwayRenaissance.World
         // the quest as a flow chart: objectives left to right, a choice splits into rows that join again, the endings last
         public static FlowChartData Chart(WorldQuestDef q)
         {
-            var data = new FlowChartData { chapter = q.title, subtitle = string.IsNullOrEmpty(q.giver) ? "手记" : "手记 · " + q.giver };
+            var data = new FlowChartData { chapter = WorldQuests.Title(q), subtitle = string.IsNullOrEmpty(q.giver) ? "手记" : "手记 · " + q.giver };
             string head = WorldQuests.Base(q);
             data.Add("chart.start", "开始", FlowNodeKind.Start, 0, 0f);
             int col = 1; var prev = new List<string> { "chart.start" };

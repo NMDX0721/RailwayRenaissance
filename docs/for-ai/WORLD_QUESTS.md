@@ -39,10 +39,27 @@
 | Depart | 列车离开站台范围且在动 | 站 id（wufeng / chashan） |
 | Stop | 列车在站台范围内停稳 1.5 秒 | 站 id；值 = 距停车标米数 |
 | Choose | 选择卡 | choices 里的 id |
+| Reach | 步行进入线路区段（离轨道 15 m 内） | `"起-止"` 里程米数，如 `"3460-3540"` |
 
 目标字段：`after`（先完成哪些）、`when`（分支条件）、`before`（若那个目标先完成，本目标记为错过）、`tolerance`（容差，达到写 `.good`）、`say` / `goodSay` / `missSay`（完成时纸条台词）。走不到的分支和依赖已错过目标的目标不阻塞结束。
 
 任务点 `spots` 的 `place`：`anchor:<id>`（缺锚点时退回 s/lateral/height 的轨旁位置）、`ifmissing:<id>`（场景没有该锚点时才生成替身）、`signal:wufeng|chashan`、`gate:wufeng`、`track`。
+
+多个任务写同一个 spot id（如 `signal_wufeng`、`gate_wufeng`）时共用一个任务点，任一任务需要就显示，上报对所有在做的任务都算。
+
+## 每日任务与日程
+
+`"repeat": "daily"` 的任务不自己开始，由 `WorldQuests.PlanToday(场景)` 每天发一次（`WorldQuestRunner` 发现天数变化时调用，记 `wq.d<天>.planned`，重进场景不重抽）：
+
+- 每天 `director.perDay` 件（默认 3），有主线任务在做时少 1 件；`source = "routine"` 的最多 `director.routineMax` 件（默认 1）。
+- 每种 `mechanic` 一天只出一件；昨天出过的玩法排到最后（不连续两天同一种）。
+- `weight` 是抽中几率；随机种子按天数固定。
+- `conditions`：`minDay`、`trainConditionBelow`、`trustBelow`、`decayGradeAtLeast`、`politicalTierAtLeast`、`sandAtLeast`，满足才进池（经营状态先变，任务来回应）。
+- `order`（freight / urgent / story）：开始时绑定一张当前公告板上没被占用的同类订单，标题里 `{order}` 换成订单名；任务完成时若订单仍在板上就调 `OrderManager.CompleteOrder` 结算（订单奖励由订单系统发，任务本身不再加钱）。没有可接订单时不会抽到。
+
+现有 5 个每日任务：巡线冲沟（patrol，Reach+清沟）、量急弯轨距（measure，车况 < 80 才出，Timing）、送货（delivery，绑货运订单：装货→发车→茶山停车→卸货）、信号机日检（ritual/routine，开放→呼称→关闭→呼称）、樱花下歇口气（rest/routine）。每日任务结束不弹流程图。
+
+一天发几件、一天多长、失败后果等数值待用户拍板，见 `director` 和 conditions。
 
 ## 样章《第一班车》
 
@@ -50,4 +67,4 @@
 
 ## 待本机验证
 
-云端没有 Unity，以下只能在本机 Play 确认：编译；任务点位置（电话、茶篓按站房锚点偏移，可能要调 `ox/oy/oz`）；步行时 `AtoHud` 是否显示星标（它只在 Walking 视角画星标）；`CabRailMotion.Station` 与停车标的对应是否就是车头位置；扫针手感。
+云端没有 Unity，以下只能在本机 Play 确认：编译；任务点位置（电话、茶篓按站房锚点偏移，可能要调 `ox/oy/oz`）；步行时 `AtoHud` 是否显示星标（它只在 Walking 视角画星标）；`CabRailMotion.Station` 与停车标的对应是否就是车头位置；扫针手感；冲沟（s≈3500）、急弯（s≈2100）、货堆（s≈-30）任务点是否落在可走到的地面上。

@@ -8,7 +8,29 @@ namespace RailwayRenaissance.Quests
     [Serializable]
     public sealed class WorldQuestFile
     {
+        public WorldDirectorDef director = new WorldDirectorDef();
         public WorldQuestDef[] quests = new WorldQuestDef[0];
+    }
+
+    // How many daily quests the day planner hands out. The numbers are a first guess awaiting the user's call.
+    [Serializable]
+    public sealed class WorldDirectorDef
+    {
+        public int perDay = 3;        // daily quests a day, one fewer while a story quest runs
+        public int routineMax = 1;    // of those, at most this many with source "routine"
+    }
+
+    // When the day planner may pick a daily quest: the world changes first and the quest answers it. A field left at its default
+    // does not filter.
+    [Serializable]
+    public sealed class WorldConditionDef
+    {
+        public int minDay;
+        public int trainConditionBelow;         // 0 = any
+        public int trustBelow;                  // 0 = any
+        public int decayGradeAtLeast = -1;      // GameData.DecayGrade, 0..3
+        public int politicalTierAtLeast = -1;   // GameData.PoliticalTier, 0..4
+        public float sandAtLeast = -1f;         // sand-energy penetration at Wufeng, 0..1
     }
 
     [Serializable]
@@ -21,7 +43,11 @@ namespace RailwayRenaissance.Quests
         public string desc = "";
         public string scene = "wufeng";        // the 3D scene that starts it ("" = any)
         public string repeat = "once";         // once | daily
-        public bool autoStart = true;          // starts as soon as its scene is walked and its conditions hold
+        public bool autoStart = true;          // starts as soon as its scene is walked and its conditions hold (daily quests: the planner)
+        public string mechanic = "";           // what the player does (patrol, delivery, ritual…): one of each a day, not two days running
+        public int weight = 1;                 // the planner's odds
+        public string order = "";              // freight / urgent / story: bound to an open order of that type, completed with it
+        public WorldConditionDef conditions = new WorldConditionDef();
         public string[] requires = new string[0];   // records that must exist before it can start
         public string[] excludes = new string[0];   // records that keep it from starting
         public int rewardMoney, rewardTrust;

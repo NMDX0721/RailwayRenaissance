@@ -17,7 +17,7 @@ namespace RailwayRenaissance.Quests
         public static class Kind
         {
             public const string Talk = "Talk", Interact = "Interact", Enter = "Enter", Point = "Point", Timing = "Timing",
-                Signal = "Signal", Gate = "Gate", Depart = "Depart", Stop = "Stop", Choose = "Choose";
+                Signal = "Signal", Gate = "Gate", Depart = "Depart", Stop = "Stop", Choose = "Choose", Reach = "Reach";
         }
 
         public const string ResourcePath = "Quests/world_quests";
@@ -34,6 +34,31 @@ namespace RailwayRenaissance.Quests
         // set while a scene's quest runner shows a quest objective on the HUD; the sample chapter in the cab stays out of the way
         public static bool HudClaimed;
         public static bool PayRewards = true;
+        // what the day planner reads (tests replace it): trainCondition, trust, decayGrade, politicalTier, sand
+        public static Func<string, float> StatReader = DefaultStat;
+        // open orders of a type, and completing one (tests replace them)
+        public static Func<string, List<(string id, string title)>> OrderSource = DefaultOrders;
+        public static Action<string> OrderCompleter = id => OrderManager.CompleteOrder(id);
+
+        static float DefaultStat(string name)
+        {
+            switch (name)
+            {
+                case "trainCondition": return GameData.GetTrainCondition();
+                case "trust": return GameData.GetTrust();
+                case "decayGrade": return GameData.DecayGrade;
+                case "politicalTier": return GameData.PoliticalTier;
+                case "sand": return SandRivalManager.GetPenetration("wufeng");
+                default: return 0f;
+            }
+        }
+
+        static List<(string id, string title)> DefaultOrders(string type)
+        {
+            var list = new List<(string id, string title)>();
+            foreach (var o in OrderManager.GetActiveOrders()) if (o != null && o.type == type) list.Add((o.id, o.title));
+            return list;
+        }
 
         public static IReadOnlyList<WorldQuestDef> All { get { Ensure(); return file.quests; } }
 
@@ -56,6 +81,7 @@ namespace RailwayRenaissance.Quests
             }
             file = parsed ?? new WorldQuestFile();
             if (file.quests == null) file.quests = new WorldQuestDef[0];
+            file.director ??= new WorldDirectorDef();
             foreach (var q in file.quests) Normalise(q);
             trackedId = PlayerPrefs.GetString(TrackedPref, "");
             PruneOldDailies();
@@ -67,6 +93,7 @@ namespace RailwayRenaissance.Quests
             q.requires ??= new string[0]; q.excludes ??= new string[0];
             q.objectives ??= new WorldObjectiveDef[0]; q.choices ??= new WorldChoiceDef[0];
             q.endings ??= new WorldEndingDef[0]; q.spots ??= new WorldSpotDef[0];
+            q.conditions ??= new WorldConditionDef(); q.mechanic ??= ""; q.order ??= "";
             foreach (var o in q.objectives) { o.after ??= new string[0]; o.when ??= new string[0]; o.before ??= ""; }
             foreach (var e in q.endings) { e.when ??= new string[0]; e.unless ??= new string[0]; }
             foreach (var c in q.choices) c.options ??= new WorldOptionDef[0];
@@ -88,23 +115,29 @@ namespace RailwayRenaissance.Quests
         public static bool Started(WorldQuestDef q) => Has(Base(q) + "start");
         public static bool Finished(WorldQuestDef q) => Has(Base(q) + "done");
         public static bool Active(WorldQuestDef q) => Started(q) && !Finished(q);
-        public static bool CanStart(WorldQuestDef q) => !Started(q) && AllHeld(q, q.requires) && NoneHeld(q, q.excludes);
+        public static bool CanStart(WorldQuestDef q) => !Started(q) && AllHeld(q, q.requires) && NoneHeld(q, q.excludes) && (string.IsNullOrEmpty(q.order) || FreeOrder(q) != null);
 
         public static bool Start(WorldQuestDef q)
         {
             if (q == null || !CanStart(q)) return false;
+            if (!string.IsNullOrEmpty(q.order))
+            {
+                var order = FreeOrder(q).Value;
+                InteractRecord.Add(Base(q) + "order:" + order.id);
+                orderTitles[order.id] = order.title;
+            }
             InteractRecord.Add(Base(q) + "start");
             if (string.IsNullOrEmpty(trackedId) || Find(trackedId) == null || !Active(Find(trackedId))) Track(q);
             Changed?.Invoke();
             return true;
         }
 
-        // starts what the scene allows; returns how many began
+        // starts the scene's one-off quests that may start (daily quests come from the day planner); returns how many began
         public static int StartFor(string scene)
         {
             Ensure(); int n = 0;
             foreach (var q in file.quests)
-                if (q.autoStart && (string.IsNullOrEmpty(q.scene) || q.scene == scene) && Start(q)) n++;
+                if (q.autoStart && !Daily(q) && (string.IsNullOrEmpty(q.scene) || q.scene == scene) && Start(q)) n++;
             return n;
         }
 
@@ -127,6 +160,96 @@ namespace RailwayRenaissance.Quests
             trackedId = q != null ? q.id : "";
             PlayerPrefs.SetString(TrackedPref, trackedId);
             Changed?.Invoke();
+        }
+
+        // ---------------------------------------------------------------- orders
+        static readonly Dictionary<string, string> orderTitles = new Dictionary<string, string>();
+
+        // the order this quest carries today, if any
+        public static string BoundOrder(WorldQuestDef q)
+        {
+            string head = Base(q) + "order:";
+            foreach (var id in InteractRecord.All) if (id.StartsWith(head, StringComparison.Ordinal)) return id.Substring(head.Length);
+            return null;
+        }
+
+        // an open order of the quest's type that no other quest of today carries
+        static (string id, string title)? FreeOrder(WorldQuestDef q)
+        {
+            var taken = new HashSet<string>();
+            foreach (var other in file.quests) { var b = other != q && other.order.Length > 0 ? BoundOrder(other) : null; if (b != null) taken.Add(b); }
+            foreach (var o in OrderSource(q.order) ?? new List<(string id, string title)>()) if (!taken.Contains(o.id)) return o;
+            return null;
+        }
+
+        // the title with "{order}" filled in from the order it carries
+        public static string Title(WorldQuestDef q)
+        {
+            if (q == null) return "";
+            if (q.title.IndexOf("{order}", StringComparison.Ordinal) < 0) return q.title;
+            string id = BoundOrder(q), name = null;
+            if (id != null && !orderTitles.TryGetValue(id, out name))
+                foreach (var o in OrderSource(q.order) ?? new List<(string id, string title)>()) if (o.id == id) { name = o.title; orderTitles[id] = name; }
+            return q.title.Replace("{order}", string.IsNullOrEmpty(name) ? "委托" : name);
+        }
+
+        // ---------------------------------------------------------------- the day planner
+        public static bool ConditionsHold(WorldQuestDef q)
+        {
+            var c = q.conditions; if (c == null) return true;
+            if (c.minDay > 0 && DayReader() < c.minDay) return false;
+            if (c.trainConditionBelow > 0 && StatReader("trainCondition") >= c.trainConditionBelow) return false;
+            if (c.trustBelow > 0 && StatReader("trust") >= c.trustBelow) return false;
+            if (c.decayGradeAtLeast >= 0 && StatReader("decayGrade") < c.decayGradeAtLeast) return false;
+            if (c.politicalTierAtLeast >= 0 && StatReader("politicalTier") < c.politicalTierAtLeast) return false;
+            if (c.sandAtLeast >= 0f && StatReader("sand") < c.sandAtLeast) return false;
+            return true;
+        }
+
+        public static string PlannedId() => "wq.d" + DayReader() + ".planned";
+
+        // Hands out today's daily quests once a day: a story quest that is running takes one place; at most `routineMax` routine ones;
+        // one quest per mechanic; mechanics used yesterday only when nothing fresh is left. The draw is fixed for the day, so a reload
+        // gives the same day. Returns the quests started.
+        public static List<WorldQuestDef> PlanToday(string scene)
+        {
+            Ensure();
+            var started = new List<WorldQuestDef>();
+            if (InteractRecord.Has(PlannedId())) return started;
+            int day = DayReader();
+            int places = file.director.perDay, routine = 0;
+            foreach (var q in file.quests) if (!Daily(q) && Active(q)) { places--; break; }
+
+            var yesterday = new HashSet<string>();
+            foreach (var q in file.quests)
+                if (Daily(q) && q.mechanic.Length > 0 && InteractRecord.Has("wq.d" + (day - 1) + "." + q.id + ".start")) yesterday.Add(q.mechanic);
+
+            var rng = new System.Random(day * 7919 + 17);
+            var pool = new List<(WorldQuestDef q, double key)>();
+            foreach (var q in file.quests)
+            {
+                if (!Daily(q) || (!string.IsNullOrEmpty(q.scene) && q.scene != scene)) continue;
+                if (!CanStart(q) || !ConditionsHold(q)) continue;
+                // weighted draw without replacement: smaller key first (key = -ln(u) / weight)
+                double key = -Math.Log(1.0 - rng.NextDouble()) / Math.Max(1, q.weight);
+                if (yesterday.Contains(q.mechanic)) key += 1000.0;   // fresh mechanics first
+                pool.Add((q, key));
+            }
+            pool.Sort((a, b) => a.key.CompareTo(b.key));
+            var mechanics = new HashSet<string>();
+            foreach (var (q, _) in pool)
+            {
+                if (started.Count >= places) break;
+                bool isRoutine = q.source == "routine";
+                if (isRoutine && routine >= file.director.routineMax) continue;
+                if (q.mechanic.Length > 0 && !mechanics.Add(q.mechanic)) continue;
+                if (!Start(q)) continue;
+                if (isRoutine) routine++;
+                started.Add(q);
+            }
+            InteractRecord.Add(PlannedId());
+            if (started.Count > 0) Changed?.Invoke();
+            return started;
         }
 
         // ---------------------------------------------------------------- objective state
@@ -249,6 +372,13 @@ namespace RailwayRenaissance.Quests
             foreach (var e in q.endings) if (AllHeld(q, e.when) && NoneHeld(q, e.unless)) { ending = e; break; }
             if (ending != null) InteractRecord.Add(Base(q) + "end." + ending.id);
             InteractRecord.Add(Base(q) + "done");
+            string order = string.IsNullOrEmpty(q.order) ? null : BoundOrder(q);
+            if (order != null && PayRewards)
+            {
+                bool open = false;
+                foreach (var o in OrderSource(q.order) ?? new List<(string id, string title)>()) if (o.id == order) open = true;
+                if (open) OrderCompleter(order);   // finished on the board meanwhile, or expired: nothing to pay twice
+            }
             if (PayRewards)
             {
                 if (q.rewardMoney != 0) GameData.AddMoney(q.rewardMoney);
