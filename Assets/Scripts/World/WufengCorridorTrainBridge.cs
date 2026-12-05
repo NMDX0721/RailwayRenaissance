@@ -109,6 +109,13 @@ namespace RailwayRenaissance.World
 
             if (GetComponent<CorridorStationInteraction>() == null)
                 gameObject.AddComponent<CorridorStationInteraction>();
+
+            var stationBuilding = GameObject.Find("Wufeng_Station_Building");
+            if (stationBuilding != null && stationBuilding.GetComponent<WufengAnimeInterior>() == null)
+                stationBuilding.AddComponent<WufengAnimeInterior>();
+
+            if (GetComponent<TrainExteriorAnime>() == null)
+                gameObject.AddComponent<TrainExteriorAnime>();   // 车外壳套同款室外画风
         }
 
         void OnDisable()
