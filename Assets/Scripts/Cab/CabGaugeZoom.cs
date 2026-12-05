@@ -88,7 +88,7 @@ namespace RailwayRenaissance.Cab
                 bool click = mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame);
                 bool key = false;
                 if (keys != null)
-                    foreach (var k in new[] { keys.escapeKey, keys.wKey, keys.aKey, keys.sKey, keys.dKey, keys.spaceKey, keys.tabKey, keys.cKey, keys.digit1Key, keys.digit2Key, keys.digit3Key, keys.digit4Key, keys.digit5Key, keys.digit6Key, keys.digit7Key, keys.digit8Key })
+                    foreach (var k in new[] { keys.escapeKey, keys.wKey, keys.aKey, keys.sKey, keys.dKey, keys.spaceKey, keys.tabKey, keys.zKey, keys.cKey, keys.digit1Key, keys.digit2Key, keys.digit3Key, keys.digit4Key, keys.digit5Key, keys.digit6Key, keys.digit7Key, keys.digit8Key })
                         key |= k.wasPressedThisFrame;
                 if (click && t > .05f || key || AimInput.Suspended) Leave();
                 return;

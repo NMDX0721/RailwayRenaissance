@@ -14,6 +14,9 @@ namespace RailwayRenaissance.Cab
 
         static CabHands instance;
 
+        // set by whoever takes the player's own body over (the corridor world walk): the cab's arms then stay hidden
+        public static bool Suppressed { get; set; }
+
         public static void Ensure(AtoCameraViews views)
         {
             if (instance != null || !Application.isPlaying) return;
@@ -117,7 +120,7 @@ namespace RailwayRenaissance.Cab
         {
             if (cam == null) cam = Camera.main;
             if (cam == null || views == null) return;
-            bool wanted = !CabDerailment.Active && views.Current < AtoCameraViews.MouseFirst && (views.Walking || views.Current == 0 || views.Current == 6);
+            bool wanted = !Suppressed && !CabDerailment.Active && views.Current < AtoCameraViews.MouseFirst && (views.Walking || views.Current == 0 || views.Current == 6);
             string path = CrewRoster.Of(views.Current).body;
             // another person is being played: their own arms
             if (body != null && wanted && path != built) { Clear(); failed = false; }
