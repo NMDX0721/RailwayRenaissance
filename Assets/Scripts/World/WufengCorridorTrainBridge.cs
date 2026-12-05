@@ -216,7 +216,7 @@ namespace RailwayRenaissance.World
             if (kb.digit3Key.wasPressedThisFrame) { StepOnTrain(2); return; }
             if (kb.digit4Key.wasPressedThisFrame) { StepOnTrain(3); return; }
             if (kb.digit5Key.wasPressedThisFrame) { StepOnTrain(4); return; }
-            if (kb.digit6Key.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) { StepOnTrain(5); return; }
+            if (kb.digit6Key.wasPressedThisFrame) { StepOnTrain(5); return; }      // Tab calls up the tablet
 
             if (kb.mKey.wasPressedThisFrame)
             {

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using RailwayRenaissance.Cab;
+using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.World
 {
@@ -77,7 +78,7 @@ namespace RailwayRenaissance.World
         void Update()
         {
             if (trainYielded || !initialized) return;
-            var kb = Keyboard.current;
+            var kb = InteractPanel.ExternalShown ? null : Keyboard.current;      // the tablet is up over the world: the preview stands still
             var mouse = Mouse.current;
             if (kb == null) return;
 

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.Cab
 {
@@ -199,7 +200,7 @@ namespace RailwayRenaissance.Cab
             contentGroup.alpha = Mathf.Clamp01(open * 1.4f);
             topLine.rectTransform.sizeDelta = new Vector2((W - 60) * Mathf.Clamp01((open - .25f) / .5f), 1.5f);
 
-            var p = PanelPoint(); var mouse = Mouse.current;
+            var p = PanelPoint(); var mouse = InteractPanel.ExternalShown ? null : Mouse.current;      // the tablet is up over the world: clicks are its
             bool pressed = mouse != null && mouse.leftButton.wasPressedThisFrame, held = mouse != null && mouse.leftButton.isPressed;
             bool interactive = open > .85f && p.HasValue && !PromptFocus.Taken(this);
             foreach (var b in buttons)
