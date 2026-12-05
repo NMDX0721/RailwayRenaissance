@@ -74,7 +74,7 @@ namespace RailwayRenaissance.Cab
             if (k.tabKey.wasPressedThisFrame && !Paused)
             {
                 if (global::GameMainUI.OverlayActive) { if (!global::GameMainUI.OverlayTyping) global::GameMainUI.HideOverlay(); }
-                else if (!blocked && !AimInput.Suspended && !CabGaugeZoom.Active && !CabMouseSleep.Asleep && !CabDerailment.Active) global::GameMainUI.ShowOverlay();
+                else if (!blocked && !AimInput.Suspended && !CabGaugeZoom.Active && !CabMouseSleep.Asleep && !CabDerailment.Active) HeldTablet.Raise();
                 return;
             }
             if (!k.escapeKey.wasPressedThisFrame) return;
@@ -88,7 +88,7 @@ namespace RailwayRenaissance.Cab
             runningScale = Time.timeScale; Time.timeScale = 0f; AudioListener.pause = true;
             menu = new InteractPanel(PanelDock.Center, 520f, "已暂停");
             menu.Window(Resume, false);       // Esc is read here, so the press that opens the menu cannot also shut it
-            menu.Chips(new InteractPanel.Chip("继续 · Esc", Resume), new InteractPanel.Chip("平板 · Tab", () => { Resume(); global::GameMainUI.ShowOverlay(); }), new InteractPanel.Chip("返回平板 · F10", Close)).style.justifyContent = UnityEngine.UIElements.Justify.Center;
+            menu.Chips(new InteractPanel.Chip("继续 · Esc", Resume), new InteractPanel.Chip("平板 · Tab", () => { Resume(); HeldTablet.Raise(); }), new InteractPanel.Chip("返回平板 · F10", Close)).style.justifyContent = UnityEngine.UIElements.Justify.Center;
             menu.Refresh();
         }
 

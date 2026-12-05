@@ -5,7 +5,7 @@ using UnityEngine;
 namespace RailwayRenaissance.Characters
 {
     // The things a human hand does. Shared by every human figure; the mice have paws and need their own.
-    public enum HandGesture { Auto, Relaxed, Press, Flick, Pinch, Knob, Grip, Squeeze, Palm, Hook, Hold, Rub }
+    public enum HandGesture { Auto, Relaxed, Press, Flick, Pinch, Knob, Grip, Squeeze, Palm, Hook, Hold, Rub, Cradle }      // new ones go at the end: the table is saved by value
 
     // which part of the hand arrives at the thing
     public enum HandContact { IndexTip, Pinch, Grip, Palm }
@@ -32,6 +32,7 @@ namespace RailwayRenaissance.Characters
         public List<HandShape> shapes = Defaults();
 
         static HandGestureLibrary shared;
+        static List<HandShape> builtIn;
         public static HandGestureLibrary Shared
         {
             get
@@ -42,7 +43,7 @@ namespace RailwayRenaissance.Characters
         }
 
         public HandShape Get(HandGesture gesture) =>
-            shapes.Find(s => s.gesture == gesture) ?? shapes.Find(s => s.gesture == HandGesture.Relaxed) ?? new HandShape();
+            shapes.Find(s => s.gesture == gesture) ?? (builtIn ??= Defaults()).Find(s => s.gesture == gesture) ?? shapes.Find(s => s.gesture == HandGesture.Relaxed) ?? new HandShape();     // a saved table older than a gesture: the built-in one
 
         public static List<HandShape> Defaults()
         {
@@ -71,6 +72,8 @@ namespace RailwayRenaissance.Characters
                 S(HandGesture.Hold, .35f, .45f, .5f, .55f, .6f, new Vector3(-.55f, .1f, 1f), new Vector3(1f, .15f, .2f), HandContact.Grip, .9f, 0f),
                 // palms together
                 S(HandGesture.Rub, .15f, .12f, .15f, .2f, .25f, new Vector3(-.5f, .1f, 1f), new Vector3(1f, .15f, 0f), HandContact.Palm, 1f, 0f),
+                // a tablet carried flat on the palm: palm up under its lower edge, fingers spread along the back, thumb over the bezel
+                S(HandGesture.Cradle, .45f, .18f, .2f, .24f, .3f, new Vector3(-.85f, .2f, .5f), new Vector3(0f, -1f, .15f), HandContact.Palm, .9f, 0f),
             };
         }
     }

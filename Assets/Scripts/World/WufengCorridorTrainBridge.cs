@@ -65,6 +65,8 @@ namespace RailwayRenaissance.World
             }
         }
         bool PlayingProtagonist => !mouseScale && (atoViews == null || CrewRoster.All[0].Owns(atoViews.Current));
+        /// <summary>The protagonist figure while it is the one walking out here (null as the mouse or another crew member); HeldTablet puts the tablet in its hands.</summary>
+        public CorridorProtagonist WalkingProtagonist => IsWorldWalking && PlayingProtagonist && protagonist != null && protagonist.gameObject.activeInHierarchy ? protagonist : null;
         bool MustCatchBreath => IsWorldWalking && PlayingProtagonist && atoViews?.stride.Exhausted == true;
 
         void Awake()

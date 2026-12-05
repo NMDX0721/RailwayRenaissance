@@ -4,6 +4,7 @@ namespace RailwayRenaissance.Characters
 {
     // The shared hand gestures for a figure seen from outside (a crew member, a passenger): put this on any human model and call
     // Play or Hold with a world point. The figure's own animation runs on; the arms leave it only while they have something to do.
+    [DefaultExecutionOrder(260)]      // after HeldTablet (250) has said where the hands go this frame
     public sealed class CharacterHands : MonoBehaviour
     {
         HandActor actor; Animator animator; readonly Quaternion[][] animated = new Quaternion[2][];

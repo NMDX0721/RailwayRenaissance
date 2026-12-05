@@ -8,6 +8,7 @@ namespace RailwayRenaissance.Cab
     // The player's own two arms in first person, taken from the model of whoever is being played: a second copy of the figure of
     // which only the arms are drawn, held under the camera. What they do is the project's shared hand gestures (HandActor);
     // anything in the car that is worked by hand asks for one here. Only the people have them: not the mice, not the outside views.
+    [DefaultExecutionOrder(260)]      // after HeldTablet (250) has said where the hands go this frame
     public sealed class CabHands : MonoBehaviour
     {
         static readonly Vector3 Shoulders = new Vector3(0f, -.29f, -.07f);      // between the two shoulder joints, from the eye

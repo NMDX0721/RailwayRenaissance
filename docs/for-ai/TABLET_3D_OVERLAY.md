@@ -34,10 +34,20 @@
 - `AtoLineLauncher.Update` 读 Tab；`Close()` 先 `HideOverlayImmediate()`，F10 回平板时平板按原来的全屏样子显示。
 - 原来不看 `ModalShown` 的字母键脚本补了 `InteractPanel.ExternalShown` 判断：`SaloonReadingLights`（R）、`CabExteriorLighting`（H/K/G/;/,/.）、`CabDeskLamps`（T/N/Y）、`CabInteriorLighting`（L/I/U/[/]/V/J）、`DestinationBoard`（B）、`CorridorFreeWalkPreview`；鼠标点击补了 `SaloonHoloPanel`、`CabStartupPointer`。
 
+## 阶段 1b：手持平板（2026-12-05，草稿，未在 Unity 里验证）
+
+- **行为**：窗口模式下按 Tab，平板从腰部抬到眼前（约 0.5 s，“减少动效”时 0.15 s），左手托住左边沿（新手势 `HandGesture.Cradle`），右手食指跟着指针悬在玻璃上方，按住左键时按下去；同时低头（步行 30°，驾驶座 15°，本来就低着头则不再加），收起时反向，镜头回正。界面在平板抬到 60% 时才亮屏淡入（`GameMainUI.OverlayShowDelayMs`）。
+- **第一人称**（车内步行/驾驶座用 `CabHands` 的手臂；车外雾峰走廊用主角模型 + `CharacterHands`）：平板界面画到模型玻璃的 RenderTexture 上（`GameMainUI.SetOverlaySurface`），点击是从指针打一条射线到玻璃上换算 UV，所以手指挡在屏幕前是真的挡住。玻璃约占视野高度 46%，中心在视线下方 9°，相机近裁面临时压到 0.05 m。
+- **第三人称**（车外走廊）：主角在胸前托着平板、头颈低下，相机不动；界面仍是 1a 的屏幕窗口（玻璃太小没法点），右手指尖按指针在窗口里的相对位置在模型上比划。
+- **不拿在手里的情况**：全屏模式、五鼠/团子、车外几个评审视角、上下车和翻越攀爬期间，仍是 1a 的屏幕叠层。窗口切全屏时平板放下、界面回到屏幕；切回窗口再抬起。
+- **实现**：`Cab/HeldTablet.cs`（`HeldTablet.Raise()` 由 `AtoLineLauncher` 的 Tab 和暂停菜单调用；早帧 order -500 撤掉上一帧加的低头，`HeldTabletPose` 在 order 250 摆平板、加低头、给手下指令；`CabHands` / `CharacterHands` 改为 order 260 在它之后执行）。`GameMainUI.Overlay.cs` 新增 `SetOverlaySurface`、`OverlayOnSurface`、`OverlayShowDelayMs`；画在玻璃上时外框和两个小按钮不显示。`WufengCorridorTrainBridge.WalkingProtagonist` 暴露当前在走的主角。
+- **模型**：`tools/tablet/build_tablet.py`（Blender 5.2）生成 `Assets/Resources/Models/Tablet/HeldTablet.fbx`：玻璃 240×135 mm（16:9），边框 7 mm，机身 254×149×6.2 mm，圆角 12 mm，摄像头岛、电源键、音量键。物体名 `<名字>__<材质键>`（aluminium / bezel_black / glass / lens_black），`HeldTablet` 按键名在运行时配 URP 材质；玻璃位置和朝向从 `Screen__glass` 网格的顶点和 UV 拟合，导出轴向不影响。`Assets/Editor/HeldTabletImport.cs` 让这个目录下的模型保持可读。没有模型时用一块同尺寸的方块代替。
+- **还没验证**：编译、手部 IK 是否自然（Cradle 的手型数值是估的）、玻璃上的点击换算、低头角度与平板距离的观感、走廊主角第一人称下手臂与身体的穿插、第三人称头颈弯曲方向。拿着平板走路是 1c。
+
 ## 未验证与已知限制
 
 - 2026-12-05 本机批处理验收：`RailwayRenaissance.Editor.TabletOverlayReview.Batch`（带图形、不加 -quit）。走真实入口（空场景 → 平板 → `AtoLineLauncher.Open`），用评审键盘真按 Tab / F / Esc，截图到 `tools/compile/tablet_overlay_review/`。断言全部通过：叠层状态、`ModalShown`、准星/鼠标切换、排序 120 与恢复、按钮位置、Esc 收起时不连带打开暂停菜单、`Cab.Interaction.Aim.v1` 不变。评审用临时展示设置文件，本机开着“减少动效”也会跑动画（批处理约 12 帧/秒，只采到 0→0.84→0.98→1 三帧）。
 - 还没验证：真实键盘手感、各应用缩小后的可读性、3D 各脚本是否全部冻结（只验了 `ModalShown` / `AimInput`）、F10 返回后的平板样子、安卓。批处理没有 Game 视图，`Cursor.lockState` 读不到 Locked，只验了指针显隐、以及收起后与呼出前一致。
-- 窗口保持屏幕宽高比（16:9 屏幕上就是 16:9），平板实体模型如果做成 16:10，1b 对位时需要决定留边还是裁切。
+- 窗口保持屏幕宽高比（16:9 屏幕上就是 16:9）；1b 的平板模型玻璃也做成 16:9。
 - 安卓没有键盘，触屏呼出按钮放到阶段 5。
 - `CODE_MAP` 里 11/28 的设计稿把“检修专注模式”默认键位定为 Tab（尚未编码），现在 Tab 给了平板，那个功能以后需要换键。
