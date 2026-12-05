@@ -173,6 +173,23 @@ public partial class GameMainUI
         overlaySortingRaised = false;
     }
 
+    /// <summary>
+    /// 叠层开着时平板被别的路径藏起来（根元素 display 被直接设为 None，例如从平板里进了 VN）：
+    /// 不再算叠层，世界恢复响应、准星回来、样式和排序还原。由 Update 在根元素隐藏时调用。
+    /// </summary>
+    void AbortOverlayIfHidden()
+    {
+        if (!(overlayActive || overlayAnimating) || root == null || root.style.display != DisplayStyle.None) return;
+        overlayToken++;
+        overlayActive = false;
+        overlayAnimating = false;
+        RailwayRenaissance.Cab.AimInput.Retake();
+        ClearOverlayStyles();
+        if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
+        if (uiDoc != null && uiDoc.panelSettings != null && overlaySortingRaised) uiDoc.panelSettings.sortingOrder = overlaySortingSaved;
+        overlaySortingRaised = false;
+    }
+
     /// <summary>每帧由 Update 调用：F 切换模式；窗口大小变化时重新摆放。</summary>
     void TickOverlay()
     {

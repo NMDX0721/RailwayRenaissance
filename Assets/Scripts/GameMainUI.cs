@@ -4385,6 +4385,7 @@ public partial class GameMainUI : MonoBehaviour
                 CheckTabletMemoryBudget(false);
             }
         }
+        AbortOverlayIfHidden();      // 叠层开着时平板被别的路径藏起来：解除叠层，3D 不再冻结
         if (root == null || root.style.display == DisplayStyle.None) return;
         TickOverlay();      // 3D 叠层：F 切换窗口/全屏（GameMainUI.Overlay.cs）
 
