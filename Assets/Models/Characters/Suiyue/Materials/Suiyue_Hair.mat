@@ -24,15 +24,15 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: dbf40ded67b907342887bd0c50bd59f1, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6dfa065bb2a44824abd014fdc3900fef, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: ca68fdec4525cbb4895b615130181db1, type: 3}
+        m_Texture: {fileID: 2800000, guid: 139f44da1d9eb91409e5c661a8647d34, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
-        m_Texture: {fileID: 2800000, guid: 9c2c19e99ecda3542ac324a36afe2dc5, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -41,11 +41,13 @@ Material:
     - _Cutoff: 0
     - _FaceNormalScale: 0.12
     - _FaceShadowSoft: 0.65
-    - _HairSpecIntensity: 0.36
-    - _NormalScale: 0.65
+    - _HairAnisoTightness: 19
+    - _HairSatin: 0.88
+    - _HairSpecIntensity: 0.27
+    - _NormalScale: 0.2
     - _RimIntensity: 0.22
     - _RimPower: 4.2
-    - _ShadowSmooth: 0.14
+    - _ShadowSmooth: 0.24
     - _ShadowThreshold: 0.36
     - _SmoothnessScale: 0.35
     - _SpecIntensity: 0.2

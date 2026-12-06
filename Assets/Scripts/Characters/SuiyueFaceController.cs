@@ -27,6 +27,7 @@ namespace RailwayRenaissance.Characters
         [SerializeField] float blinkDuration = 0.14f;
         [SerializeField] SuiyueEmotion currentEmotion = SuiyueEmotion.Neutral;
         [SerializeField] float emotionLerpSpeed = 8f;
+        [SerializeField] bool idleExpressionMotion;
 
         readonly Dictionary<string, int> shapeIndices = new Dictionary<string, int>(16);
         readonly float[] currentWeights = new float[16];
@@ -61,6 +62,10 @@ namespace RailwayRenaissance.Characters
             CacheShapes();
         }
 
+        public void EnableIdleExpressionMotion() => idleExpressionMotion = true;
+
+        public void BlinkOnce() => blinkTimer = 0f;
+
         void CacheShapes()
         {
             shapeIndices.Clear();
@@ -82,9 +87,9 @@ namespace RailwayRenaissance.Characters
             switch (emotion)
             {
                 case SuiyueEmotion.Happy:
-                    SetTarget("Eye_Smile", 78f);
-                    SetTarget("Brow_Up", 22f);
-                    SetTarget("Mouth_Smile", 85f);
+                    SetTarget("Eye_Smile", 44f);
+                    SetTarget("Brow_Up", 8f);
+                    SetTarget("Mouth_Smile", 66f);
                     break;
                 case SuiyueEmotion.Surprised:
                     SetTarget("Eye_Wide", 85f);
@@ -145,9 +150,9 @@ namespace RailwayRenaissance.Characters
             float dt = Time.deltaTime;
             float blinkWeight = 0f;
 
-            if (autoBlink && currentEmotion != SuiyueEmotion.Happy)
+            if (autoBlink || blinkTimer >= 0f)
             {
-                if (blinkTimer < 0f && Time.time >= nextBlinkTime)
+                if (blinkTimer < 0f && currentEmotion != SuiyueEmotion.Happy && Time.time >= nextBlinkTime)
                 {
                     blinkTimer = 0f;
                 }
@@ -178,9 +183,16 @@ namespace RailwayRenaissance.Characters
                 float desired = targetWeights[i];
                 if (i == 0) desired = Mathf.Max(desired, blinkWeight); // Blink
                 else if (i == 8 && lipSyncLevel > desired) desired = lipSyncLevel; // Mouth_A RMS fallback
+                if (idleExpressionMotion && currentEmotion == SuiyueEmotion.Neutral)
+                {
+                    float idle = 0.5f + 0.5f * Mathf.Sin(Time.time * 1.15f);
+                    if (i == 3) desired = Mathf.Max(desired, 3f * idle);
+                    if (i == 5) desired = Mathf.Max(desired, 2f * idle);
+                    if (i == 13) desired = Mathf.Max(desired, 7f * idle);
+                }
 
-                float speed = (i == 0 && blinkTimer >= 0f) ? 45f : emotionLerpSpeed;
-                currentWeights[i] = Mathf.MoveTowards(currentWeights[i], desired, speed * 100f * dt * 0.1f);
+                currentWeights[i] = i == 0 ? desired
+                    : Mathf.Lerp(currentWeights[i], desired, 1f - Mathf.Exp(-emotionLerpSpeed * dt));
                 targetMesh.SetBlendShapeWeight(idx, currentWeights[i]);
             }
         }

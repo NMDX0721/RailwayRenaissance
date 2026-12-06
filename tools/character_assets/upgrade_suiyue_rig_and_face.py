@@ -12,20 +12,10 @@ Run via:
 
 import math
 import os
-import sys
 import bmesh
 import bpy
 import mathutils
 import numpy as np
-
-_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
-if _THIS_DIR not in sys.path:
-    sys.path.insert(0, _THIS_DIR)
-from rebuild_suiyue_hair_and_underwear import (
-    build_clean_anime_hair,
-    build_clean_bra,
-    build_clean_panty,
-)
 
 ROOT = os.path.abspath(os.getcwd())
 RAW_CHAR_FBX = r"C:\Users\Oe_Lee\.gemini\antigravity\brain\9a61e963-376d-48c0-b36f-8e9f026ec082\scratch\m\char.fbx"
