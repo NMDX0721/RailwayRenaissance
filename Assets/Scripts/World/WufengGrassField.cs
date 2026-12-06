@@ -6,15 +6,16 @@ using UnityEngine.SceneManagement;
 namespace RailwayRenaissance.World
 {
     /// <summary>
-    /// 镜头周围的实体地面植被：泥土地面上按群落成片栽种建好的模型（细叶密丛、矮草垫、阔叶草、三叶草、穗草、
-    /// 枯草、小花、碎石；Resources/Vegetation/WF_Veg_Kit，由 build_wufeng_vegetation.py 生成），实例化绘制、随风摆动。
+    /// 镜头周围的实体地面植被：泥土地面上按群落成片栽种建好的模型（长草、短草、耐旱草、阔叶杂草、抽穗草、野花：
+    /// Resources/Vegetation/WF_Grass_Kit，build_wufeng_grass.py；碎石、土块、落叶仍用 WF_Veg_Kit），实例化绘制、随风摆动。
     /// 只长在草地与坡土地层上，避开轨道、土路，以及站台、房屋等非地形碰撞体。不改 TerrainData。
     /// 场景载入后自动挂到地形管理对象上。
     /// </summary>
     public sealed class WufengGrassField : MonoBehaviour
     {
         const string MaterialPath = "Shaders/AnimeGrass", KitPath = "Vegetation/WF_Veg_Kit";
-        const float Cell = 8f, Spacing = 0.32f, NearRange = 13f, MidRange = 32f, FarRange = 80f, KeepRange = 110f;
+        const string MeadowPath = "Shaders/AnimeMeadow", GrassKitPath = "Vegetation/WF_Grass_Kit";
+        const float Cell = 8f, Spacing = 0.32f, NearRange = 8f, MidRange = 22f, FarRange = 80f, KeepRange = 110f;
         const int FarEvery = 3, Lods = 3;
 
         enum Kind { Tussock, Mat, Broadleaf, Clover, Seedhead, Straw, Daisy, Pebbles, Clods, Fallen }
@@ -22,14 +23,38 @@ namespace RailwayRenaissance.World
         sealed class Model                       // 一种模型的一个变体
         {
             public readonly Mesh[] mesh = new Mesh[Lods];
+            public string key;                   // 种类_变体，评审换网格用
             public Matrix4x4 node = Matrix4x4.identity;
             public MaterialPropertyBlock stone;  // 非空：石子，按旧模型走岩石材质
+            public bool meadow;                  // 草本套件的模型，用草甸材质
         }
+
+        const int BatchMax = 1023;
+        sealed class Pool                        // 一种（模型，细节层级）这一帧要画的全部矩阵
+        {
+            public Matrix4x4[] data = new Matrix4x4[256];
+            public int count;
+            public void Add(Matrix4x4[] more)
+            {
+                if (count + more.Length > data.Length) System.Array.Resize(ref data, Mathf.NextPowerOfTwo(count + more.Length));
+                System.Array.Copy(more, 0, data, count, more.Length);
+                count += more.Length;
+            }
+        }
+        Pool[] pools;
+        readonly Plane[] planes = new Plane[6];
 
         sealed class Patch
         {
             public Bounds bounds;
+            public Sub[] subs;                   // 一格再分四块，细节层级按每一块的距离定，不按整格
+        }
+
+        sealed class Sub
+        {
+            public Bounds bounds;
             public Matrix4x4[][] all, far;       // 按模型序号
+            public int[] used;                   // 有实例的模型序号
         }
 
         readonly List<Model> models = new();
@@ -38,12 +63,18 @@ namespace RailwayRenaissance.World
         readonly Dictionary<Vector2Int, Patch> patches = new();
         WufengGroundScatter litter;
         readonly List<Vector2Int> wanted = new(), stale = new();
-        Material material, rock;                      // 小石子用岩石统一材质
+        Material material, rock, meadow;              // 小石子用岩石统一材质，草本用草甸材质
         CorridorTerrainStreamer streamer;
         Vector3 filledAt = new(float.MaxValue, 0f, 0f);
         int filledFrame = -1;
         readonly List<Renderer> oldTufts = new();     // 旧版大叶草丛批次：太粗，开新草时收起
         bool tuftsHidden;
+
+        // 评审用：上一次绘制的批次数与提交耗时；可关掉受阴影来单独量阴影开销
+        public int DrawCalls { get; private set; }
+        public double SubmitMs { get; private set; }
+        public bool ReceiveShadows { get; set; } = true;
+        public static int ForceLod = -1;          // 评审用：>=0 时所有块都按这一级画
 
         public int Cells => patches.Count;
         public int Clumps { get; private set; }
@@ -60,6 +91,11 @@ namespace RailwayRenaissance.World
         static void Install(Scene scene, LoadSceneMode mode)
         {
             WufengSite.Prepare(scene);                       // 占位图与地形起伏：先于所有栽种
+            Plant(scene);
+        }
+
+        static void Plant(Scene scene)
+        {
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var s in root.GetComponentsInChildren<CorridorTerrainStreamer>(true))
                 {
@@ -80,6 +116,7 @@ namespace RailwayRenaissance.World
         {
             material = Resources.Load<Material>(MaterialPath);
             rock = Resources.Load<Material>("Shaders/AnimeRock");
+            meadow = Resources.Load<Material>(MeadowPath);
             if (material == null || material.shader == null || !material.shader.isSupported) { enabled = false; return; }
             if (!LoadKit()) { enabled = false; return; }
             foreach (var tile in streamer.Tiles)
@@ -97,15 +134,28 @@ namespace RailwayRenaissance.World
             if (kit == null) return false;
             for (int k = 0; k < byKind.Length; k++) byKind[k] = new List<int>();
             var found = new SortedDictionary<string, Model>(System.StringComparer.Ordinal);
-            foreach (var filter in kit.GetComponentsInChildren<MeshFilter>(true))
+            var filters = new List<MeshFilter>(kit.GetComponentsInChildren<MeshFilter>(true));
+            var grasses = Resources.Load<GameObject>(GrassKitPath);
+            var grassNames = new HashSet<MeshFilter>();
+            if (grasses != null && meadow != null && meadow.shader != null && meadow.shader.isSupported)
+            {
+                var fresh = grasses.GetComponentsInChildren<MeshFilter>(true);
+                var replaced = new HashSet<string>();
+                foreach (var f in fresh) replaced.Add(f.name.Split('_')[1]);
+                filters.RemoveAll(f => f.name.Split('_').Length == 4 && replaced.Contains(f.name.Split('_')[1]));
+                filters.AddRange(fresh);
+                grassNames.UnionWith(fresh);
+            }
+            foreach (var filter in filters)
             {
                 var part = filter.name.Split('_');               // VEG_kind_variant_Ln
                 if (part.Length != 4 || filter.sharedMesh == null) continue;
                 if (!System.Enum.TryParse(part[1], true, out Kind _)) continue;      // 石块、土包等归 WufengGroundScatter
                 string key = part[1] + "_" + part[2];
-                if (!found.TryGetValue(key, out var model)) found[key] = model = new Model();
+                if (!found.TryGetValue(key, out var model)) found[key] = model = new Model { key = key };
                 int lod = Mathf.Clamp(part[3][1] - '0', 0, Lods - 1);
                 model.mesh[lod] = filter.sharedMesh;
+                model.meadow = grassNames.Contains(filter);
                 if (lod == 0) model.node = filter.transform.localToWorldMatrix;
             }
             foreach (var pair in found)
@@ -144,24 +194,49 @@ namespace RailwayRenaissance.World
             if (cam == Camera.main) { Fill(cam.transform.position); WufengSite.ShowPuddles(cam.transform.position); }
 
             var eye = cam.transform.position;
-            var settings = new RenderParams(material) { camera = cam, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off };
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            int calls = 0;
+            var settings = new RenderParams(material) { camera = cam, receiveShadows = ReceiveShadows, shadowCastingMode = ShadowCastingMode.Off };
+            // 先把看得见的小块按（模型，细节层级）收进同一批，再一批一批画：绘制批次从上千降到一两百
+            GeometryUtility.CalculateFrustumPlanes(cam, planes);
+            if (pools == null || pools.Length != models.Count * Lods)
+            {
+                pools = new Pool[models.Count * Lods];
+                for (int i = 0; i < pools.Length; i++) pools[i] = new Pool();
+            }
+            foreach (var pool in pools) pool.count = 0;
             foreach (var patch in patches.Values)
             {
-                float d = Mathf.Sqrt(patch.bounds.SqrDistance(eye));
-                if (d > FarRange) continue;
-                int lod = d < NearRange ? 0 : d < MidRange ? 1 : 2;
-                settings.worldBounds = patch.bounds;
-                for (int i = 0; i < models.Count; i++)
+                if (patch.bounds.SqrDistance(eye) > FarRange * FarRange || !GeometryUtility.TestPlanesAABB(planes, patch.bounds)) continue;
+                foreach (var sub in patch.subs)
                 {
-                    var mesh = models[i].mesh[lod];
-                    var matrices = lod == 2 ? patch.far[i] : patch.all[i];
-                    if (mesh == null || matrices.Length == 0) continue;
-                    bool stone = models[i].stone != null && rock != null;
-                    settings.material = stone ? rock : material;
-                    settings.matProps = stone ? models[i].stone : null;
-                    Graphics.RenderMeshInstanced(settings, mesh, 0, matrices);
+                    float d = Mathf.Sqrt(sub.bounds.SqrDistance(eye));
+                    if (d > FarRange || !GeometryUtility.TestPlanesAABB(planes, sub.bounds)) continue;
+                    int lod = ForceLod >= 0 ? ForceLod : d < NearRange ? 0 : d < MidRange ? 1 : 2;
+                    foreach (int i in sub.used)
+                    {
+                        var matrices = lod == 2 ? sub.far[i] : sub.all[i];
+                        if (matrices.Length > 0 && models[i].mesh[lod] != null) pools[i * Lods + lod].Add(matrices);
+                    }
                 }
             }
+            settings.worldBounds = new Bounds(eye, Vector3.one * (FarRange * 2f + 8f));
+            for (int i = 0; i < models.Count; i++)
+            for (int lod = 0; lod < Lods; lod++)
+            {
+                var pool = pools[i * Lods + lod];
+                if (pool.count == 0) continue;
+                bool stone = models[i].stone != null && rock != null;
+                settings.material = stone ? rock : models[i].meadow ? meadow : material;
+                settings.matProps = stone ? models[i].stone : null;
+                for (int at = 0; at < pool.count; at += BatchMax)
+                {
+                    Graphics.RenderMeshInstanced(settings, models[i].mesh[lod], 0, pool.data, Mathf.Min(BatchMax, pool.count - at), at);
+                    calls++;
+                }
+            }
+            DrawCalls = calls;
+            SubmitMs = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         }
 
         // 视点跳远（切机位）时一次补齐，平时每帧只补几格
@@ -277,7 +352,9 @@ namespace RailwayRenaissance.World
                     else
                     {
                         float lush = Mathf.InverseLerp(0.34f, 1.02f, cover);
-                        if (thin > Mathf.Lerp(0.24f, 1f, lush)) continue;
+                        // 草丛成团：团心高密，团缘一圈矮草与三叶草，再往外渐渐露土
+                        float knot = Mathf.PerlinNoise(x * 0.85f + 19.7f, z * 0.85f + 3.3f) * 0.65f + Mathf.PerlinNoise(x * 2.3f + 7.1f, z * 2.3f + 41.9f) * 0.35f;
+                        if (thin > Mathf.Lerp(0.24f, 1f, lush) || knot < 0.30f && thin > 0.50f + knot) continue;
                         lift = Mathf.Lerp(0.62f, 1.18f, lush);                 // 稀处是矮小的新苗，密处长高
                         float weeds = Mathf.PerlinNoise(x * 0.37f + 71f, z * 0.37f + 13f);
                         float tall = Mathf.PerlinNoise(x * 0.13f + 5f, z * 0.13f + 91f);
@@ -286,11 +363,13 @@ namespace RailwayRenaissance.World
                         float dry = Mathf.InverseLerp(0.55f, 0.25f, site.moist);
                         lift *= Mathf.Lerp(1f, 0.74f, dry);                    // 干处是耐旱短草
                         if (weeds > 0.64f && pick < 0.55f) kind = pick < 0.28f ? Kind.Clover : Kind.Broadleaf;
-                        else if (bloom > 0.53f && pick > 0.77f) kind = Kind.Daisy;
+                        else if (bloom > 0.53f && pick > 0.77f && Mathf.PerlinNoise(x * 0.8f + 5.5f, z * 0.8f + 23.1f) > 0.40f) kind = Kind.Daisy;      // 花成小簇
                         else if (tall > 0.58f && pick < 0.20f) kind = Kind.Seedhead;
                         else if (pick > Mathf.Lerp(0.95f, 0.76f, dry)) kind = Kind.Straw;
                         else if (pick > 0.90f) kind = Kind.Pebbles;
-                        else kind = pick % 0.1f < 0.062f ? Kind.Tussock : Kind.Mat;
+                        else kind = pick % 0.1f < Mathf.Lerp(0.02f, 0.078f, Mathf.InverseLerp(0.40f, 0.66f, knot)) ? Kind.Tussock : Kind.Mat;
+                        if (kind == Kind.Mat && knot < 0.50f && pick > 0.5f) kind = Kind.Clover;                // 团缘：贴地的小叶
+                        if (kind == Kind.Tussock) lift *= Mathf.Lerp(0.80f, 1.12f, Mathf.InverseLerp(0.44f, 0.70f, knot));
                     }
 
                     float y = terrain.SampleHeight(new Vector3(x, 0f, z)) + origin.y;
@@ -306,6 +385,8 @@ namespace RailwayRenaissance.World
                     float height = width * Mathf.Lerp(0.70f, 1.30f, swell) * lift;
                     var lean = Quaternion.Euler((Next() - 0.5f) * 12f, 0f, (Next() - 0.5f) * 12f);
                     var at = new Vector3(x, y - 0.012f, z);
+                    if (models[model].meadow && kind != Kind.Daisy && kind != Kind.Clover)        // 一片地的草顺着一个大方向长
+                        yaw = Mathf.PerlinNoise(x * 0.06f + 3.1f, z * 0.06f + 9.7f) * 720f + (yaw - 180f) * 0.45f;
                     var turn = lean * Quaternion.Euler(0f, yaw, 0f);
                     near[model].Add(Matrix4x4.TRS(at, turn, new Vector3(width, height, width)) * models[model].node);
                     if (kind != Kind.Pebbles && kind != Kind.Clods && kind != Kind.Fallen && count++ % FarEvery == 0)
@@ -325,11 +406,39 @@ namespace RailwayRenaissance.World
             {
                 bounds = new Bounds(new Vector3(x0 + Cell * 0.5f, (low + high) * 0.5f + 0.35f, z0 + Cell * 0.5f),
                     new Vector3(Cell + 1f, high - low + 1.4f, Cell + 1f)),
-                all = new Matrix4x4[models.Count][],
-                far = new Matrix4x4[models.Count][],
+                subs = new Sub[4],
             };
-            for (int i = 0; i < models.Count; i++) { patch.all[i] = near[i].ToArray(); patch.far[i] = far[i].ToArray(); }
+            float half = Cell * 0.5f;
+            for (int q = 0; q < 4; q++)
+            {
+                var sub = new Sub { all = new Matrix4x4[models.Count][], far = new Matrix4x4[models.Count][] };
+                var used = new List<int>();
+                float lo = float.MaxValue, hi = float.MinValue;
+                for (int i = 0; i < models.Count; i++)
+                {
+                    sub.all[i] = Quarter(near[i], q, x0 + half, z0 + half, ref lo, ref hi);
+                    sub.far[i] = Quarter(far[i], q, x0 + half, z0 + half, ref lo, ref hi);
+                    if (sub.all[i].Length > 0) used.Add(i);
+                }
+                sub.used = used.ToArray();
+                if (lo > hi) { lo = hi = (low + high) * 0.5f; }
+                sub.bounds = new Bounds(new Vector3(x0 + (q % 2 + 0.5f) * half, (lo + hi) * 0.5f + 0.35f, z0 + (q / 2 + 0.5f) * half),
+                    new Vector3(half + 1f, hi - lo + 1.4f, half + 1f));
+                patch.subs[q] = sub;
+            }
             return patch;
+        }
+
+        // 一格里落在第 q 块（0..3，x 方向优先）的实例；顺带量出这一块的高低
+        static Matrix4x4[] Quarter(List<Matrix4x4> all, int q, float midX, float midZ, ref float lo, ref float hi)
+        {
+            var part = new List<Matrix4x4>();
+            foreach (var m in all)
+            {
+                if (((m.m03 >= midX ? 1 : 0) | (m.m23 >= midZ ? 2 : 0)) != q) continue;
+                part.Add(m); lo = Mathf.Min(lo, m.m13); hi = Mathf.Max(hi, m.m13);
+            }
+            return part.ToArray();
         }
 
         // 上方有别的实体（站台、地板、斜坡、石块）压着地面时不长草
