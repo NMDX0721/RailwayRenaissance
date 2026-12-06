@@ -15,9 +15,9 @@ namespace RailwayRenaissance.Characters.EditorTools
 
         public static void Run()
         {
-            string tag = ""; bool noShadow = false; bool noNormal = false; string matMode = ""; float yaw = 0f;
+            string tag = ""; bool noShadow = false; bool noNormal = false; string matMode = ""; float yaw = 0f; string onlyView = ""; bool noHair = false;
             var a = System.Environment.GetCommandLineArgs();
-            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-cuTag") tag = a[i + 1]; if (a[i] == "-cuYaw") yaw = float.Parse(a[i + 1]); if (a[i] == "-cuMat") matMode = a[i + 1]; if (a[i] == "-cuNoNormal") noNormal = a[i + 1] == "1"; if (a[i] == "-cuNoShadow") noShadow = a[i + 1] == "1"; }
+            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-cuTag") tag = a[i + 1]; if (a[i] == "-cuNoHair") noHair = a[i + 1] == "1"; if (a[i] == "-cuView") onlyView = a[i + 1]; if (a[i] == "-cuYaw") yaw = float.Parse(a[i + 1]); if (a[i] == "-cuMat") matMode = a[i + 1]; if (a[i] == "-cuNoNormal") noNormal = a[i + 1] == "1"; if (a[i] == "-cuNoShadow") noShadow = a[i + 1] == "1"; }
             string outDir = "Library/SuiyueCloseup"; Directory.CreateDirectory(outDir);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -34,9 +34,9 @@ namespace RailwayRenaissance.Characters.EditorTools
             var cam = new GameObject("Cam").AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.92f, .92f, .94f);
             cam.nearClipPlane = .05f; cam.farClipPlane = 50f;
-            string[] poses = (noShadow || noNormal || matMode != "") ? new[]{"A"} : new[]{ "rest", "A", "I", "U", "E", "O", "smile" };
+            string[] poses = onlyView != "" && matMode == "" && !noShadow && !noNormal ? new[]{"rest","blink","smileblink","gazeR","gazeD"} : (noShadow || noNormal || matMode != "") ? new[]{"A"} : new[]{ "rest", "A", "I", "U", "E", "O", "smile" };
             const int w = 900, h = 600;
-            foreach (var view in new[] { "mouth", "eyes" })
+            foreach (var view in onlyView != "" ? new[] { onlyView } : new[] { "mouth", "eyes" })
             {
                 foreach (var pose in poses)
                 {
@@ -49,14 +49,22 @@ namespace RailwayRenaissance.Characters.EditorTools
                     {
                         var ms = body.sharedMaterials; var src = ms[0];
                         if (matMode == "unlit") { var u = new Material(Shader.Find("Universal Render Pipeline/Unlit")); u.SetTexture("_BaseMap", src.GetTexture("_BaseMap")); ms[0] = u; }
+                        else if (matMode == "norim") { var c = new Material(src); c.SetFloat("_SpecIntensity", 0f); c.SetFloat("_RimIntensity", 0f); ms[0] = c; }
+                        else if (matMode == "norimsss") { var c = new Material(src); c.SetFloat("_SpecIntensity", 0f); c.SetFloat("_RimIntensity", 0f); c.SetFloat("_SssIntensity", 0f); ms[0] = c; }
+                        else if (matMode == "slot1red") { var u = new Material(Shader.Find("Universal Render Pipeline/Unlit")); u.SetColor("_BaseColor", Color.red); ms[1] = u; }
+                        else if (matMode == "slot0red") { var u = new Material(Shader.Find("Universal Render Pipeline/Unlit")); u.SetColor("_BaseColor", Color.red); ms[0] = u; }
                         else if (matMode == "normal") ms[0] = new Material(Shader.Find("RailwayRenaissance/Debug/WorldNormal"));
                         else if (matMode == "normal2") { for (int q = 0; q < ms.Length; q++) ms[q] = new Material(Shader.Find("RailwayRenaissance/Debug/WorldNormal")); foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r != body) r.enabled = false; }
                         body.sharedMaterials = ms;
                     }
+                    if (noHair) foreach (var rnd in go.GetComponentsInChildren<Renderer>(true)) if (rnd != body) rnd.enabled = false;
                     var m = body.sharedMesh;
                     void Set(string n, float v) { int i = m.GetBlendShapeIndex(n); if (i >= 0) body.SetBlendShapeWeight(i, v); }
-                    if (pose == "smile") Set("Mouth_Smile", 66f); else if (pose != "rest") Set("Mouth_" + pose, 80f);
+                    if (pose == "blink" || pose == "smileblink") { Set("Blink_L", 100f); Set("Blink_R", 100f); if (pose == "smileblink") { Set("Mouth_Smile", 66f); Set("Eye_Smile", 45f); } }
+                    else if (pose == "gazeR" || pose == "gazeD") { var pb = new MaterialPropertyBlock(); var mmv = pose == "gazeR" ? new Vector2(4.5f, 0f) : new Vector2(0f, -2.6f); pb.SetVector("_GazeR", new Vector4(mmv.x * 0.01078f, mmv.y * 0.02156f, 0, 0)); pb.SetVector("_GazeL", new Vector4(mmv.x * 0.01004f, mmv.y * 0.02008f, 0, 0)); body.SetPropertyBlock(pb, 1); }
+                    else if (pose == "smile") Set("Mouth_Smile", 66f); else if (pose != "rest") Set("Mouth_" + pose, 80f);
                     if (view == "mouth") { cam.transform.position = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad) * .5f, 1.488f, .08f + Mathf.Cos(yaw * Mathf.Deg2Rad) * .5f); cam.transform.LookAt(new Vector3(0, 1.488f, .08f)); cam.fieldOfView = 9f; }
+                    else if (view == "eyeR" || view == "eyeL") { bool bl = pose == "blink" || pose == "smileblink"; float ex = (view == "eyeR" ? -1f : 1f) * (bl ? .060f : .048f); float ey = bl ? 1.5415f : 1.548f; cam.transform.position = new Vector3(ex, ey, .5f); cam.transform.LookAt(new Vector3(ex, ey, 0)); cam.fieldOfView = 4.2f; }
                     else { cam.transform.position = new Vector3(0, 1.548f, .5f); cam.transform.LookAt(new Vector3(0, 1.548f, 0)); cam.fieldOfView = 12f; }
                     var rt = RenderTexture.GetTemporary(new RenderTextureDescriptor(w * 2, h * 2, RenderTextureFormat.ARGB32, 24) { msaaSamples = 4 });
                     var o = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
