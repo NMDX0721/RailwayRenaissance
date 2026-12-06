@@ -492,7 +492,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 mat.SetFloat("_AmbientFloor", 0.28f);
                 mat.SetFloat("_FaceNormalScale", 0.12f);
                 mat.SetFloat("_FaceShadowSoft", 0.65f);
-                mat.SetFloat("_SssIntensity", 0.14f);
+                mat.SetFloat("_SssIntensity", 0.035f);
                 mat.SetFloat("_SpecIntensity", 0.20f);
                 mat.SetFloat("_HairSpecIntensity", hairSpec);
                 mat.SetFloat("_RimIntensity", 0.22f);

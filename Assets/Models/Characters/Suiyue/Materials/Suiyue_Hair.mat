@@ -52,7 +52,7 @@ Material:
     - _SmoothnessScale: 0.35
     - _SpecIntensity: 0.2
     - _SpecSmoothness: 28
-    - _SssIntensity: 0.14
+    - _SssIntensity: 0.035
     m_Colors:
     - _BaseColor: {r: 0.98, g: 0.96, b: 0.95, a: 1}
     - _HairShadowColor: {r: 0.38, g: 0.3, b: 0.46, a: 1}
