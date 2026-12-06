@@ -308,6 +308,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             imp.useFileScale = true;
             imp.importBlendShapes = true;
             imp.importNormals = ModelImporterNormals.Import;
+            imp.importBlendShapeNormals = ModelImporterNormals.None; // crumpled blink-seam normals made rim/spec streaks
             imp.importTangents = ModelImporterTangents.Import;
             imp.materialImportMode = ModelImporterMaterialImportMode.None;
             imp.importAnimation = false;

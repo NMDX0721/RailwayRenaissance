@@ -17,7 +17,10 @@ namespace RailwayRenaissance.Characters.EditorTools
         const string OutDir = "Library/SuiyueSkinIsolation";
         const string AlbedoPath = "Assets/Models/Characters/Suiyue/Textures/Suiyue_Meshy_Body_Albedo.png";
 
-        public static void Run()
+        public static void Run() { RunImpl(false); }
+        public static void RunBlink() { RunImpl(true); }
+
+        static void RunImpl(bool blink)
         {
             Directory.CreateDirectory(OutDir);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -49,6 +52,15 @@ namespace RailwayRenaissance.Characters.EditorTools
             cam.nearClipPlane = 0.05f; cam.farClipPlane = 50f;
             cam.transform.position = new Vector3(0.065f, 1.55f, 0.96f);
             cam.transform.LookAt(new Vector3(0f, 1.525f, 0f)); cam.fieldOfView = 23f;
+            string suffix = "";
+            if (blink)
+            {
+                cam.transform.position = new Vector3(0f, 1.545f, 0.60f);
+                cam.transform.LookAt(new Vector3(0f, 1.545f, 0f)); cam.fieldOfView = 12f;
+                int bi = body.sharedMesh.GetBlendShapeIndex("Blink");
+                if (bi >= 0) body.SetBlendShapeWeight(bi, 100f);
+                suffix = "_blink";
+            }
 
             var toon = original[0];
             var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(AlbedoPath);
@@ -104,7 +116,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 RenderTexture.active = outRt;
                 var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
-                File.WriteAllBytes(Path.Combine(OutDir, v.name + ".png"), tex.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(OutDir, v.name + suffix + ".png"), tex.EncodeToPNG());
                 RenderTexture.active = prev; cam.targetTexture = null;
                 Object.DestroyImmediate(tex);
                 RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(outRt);
