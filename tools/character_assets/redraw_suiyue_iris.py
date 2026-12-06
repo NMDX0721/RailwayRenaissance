@@ -122,7 +122,7 @@ def draw(colour, opening, left, z1, cx, cz, radius, stage=None, bg=None):
 
     # Clean lash band: re-threshold the ragged dark mass into a smooth, crisp edge.
     from scipy.ndimage import gaussian_filter
-    away = np.hypot(dx, dz) > R + .9
+    away = (np.hypot(dx, dz) > R + .9) | (dz > R * .80)        # the upper lash tucks over the top of the iris
     dark = ((lum < .30) & away).astype(float)
     smooth_dark = gaussian_filter(dark, 7)                              # ~0.3 mm
     alpha = smooth((smooth_dark - .5) / .12 + .5) * away
@@ -133,9 +133,10 @@ def draw(colour, opening, left, z1, cx, cz, radius, stage=None, bg=None):
 
     if stage == "base":
         # Fill the old iris area with sclera so a moved iris never reveals the old drawing.
-        disc = smooth(1 - (np.hypot(dx, dz) - (R + 0.6)) / (aa * 1.2)) * inside
+        disc = smooth(1 - (np.hypot(dx, dz) - (R + 1.9)) / (aa * 1.2)) * inside
         sc = SCLERA_TOP + (SCLERA_LOW - SCLERA_TOP) * smooth(np.clip((z1 - zs) * 1000 / 7.0, 0, 1))[..., None]
         sc = sc * (1 - near_lid[..., None]) + skin * near_lid[..., None]
+        disc = disc * (1 - alpha)                                   # keep the lash that overlaps the iris top
         return colour * (1 - disc[..., None]) + sc * disc[..., None]
     if bg is not None:
         colour = np.full_like(colour, float(bg))
