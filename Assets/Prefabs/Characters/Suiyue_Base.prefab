@@ -374,6 +374,9 @@ MonoBehaviour:
   currentEmotion: 0
   emotionLerpSpeed: 8
   idleExpressionMotion: 1
+  gazeRangeXMm: 4.5
+  gazeRangeYMm: 2.6
+  gazeSpeed: 16
 --- !u!114 &6973578146503096429
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -31,6 +31,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _IrisMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MaskMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -54,8 +58,11 @@ Material:
     - _SpecIntensity: 0.2
     - _SpecSmoothness: 28
     - _SssIntensity: 0.035
+    - _UseIris: 0
     m_Colors:
     - _BaseColor: {r: 0.91764706, g: 0.79607844, b: 0.7607843, a: 1}
+    - _GazeL: {r: 0, g: 0, b: 0, a: 0}
+    - _GazeR: {r: 0, g: 0, b: 0, a: 0}
     - _HairShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 1, g: 0.92, b: 0.88, a: 1}
     - _ShadowColor: {r: 0.93, g: 0.88, b: 0.88, a: 1}

@@ -82,8 +82,12 @@ def measure(colour, opening, left, z1, guess_x):
     return fit_circle(points)
 
 
-def draw(colour, opening, left, z1, cx, cz, radius):
-    """Draw the iris over the visible eye. colour: H x W x 3 floats at FINE."""
+def draw(colour, opening, left, z1, cx, cz, radius, stage=None, bg=None):
+    """Draw the iris over the visible eye. colour: H x W x 3 floats at FINE.
+
+    stage="base": return the eye without iris (disc filled with sclera) so the iris can be moved at runtime.
+    bg=0|1: draw only the iris/ring/highlights over a flat black or white background (alpha recovered from both).
+    """
     mm = FINE / 1000
     height, width = opening.shape
     xs = left + (np.arange(width)[None, :] + .5) / FINE
@@ -126,6 +130,15 @@ def draw(colour, opening, left, z1, cx, cz, radius):
     base = np.stack([gaussian_filter(colour[..., c] * weight, 10) for c in range(3)], axis=-1)         / np.maximum(gaussian_filter(weight, 10), 1e-3)[..., None]
     base = np.where(dark[..., None] > .5, base, colour)
     colour = base * (1 - alpha[..., None]) + LASH * alpha[..., None]
+
+    if stage == "base":
+        # Fill the old iris area with sclera so a moved iris never reveals the old drawing.
+        disc = smooth(1 - (np.hypot(dx, dz) - (R + 0.6)) / (aa * 1.2)) * inside
+        sc = SCLERA_TOP + (SCLERA_LOW - SCLERA_TOP) * smooth(np.clip((z1 - zs) * 1000 / 7.0, 0, 1))[..., None]
+        sc = sc * (1 - near_lid[..., None]) + skin * near_lid[..., None]
+        return colour * (1 - disc[..., None]) + sc * disc[..., None]
+    if bg is not None:
+        colour = np.full_like(colour, float(bg))
 
     # Dark ring: a hair larger than the old one so none of it peeks out.
     result = over(colour, edge(np.hypot(dx, dz) - (R + .25)), RING)

@@ -34,6 +34,8 @@ namespace RailwayRenaissance.Characters.EditorTools
         const string HairNormalPath = TexDir + "/Suiyue_Meshy_Hair_Normal.png";
         const string NormalPath = TexDir + "/Suiyue_Meshy_Body_Normal.png";
         const string EyeAlbedoPath = TexDir + "/Suiyue_Eye_Albedo.png";
+        const string EyeBasePath = TexDir + "/Suiyue_Eye_Base.png";
+        const string EyeIrisPath = TexDir + "/Suiyue_Eye_Iris.png";
 
         const string BaseFbxPath = RootDir + "/Suiyue_Meshy_Base.fbx";
         const string AnimLibFbxPath = RootDir + "/Suiyue_Anim_Library.fbx";
@@ -276,6 +278,17 @@ namespace RailwayRenaissance.Characters.EditorTools
             SetTextureImport(HairNormalPath, isNormal: true, isSrgb: false, pcMaxSize: 4096, androidMaxSize: 1024);
             SetTextureImport(NormalPath, isNormal: true, isSrgb: false, pcMaxSize: 4096, androidMaxSize: 1024);
             SetTextureImport(EyeAlbedoPath, isNormal: false, isSrgb: true, pcMaxSize: 2048, androidMaxSize: 1024);
+            SetTextureImport(EyeBasePath, isNormal: false, isSrgb: true, pcMaxSize: 2048, androidMaxSize: 1024);
+            SetTextureImport(EyeIrisPath, isNormal: false, isSrgb: true, pcMaxSize: 2048, androidMaxSize: 1024);
+            {
+                var irisImp = AssetImporter.GetAtPath(EyeIrisPath) as TextureImporter;
+                if (irisImp != null)
+                {
+                    irisImp.alphaIsTransparency = true;
+                    irisImp.wrapMode = TextureWrapMode.Clamp;
+                    irisImp.SaveAndReimport();
+                }
+            }
         }
 
         static void SetTextureImport(string path, bool isNormal, bool isSrgb, int pcMaxSize, int androidMaxSize)
@@ -536,6 +549,14 @@ namespace RailwayRenaissance.Characters.EditorTools
                 eye.SetFloat("_SmoothnessScale", 0f);
                 eye.SetFloat("_RimIntensity", 0f);
                 eye.SetFloat("_SssIntensity", 0f);
+                var eyeBase = AssetDatabase.LoadAssetAtPath<Texture2D>(EyeBasePath);
+                var eyeIris = AssetDatabase.LoadAssetAtPath<Texture2D>(EyeIrisPath);
+                if (eyeBase != null && eyeIris != null)
+                {
+                    eye.SetTexture("_BaseMap", eyeBase);
+                    eye.SetTexture("_IrisMap", eyeIris);
+                    eye.SetFloat("_UseIris", 1f);
+                }
                 EditorUtility.SetDirty(eye);
             }
 

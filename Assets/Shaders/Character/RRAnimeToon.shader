@@ -10,6 +10,12 @@ Shader "RailwayRenaissance/AnimeToon"
         [NoScaleOffset] _MaskMap("Mask Map (R=Met, A=Smooth)", 2D) = "white" {}
         _SmoothnessScale("Smoothness Scale", Range(0, 1)) = 0.35
 
+        [Header(Eye Gaze)]
+        [NoScaleOffset] _IrisMap("Iris Layer (RGBA)", 2D) = "black" {}
+        _UseIris("Use Iris Layer", Float) = 0
+        _GazeR("Gaze Offset Right Eye Tile (uv)", Vector) = (0, 0, 0, 0)
+        _GazeL("Gaze Offset Left Eye Tile (uv)", Vector) = (0, 0, 0, 0)
+
         [Header(Cel Shading)]
         _ShadowColor("Shadow Tint", Color) = (0.92, 0.84, 0.86, 1)
         _HairShadowColor("Hair Shadow Tint", Color) = (0.56, 0.50, 0.62, 1)
@@ -92,11 +98,15 @@ Shader "RailwayRenaissance/AnimeToon"
                 half4 _RimColor;
                 half _RimPower;
                 half _RimIntensity;
+                half _UseIris;
+                float4 _GazeR;
+                float4 _GazeL;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);  SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap);  SAMPLER(sampler_BumpMap);
             TEXTURE2D(_MaskMap);  SAMPLER(sampler_MaskMap);
+            TEXTURE2D(_IrisMap);  SAMPLER(sampler_IrisMap);
 
             struct Attributes
             {
@@ -180,6 +190,15 @@ Shader "RailwayRenaissance/AnimeToon"
             half4 frag(Varyings IN) : SV_Target
             {
                 half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                if (_UseIris > 0.5h)
+                {
+                    // Movable iris: base eye (sclera, lashes, lid skin) + iris layer shifted per eye tile, clipped to the sclera.
+                    float2 gaze = IN.uv.x < 0.5 ? _GazeR.xy : _GazeL.xy;
+                    half4 iris = SAMPLE_TEXTURE2D(_IrisMap, sampler_IrisMap, IN.uv - gaze);
+                    half lum = dot(baseSample.rgb, half3(0.299h, 0.587h, 0.114h));
+                    half scleraMask = smoothstep(0.004h, 0.03h, baseSample.b - baseSample.r) * smoothstep(0.50h, 0.68h, lum);
+                    baseSample.rgb = lerp(baseSample.rgb, iris.rgb, iris.a * scleraMask);
+                }
                 if (_Cutoff > 0.001h) clip(baseSample.a - _Cutoff);
                 half3 albedo = baseSample.rgb * _BaseColor.rgb;
 
