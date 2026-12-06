@@ -13,7 +13,7 @@
 
 **铁轨不会忘记——每一趟列车，都是对遗忘的抵抗。**
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [官网](https://nmgame.cc.cd/)
 
 </div>
 
