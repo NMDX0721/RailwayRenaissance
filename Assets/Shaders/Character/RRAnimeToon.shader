@@ -19,6 +19,7 @@ Shader "RailwayRenaissance/AnimeToon"
 
         [Header(Natural Face)]
         _FaceNormalScale("Face Normal Strength", Range(0, 1)) = 0.12
+        _FaceShadowFloor("Face Cast Shadow Floor", Range(0, 1)) = 0.55
         _FaceShadowSoft("Face Shadow Softness", Range(0, 1)) = 0.65
         _SssColor("Skin Subsurface Tint", Color) = (0.98, 0.72, 0.68, 1)
         _SssIntensity("Skin Subsurface Strength", Range(0, 0.5)) = 0.14
@@ -28,6 +29,8 @@ Shader "RailwayRenaissance/AnimeToon"
         _SpecSmoothness("Specular Tightness", Range(4, 128)) = 28
         _SpecIntensity("Specular Intensity", Range(0, 1)) = 0.20
         _HairSpecIntensity("Hair Specular", Range(0, 1)) = 0.42
+        _HairAnisoTightness("Hair Highlight Tightness", Range(8, 40)) = 28
+        _HairSatin("Hair Satin Lighting", Range(0, 1)) = 0
         _RimColor("Rim Color", Color) = (1.0, 0.92, 0.88, 1)
         _RimPower("Rim Power", Range(1, 10)) = 4.2
         _RimIntensity("Rim Intensity", Range(0, 1)) = 0.22
@@ -76,6 +79,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _ShadowSmooth;
                 half _AmbientFloor;
                 half _FaceNormalScale;
+                half _FaceShadowFloor;
                 half _FaceShadowSoft;
                 half4 _SssColor;
                 half _SssIntensity;
@@ -83,6 +87,8 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _SpecSmoothness;
                 half _SpecIntensity;
                 half _HairSpecIntensity;
+                half _HairAnisoTightness;
+                half _HairSatin;
                 half4 _RimColor;
                 half _RimPower;
                 half _RimIntensity;
@@ -136,17 +142,23 @@ Shader "RailwayRenaissance/AnimeToon"
                 out half3 outIrradiance, out half3 outSpec)
             {
                 half NdotL = dot(N, light.direction);
-                half atten = light.distanceAttenuation * light.shadowAttenuation;
-                half softAtten = lerp(atten, lerp(0.55h, 1.0h, atten), faceMask * _FaceShadowSoft);
+                half satin = saturate(hairMask * _HairSatin);
+                half hairShadow = lerp(light.shadowAttenuation, 1.0h, satin * 0.93h);
+                half atten = light.distanceAttenuation * hairShadow;
+                half skinSoft = max(faceMask, 1.0h - hairMask) * _FaceShadowSoft;
+                half softAtten = lerp(atten, lerp(_FaceShadowFloor, 1.0h, atten), skinSoft);
                 half halfLambert = NdotL * 0.5h + 0.5h;
                 half celTerm = halfLambert * softAtten;
                 half aaWidth = max(_ShadowSmooth, fwidth(celTerm) * 1.5h);
                 half cel = smoothstep(_ShadowThreshold - aaWidth, _ShadowThreshold + aaWidth, celTerm);
+                cel = lerp(cel, smoothstep(0.07h, 0.96h, celTerm), satin * 0.72h);
 
                 half3 shadowTint = lerp(_ShadowColor.rgb, _HairShadowColor.rgb, hairMask);
                 half3 litTerm = lerp(shadowTint, half3(1.0h, 1.0h, 1.0h), cel);
                 half sssBand = smoothstep(0.0h, 0.45h, cel) * (1.0h - smoothstep(0.45h, 1.0h, cel)) * faceMask * _SssIntensity;
                 outIrradiance = (litTerm + _SssColor.rgb * sssBand) * light.color;
+                // Cast shadows on skin only dim slightly: no hard pink-tinted bands across forehead and neck.
+                outIrradiance *= lerp(1.0h, lerp(0.92h, 1.0h, atten), skinSoft);
 
                 // Matte velvety anime skin (zero sharp Blinn-Phong glints on thighs/body) + anisotropic hair angel-ring highlight
                 half3 H = SafeNormalize(light.direction + V);
@@ -157,7 +169,10 @@ Shader "RailwayRenaissance/AnimeToon"
                 half3 hairT = SafeNormalize(B + N * 0.18h);
                 half TdotH = dot(hairT, H);
                 half sinTH = sqrt(saturate(1.0h - TdotH * TdotH));
-                half angelRing = pow(sinTH, 28.0h) * hairMask * _HairSpecIntensity * 0.65h * cel;
+                half glint = pow(sinTH, _HairAnisoTightness);
+                half silkGlint = (glint * 0.27h + pow(NdotH, 6.0h) * 0.55h) * smoothstep(0.0h, 0.65h, NdotH);
+                glint = lerp(glint, silkGlint, satin);
+                half angelRing = glint * hairMask * _HairSpecIntensity * 0.65h * cel;
 
                 outSpec = _SpecColor.rgb * light.color * (spec + angelRing);
             }
@@ -216,6 +231,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 half fresnel = pow(1.0h - saturate(dot(N, V)), _RimPower);
                 half rimMask = saturate(dot(N, mainLight.direction) * 0.5h + 0.5h);
                 half3 rimTerm = _RimColor.rgb * mainLight.color * fresnel * rimMask * _RimIntensity;
+                rimTerm *= lerp(1.0h, 0.52h, saturate(IN.hairMask * _HairSatin));
 
                 half3 color = albedo * totalIrradiance + totalSpec + rimTerm;
                 color = MixFog(color, IN.fogCoord);

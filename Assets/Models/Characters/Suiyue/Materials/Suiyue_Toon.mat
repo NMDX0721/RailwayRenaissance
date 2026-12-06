@@ -40,6 +40,7 @@ Material:
     - _AmbientFloor: 0.28
     - _Cutoff: 0
     - _FaceNormalScale: 0.12
+    - _FaceShadowFloor: 0.88
     - _FaceShadowSoft: 0.65
     - _HairAnisoTightness: 28
     - _HairSatin: 0
@@ -48,7 +49,7 @@ Material:
     - _OutlineWidth: 0
     - _RimIntensity: 0.22
     - _RimPower: 4.2
-    - _ShadowSmooth: 0.14
+    - _ShadowSmooth: 0.2
     - _ShadowThreshold: 0.36
     - _SmoothnessScale: 0.35
     - _SpecIntensity: 0.2
@@ -59,7 +60,7 @@ Material:
     - _HairShadowColor: {r: 0.56, g: 0.5, b: 0.62, a: 1}
     - _OutlineColor: {r: 0.2, g: 0.14, b: 0.18, a: 1}
     - _RimColor: {r: 1, g: 0.92, b: 0.88, a: 1}
-    - _ShadowColor: {r: 0.92, g: 0.84, b: 0.86, a: 1}
+    - _ShadowColor: {r: 0.93, g: 0.88, b: 0.88, a: 1}
     - _SpecColor: {r: 1, g: 0.96, b: 0.94, a: 1}
     - _SssColor: {r: 0.98, g: 0.72, b: 0.68, a: 1}
   m_BuildTextureStacks: []

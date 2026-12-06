@@ -485,13 +485,14 @@ namespace RailwayRenaissance.Characters.EditorTools
                 mat.SetFloat("_NormalScale", normalScale);
                 mat.SetTexture("_MaskMap", null);
                 mat.SetFloat("_SmoothnessScale", 0.35f);
-                mat.SetColor("_ShadowColor", new Color(0.92f, 0.84f, 0.86f, 1f));
+                mat.SetColor("_ShadowColor", new Color(0.93f, 0.88f, 0.88f, 1f));
                 mat.SetColor("_HairShadowColor", hairShadow);
                 mat.SetFloat("_ShadowThreshold", 0.36f);
-                mat.SetFloat("_ShadowSmooth", 0.14f);
+                mat.SetFloat("_ShadowSmooth", 0.20f);
                 mat.SetFloat("_AmbientFloor", 0.28f);
                 mat.SetFloat("_FaceNormalScale", 0.12f);
                 mat.SetFloat("_FaceShadowSoft", 0.65f);
+                mat.SetFloat("_FaceShadowFloor", 0.88f);
                 mat.SetFloat("_SssIntensity", 0.035f);
                 mat.SetFloat("_SpecIntensity", 0.20f);
                 mat.SetFloat("_HairSpecIntensity", hairSpec);
