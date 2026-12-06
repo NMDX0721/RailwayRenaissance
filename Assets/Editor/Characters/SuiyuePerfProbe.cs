@@ -17,8 +17,30 @@ namespace RailwayRenaissance.Characters.EditorTools
     {
         const string PrefabPath = "Assets/Prefabs/Characters/Suiyue_Base.prefab";
 
+        static string Arg(string name)
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == name) return a[i + 1];
+            return null;
+        }
+
         public static void Run()
         {
+            // optional what-if switches: -perfShadow <res>,<cascades>   -perfMergeEye 1
+            var shadowArg = Arg("-perfShadow");
+            if (shadowArg != null)
+            {
+                var parts = shadowArg.Split(',');
+                foreach (var guid in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset"))
+                {
+                    var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid));
+                    var so = new SerializedObject(asset);
+                    so.FindProperty("m_MainLightShadowmapResolution").intValue = int.Parse(parts[0]);
+                    so.FindProperty("m_ShadowCascadeCount").intValue = int.Parse(parts[1]);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                Debug.Log($"[Perf] shadow override {shadowArg}");
+            }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.74f, 0.78f, 0.86f);
@@ -35,6 +57,13 @@ namespace RailwayRenaissance.Characters.EditorTools
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            if (Arg("-perfMergeEye") == "1")
+                foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (smr.name == "Suiyue_Body" && smr.sharedMaterials.Length > 1)
+                    {
+                        var m = smr.sharedMaterials; m[1] = m[0]; smr.sharedMaterials = m;
+                        Debug.Log("[Perf] eye slot merged into skin material");
+                    }
             int meshTris = 0, meshVerts = 0, renderers = 0, subMeshes = 0;
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
