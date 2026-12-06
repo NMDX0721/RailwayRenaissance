@@ -1,0 +1,75 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using RailwayRenaissance.Characters;
+
+namespace RailwayRenaissance.Characters.EditorTools
+{
+    /// <summary>High-res mouth / eye close-ups per pose. Output: Library/SuiyueCloseup. Args: -cuTag name.</summary>
+    public static class SuiyueMouthEyeCloseup
+    {
+        const string PrefabPath = "Assets/Prefabs/Characters/Suiyue_Base.prefab";
+
+        public static void Run()
+        {
+            string tag = ""; bool noShadow = false; bool noNormal = false; string matMode = "";
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-cuTag") tag = a[i + 1]; if (a[i] == "-cuMat") matMode = a[i + 1]; if (a[i] == "-cuNoNormal") noNormal = a[i + 1] == "1"; if (a[i] == "-cuNoShadow") noShadow = a[i + 1] == "1"; }
+            string outDir = "Library/SuiyueCloseup"; Directory.CreateDirectory(outDir);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.74f, 0.78f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.56f, 0.58f);
+            RenderSettings.ambientGroundColor = new Color(0.35f, 0.32f, 0.34f);
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional; sun.intensity = 1f; sun.color = new Color(1f, .96f, .9f);
+            sun.shadows = noShadow ? LightShadows.None : LightShadows.Soft; sun.transform.rotation = Quaternion.Euler(32f, 155f, 0f);
+            var fill = new GameObject("Fill").AddComponent<Light>();
+            fill.type = LightType.Directional; fill.intensity = .28f; fill.color = new Color(.84f, .9f, 1f);
+            fill.transform.rotation = Quaternion.Euler(20f, -45f, 0f);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var cam = new GameObject("Cam").AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.92f, .92f, .94f);
+            cam.nearClipPlane = .05f; cam.farClipPlane = 50f;
+            string[] poses = (noShadow || noNormal || matMode != "") ? new[]{"A"} : new[]{ "rest", "A", "I", "U", "E", "O", "smile" };
+            const int w = 900, h = 600;
+            foreach (var view in new[] { "mouth", "eyes" })
+            {
+                foreach (var pose in poses)
+                {
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    SkinnedMeshRenderer body = null;
+                    foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (s.name == "Suiyue_Body") body = s;
+                    var fc = go.GetComponentInChildren<SuiyueFaceController>(true); if (fc) fc.enabled = false;
+                    if (noNormal) { var ms = body.sharedMaterials; ms[0] = new Material(ms[0]); ms[0].SetTexture("_BumpMap", null); body.sharedMaterials = ms; }
+                    if (matMode != "")
+                    {
+                        var ms = body.sharedMaterials; var src = ms[0];
+                        if (matMode == "unlit") { var u = new Material(Shader.Find("Universal Render Pipeline/Unlit")); u.SetTexture("_BaseMap", src.GetTexture("_BaseMap")); ms[0] = u; }
+                        else if (matMode == "normal") ms[0] = new Material(Shader.Find("RailwayRenaissance/Debug/WorldNormal"));
+                        else if (matMode == "normal2") { for (int q = 0; q < ms.Length; q++) ms[q] = new Material(Shader.Find("RailwayRenaissance/Debug/WorldNormal")); foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r != body) r.enabled = false; }
+                        body.sharedMaterials = ms;
+                    }
+                    var m = body.sharedMesh;
+                    void Set(string n, float v) { int i = m.GetBlendShapeIndex(n); if (i >= 0) body.SetBlendShapeWeight(i, v); }
+                    if (pose == "smile") Set("Mouth_Smile", 66f); else if (pose != "rest") Set("Mouth_" + pose, 80f);
+                    if (view == "mouth") { cam.transform.position = new Vector3(0, 1.488f, .5f); cam.transform.LookAt(new Vector3(0, 1.488f, 0)); cam.fieldOfView = 9f; }
+                    else { cam.transform.position = new Vector3(0, 1.548f, .5f); cam.transform.LookAt(new Vector3(0, 1.548f, 0)); cam.fieldOfView = 12f; }
+                    var rt = RenderTexture.GetTemporary(new RenderTextureDescriptor(w * 2, h * 2, RenderTextureFormat.ARGB32, 24) { msaaSamples = 4 });
+                    var o = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+                    cam.targetTexture = rt; cam.Render(); cam.Render(); Graphics.Blit(rt, o);
+                    var prev = RenderTexture.active; RenderTexture.active = o;
+                    var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply();
+                    File.WriteAllBytes($"{outDir}/{tag}{view}_{pose}.png", t.EncodeToPNG());
+                    RenderTexture.active = prev; cam.targetTexture = null;
+                    Object.DestroyImmediate(t); RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(o);
+                    Object.DestroyImmediate(go);
+                }
+            }
+            EditorApplication.Exit(0);
+        }
+    }
+}
