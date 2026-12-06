@@ -508,9 +508,9 @@ namespace RailwayRenaissance.Characters.EditorTools
                 hairAlbedo,
                 hairNormal,
                 new Color(0.38f, 0.30f, 0.46f, 1f),
-                0.27f,
-                0.20f);
-            hair.SetFloat("_HairAnisoTightness", 19f);
+                0.50f,
+                0.10f);
+            hair.SetFloat("_HairAnisoTightness", 13f);
             hair.SetFloat("_HairSatin", .88f);
             hair.SetFloat("_ShadowSmooth", .24f);
 

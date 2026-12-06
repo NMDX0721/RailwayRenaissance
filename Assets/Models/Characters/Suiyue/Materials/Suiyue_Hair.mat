@@ -42,10 +42,10 @@ Material:
     - _FaceNormalScale: 0.12
     - _FaceShadowFloor: 0.88
     - _FaceShadowSoft: 0.65
-    - _HairAnisoTightness: 19
+    - _HairAnisoTightness: 13
     - _HairSatin: 0.88
-    - _HairSpecIntensity: 0.27
-    - _NormalScale: 0.2
+    - _HairSpecIntensity: 0.5
+    - _NormalScale: 0.1
     - _RimIntensity: 0.22
     - _RimPower: 4.2
     - _ShadowSmooth: 0.24
