@@ -59,14 +59,35 @@ namespace RailwayRenaissance.World
         readonly List<Renderer> oldOnes = new();
         readonly List<Vector2Int> wanted = new(), stale = new();
         readonly List<CapsuleCollider> colliders = new();
-        Material material, rock;
-        bool rockKit;
+        Material material, rock, shrubMaterial;
+        bool rockKit, shrubKit, shrubR1;
+        // 评审用开关（仅编辑器写入，运行时恒为默认）：逐项排查灌木渲染异常
+        public static bool DbgNoCast, DbgNoRecv;
+        public static int DbgLod = -1;
+        // 灌木：新套件（WF_Shrub_Kit）按实例逐株选细节级、跨块合批绘制，近处的阴影用低一级的网格
+        const float ShrubNear = 18f, ShrubMid = 65f, ShrubCull = 6f;
+        readonly Dictionary<char, List<int>> shrubForms = new();
+        readonly List<int> shrubModels = new();
+        List<Matrix4x4>[] shrubPool;
+        readonly Bounds[] shrubBounds = new Bounds[64 * 3];
+        readonly bool[] shrubUsed = new bool[64 * 3];
+        readonly Plane[] shrubPlanes = new Plane[6];
+        readonly Matrix4x4[] shrubBuffer = new Matrix4x4[1023];
+        public int ShrubInstances { get; private set; }
+        public long ShrubTriangles { get; private set; }
+        public int ShrubCalls { get; private set; }
+        public int ShrubShadowCalls { get; private set; }
+        public long ShrubShadowTriangles { get; private set; }
+        public readonly int[] ShrubLod = new int[3];
+        public readonly long[] ShrubLodTriangles = new long[3];
+        public bool ShrubKit => shrubKit;
         Transform colliderRoot;
         Vector3 filledAt = new(float.MaxValue, 0f, 0f), collidedAt = new(float.MaxValue, 0f, 0f);
         int filledFrame = -1;
         bool oldHidden, planted;
 
         public int Models => models.Count;
+        public static int ReviewHide = -1;                 // 评审用：>=0 时不画这一类（Kind 的序号），量它的整帧开销
         public int Things { get; private set; }
         public int Trees { get; private set; }
         public int ReplacedRocks { get; private set; }
@@ -89,6 +110,7 @@ namespace RailwayRenaissance.World
         {
             material = Resources.Load<Material>("Shaders/AnimeGrass");
             rock = Resources.Load<Material>("Shaders/AnimeRock");           // 岩块用岩石统一材质，其余用植被材质
+            shrubMaterial = Resources.Load<Material>("Shaders/AnimeShrub");   // 灌木用自己的叶材质；缺了就沿用旧灌木
             if (material == null || !LoadKit()) { models.Clear(); enabled = false; return; }
             colliderRoot = new GameObject("Wufeng_Scatter_Colliders").transform;
             colliderRoot.SetParent(transform, false);
@@ -116,6 +138,31 @@ namespace RailwayRenaissance.World
                 var more = Resources.Load<GameObject>("Vegetation/WF_Rock_Game");        // 棱角岩、片岩、苔藓岩
                 if (more != null) filters.AddRange(more.GetComponentsInChildren<MeshFilter>(true));
             }
+            var shrubs = shrubMaterial != null && shrubMaterial.shader != null && shrubMaterial.shader.isSupported ? Resources.Load<GameObject>("Vegetation/WF_Shrub_Kit") : null;
+#if UNITY_EDITOR
+            // 评审对照（仅编辑器）：SHRUB_OLD=1 回到最初的球形灌木；SHRUB_KIT=R1 换成第一阶段的灌木套件，布局与第二阶段完全相同
+            if (System.Environment.GetEnvironmentVariable("SHRUB_OLD") == "1") shrubs = null;
+            foreach (var tok in (System.Environment.GetEnvironmentVariable("SHRUB_DBG") ?? "").Split(','))
+            {
+                if (tok == "nocast") DbgNoCast = true;
+                else if (tok == "norecv") DbgNoRecv = true;
+                else if (tok.StartsWith("lod") && tok.Length == 4) DbgLod = tok[3] - '0';
+            }
+            Shader.SetGlobalFloat("_ShrubDebug", (System.Environment.GetEnvironmentVariable("SHRUB_DBG") ?? "").Contains("notrans") ? 1f : 0f);
+            var kitTag = System.Environment.GetEnvironmentVariable("SHRUB_KIT");
+            if (kitTag == "R1" || kitTag == "R2")                // R2 = 第三轮之前的存档，同样用相同布局对照
+            {
+                shrubMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Editor/ReviewBaselines/AnimeShrub_" + kitTag + ".mat");
+                shrubs = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Editor/ReviewBaselines/WF_Shrub_Kit_" + kitTag + ".fbx");
+                shrubR1 = kitTag == "R1";
+            }
+#endif
+            shrubKit = shrubs != null;
+            if (shrubKit)
+            {                                                    // 灌木单独成套（tools/world_assets/build_wufeng_shrub.py）：旧套件里的球形灌木不再读取
+                filters.RemoveAll(f => f.name.StartsWith("VEG_shrub_", System.StringComparison.Ordinal));
+                filters.AddRange(shrubs.GetComponentsInChildren<MeshFilter>(true));
+            }
             foreach (var filter in filters)
             {
                 var part = filter.name.Split('_');               // VEG_kind_variant_Ln
@@ -134,6 +181,12 @@ namespace RailwayRenaissance.World
                 model.block = new MaterialPropertyBlock();
                 model.block.SetFloat("_Reach", Reach[(int)model.kind]);
                 byKind[(int)model.kind].Add(models.Count);
+                if (model.kind == Kind.Shrub && shrubKit)
+                {
+                    if (!shrubForms.TryGetValue(model.form, out var same)) shrubForms[model.form] = same = new List<int>();
+                    same.Add(models.Count);
+                    shrubModels.Add(models.Count);
+                }
                 if (model.kind == Kind.Boulder)
                 {
                     if (!rockForms.TryGetValue(model.form, out var same)) rockForms[model.form] = same = new List<int>();
@@ -143,6 +196,8 @@ namespace RailwayRenaissance.World
             }
             foreach (var list in byKind)
                 if (list.Count == 0) return false;
+            shrubPool = new List<Matrix4x4>[models.Count * 3];
+            for (int i = 0; i < shrubPool.Length; i++) shrubPool[i] = new List<Matrix4x4>();
             return true;
         }
 
@@ -159,6 +214,23 @@ namespace RailwayRenaissance.World
             if (form == 's' && (scale > 1.6f || (which - from) / span > 0.65f)) form = 'l';
             if (!rockForms.TryGetValue(form, out var list)) list = byKind[(int)Kind.Boulder];
             float rest = Mathf.Repeat((which - from) / span * 7.31f, 1f);
+            return list[Mathf.Min(list.Count - 1, (int)(rest * list.Count))];
+        }
+
+        // 灌木形态按生态分配（位置与数量不变）：湿润密丛处多密生型，干燥、被冲刷的坡面多匍匐与疏枝，开花型只是少数
+        int PickShrub(float which, float moist, float thicket, float worn, out float formScale)
+        {
+            // 基准占比：匍匐 25%、开展 35%、密生 25%、疏枝 10%、开花 5%；随湿度、灌丛密度与荒瘠程度小幅浮动
+            float flower = 0.045f + Mathf.Max(0f, moist - 0.55f) * 0.04f;
+            float dense = Mathf.Lerp(0.19f, 0.31f, Mathf.InverseLerp(0.45f, 0.75f, thicket + (moist - 0.5f) * 0.3f));
+            float dry = Mathf.Clamp01(worn * 1.5f + (0.45f - moist) * 1.2f);
+            float creep = Mathf.Lerp(0.21f, 0.29f, dry), sparse = Mathf.Lerp(0.08f, 0.13f, dry);
+            float open = Mathf.Max(0.20f, 1f - flower - dense - creep - sparse);
+            float sum = flower + dense + creep + sparse + open, r = which * sum;
+            char form = (r -= creep) < 0f ? 'c' : (r -= open) < 0f ? 'o' : (r -= dense) < 0f ? 'd' : (r -= sparse) < 0f ? 'g' : 'f';
+            formScale = shrubR1 ? (form == 'c' ? 1.15f : form == 'g' ? 0.72f : form == 'd' ? 1.05f : 1f) : (form == 'c' ? 1.0f : form == 'g' ? 0.9f : form == 'd' ? 1.0f : 0.95f);
+            if (!shrubForms.TryGetValue(form, out var list)) list = shrubModels;
+            float rest = Mathf.Repeat(which * 37.7f, 1f);
             return list[Mathf.Min(list.Count - 1, (int)(rest * list.Count))];
         }
 
@@ -310,6 +382,7 @@ namespace RailwayRenaissance.World
             foreach (var patch in litter.patches.Values) DrawPatch(ref settings, patch, eye, litter.near, litter.mid);
             foreach (var patch in forest.patches.Values) DrawPatch(ref settings, patch, eye, forest.near, forest.mid);
             foreach (var patch in fixedPatches) DrawPatch(ref settings, patch, eye, 25f, 85f);
+            DrawShrubs(cam, eye);
         }
 
         void DrawPatch(ref RenderParams settings, Patch patch, Vector3 eye, float near, float mid)
@@ -320,7 +393,8 @@ namespace RailwayRenaissance.World
             for (int i = 0; i < models.Count; i++)
             {
                 var matrices = patch.items[i];
-                if (matrices.Length == 0 || d > Reach[(int)models[i].kind]) continue;
+                if (matrices.Length == 0 || d > Reach[(int)models[i].kind] || (int)models[i].kind == ReviewHide) continue;
+                if (shrubKit && models[i].kind == Kind.Shrub) continue;        // 新灌木另走跨块合批
                 var mesh = models[i].mesh[lod] != null ? models[i].mesh[lod] : models[i].mesh[0];
                 settings.matProps = models[i].block;
                 var kind = models[i].kind;
@@ -329,6 +403,70 @@ namespace RailwayRenaissance.World
                     ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 Graphics.RenderMeshInstanced(settings, mesh, 0, matrices);
             }
+        }
+
+        void Gather(Patch patch, Vector3 eye, Plane[] planes)
+        {
+            var box = patch.bounds;
+            box.Expand(2f * ShrubCull);                          // 块外的灌木的影子也可能落进画面
+            if (!GeometryUtility.TestPlanesAABB(planes, box)) return;
+            foreach (int m in shrubModels)
+            {
+                var items = patch.items[m];
+                for (int k = 0; k < items.Length; k++)
+                {
+                    var mat = items[k];
+                    var p = new Vector3(mat.m03, mat.m13, mat.m23);
+                    float d = Vector3.Distance(p, eye);
+                    if (d > Reach[(int)Kind.Shrub]) continue;
+                    bool seen = true;
+                    for (int q = 0; q < 6; q++)
+                        if (shrubPlanes[q].GetDistanceToPoint(p) < -ShrubCull) { seen = false; break; }
+                    if (!seen) continue;
+                    int lod = DbgLod >= 0 ? DbgLod : d < ShrubNear ? 0 : d < ShrubMid ? 1 : 2, slot = m * 3 + lod;
+                    shrubPool[slot].Add(mat);
+                    var one = new Bounds(p + Vector3.up * 0.8f, new Vector3(5f, 4f, 5f));
+                    if (!shrubUsed[slot]) { shrubUsed[slot] = true; shrubBounds[slot] = one; } else shrubBounds[slot].Encapsulate(one);
+                }
+            }
+        }
+
+        // 灌木：逐株按到相机的距离选细节级，所有块合在一起按（模型，细节级）成批；
+        // 细节 0、1 投影（用自己的网格，换低一级网格会让真身被更大的叶片遮暗），远处（细节 2）不投影
+        void DrawShrubs(Camera cam, Vector3 eye)
+        {
+            if (!shrubKit || ReviewHide == (int)Kind.Shrub) return;
+            GeometryUtility.CalculateFrustumPlanes(cam, shrubPlanes);
+            foreach (var list in shrubPool) list.Clear();
+            System.Array.Clear(shrubUsed, 0, shrubUsed.Length);
+            foreach (var patch in litter.patches.Values) Gather(patch, eye, shrubPlanes);
+            foreach (var patch in forest.patches.Values) Gather(patch, eye, shrubPlanes);
+            foreach (var patch in fixedPatches) Gather(patch, eye, shrubPlanes);
+
+            ShrubInstances = 0; ShrubTriangles = 0; ShrubCalls = 0; ShrubShadowCalls = 0; ShrubShadowTriangles = 0;
+            System.Array.Clear(ShrubLod, 0, 3); System.Array.Clear(ShrubLodTriangles, 0, 3);
+            var settings = new RenderParams(shrubMaterial) { camera = cam, receiveShadows = !DbgNoRecv, shadowCastingMode = ShadowCastingMode.Off };
+            foreach (int m in shrubModels)
+                for (int lod = 0; lod < 3; lod++)
+                {
+                    var list = shrubPool[m * 3 + lod];
+                    if (list.Count == 0) continue;
+                    var mesh = models[m].mesh[lod] != null ? models[m].mesh[lod] : models[m].mesh[0];
+                    settings.worldBounds = shrubBounds[m * 3 + lod];
+                    settings.matProps = models[m].block;
+                    int tris = (int)(mesh.GetIndexCount(0) / 3);
+                    ShrubInstances += list.Count; ShrubTriangles += (long)tris * list.Count;
+                    ShrubLod[lod] += list.Count; ShrubLodTriangles[lod] += (long)tris * list.Count;
+                    for (int at = 0; at < list.Count; at += 1023)
+                    {
+                        int n = Mathf.Min(1023, list.Count - at);
+                        list.CopyTo(at, shrubBuffer, 0, n);
+                        settings.shadowCastingMode = lod < 2 && !DbgNoCast ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                        Graphics.RenderMeshInstanced(settings, mesh, 0, shrubBuffer, n);
+                        ShrubCalls++;
+                        if (lod < 2) { ShrubShadowCalls++; ShrubShadowTriangles += (long)tris * n; }
+                    }
+                }
         }
 
         // 视点跳远（切机位）时一次补齐，平时每帧只补几格
@@ -494,7 +632,7 @@ namespace RailwayRenaissance.World
                 float u = (x - origin.x) / data.size.x, v = (z - origin.z) / data.size.z;
 
                 Kind kind;
-                float scale;
+                float scale, thicketV = 0.5f;
                 if (layer.forest)
                 {
                     float stand = Mathf.PerlinNoise(x * 0.016f + 5.3f, z * 0.016f + 71.9f) * 0.75f
@@ -510,6 +648,7 @@ namespace RailwayRenaissance.World
                     float thicket = Mathf.PerlinNoise(x * 0.045f + 17.1f, z * 0.045f + 3.3f);
                     float rubble = Mathf.PerlinNoise(x * 0.06f + 61.7f, z * 0.06f + 29.9f);
                     thicket += Mathf.Max(-0.05f, (site.moist - 0.5f) * 0.45f) + (site.cover - 0.5f) * 0.10f;     // 灌丛聚在汇水的低处，干坡仍有稀灌丛
+                    thicketV = thicket;
                     rubble += site.worn * 0.14f;                                              // 冲刷过的坡面露石头
                     if (thicket > 0.50f && pick < Mathf.Lerp(0.30f, 0.95f, Mathf.InverseLerp(0.50f, 0.74f, thicket))) kind = Kind.Shrub;
                     else if (rubble > 0.62f && pick < 0.55f) kind = Kind.Boulder;
@@ -526,6 +665,12 @@ namespace RailwayRenaissance.World
                     if (kind == Kind.Boulder && thin >= 0.174f && thin < 0.1775f) scale = Mathf.Lerp(3.2f, 5.6f, size);
                 }
 
+                int shrubModel = -1;
+                float formVisual = 1f;
+                if (kind == Kind.Shrub && shrubKit)
+                {
+                    shrubModel = PickShrub(which, site.moist, thicketV, site.worn, out formVisual);   // 形态大小只影响画出来的尺寸，不改变占位与数量
+                }
                 float steep = data.GetSteepness(u, v);
                 if (steep > (layer.forest ? 40f : 50f)) continue;
                 int res = data.alphamapResolution;
@@ -551,7 +696,7 @@ namespace RailwayRenaissance.World
 
                 var list = byKind[(int)kind];
                 int model = kind == Kind.Boulder && rockKit ? PickRock(which, steep, site.moist, site.worn, scale)
-                    : list[Mathf.Min(list.Count - 1, (int)(which * list.Count))];
+                    : shrubModel >= 0 ? shrubModel : list[Mathf.Min(list.Count - 1, (int)(which * list.Count))];
                 char form = models[model].form;
                 bool plate = form == 's' || form == 'l';
 
@@ -576,7 +721,14 @@ namespace RailwayRenaissance.World
                     at.y -= Mathf.Min(gap, (plate ? 0.07f : 0.18f) * scale);
                 }
 
-                lists[model].Add(Matrix4x4.TRS(at, tilt * Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale) * models[model].node);
+                float vis = shrubModel >= 0 ? formVisual : 1f;
+                var stretch = Vector3.one * scale * vis;
+                if (shrubModel >= 0)                               // 同一形态的每一株长得不一样：高矮胖瘦不同，左右镜像
+                {
+                    float f1 = Mathf.Repeat(pick * 7.31f, 1f), f2 = Mathf.Repeat(size * 5.17f + which, 1f), f3 = Mathf.Repeat(which * 11.7f, 1f);
+                    stretch = new Vector3(scale * vis * Mathf.Lerp(0.86f, 1.16f, f1) * (Mathf.Repeat(pick * 13.1f, 1f) > 0.5f ? -1f : 1f), scale * vis * Mathf.Lerp(0.84f, 1.22f, f2), scale * vis * Mathf.Lerp(0.86f, 1.16f, f3));
+                }
+                lists[model].Add(Matrix4x4.TRS(at, tilt * Quaternion.Euler(0f, yaw, 0f), stretch) * models[model].node);
                 taken.Add(new Vector3(x, z, own));
                 if (kind == Kind.Boulder || kind == Kind.Tree || kind == Kind.Stump || kind == Kind.Shrub)
                     solids.Add(new Thing { kind = kind, at = at, scale = scale, flat = form == 's' });
