@@ -1,0 +1,11 @@
+灌木评审记录（编辑器内估计，非打包版性能）
+time=2026-12-06 16:09 gpu=NVIDIA GeForce RTX 5070 Ti Laptop GPU render=2560x1440 msaa=4 renderScale=1
+spots: A=(2066.25, 21.12, -2108.14) scale=1.03 friends=16 s=5128 | B=(626.57, 14.57, -1969.24) scale=1.31 friends=13 s=3460
+shrubModels(index:tri L0/L1/L2) 18:44656/7885/2288 19:41200/7270/2112 20:34288/6040/1760
+shrubMeshKB=17042
+1_close: visibleShrubInstances=241 visibleTriangles=4542861 byLod(inst/tri)=L0:92/3683264 L1:109/778285 L2:40/81312 drawCalls=38 shadowCasterCalls=29 shadowCasterTriangles=4461549 frameMs=28.45 (range 26.55..29.61) frameMsNoShrub=22.99 (range 21.08..26.23) wholeFrameDiffMs=5.46
+2_mid: visibleShrubInstances=185 visibleTriangles=4592186 byLod(inst/tri)=L0:98/3989216 L1:87/602970 L2:0/0 drawCalls=24 shadowCasterCalls=24 shadowCasterTriangles=4592186 frameMs=27.22 (range 24.39..32.16) frameMsNoShrub=23.09 (range 19.60..24.09) wholeFrameDiffMs=4.12
+3_low_backlit: visibleShrubInstances=1836 visibleTriangles=8305031 byLod(inst/tri)=L0:92/3683264 L1:209/1474535 L2:1535/3147232 drawCalls=243 shadowCasterCalls=38 shadowCasterTriangles=5157799 frameMs=48.47 (range 44.44..57.11) frameMsNoShrub=43.61 (range 40.72..45.37) wholeFrameDiffMs=4.86
+4_window: visibleShrubInstances=1987 visibleTriangles=10011086 byLod(inst/tri)=L0:128/5173376 L1:201/1426830 L2:1658/3410880 drawCalls=246 shadowCasterCalls=43 shadowCasterTriangles=6600206 frameMs=37.13 (range 34.27..42.88) frameMsNoShrub=29.19 (range 27.61..33.34) wholeFrameDiffMs=7.94
+5_dusk: visibleShrubInstances=185 visibleTriangles=4592186 byLod(inst/tri)=L0:98/3989216 L1:87/602970 L2:0/0 drawCalls=24 shadowCasterCalls=24 shadowCasterTriangles=4592186 frameMs=24.21 (range 21.52..27.17) frameMsNoShrub=20.16 (range 17.98..22.18) wholeFrameDiffMs=4.05
+6_mouse_eye: visibleShrubInstances=1917 visibleTriangles=8190970 byLod(inst/tri)=L0:92/3683264 L1:149/1056170 L2:1676/3451536 drawCalls=256 shadowCasterCalls=37 shadowCasterTriangles=4739434 frameMs=35.05 (range 34.01..37.75) frameMsNoShrub=28.99 (range 27.96..31.99) wholeFrameDiffMs=6.06

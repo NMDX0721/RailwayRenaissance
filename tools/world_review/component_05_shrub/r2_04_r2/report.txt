@@ -1,0 +1,21 @@
+灌木评审记录（编辑器内估计，非打包版性能）
+time=2026-12-06 16:50 gpu=NVIDIA GeForce RTX 5070 Ti Laptop GPU render=2560x1440 msaa=4 renderScale=1
+spots: A=(2066.25, 21.12, -2108.14) scale=0.98 friends=16 s=5128 | B=(683.96, 14.85, -2020.08) scale=1.12 friends=13 s=3540
+shrubModels(index:tri L0/L1/L2) 18:21352/3253/773 19:25612/3742/819 20:35693/4563/1013 21:34534/4347/949 22:21377/2807/546 23:22513/2999/562 24:13398/1739/417 25:13213/1751/417 26:19425/2447/579 27:25351/2948/655
+shrubMeshKB=31195
+mesh 18: L0: tri=21352 表面积=6.55m2 包围盒=1.67x1.51x0.80 | L1: tri=3253 表面积=5.32m2 包围盒=1.74x1.53x0.80 | L2: tri=773 表面积=3.66m2 包围盒=1.83x1.62x0.90
+mesh 19: L0: tri=25612 表面积=7.79m2 包围盒=1.72x1.60x0.70 | L1: tri=3742 表面积=6.10m2 包围盒=1.80x1.65x0.78 | L2: tri=819 表面积=3.89m2 包围盒=1.85x1.67x0.85
+mesh 20: L0: tri=35693 表面积=11.48m2 包围盒=1.20x1.29x1.12 | L1: tri=4563 表面积=9.38m2 包围盒=1.25x1.39x1.13 | L2: tri=1013 表面积=5.89m2 包围盒=1.39x1.37x1.16
+mesh 21: L0: tri=34534 表面积=10.86m2 包围盒=1.40x1.48x0.94 | L1: tri=4347 表面积=8.59m2 包围盒=1.42x1.50x1.03 | L2: tri=949 表面积=5.29m2 包围盒=1.20x1.60x1.10
+mesh 22: L0: tri=21377 表面积=9.66m2 包围盒=1.43x1.50x1.36 | L1: tri=2807 表面积=7.59m2 包围盒=1.51x1.57x1.43 | L2: tri=546 表面积=4.37m2 包围盒=1.47x1.20x1.53
+mesh 23: L0: tri=22513 表面积=10.20m2 包围盒=1.40x1.42x1.65 | L1: tri=2999 表面积=8.24m2 包围盒=1.51x1.58x1.73 | L2: tri=562 表面积=4.58m2 包围盒=1.68x1.56x1.83
+mesh 24: L0: tri=13398 表面积=2.92m2 包围盒=1.31x1.58x1.58 | L1: tri=1739 表面积=2.22m2 包围盒=1.46x1.59x1.57 | L2: tri=417 表面积=1.38m2 包围盒=1.57x1.70x1.44
+mesh 25: L0: tri=13213 表面积=2.89m2 包围盒=1.72x1.22x1.88 | L1: tri=1751 表面积=2.33m2 包围盒=1.84x1.30x1.95 | L2: tri=417 表面积=1.35m2 包围盒=1.84x1.34x1.77
+mesh 26: L0: tri=19425 表面积=10.65m2 包围盒=1.76x1.75x1.43 | L1: tri=2447 表面积=8.76m2 包围盒=1.88x1.83x1.50 | L2: tri=579 表面积=5.66m2 包围盒=1.94x1.96x1.62
+mesh 27: L0: tri=25351 表面积=14.32m2 包围盒=1.87x1.64x1.43 | L1: tri=2948 表面积=10.65m2 包围盒=1.93x1.79x1.54 | L2: tri=655 表面积=6.67m2 包围盒=2.11x1.97x1.65
+1_close: visibleShrubInstances=167 visibleTriangles=1031584 byLod(inst/tri)=L0:27/726404 L1:76/258764 L2:64/46416 drawCalls=27 shadowCasterCalls=17 shadowCasterTriangles=985168 reconcile: 块级规则实例数=241（其中实际不在视锥内=223） 实例级视锥内=18 视锥内且在远剔除距离内=18 进视锥的块=22 frameMs=20.68 (range 19.90..23.30) frameMsNoShrub=19.17 (range 18.02..21.39) wholeFrameDiffMs=1.51
+2_mid: visibleShrubInstances=104 visibleTriangles=736242 byLod(inst/tri)=L0:22/471429 L1:77/261692 L2:5/3121 drawCalls=21 shadowCasterCalls=18 shadowCasterTriangles=733121 reconcile: 块级规则实例数=185（其中实际不在视锥内=143） 实例级视锥内=42 视锥内且在远剔除距离内=42 进视锥的块=14 frameMs=19.52 (range 18.36..22.56) frameMsNoShrub=17.73 (range 17.43..22.39) wholeFrameDiffMs=1.79
+3_low_backlit: visibleShrubInstances=1741 visibleTriangles=2525457 byLod(inst/tri)=L0:34/830472 L1:176/587017 L2:1531/1107968 drawCalls=30 shadowCasterCalls=20 shadowCasterTriangles=1417489 reconcile: 块级规则实例数=1836（其中实际不在视锥内=401） 实例级视锥内=1844 视锥内且在远剔除距离内=1301 进视锥的块=362 frameMs=40.75 (range 39.69..43.47) frameMsNoShrub=39.03 (range 38.24..41.34) wholeFrameDiffMs=1.72
+4_window: visibleShrubInstances=1763 visibleTriangles=1758697 byLod(inst/tri)=L0:14/286880 L1:79/251729 L2:1670/1220088 drawCalls=27 shadowCasterCalls=17 shadowCasterTriangles=538609 reconcile: 块级规则实例数=1942（其中实际不在视锥内=363） 实例级视锥内=1861 视锥内且在远剔除距离内=1366 进视锥的块=275 frameMs=60.71 (range 59.47..62.88) frameMsNoShrub=59.09 (range 57.34..64.30) wholeFrameDiffMs=1.62
+5_dusk: visibleShrubInstances=112 visibleTriangles=680018 byLod(inst/tri)=L0:19/406967 L1:77/261044 L2:16/12007 drawCalls=26 shadowCasterCalls=18 shadowCasterTriangles=668011 reconcile: 块级规则实例数=185（其中实际不在视锥内=147） 实例级视锥内=38 视锥内且在远剔除距离内=38 进视锥的块=14 frameMs=20.94 (range 20.04..22.74) frameMsNoShrub=18.40 (range 17.60..22.52) wholeFrameDiffMs=2.55
+6_mouse_eye: visibleShrubInstances=1824 visibleTriangles=2416200 byLod(inst/tri)=L0:28/762097 L1:139/460952 L2:1657/1193151 drawCalls=29 shadowCasterCalls=19 shadowCasterTriangles=1223049 reconcile: 块级规则实例数=1917（其中实际不在视锥内=298） 实例级视锥内=1947 视锥内且在远剔除距离内=1419 进视锥的块=320 frameMs=32.79 (range 31.77..35.28) frameMsNoShrub=29.67 (range 28.58..32.05) wholeFrameDiffMs=3.11

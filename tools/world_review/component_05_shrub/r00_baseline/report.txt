@@ -1,0 +1,11 @@
+灌木评审记录（编辑器内估计，非打包版性能）
+time=2026-12-06 15:36 gpu=NVIDIA GeForce RTX 5070 Ti Laptop GPU render=2560x1440 msaa=4 renderScale=1
+spots: A=(2066.25, 21.12, -2108.14) scale=1.03 friends=16 s=5128 | B=(626.57, 14.57, -1969.24) scale=1.31 friends=13 s=3460
+shrubModels(index:tri L0/L1/L2) 18:44656/7885/2288 19:41200/7270/2112 20:34288/6040/1760
+shrubMeshKB=17042
+1_close: visibleShrubInstances=990 visibleTriangles=6083389 byLod(inst/tri)=L0:92/3683264 L1:109/778285 L2:789/1621840 drawCalls=124 shadowCasterCalls=29 shadowCasterTriangles=4461549 frameMs=30.17 (range 28.08..32.39) frameMsNoShrub=25.14 (range 22.14..28.78) wholeFrameDiffMs=5.03
+2_mid: visibleShrubInstances=878 visibleTriangles=5887179 byLod(inst/tri)=L0:92/3683264 L1:116/826715 L2:670/1377200 drawCalls=120 shadowCasterCalls=30 shadowCasterTriangles=4509979 frameMs=29.81 (range 28.04..31.89) frameMsNoShrub=24.67 (range 23.51..26.90) wholeFrameDiffMs=5.14
+3_low_backlit: visibleShrubInstances=2025 visibleTriangles=8250180 byLod(inst/tri)=L0:92/3683264 L1:124/864580 L2:1809/3702336 drawCalls=257 shadowCasterCalls=29 shadowCasterTriangles=4547844 frameMs=53.50 (range 52.00..56.41) frameMsNoShrub=46.97 (range 44.45..48.70) wholeFrameDiffMs=6.52
+4_window: visibleShrubInstances=1790 visibleTriangles=7831848 byLod(inst/tri)=L0:92/3683264 L1:134/932360 L2:1564/3216224 drawCalls=226 shadowCasterCalls=33 shadowCasterTriangles=4615624 frameMs=38.92 (range 37.26..41.62) frameMsNoShrub=33.45 (range 31.95..34.52) wholeFrameDiffMs=5.47
+5_dusk: visibleShrubInstances=324 visibleTriangles=5345853 byLod(inst/tri)=L0:98/3989216 L1:180/1261245 L2:46/95392 drawCalls=41 shadowCasterCalls=36 shadowCasterTriangles=5250461 frameMs=27.71 (range 26.50..31.12) frameMsNoShrub=21.83 (range 20.22..23.98) wholeFrameDiffMs=5.88
+6_mouse_eye: visibleShrubInstances=1898 visibleTriangles=8153130 byLod(inst/tri)=L0:92/3683264 L1:149/1056170 L2:1657/3413696 drawCalls=253 shadowCasterCalls=37 shadowCasterTriangles=4739434 frameMs=38.38 (range 36.18..42.28) frameMsNoShrub=31.19 (range 30.39..33.76) wholeFrameDiffMs=7.19
