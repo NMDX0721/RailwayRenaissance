@@ -196,7 +196,7 @@ Shader "RailwayRenaissance/AnimeToon"
                     float2 gaze = IN.uv.x < 0.5 ? _GazeR.xy : _GazeL.xy;
                     half4 iris = SAMPLE_TEXTURE2D(_IrisMap, sampler_IrisMap, IN.uv - gaze);
                     half lum = dot(baseSample.rgb, half3(0.299h, 0.587h, 0.114h));
-                    half scleraMask = smoothstep(0.004h, 0.03h, baseSample.b - baseSample.r) * smoothstep(0.50h, 0.68h, lum);
+                    half scleraMask = smoothstep(0.002h, 0.014h, baseSample.b - baseSample.r) * smoothstep(0.30h, 0.46h, lum); // low lum thresholds: filtered lash-edge greys show the iris instead of a pale arc
                     baseSample.rgb = lerp(baseSample.rgb, iris.rgb, iris.a * scleraMask);
                 }
                 if (_Cutoff > 0.001h) clip(baseSample.a - _Cutoff);
