@@ -55,6 +55,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 ("eyes_closed", new Vector3(0f, 1.545f, 0.60f), new Vector3(0f, 1.545f, 0f), 12f, 900, 600, new[] { "Blink" }, new[] { 100f }),
                 ("profile_A", new Vector3(0.9f, 1.52f, 0.06f), new Vector3(0f, 1.52f, 0.06f), 12f, 900, 900, new[] { "Mouth_A" }, new[] { 70f }),
                 ("profile", new Vector3(0.9f, 1.52f, 0.06f), new Vector3(0f, 1.52f, 0.06f), 12f, 900, 900, null, null),
+                ("quarter45", new Vector3(0.60f, 1.56f, 0.60f), new Vector3(0f, 1.52f, 0.05f), 16f, 900, 1200, null, null),
                 ("three_quarter", new Vector3(0.55f, 1.56f, 0.8f), new Vector3(0f, 1.52f, 0.05f), 18f, 900, 1200, null, null),
             };
             foreach (var sh in shots)
