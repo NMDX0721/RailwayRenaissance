@@ -17,7 +17,10 @@ ho = bpy.data.objects["Suiyue_Hair"]; hm = ho.data; mw = ho.matrix_world
 deps = bpy.context.evaluated_depsgraph_get()
 bvh = BVHTree.FromObject(ho, deps)
 t = math.tan(math.radians(4.5)); cam = Vector((0, -0.58, 1.488))
-A = np.array([70., 200.]); B = np.array([190., 360.]); ab = B - A; L = ab @ ab
+# strand end points in mouth-close-up pixels (default: the left cheek strand); optional args 5..8 = Ax Ay Bx By (e.g. right strand 893 165 765 350)
+A = np.array([70., 200.]); B = np.array([190., 360.])
+if len(args) >= 8: A = np.array([float(args[4]), float(args[5])]); B = np.array([float(args[6]), float(args[7])])
+ab = B - A; L = ab @ ab
 def proj(p):
     d = p[1] + 0.58
     return np.array([450 + (p[0] / d) / (t * 1.5) * 450, 300 - ((p[2] - 1.488) / d) / t * 300]), d
