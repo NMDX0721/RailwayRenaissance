@@ -50,6 +50,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             var shots = new (string name, Vector3 pos, Vector3 look, float fov, int w, int h, string[] keys, float[] vals)[]
             {
                 ("story", new Vector3(0.1f, 1.30f, 2.8f), new Vector3(0f, 1.2f, 0f), 24f, 900, 1200, null, null),
+                ("fullbody", new Vector3(0f, 0.95f, 4.4f), new Vector3(0f, 0.88f, 0f), 30f, 900, 1300, null, null),
                 ("closeup", new Vector3(0.065f, 1.55f, 0.96f), new Vector3(0f, 1.525f, 0f), 23f, 900, 1200, null, null),
                 ("closeup_smile", new Vector3(0.065f, 1.55f, 0.96f), new Vector3(0f, 1.525f, 0f), 23f, 900, 1200, new[] { "Mouth_Smile", "Eye_Smile" }, new[] { 66f, 44f }),
                 ("eyes_closed", new Vector3(0f, 1.545f, 0.60f), new Vector3(0f, 1.545f, 0f), 12f, 900, 600, new[] { "Blink" }, new[] { 100f }),

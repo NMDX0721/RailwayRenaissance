@@ -44,18 +44,20 @@ def fields(P):
     x, z = P[:, 0], P[:, 2]
     line = np.interp(np.clip(x, -HALF, HALF), LIP_X, LIP_Z)
     d = z - line
-    lat = sm(1 - np.abs(x) / (HALF + .0035))
+    lat = sm(1 - np.abs(x) / (HALF + .0016))
     lat_c = np.exp(-(x / (HALF * .62)) ** 2)            # fuller toward the middle
     ok = (np.abs(x) < .045) & (z > 1.458) & (z < 1.515) & (P[:, 1] < -.019)
-    up_w = bump(d, .0030, .0078, .55) * lat * (.55 + .45 * lat_c)
-    lo_w = bump(-d, .0034, .0088, .55) * lat * (.60 + .40 * lat_c)
-    phil = np.exp(-(x / .0028) ** 2) * bump(d, .0035, .0085) * .5                # groove above the lip line
-    sulcus = np.exp(-((d + .0112) / .0020) ** 2) * sm(1 - np.abs(x) / .020)      # groove under the lower lip
+    up_w = bump(d, .0024, .0054, .50) * lat * (.55 + .45 * lat_c)
+    lo_w = bump(-d, .0028, .0062, .50) * lat * (.60 + .40 * lat_c)
+    phil = np.exp(-(x / .0032) ** 2) * bump(d, .0032, .0080) * .75                # groove above the lip line
+    sulcus = np.exp(-((d + .0090) / .0016) ** 2) * sm(1 - np.abs(x) / .016)      # groove under the lower lip
     dimple = np.exp(-(((np.abs(x) - (HALF + .0015)) / .0030) ** 2 + (d / .0030) ** 2))
-    forward = .00165 * up_w + .00230 * lo_w - .00040 * phil - .00110 * sulcus - .00085 * dimple
+    forward = .00265 * up_w + .00370 * lo_w - .00060 * phil - .00090 * sulcus - .00110 * dimple
     lip = np.clip(up_w * 1.25 + lo_w * 1.25, 0, 1)
-    shade = np.clip(sulcus * .9 + dimple * .9 + phil * .6, 0, 1)
-    return forward * ok, lip * ok, shade * ok, ok
+    shade = np.clip(sulcus * .0 + dimple * .25 + phil * .0, 0, 1)
+    hi = np.exp(-((-d - .0046) / .0019) ** 2) * np.exp(-(x / (HALF * .42)) ** 2) * (d < 0)      # soft highlight on the lower lip
+    edge = np.exp(-(d / .0010) ** 2) * lat                                                        # lip-line definition
+    return forward * ok, lip * ok, shade * ok, hi * ok, edge * ok, ok
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -68,7 +70,7 @@ n = len(me.vertices)
 first = n - INSIDE
 kb = me.shape_keys.key_blocks
 basis = np.array([(M @ d.co)[:] for d in kb[0].data])
-fwd, lipw, shadew, ok = fields(basis)
+fwd, lipw, shadew, hiw, edgew, ok = fields(basis)
 print("DESIGN moved", int((np.abs(fwd) > 1e-6).sum()), "max forward mm", fwd.max() * 1000, "min", fwd.min() * 1000)
 
 # displacement in world -Y (forward) -> object space via inverse matrix (rotation only)
@@ -104,6 +106,8 @@ for poly in me.polygons:
 lipm = np.zeros((TEX, TEX), np.uint8)
 shm = np.zeros((TEX, TEX), np.uint8)
 cov = np.zeros((TEX, TEX), np.uint8)
+him = np.zeros((TEX, TEX), np.uint8)
+edm = np.zeros((TEX, TEX), np.uint8)
 uvl = me.uv_layers.active.data
 me.calc_loop_triangles()
 count = 0
@@ -111,6 +115,7 @@ for t in me.loop_triangles:
     v = t.vertices
     if max(v) >= first or not all(ok[i] for i in v): continue
     lw = np.array([lipw[i] for i in v]); sw = np.array([shadew[i] for i in v])
+    hw = np.array([hiw[i] for i in v]); ew = np.array([edgew[i] for i in v])
     p = np.array([uvl[l].uv[:] for l in t.loops]) * TEX
     x0, y0 = np.floor(p.min(0)).astype(int) - 1; x1, y1 = np.ceil(p.max(0)).astype(int) + 1
     gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
@@ -128,12 +133,16 @@ for t in me.loop_triangles:
     px_, py_, ys, xs = px_[sel], py_[sel], ys[sel], xs[sel]
     L = (w0[ys, xs] * lw[0] + w1[ys, xs] * lw[1] + w2[ys, xs] * lw[2]) * 255
     S = (w0[ys, xs] * sw[0] + w1[ys, xs] * sw[1] + w2[ys, xs] * sw[2]) * 255
+    H_ = (w0[ys, xs] * hw[0] + w1[ys, xs] * hw[1] + w2[ys, xs] * hw[2]) * 255
+    E_ = (w0[ys, xs] * ew[0] + w1[ys, xs] * ew[1] + w2[ys, xs] * ew[2]) * 255
     row = TEX - 1 - py_                                            # image row from the top
+    him[row, px_] = np.maximum(him[row, px_], H_.astype(np.uint8))
+    edm[row, px_] = np.maximum(edm[row, px_], E_.astype(np.uint8))
     lipm[row, px_] = np.maximum(lipm[row, px_], L.astype(np.uint8))
     shm[row, px_] = np.maximum(shm[row, px_], S.astype(np.uint8))
     cov[row, px_] = 255
     count += 1
-np.save(work / "mask_lip.npy", lipm); np.save(work / "mask_shade.npy", shm); np.save(work / "mask_cover.npy", cov)
+np.save(work / "mask_lip.npy", lipm); np.save(work / "mask_shade.npy", shm); np.save(work / "mask_cover.npy", cov); np.save(work / "mask_hi.npy", him); np.save(work / "mask_edge.npy", edm)
 print("DESIGN triangles", count)
 
 bpy.ops.object.select_all(action="DESELECT")

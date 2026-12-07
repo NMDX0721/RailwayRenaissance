@@ -14,13 +14,19 @@ im = np.array(Image.open(src).convert("RGB")).astype(float)
 lip = np.load(work / "mask_lip.npy").astype(float) / 255
 shade = np.load(work / "mask_shade.npy").astype(float) / 255
 cover = np.load(work / "mask_cover.npy").astype(float) / 255
+hi = np.load(work / "mask_hi.npy").astype(float) / 255
+edge = np.load(work / "mask_edge.npy").astype(float) / 255
 def nconv(m, sig):
     return gaussian_filter(m * cover, sig) / np.maximum(gaussian_filter(cover, sig), 1e-3) * cover
-lip = nconv(lip, 3.0); shade = nconv(shade, 3.5)
+lip = nconv(lip, 1.3); shade = nconv(shade, 2.0); hi = nconv(hi, 1.6); edge = nconv(edge, 1.0)
 LIP_TINT = np.array((206, 120, 122))
-a = (np.clip(lip * 1.15, 0, 1) * .50)[..., None]
+a = (np.clip(lip * 1.5 - .2, 0, 1) * .56)[..., None]
 im = im * (1 - a) + LIP_TINT * a
-s = (np.clip(shade, 0, 1) * .10)[..., None]
+e = (np.clip(edge, 0, 1) * .26)[..., None]                       # deeper rose along the lip line
+im = im * (1 - e) + np.array((168, 92, 96)) * e
+h = (np.clip(hi, 0, 1) * .32)[..., None]                         # soft sheen on the lower lip
+im = im * (1 - h) + np.array((248, 206, 204)) * h
+s = (np.clip(shade, 0, 1) * .08)[..., None]
 im = im * (1 - s * np.array((.55, 1.0, 1.0)))                 # grooves: warm shade, a touch darker in G/B
 BLOCK = {"cav": (2784, 3232), "tongue": (624, 3184), "teeth": (2736, 2848)}
 j, i = np.mgrid[0:48, 0:48]
