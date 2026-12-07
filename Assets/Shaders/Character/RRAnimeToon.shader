@@ -190,6 +190,7 @@ Shader "RailwayRenaissance/AnimeToon"
             half4 frag(Varyings IN) : SV_Target
             {
                 half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                half eyeShade = 1.0h;
                 if (_UseIris > 0.5h)
                 {
                     // Movable iris: base eye (sclera, lashes, lid skin) + iris layer shifted per eye tile, clipped to the sclera.
@@ -201,9 +202,20 @@ Shader "RailwayRenaissance/AnimeToon"
                     half under = smoothstep(0.10h, 0.46h, lum);
                     half3 irisOver = lerp(half3(0.04h, 0.04h, 0.04h), iris.rgb, under);
                     baseSample.rgb = lerp(baseSample.rgb, irisOver, iris.a * bluish);
+                    // Eyeball volume: soft lid shadow just under the lash (samples the lash above in texture space)
+                    // and darker rim toward grazing angles, so the eye reads as a sphere from the side.
+                    half lidSh = 0.0h;
+                    [unroll] for (int k = 1; k <= 5; k++)
+                    {
+                        half4 up = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv + float2(0.0, 0.0065 * k));
+                        half ul = dot(up.rgb, half3(0.299h, 0.587h, 0.114h));
+                        lidSh += (1.0h - smoothstep(0.12h, 0.38h, ul)) * up.a * (1.0h - 0.17h * (k - 1));
+                    }
+                    eyeShade = 1.0h - 0.34h * saturate(lidSh * 0.45h);
                 }
                 if (_Cutoff > 0.001h) clip(baseSample.a - _Cutoff);
                 half3 albedo = baseSample.rgb * _BaseColor.rgb;
+                if (_UseIris > 0.5h) albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.80h, 0.85h, 0.96h), 1.0h - eyeShade) * eyeShade;
 
                 half4 maskSample = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, IN.uv);
                 half smoothness = maskSample.a * _SmoothnessScale;
@@ -215,6 +227,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 half3x3 TBN = half3x3(IN.tangentWS.xyz, bitangentWS, IN.normalWS);
                 half3 N = SafeNormalize(mul(normalTS, TBN));
                 half3 V = SafeNormalize(GetWorldSpaceViewDir(IN.positionWS));
+                if (_UseIris > 0.5h) albedo *= lerp(1.0h, 0.80h, pow(1.0h - saturate(dot(N, V)), 2.2h));   // eyeball rim darkens at grazing angles
 
                 float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);

@@ -26,6 +26,13 @@ for s in (4, 12, 30):                      # progressively wider normalised conv
     f = num / np.maximum(den, 1e-4)
     ok = (den[..., 0] > .02)[..., None]
     fill = np.where((fill == 0).all(-1, keepdims=True) & ok, f, fill)
+# ghost outlines / specks: anything darker than the local skin fill beyond the liner distance is removed too
+fl = fill @ np.array((.299, .587, .114))
+dev = np.clip((fl - lum - 3) / 10, 0, 1) * cov * (d > T) * (d < FAR)
+w = np.maximum(w, dev[..., None])
 new = im * (1 - w) + fill * w
+SKIN = fill[cov & (d < .02) & (d > .004)].mean(0)
+print("skin colour near the eyes", SKIN.round(1))
+np.save(out + ".skin.npy", SKIN)
 print("repainted texels", int((w[..., 0] > .05).sum()))
 Image.fromarray(np.clip(new + .5, 0, 255).astype(np.uint8)).save(out)
