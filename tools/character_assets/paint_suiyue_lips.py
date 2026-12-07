@@ -5,30 +5,41 @@ import numpy as np
 from PIL import Image
 src, mp, out = sys.argv[1:4]
 S = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
-a = np.array(Image.open(src).convert("RGB")).astype(np.float32)
+im0 = Image.open(src).convert("RGB")
+a = np.array(im0).astype(np.float32)
 m = np.load(mp)
 ok = np.isfinite(m[..., 0])
+# 1) remove pale squiggles/streaks left in the old lip paint: median-filter the lip neighbourhood
+from PIL import ImageFilter
+_x = np.nan_to_num(m[..., 0]); _z = np.nan_to_num(m[..., 2]); _y = np.nan_to_num(m[..., 1])
+zone = ok & (np.abs(_x) < .030) & (_z > 1.472) & (_z < 1.502) & (_y < -0.05)
+sm = np.array(im0.filter(ImageFilter.MedianFilter(11)).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)
+zf = np.array(Image.fromarray((zone * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32)[..., None] / 255
+a = a * (1 - zf) + sm * zf
 x = np.nan_to_num(m[..., 0]); z = np.nan_to_num(m[..., 2]); y = np.nan_to_num(m[..., 1])
 ZM = 1.4887            # mouth line height
 W = 0.0200             # half width
 u = np.clip(np.abs(x) / W, 0, 1.5)
 # lip thickness profile: upper thinner with cupid's bow, lower fuller, both taper to corners
-taper = np.clip(1 - u ** 2.2, 0, 1)
+taper = np.clip(1 - u ** 2.6, 0, 1)
 bow = 0.0008 * np.exp(-(x / 0.0045) ** 2) - 0.0005 * np.exp(-((np.abs(x) - 0.0045) / 0.003) ** 2)
 up_h = 0.0028 * taper ** .7 + bow
 lo_h = 0.0058 * taper ** .6
 dz = z - ZM
 upper = (dz >= 0) & (dz <= up_h)
 lower = (dz < 0) & (-dz <= lo_h)
-edge = 0.0004
+edge = 0.0007
 def soft(d, h): return np.clip((h - d) / edge, 0, 1)
 mask = np.where(dz >= 0, soft(dz, up_h), soft(-dz, lo_h)) * ok * (y < -0.05) * (np.abs(x) < W * 1.05)
 mask = np.clip(mask, 0, 1)
 # lip colour: coral-rose; lower slightly lighter/fuller with a soft highlight band
-lipc = np.array([218, 134, 136], np.float32)
+lipc0 = np.array([214, 128, 132], np.float32)
+# inner (near mouth line) deeper, outer edge lighter -> volume; slight horizontal falloff toward corners
+inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
+lipc = lipc0[None, None, :] * (1 - .08 * inner[..., None]) + np.array([232, 150, 150], np.float32)[None, None, :] * (.0)
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
-tint = a * (1 - .8 * S * mask[..., None]) + lipc * (.8 * S * mask[..., None])
+tint = a * (1 - .74 * S * mask[..., None]) + lipc * (.74 * S * mask[..., None])
 tint = tint + (hi * mask * 18 * S)[..., None] * np.array([1, .8, .8], np.float32)
 # mouth line: thin darker rose line along dz~0
 ln = np.exp(-(dz / 0.00032) ** 2) * ok * np.clip(1 - u ** 3, 0, 1) * (y < -0.05)
