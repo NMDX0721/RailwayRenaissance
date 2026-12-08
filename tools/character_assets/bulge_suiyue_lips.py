@@ -18,7 +18,7 @@ def sm(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
 wx = 1 - sm((np.abs(x) - .008) / .013)                                  # full in the middle, gone by the corners
 low = np.where((z < ZM), np.sin(np.pi * np.clip((ZM - z) / .0068, 0, 1)) ** 1.5, 0) * LOW
 upp = np.where((z >= ZM), np.sin(np.pi * np.clip((z - ZM) / .0036, 0, 1)) ** 1.5, 0) * UP
-front = sm((-y - .062) / .012)                                          # only the outer skin that faces front
+N = np.array([(M.to_3x3() @ v.normal)[:] for v in me.vertices]); front = sm((-y - .062) / .012) * sm((-N[:, 1] - .45) / .35)   # only skin that faces front (not the lip undersides / inner surfaces)
 groove = np.where((z > 1.4735) & (z < 1.4800), np.sin(np.pi * np.clip((z - 1.4735) / .0065, 0, 1)) ** 1.5, 0) * .0012
 dy = (-(low + upp) + groove) * wx * front
 print("BULGE verts", int((abs(dy) > 1e-5).sum()), "max mm", float(abs(dy).max() * 1000))

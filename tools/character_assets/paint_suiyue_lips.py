@@ -45,29 +45,30 @@ lipc0 = np.array([214, 128, 132], np.float32)
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
 # one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
 k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
-lipc = (np.array([222, 140, 144], np.float32) * (1 - k) + np.array([204, 118, 126], np.float32) * k) * (1 - .06 * inner[..., None])
+lipc = (np.array([220, 112, 118], np.float32) * (1 - k) + np.array([202, 94, 104], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
 tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])
+outer = (y < -0.0788).astype(np.float32)   # highlights only on the front-facing lip skin (the underside of the upper lip also has z below the mouth line)
 # --- volume cues painted into the albedo (the toon shader keeps these, plain flat colour reads as a sticker) ---
 hh = np.where(dz >= 0, up_h, lo_h)
 t_in = np.clip(np.abs(dz) / np.maximum(hh, 1e-5), 0, 1)                    # 0 at the mouth line .. 1 at the outer edge
 # 1) lower lip: soft broad sheen on the fullest part + a small bright core
 sheen = np.exp(-(((-dz - lo_h * .52) / (lo_h * .30)) ** 2)) * (dz < 0) * np.exp(-(x / 0.0085) ** 2)
 core = np.exp(-(((-dz - lo_h * .50) / (lo_h * .12)) ** 2)) * (dz < 0) * np.exp(-(x / 0.0040) ** 2)
-tint = tint + (sheen * mask * 62 * S)[..., None] * np.array([1, .78, .78], np.float32) + (core * mask * 80 * S)[..., None] * np.array([1, .9, .9], np.float32)
+tint = tint + (sheen * mask * outer * 62 * S)[..., None] * np.array([1, .78, .78], np.float32) + (core * mask * outer * 80 * S)[..., None] * np.array([1, .9, .9], np.float32)
 # 1b) anime-style crisp highlight on the lower lip + cast shadow just under the mouth line (upper lip overhangs the lower)
 hl = np.clip(1.6 - (((-dz - lo_h * .55) / (lo_h * .20)) ** 2 + (x / 0.0058) ** 2), 0, 1) ** .8 * (dz < 0)
-tint = tint * (1 - (hl * mask * S)[..., None]) + np.array([252, 206, 204], np.float32) * (hl * mask * .85 * S)[..., None]
+tint = tint * (1 - (hl * mask * outer * S)[..., None]) + np.array([252, 206, 204], np.float32) * (hl * mask * outer * .85 * S)[..., None]
 shade = np.exp(-((-dz - .0004) / .0012) ** 2) * (dz < 0) * np.clip(1 - u ** 3, 0, 1)
-tint = tint * (1 - (0.30 * shade * mask * S)[..., None])
+tint = tint * (1 - (0.30 * shade * mask * outer * S)[..., None])
 # 2) upper lip: darker toward the mouth line (it turns under), faint light on the crest of the cupid's bow
 tint = tint * (1 - (0.30 * (dz >= 0) * (1 - t_in) * mask * S)[..., None])
 crest = np.exp(-(((dz - up_h * .72) / (up_h * .22 + 1e-5)) ** 2)) * (dz >= 0) * np.exp(-(x / 0.0075) ** 2)
 tint = tint + (crest * mask * 30 * S)[..., None] * np.array([1, .8, .8], np.float32)
 # 3) deeper, more saturated outer contour so the lip reads as a separate form from the skin
 rimw = np.clip((t_in - .70) / .30, 0, 1) * mask
-tint = tint * (1 - (0.24 * rimw * S)[..., None]) + np.array([196, 98, 108], np.float32) * (0.24 * rimw * S)[..., None]
+tint = tint * (1 - (0.24 * rimw * S)[..., None]) + np.array([178, 70, 84], np.float32) * (0.24 * rimw * S)[..., None]
 # 4) soft contact shadow under the lower lip and just under the nose side of the upper lip (skin darkens)
 under = np.exp(-(((-dz - lo_h * 1.35) / (lo_h * .55)) ** 2)) * (dz < 0) * np.exp(-(x / 0.0125) ** 2) * ok * (y < -0.05) * (1 - mask)
 tint = tint * (1 - (0.32 * under * S)[..., None]) + np.array([150, 96, 96], np.float32) * (0.32 * under * S)[..., None]
@@ -92,7 +93,7 @@ lipc0 = np.array([214, 128, 132], np.float32)
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
 # one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
 k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
-lipc = (np.array([222, 140, 144], np.float32) * (1 - k) + np.array([204, 118, 126], np.float32) * k) * (1 - .06 * inner[..., None])
+lipc = (np.array([220, 112, 118], np.float32) * (1 - k) + np.array([202, 94, 104], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
 tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])
