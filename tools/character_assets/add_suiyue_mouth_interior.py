@@ -32,6 +32,18 @@ bpy.ops.object.select_all(action="DESELECT"); body.select_set(True)
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT"); bpy.ops.object.mode_set(mode="OBJECT")
 for i in _del: _me.polygons[i].select = True
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.delete(type="FACE"); bpy.ops.object.mode_set(mode="OBJECT")
+# inner-lip sheet just behind the lip front: in A/I/E it swings in front of the teeth as a pink dome -> delete its faces (loose verts kept so the vertex count stays N_BODY_BASE)
+_me = body.data; _uv = _me.uv_layers.active.data; _M = body.matrix_world; _fl = []
+for p in _me.polygons:
+    u = _np.mean([_uv[l].uv[:] for l in p.loop_indices], 0) * TEX
+    if 2650 <= u[0] <= 2900 and 1100 <= u[1] <= 1400:
+        c = _np.mean([(_M @ _me.vertices[v].co)[:] for v in p.vertices], 0)
+        if abs(c[0]) < .03 and 1.475 < c[2] < 1.495 and c[1] < 0.0 and c[1] > -0.0835: _fl.append(p.index)
+print("DELETE inner-lip sheet faces", len(_fl))
+bpy.ops.object.select_all(action="DESELECT"); body.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT"); bpy.ops.object.mode_set(mode="OBJECT")
+for i in _fl: _me.polygons[i].select = True
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.delete(type="ONLY_FACE"); bpy.ops.object.mode_set(mode="OBJECT")
 def uv(px, py): return (px / TEX, 1 - py / TEX)
 UV_GUM = uv(1310, 192)
 def uv_cavity(y): t = min(max((y + 0.072) / 0.042, 0), 1); return uv(1274, 162 + 60 * t)
@@ -83,7 +95,7 @@ def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.069, yb=-.030, seg=28, rings=14):
         k = 1.0 if t < .45 else math.cos((t - .45) / .55 * math.pi / 2)
         row = []
         for j in range(seg):
-            a = 2 * math.pi * j / seg; x = rx * k * math.cos(a); z = cz + rz * k * math.sin(a)
+            a = 2 * math.pi * j / seg; x = rx * (1 + .30 * max(0, 1 - t / .35)) * k * math.cos(a); z = cz + rz * k * math.sin(a)
             yy = y if t > 0 else yf + .0060 * min((abs(x) / rx) ** 2, 1.0)  # rim: retreat at the corners (skin is shallower there)
             row.append(bm.verts.new((x, behind_skin(x, yy, z), z)))
         rv.append(row)
