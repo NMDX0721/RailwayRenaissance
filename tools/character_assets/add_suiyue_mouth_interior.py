@@ -10,6 +10,14 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=src, use_anim=False)
 body = bpy.data.objects["Suiyue_Body"]; arm = bpy.data.objects["Armature"]
 TEX = 4096.0
+N_BODY_BASE = 220956   # body vertex count after the old shell is deleted, before the interior is appended
+if len(body.data.vertices) > N_BODY_BASE:
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.select_all(action="DESELECT"); body.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT"); bpy.ops.object.mode_set(mode="OBJECT")
+    for i in range(N_BODY_BASE, len(body.data.vertices)): body.data.vertices[i].select = True
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.delete(type="VERT"); bpy.ops.object.mode_set(mode="OBJECT")
+    print("REMOVED previous interior, body verts now", len(body.data.vertices))
 # old interior was a thin shell just behind the lips (dark-red UV island ~x2700-2900,y3190-3330 of 4096): remove it
 import numpy as _np
 _me = body.data; _uv = _me.uv_layers.active.data; _M = body.matrix_world; _del = []
@@ -25,9 +33,11 @@ bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT")
 for i in _del: _me.polygons[i].select = True
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.delete(type="FACE"); bpy.ops.object.mode_set(mode="OBJECT")
 def uv(px, py): return (px / TEX, 1 - py / TEX)
-UV_CAVITY = uv(1275, 192); UV_TEETH = uv(1295, 192)
+UV_GUM = uv(1310, 192)
+def uv_cavity(y): t = min(max((y + 0.072) / 0.042, 0), 1); return uv(1274, 162 + 60 * t)
+def uv_tooth(t): return uv(1294, 162 + 60 * min(max(t, 0), 1))
 def uv_tongue(y):  # y in world: back (-0.045) dark -> front (-0.075) pink
-    t = min(max((y + 0.038) / -0.030, 0), 1); return uv(1315, 170 + t * 44)
+    t = min(max((y + 0.038) / -0.030, 0), 1); return uv(1322, 162 + 60 * t)
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new(body.data.uv_layers.active.name)
 def orient(faces, ref_fn, inward):
     """make face normals point away from (inward=False) or toward (inward=True) ref_fn(face centre) so back-face culling is safe"""
@@ -83,12 +93,32 @@ def cavity(cz=1.4855, rx=.0205, rz=.0095, yf=-.072, yb=-.030, seg=28, rings=14):
     cap = bm.verts.new((0, yb, cz))
     for j in range(seg): fs.append(bm.faces.new((rv[-1][j], rv[-1][(j + 1) % seg], cap)))
     return fs
-cav = cavity(); finish(cav, lambda co: UV_CAVITY, ref=lambda c: Vector((0, c.y, 1.4855)), inward=True)
-# teeth
-up = strip(1.4874, 1.4850, 0.0115, -0.0600, 0.0080, 0.0016); finish(up, lambda co: UV_TEETH, ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)))
-lo = strip(1.4806, 1.4790, 0.0105, -0.0595, 0.0075, 0.0016); finish(lo, lambda co: UV_TEETH, ref=lambda c: Vector((c.x, c.y + .0008, 1.4804)))
-# tongue
-tg = ellipsoid((0, -0.050, 1.4795), (0.0120, 0.0150, 0.0040), 20, 10); finish(tg, lambda co: uv_tongue(co.y), ref=lambda c: Vector((0, -0.050, 1.4795)))
+cav = cavity(); finish(cav, lambda co: uv_cavity(co.y), ref=lambda c: Vector((0, c.y, 1.4855)), inward=True)
+# teeth: individual rounded teeth along a curved arch, gum strips above/below them
+def tooth(cx, zc, hx, hz, ht, top):
+    res = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=7, radius=1.0)
+    ycv = lambda x: -0.0600 + 0.0080 * min((x / .0105) ** 2, 1.5)
+    sq = lambda c: math.copysign(abs(c) ** .55, c)       # squarer than a sphere: rounded-box tooth
+    for v in res["verts"]:
+        x = cx + sq(v.co.x) * hx; v.co = Vector((x, ycv(x) + sq(v.co.y) * ht, zc + sq(v.co.z) * hz))
+    fs = list({f for v in res["verts"] for f in v.link_faces})
+    zt, zb = zc + hz, zc - hz
+    uvf = (lambda co: uv_tooth((zt - co.z) / (2 * hz))) if top else (lambda co: uv_tooth((co.z - zb) / (2 * hz)))
+    finish(fs, uvf, ref=lambda c, cx=cx, zc=zc, ycv=ycv: Vector((cx, ycv(cx), zc)))
+for i in range(-3, 3):
+    cx = (i + .5) * .0034; m = abs(i + .5)
+    hx = .00170 if m < 1 else (.00165 if m < 2 else .00150)
+    hz = .0016 if m < 1 else (.0014 if m < 2 else .0013)
+    tooth(cx, 1.4848 - (.0002 if m > 2 else 0), hx, hz, .0011, True)
+    tooth(cx * .93, 1.4801, .00155 if m < 2 else .0014, .0011, .0009, False)
+gu = strip(1.4896, 1.4860, 0.0098, -0.0605, 0.0080, 0.0018); finish(gu, lambda co: UV_GUM, ref=lambda c: Vector((c.x, c.y + .0009, 1.4884)))
+gl = strip(1.4790, 1.4768, 0.0094, -0.0600, 0.0076, 0.0018); finish(gl, lambda co: UV_GUM, ref=lambda c: Vector((c.x, c.y + .0009, 1.4779)))
+# tongue (with a shallow centre groove on top)
+tg = ellipsoid((0, -0.050, 1.4795), (0.0120, 0.0150, 0.0040), 24, 12)
+for f in tg:
+    for v in f.verts:
+        if v.co.z > 1.4795 and not getattr(v, "_g", False): v.co.z -= .0007 * math.exp(-(v.co.x / .0022) ** 2)
+finish(tg, lambda co: uv_tongue(co.y), ref=lambda c: Vector((0, -0.050, 1.4795)))
 for v in bm.verts: v.co.y = behind_skin(v.co.x, v.co.y, v.co.z, .0045)
 inv = body.matrix_world.inverted()
 for v in bm.verts: v.co = inv @ v.co
