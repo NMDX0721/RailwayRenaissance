@@ -1,0 +1,80 @@
+R4_STAT young L0 area_views=[7.9, 7.3, 7.0, 7.9, 4.8] top_closure=0.772 sites=1762
+R4_STAT young LOD1 kept=839/1762 kappa=5.42 cov_ratio_sum=1.000 per_view=[0.921, 0.97, 1.046, 0.949, 1.191]
+R4_STAT young LOD2 kept=215/1762 kappa=3.89 cov_ratio_sum=0.999 per_view=[0.879, 0.899, 1.065, 0.944, 1.34]
+R4_STAT young LOD3 kept=315/1762 kappa=3.86 cov_ratio_sum=0.950 per_view=[0.852, 0.869, 0.994, 0.913, 1.23]
+R4_TRIS VEG_camphorR4_young_L0 tris=13961 verts=15219 dims=2.59x3.10x5.75
+R4_TRIS VEG_camphorR4_young_L1 tris=2800 verts=4170 dims=3.03x3.68x6.02
+R4_TRIS VEG_camphorR4_young_L2 tris=700 verts=1059 dims=3.22x3.92x6.08
+R4_TRIS VEG_camphorR4_young_SH tris=900 verts=1459 dims=3.21x3.75x5.96
+R4_STAT mature L0 area_views=[50.2, 51.6, 54.5, 52.9, 60.2] top_closure=0.623 sites=3902
+R4_STAT mature LOD1 kept=2260/3902 kappa=3.86 cov_ratio_sum=0.999 per_view=[0.946, 0.914, 0.992, 0.949, 1.165]
+R4_STAT mature LOD2 kept=579/3902 kappa=3.67 cov_ratio_sum=0.999 per_view=[0.955, 0.928, 0.975, 0.942, 1.169]
+R4_STAT mature LOD3 kept=629/3902 kappa=3.23 cov_ratio_sum=0.951 per_view=[0.909, 0.869, 0.926, 0.901, 1.122]
+R4_TRIS VEG_camphorR4_mature_L0 tris=34231 verts=37145 dims=11.00x11.35x10.14
+R4_TRIS VEG_camphorR4_mature_L1 tris=6500 verts=10536 dims=12.09x12.33x10.25
+R4_TRIS VEG_camphorR4_mature_L2 tris=1500 verts=2570 dims=12.61x12.66x10.31
+R4_TRIS VEG_camphorR4_mature_SH tris=1600 verts=2770 dims=12.48x12.46x10.26
+R4_STAT old L0 area_views=[61.4, 66.7, 68.3, 64.3, 71.6] top_closure=0.585 sites=4340
+R4_STAT old LOD1 kept=2002/4340 kappa=3.52 cov_ratio_sum=1.001 per_view=[0.938, 0.952, 0.994, 0.97, 1.133]
+R4_STAT old LOD2 kept=541/4340 kappa=4.20 cov_ratio_sum=1.001 per_view=[0.935, 0.951, 0.993, 0.918, 1.186]
+R4_STAT old LOD3 kept=591/4340 kappa=3.48 cov_ratio_sum=0.950 per_view=[0.886, 0.9, 0.947, 0.869, 1.125]
+R4_TRIS VEG_camphorR4_old_L0 tris=40014 verts=42683 dims=12.96x12.09x11.06
+R4_TRIS VEG_camphorR4_old_L1 tris=6500 verts=9868 dims=13.65x12.25x11.19
+R4_TRIS VEG_camphorR4_old_L2 tris=1500 verts=2472 dims=13.91x12.37x11.31
+R4_TRIS VEG_camphorR4_old_SH tris=1600 verts=2672 dims=13.60x12.26x11.26
+R4_STAT mature_s10 L0 area_views=[50.3, 51.6, 54.7, 52.3, 60.2] top_closure=0.622 sites=3902
+R4_STAT mature_s10 LOD1 kept=2248/3902 kappa=3.86 cov_ratio_sum=1.004 per_view=[0.95, 0.921, 0.993, 0.962, 1.167]
+R4_STAT mature_s10 LOD2 kept=573/3902 kappa=3.67 cov_ratio_sum=1.001 per_view=[0.959, 0.93, 0.976, 0.955, 1.163]
+R4_STAT mature_s10 LOD3 kept=623/3902 kappa=3.23 cov_ratio_sum=0.955 per_view=[0.908, 0.877, 0.925, 0.916, 1.122]
+R4_TRIS VEG_camphorR4_mature_s10_L0 tris=34375 verts=37219 dims=11.00x11.35x10.37
+R4_TRIS VEG_camphorR4_mature_s10_L1 tris=6500 verts=10501 dims=12.09x12.33x10.47
+R4_TRIS VEG_camphorR4_mature_s10_L2 tris=1500 verts=2553 dims=12.61x12.66x10.43
+R4_TRIS VEG_camphorR4_mature_s10_SH tris=1600 verts=2753 dims=12.48x12.46x10.38
+R4_STAT mature_s20 L0 area_views=[50.7, 51.8, 54.8, 52.6, 60.2] top_closure=0.622 sites=3902
+R4_STAT mature_s20 LOD1 kept=2248/3902 kappa=3.86 cov_ratio_sum=1.001 per_view=[0.949, 0.915, 0.993, 0.956, 1.167]
+R4_STAT mature_s20 LOD2 kept=573/3902 kappa=3.67 cov_ratio_sum=0.999 per_view=[0.955, 0.923, 0.977, 0.953, 1.163]
+R4_STAT mature_s20 LOD3 kept=623/3902 kappa=3.23 cov_ratio_sum=0.953 per_view=[0.908, 0.871, 0.925, 0.915, 1.122]
+R4_TRIS VEG_camphorR4_mature_s20_L0 tris=34375 verts=37219 dims=11.00x11.35x10.61
+R4_TRIS VEG_camphorR4_mature_s20_L1 tris=6500 verts=10501 dims=12.09x12.33x10.71
+R4_TRIS VEG_camphorR4_mature_s20_L2 tris=1500 verts=2553 dims=12.61x12.66x10.57
+R4_TRIS VEG_camphorR4_mature_s20_SH tris=1600 verts=2753 dims=12.48x12.46x10.53
+R4_STAT mature_s32 L0 area_views=[51.1, 52.0, 54.8, 52.7, 60.2] top_closure=0.623 sites=3902
+R4_STAT mature_s32 LOD1 kept=2248/3902 kappa=3.86 cov_ratio_sum=1.003 per_view=[0.945, 0.921, 0.996, 0.96, 1.166]
+R4_STAT mature_s32 LOD2 kept=573/3902 kappa=3.67 cov_ratio_sum=0.998 per_view=[0.95, 0.925, 0.978, 0.949, 1.162]
+R4_STAT mature_s32 LOD3 kept=623/3902 kappa=3.23 cov_ratio_sum=0.953 per_view=[0.903, 0.873, 0.93, 0.913, 1.121]
+R4_TRIS VEG_camphorR4_mature_s32_L0 tris=34375 verts=37219 dims=11.00x11.35x10.96
+R4_TRIS VEG_camphorR4_mature_s32_L1 tris=6500 verts=10501 dims=12.09x12.33x11.08
+R4_TRIS VEG_camphorR4_mature_s32_L2 tris=1500 verts=2553 dims=12.61x12.66x10.78
+R4_TRIS VEG_camphorR4_mature_s32_SH tris=1600 verts=2753 dims=12.48x12.46x10.73
+R4_STAT old_s20 L0 area_views=[62.1, 67.5, 69.6, 64.4, 71.6] top_closure=0.585 sites=4340
+R4_STAT old_s20 LOD1 kept=1990/4340 kappa=3.52 cov_ratio_sum=1.003 per_view=[0.946, 0.951, 0.992, 0.977, 1.134]
+R4_STAT old_s20 LOD2 kept=541/4340 kappa=4.20 cov_ratio_sum=1.001 per_view=[0.939, 0.953, 0.981, 0.929, 1.186]
+R4_STAT old_s20 LOD3 kept=591/4340 kappa=3.48 cov_ratio_sum=0.951 per_view=[0.89, 0.903, 0.938, 0.879, 1.125]
+R4_TRIS VEG_camphorR4_old_s20_L0 tris=40158 verts=42757 dims=12.96x12.09x11.90
+R4_TRIS VEG_camphorR4_old_s20_L1 tris=6500 verts=9833 dims=13.65x12.25x12.03
+R4_TRIS VEG_camphorR4_old_s20_L2 tris=1500 verts=2472 dims=13.91x12.37x11.68
+R4_TRIS VEG_camphorR4_old_s20_SH tris=1600 verts=2672 dims=13.60x12.26x11.64
+R4_STAT old_s32 L0 area_views=[63.7, 68.4, 70.3, 65.2, 71.6] top_closure=0.585 sites=4340
+R4_STAT old_s32 LOD1 kept=1990/4340 kappa=3.52 cov_ratio_sum=1.002 per_view=[0.942, 0.954, 0.993, 0.973, 1.134]
+R4_STAT old_s32 LOD2 kept=541/4340 kappa=4.20 cov_ratio_sum=0.995 per_view=[0.925, 0.948, 0.974, 0.926, 1.186]
+R4_STAT old_s32 LOD3 kept=591/4340 kappa=3.48 cov_ratio_sum=0.945 per_view=[0.876, 0.898, 0.933, 0.878, 1.125]
+R4_TRIS VEG_camphorR4_old_s32_L0 tris=40158 verts=42757 dims=12.96x12.09x12.56
+R4_TRIS VEG_camphorR4_old_s32_L1 tris=6500 verts=9833 dims=13.65x12.25x12.72
+R4_TRIS VEG_camphorR4_old_s32_L2 tris=1500 verts=2472 dims=13.91x12.37x11.97
+R4_TRIS VEG_camphorR4_old_s32_SH tris=1600 verts=2672 dims=13.60x12.26x11.93
+R4_STAT mature_s20_r110 L0 area_views=[50.3, 51.9, 55.1, 53.1, 60.2] top_closure=0.623 sites=3902
+R4_STAT mature_s20_r110 LOD1 kept=2248/3902 kappa=3.86 cov_ratio_sum=1.001 per_view=[0.951, 0.919, 0.988, 0.956, 1.166]
+R4_STAT mature_s20_r110 LOD2 kept=573/3902 kappa=3.67 cov_ratio_sum=0.999 per_view=[0.964, 0.926, 0.973, 0.943, 1.162]
+R4_STAT mature_s20_r110 LOD3 kept=623/3902 kappa=3.23 cov_ratio_sum=0.952 per_view=[0.912, 0.872, 0.925, 0.906, 1.121]
+R4_TRIS VEG_camphorR4_mature_s20_r110_L0 tris=34375 verts=37219 dims=11.00x11.35x10.43
+R4_TRIS VEG_camphorR4_mature_s20_r110_L1 tris=6500 verts=10501 dims=12.09x12.33x10.54
+R4_TRIS VEG_camphorR4_mature_s20_r110_L2 tris=1500 verts=2553 dims=12.61x12.66x10.57
+R4_TRIS VEG_camphorR4_mature_s20_r110_SH tris=1600 verts=2753 dims=12.48x12.46x10.53
+R4_STAT old_s20_r235 L0 area_views=[62.0, 67.5, 67.9, 64.9, 71.6] top_closure=0.585 sites=4340
+R4_STAT old_s20_r235 LOD1 kept=1990/4340 kappa=3.52 cov_ratio_sum=1.000 per_view=[0.938, 0.947, 0.999, 0.967, 1.134]
+R4_STAT old_s20_r235 LOD2 kept=541/4340 kappa=4.20 cov_ratio_sum=1.006 per_view=[0.941, 0.954, 1.005, 0.923, 1.186]
+R4_STAT old_s20_r235 LOD3 kept=591/4340 kappa=3.48 cov_ratio_sum=0.955 per_view=[0.893, 0.903, 0.962, 0.873, 1.125]
+R4_TRIS VEG_camphorR4_old_s20_r235_L0 tris=40158 verts=42757 dims=12.96x12.09x11.32
+R4_TRIS VEG_camphorR4_old_s20_r235_L1 tris=6500 verts=9833 dims=13.65x12.25x11.46
+R4_TRIS VEG_camphorR4_old_s20_r235_L2 tris=1500 verts=2472 dims=13.91x12.37x11.68
+R4_TRIS VEG_camphorR4_old_s20_r235_SH tris=1600 verts=2672 dims=13.60x12.26x11.64

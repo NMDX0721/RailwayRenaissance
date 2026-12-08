@@ -1,0 +1,40 @@
+R3_STAT young L0 area_views=[7.1, 7.5, 7.0, 7.1, 4.7] top_closure=0.712 sites=1583
+R3_STAT young LOD1 kept=913/1583 kappa=5.89 cov_ratio_sum=1.000 per_view=[0.986, 0.938, 0.981, 0.99, 1.165]
+R3_STAT young LOD2 kept=215/1583 kappa=4.17 cov_ratio_sum=1.001 per_view=[0.96, 0.926, 0.985, 0.969, 1.259]
+R3_STAT young LOD3 kept=315/1583 kappa=4.02 cov_ratio_sum=0.949 per_view=[0.926, 0.887, 0.915, 0.92, 1.173]
+R3_TRIS VEG_camphorR3_young_L0 tris=12788 verts=13907 dims=3.03x2.82x5.19
+R3_TRIS VEG_camphorR3_young_L1 tris=2800 verts=4382 dims=3.14x2.91x5.42
+R3_TRIS VEG_camphorR3_young_L2 tris=700 verts=1059 dims=3.24x2.89x5.66
+R3_TRIS VEG_camphorR3_young_SH tris=900 verts=1459 dims=3.08x2.83x5.49
+R3_STAT mature L0 area_views=[53.6, 46.5, 52.0, 50.2, 56.3] top_closure=0.714 sites=5835
+R3_STAT mature LOD1 kept=2339/5835 kappa=2.86 cov_ratio_sum=0.999 per_view=[0.953, 0.973, 0.986, 0.995, 1.082]
+R3_STAT mature LOD2 kept=571/5835 kappa=5.95 cov_ratio_sum=1.000 per_view=[0.925, 0.989, 0.966, 1.007, 1.107]
+R3_STAT mature LOD3 kept=621/5835 kappa=4.80 cov_ratio_sum=0.950 per_view=[0.882, 0.937, 0.927, 0.949, 1.049]
+R3_TRIS VEG_camphorR3_mature_L0 tris=41186 verts=48271 dims=9.53x10.86x10.15
+R3_TRIS VEG_camphorR3_mature_L1 tris=6500 verts=10784 dims=10.12x11.58x10.29
+R3_TRIS VEG_camphorR3_mature_L2 tris=1500 verts=2548 dims=10.92x13.62x9.94
+R3_TRIS VEG_camphorR3_mature_SH tris=1600 verts=2748 dims=10.47x13.06x9.94
+R3_STAT old L0 area_views=[63.0, 70.3, 68.1, 71.3, 69.6] top_closure=0.699 sites=6445
+R3_STAT old LOD1 kept=2147/6445 kappa=2.95 cov_ratio_sum=1.001 per_view=[0.973, 0.95, 1.021, 0.967, 1.092]
+R3_STAT old LOD2 kept=553/6445 kappa=5.45 cov_ratio_sum=1.001 per_view=[0.994, 0.91, 0.979, 0.996, 1.123]
+R3_STAT old LOD3 kept=603/6445 kappa=4.27 cov_ratio_sum=0.951 per_view=[0.934, 0.868, 0.931, 0.944, 1.076]
+R3_TRIS VEG_camphorR3_old_L0 tris=46766 verts=54179 dims=11.88x10.89x11.12
+R3_TRIS VEG_camphorR3_old_L1 tris=6499 verts=10315 dims=12.16x11.59x10.89
+R3_TRIS VEG_camphorR3_old_L2 tris=1500 verts=2505 dims=11.62x12.49x10.60
+R3_TRIS VEG_camphorR3_old_SH tris=1600 verts=2705 dims=12.17x12.24x10.97
+R3_STAT mature_slope L0 area_views=[54.1, 46.5, 52.0, 50.1, 56.3] top_closure=0.714 sites=5835
+R3_STAT mature_slope LOD1 kept=2327/5835 kappa=2.86 cov_ratio_sum=1.000 per_view=[0.952, 0.973, 0.989, 0.999, 1.082]
+R3_STAT mature_slope LOD2 kept=565/5835 kappa=5.95 cov_ratio_sum=0.999 per_view=[0.914, 0.993, 0.968, 1.012, 1.104]
+R3_STAT mature_slope LOD3 kept=615/5835 kappa=4.80 cov_ratio_sum=0.952 per_view=[0.873, 0.942, 0.927, 0.961, 1.05]
+R3_TRIS VEG_camphorR3_mature_slope_L0 tris=41330 verts=48345 dims=9.53x10.86x10.51
+R3_TRIS VEG_camphorR3_mature_slope_L1 tris=6500 verts=10749 dims=10.12x11.58x10.67
+R3_TRIS VEG_camphorR3_mature_slope_L2 tris=1500 verts=2531 dims=10.92x13.62x10.21
+R3_TRIS VEG_camphorR3_mature_slope_SH tris=1600 verts=2731 dims=10.47x13.06x10.21
+R3_STAT old_slope L0 area_views=[64.7, 70.7, 69.1, 70.7, 69.6] top_closure=0.699 sites=6445
+R3_STAT old_slope LOD1 kept=2135/6445 kappa=2.95 cov_ratio_sum=1.000 per_view=[0.973, 0.949, 1.02, 0.964, 1.093]
+R3_STAT old_slope LOD2 kept=553/6445 kappa=5.45 cov_ratio_sum=1.004 per_view=[0.984, 0.92, 0.976, 1.016, 1.123]
+R3_STAT old_slope LOD3 kept=603/6445 kappa=4.27 cov_ratio_sum=0.954 per_view=[0.924, 0.88, 0.929, 0.962, 1.076]
+R3_TRIS VEG_camphorR3_old_slope_L0 tris=46910 verts=54253 dims=11.88x10.89x12.14
+R3_TRIS VEG_camphorR3_old_slope_L1 tris=6499 verts=10280 dims=12.16x11.59x11.95
+R3_TRIS VEG_camphorR3_old_slope_L2 tris=1500 verts=2505 dims=11.62x12.49x10.96
+R3_TRIS VEG_camphorR3_old_slope_SH tris=1600 verts=2705 dims=12.17x12.24x11.33
