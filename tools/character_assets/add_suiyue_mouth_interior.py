@@ -88,7 +88,7 @@ def behind_skin(x, y, z, margin=.0060):
     """push a point behind the first skin surface hit when looking from the front (+y) so nothing pokes through the face"""
     h = _bvh.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
     return y if h[0] is None else max(y, h[0].y + margin)
-def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.069, yb=-.030, seg=28, rings=14):
+def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.0800, yb=-.030, seg=28, rings=14):
     rv = []
     for i in range(rings + 1):
         t = i / rings; y = yf + (yb - yf) * t
@@ -164,6 +164,51 @@ bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); body.select_s
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
 print("JOINED verts", n0, "->", len(body.data.vertices), "shapekeys", len(body.data.shape_keys.key_blocks))
+# front rings of the cavity follow the lips: copy the Mouth_* shape-key deltas of the nearest lip skin vertex (weight 1 at the rim, 0 from ring 6 on)
+from mathutils.kdtree import KDTree
+_me = body.data; _kb = _me.shape_keys.key_blocks; _basis = _kb[0]
+_kd = KDTree(N_BODY_BASE); _ok = []
+for i in range(N_BODY_BASE):
+    c = body.matrix_world @ _basis.data[i].co
+    if abs(c.x) < .035 and abs(c.y + .075) < .03 and 1.465 < c.z < 1.51: _ok.append(i)
+_kd = KDTree(len(_ok))
+for n, i in enumerate(_ok): _kd.insert(_basis.data[i].co, n)
+_kd.balance()
+_SEG = 28
+import math as _m
+for r in range(6):
+    w = (1.0 - r / 6.0) * .85
+    for j in range(_SEG):
+        vi = N_BODY_BASE + r * _SEG + j
+        hits = _kd.find_n(_basis.data[vi].co, 14)
+        for kbk in _kb[1:]:
+            if not kbk.name.startswith("Mouth_"): continue
+            acc = Vector((0, 0, 0)); ws = 0.0
+            for co, n, d in hits:
+                g = _m.exp(-(d / .004) ** 2) + 1e-6; src = _ok[n]
+                acc += (kbk.data[src].co - _basis.data[src].co) * g; ws += g
+            kbk.data[vi].co = _basis.data[vi].co + acc / ws * w
+
+# per-pose clamp: keep every cavity vertex behind the DEFORMED skin (rays against body deformed by that key)
+import numpy as _np2
+from mathutils.bvhtree import BVHTree as _BT
+_Mw = body.matrix_world; _Mi = _Mw.inverted(); _n0 = N_BODY_BASE
+_polys = [tuple(p.vertices) for p in _me.polygons if max(p.vertices) < _n0]
+_ring_n = 14 * 28 + 28 + 1
+_cav = range(_n0, _n0 + _ring_n)
+for kbk in _kb[1:]:
+    if not kbk.name.startswith("Mouth_"): continue
+    _bt = _BT.FromPolygons([_Mw @ kbk.data[i].co for i in range(_n0)], _polys)
+    _moved = 0
+    for vi in _cav:
+        pw = _Mw @ kbk.data[vi].co
+        h = _bt.ray_cast(Vector((pw.x, -1.0, pw.z)), Vector((0, 1, 0)))
+        if h[0] is None: continue
+        yh = h[0].y + .0045 + .0075 * min(max((1.482 - pw.z) / .004, 0), 1)
+        if pw.y < yh and (h[0].y - pw.y) < .012:
+            pw.y = yh; kbk.data[vi].co = _Mi @ pw; _moved += 1
+    print("CLAMP", kbk.name, _moved)
+print("RIM FOLLOW ok verts", len(_ok))
 bpy.ops.object.select_all(action="DESELECT")
 for o in bpy.context.scene.objects: o.select_set(True)
 bpy.ops.export_scene.fbx(filepath=out, use_selection=True, object_types={"ARMATURE", "MESH"}, use_mesh_modifiers=False,
