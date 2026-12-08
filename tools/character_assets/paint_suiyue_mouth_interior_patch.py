@@ -9,7 +9,7 @@ X0, X1, Y0, Y1 = 1264, 1328, 160, 224
 def lerp(c0, c1, t): return np.array(c0, float) * (1 - t) + np.array(c1, float) * t
 for y in range(162, 222):                      # 60 rows of vertical gradient per column
     t = (y - 162) / 60.0
-    a[y, 1264:1284] = lerp((112, 48, 50), (34, 14, 16), t)                     # cavity: front -> deep back
+    a[y, 1264:1284] = lerp((122, 52, 58), (62, 24, 32), t)                     # cavity: front -> deep back
     if t < .22: c = lerp((222, 198, 182), (240, 231, 214), t / .22)            # tooth: gum side warm ...
     elif t < .78: c = np.array((240, 231, 214))                                # ... enamel body ...
     else: c = lerp((240, 231, 214), (222, 218, 210), (t - .78) / .22)          # ... slightly cool, translucent edge

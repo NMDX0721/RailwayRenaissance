@@ -45,7 +45,7 @@ lipc0 = np.array([214, 128, 132], np.float32)
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
 # one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
 k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
-lipc = (np.array([212, 88, 100], np.float32) * (1 - k) + np.array([200, 78, 92], np.float32) * k) * (1 - .06 * inner[..., None])
+lipc = (np.array([214, 106, 114], np.float32) * (1 - k) + np.array([204, 96, 106], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
 tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])
@@ -68,7 +68,7 @@ crest = np.exp(-(((dz - up_h * .72) / (up_h * .22 + 1e-5)) ** 2)) * (dz >= 0) * 
 tint = tint + (crest * mask * 30 * S)[..., None] * np.array([1, .8, .8], np.float32)
 # 3) deeper, more saturated outer contour so the lip reads as a separate form from the skin
 rimw = np.clip((t_in - .70) / .30, 0, 1) * mask
-tint = tint * (1 - (0.24 * rimw * S)[..., None]) + np.array([178, 70, 84], np.float32) * (0.24 * rimw * S)[..., None]
+tint = tint * (1 - (0.24 * rimw * S)[..., None]) + np.array([184, 84, 96], np.float32) * (0.24 * rimw * S)[..., None]
 # 4) soft contact shadow under the lower lip and just under the nose side of the upper lip (skin darkens)
 under = np.exp(-(((-dz - lo_h * 1.35) / (lo_h * .55)) ** 2)) * (dz < 0) * np.exp(-(x / 0.0125) ** 2) * ok * (y < -0.05) * (1 - mask)
 tint = tint * (1 - (0.32 * under * S)[..., None]) + np.array([150, 96, 96], np.float32) * (0.32 * under * S)[..., None]
@@ -93,7 +93,7 @@ lipc0 = np.array([214, 128, 132], np.float32)
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
 # one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
 k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
-lipc = (np.array([212, 88, 100], np.float32) * (1 - k) + np.array([200, 78, 92], np.float32) * k) * (1 - .06 * inner[..., None])
+lipc = (np.array([214, 106, 114], np.float32) * (1 - k) + np.array([204, 96, 106], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
 tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])

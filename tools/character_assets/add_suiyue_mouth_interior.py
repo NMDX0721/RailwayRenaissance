@@ -76,7 +76,7 @@ def behind_skin(x, y, z, margin=.0060):
     """push a point behind the first skin surface hit when looking from the front (+y) so nothing pokes through the face"""
     h = _bvh.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
     return y if h[0] is None else max(y, h[0].y + margin)
-def cavity(cz=1.4868, rx=.0200, rz=.0078, yf=-.069, yb=-.030, seg=28, rings=14):
+def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.069, yb=-.030, seg=28, rings=14):
     rv = []
     for i in range(rings + 1):
         t = i / rings; y = yf + (yb - yf) * t
@@ -134,10 +134,10 @@ def lower_band(xr=.0085, zb=1.4778, y0=-0.0598, curve=.0100, th=.0015, n=56):
 lb = lower_band(); finish(lb, lambda co: uv_tooth((co.z - 1.4778) / .0026, co.x * 1.17), ref=lambda c: Vector((c.x, c.y + .0008, 1.4791)), smooth=False)
 tb = band(); finish(tb, lambda co: uv_tooth((1.4888 - co.z) / .0038, co.x * 1.087), ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)), smooth=False)
 # tongue (with a shallow centre groove on top)
-tg = ellipsoid((0, -0.048, 1.4816), (0.0116, 0.0140, 0.0030), 24, 12)
+tg = ellipsoid((0, -0.048, 1.4818), (0.0112, 0.0140, 0.0032), 24, 12)
 for f in tg:
     for v in f.verts:
-        if v.co.z > 1.4816 and not getattr(v, "_g", False): v.co.z -= .0007 * math.exp(-(v.co.x / .0022) ** 2)
+        if v.co.z > 1.4816 and not getattr(v, "_g", False): pass  # no centre groove: tongue is one continuous rounded surface
 finish(tg, lambda co: uv_tongue(co.y), ref=lambda c: Vector((0, -0.048, 1.4816)))
 for v in bm.verts: v.co.y = behind_skin(v.co.x, v.co.y, v.co.z, .0045 + .0075 * min(max((1.482 - v.co.z) / .004, 0), 1))
 inv = body.matrix_world.inverted()
