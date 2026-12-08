@@ -1,4 +1,7 @@
-"""Add solid mouth interior to Suiyue_Body: dark cavity (inward-facing ellipsoid), upper/lower tooth rows, tongue.
+"""SUPERSEDED (2026-12-08) by rebuild_suiyue_mouth.py, which rebuilds the lips and the mouth as one closed surface.
+Kept for history; running it on the current FBX would not work.
+
+Add solid mouth interior to Suiyue_Body: dark cavity (inward-facing ellipsoid), upper/lower tooth rows, tongue.
 All new faces use material slot 0 and UVs into a small patch of the body albedo that no other island uses (painted by
 paint_suiyue_mouth_interior_patch.py), weighted 100% to mixamorig:Head, zero shape-key deltas.
 Run: blender -b --factory-startup -P add_suiyue_mouth_interior.py -- <in.fbx> <out.fbx>"""
