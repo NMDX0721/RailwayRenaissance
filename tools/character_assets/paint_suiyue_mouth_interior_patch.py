@@ -9,14 +9,15 @@ X0, X1, Y0, Y1 = 1264, 1328, 160, 224
 def lerp(c0, c1, t): return np.array(c0, float) * (1 - t) + np.array(c1, float) * t
 for y in range(162, 222):                      # 60 rows of vertical gradient per column
     t = (y - 162) / 60.0
-    a[y, 1264:1284] = lerp((128, 62, 72), (34, 14, 20), t)                     # cavity: front -> deep back
-    if t < .22: c = lerp((226, 204, 190), (244, 238, 226), t / .22)            # tooth: gum side warm ...
-    elif t < .78: c = np.array((244, 238, 226))                                # ... enamel body ...
-    else: c = lerp((244, 238, 226), (226, 226, 226), (t - .78) / .22)          # ... slightly cool, translucent edge
+    a[y, 1264:1284] = lerp((112, 48, 50), (34, 14, 16), t)                     # cavity: front -> deep back
+    if t < .22: c = lerp((222, 198, 182), (240, 231, 214), t / .22)            # tooth: gum side warm ...
+    elif t < .78: c = np.array((240, 231, 214))                                # ... enamel body ...
+    else: c = lerp((240, 231, 214), (222, 218, 210), (t - .78) / .22)          # ... slightly cool, translucent edge
     a[y, 1284:1304] = c
+    a[y, 1288:1289] = c * .975; a[y, 1291:1292] = c * .975; a[y, 1297:1298] = c * .975; a[y, 1300:1301] = c * .975   # very faint seams between neighbouring teeth
     a[y, 1293:1295] = c * .965                                               # barely-there centre line between the two incisors (no obvious gaps)
     a[y, 1304:1316] = lerp((190, 104, 114), (170, 88, 98), t)                 # gums
-    a[y, 1316:1328] = lerp((150, 74, 86), (226, 142, 148), t) if t < .8 else lerp((226, 142, 148), (238, 164, 168), (t - .8) / .2)  # tongue: back dark -> tip light
+    a[y, 1316:1328] = lerp((116, 42, 50), (192, 84, 94), t) if t < .8 else lerp((192, 84, 94), (214, 112, 120), (t - .8) / .2)  # tongue: back dark -> tip light
 a[160:162, 1264:1328] = a[162, 1264:1328]; a[222:224, 1264:1328] = a[221, 1264:1328]
 nm[Y0:Y1, X0:X1] = (128, 128, 255)
 Image.fromarray(a).save(alb)

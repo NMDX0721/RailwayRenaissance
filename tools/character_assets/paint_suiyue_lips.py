@@ -35,7 +35,7 @@ lo_h = 0.0058 * taper ** .6
 dz = z - ZM
 upper = (dz >= 0) & (dz <= up_h)
 lower = (dz < 0) & (-dz <= lo_h)
-edge = 0.0007
+edge = 0.0005
 def soft(d, h): return np.clip((h - d) / edge, 0, 1)
 mask = np.where(dz >= 0, soft(dz, up_h), soft(-dz, lo_h)) * ok * (y < -0.05) * (np.abs(x) < W * 1.05)
 mask = np.clip(mask, 0, 1)
@@ -45,7 +45,7 @@ lipc0 = np.array([214, 128, 132], np.float32)
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
 # one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
 k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
-lipc = (np.array([220, 112, 118], np.float32) * (1 - k) + np.array([202, 94, 104], np.float32) * k) * (1 - .06 * inner[..., None])
+lipc = (np.array([212, 88, 100], np.float32) * (1 - k) + np.array([200, 78, 92], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
 tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])
@@ -56,10 +56,10 @@ t_in = np.clip(np.abs(dz) / np.maximum(hh, 1e-5), 0, 1)                    # 0 a
 # 1) lower lip: soft broad sheen on the fullest part + a small bright core
 sheen = np.exp(-(((-dz - lo_h * .52) / (lo_h * .30)) ** 2)) * (dz < 0) * np.exp(-(x / 0.0085) ** 2)
 core = np.exp(-(((-dz - lo_h * .50) / (lo_h * .12)) ** 2)) * (dz < 0) * np.exp(-(x / 0.0040) ** 2)
-tint = tint + (sheen * mask * outer * 62 * S)[..., None] * np.array([1, .78, .78], np.float32) + (core * mask * outer * 80 * S)[..., None] * np.array([1, .9, .9], np.float32)
+tint = tint + (sheen * mask * outer * 28 * S)[..., None] * np.array([1, .78, .78], np.float32) + (core * mask * outer * 36 * S)[..., None] * np.array([1, .9, .9], np.float32)
 # 1b) anime-style crisp highlight on the lower lip + cast shadow just under the mouth line (upper lip overhangs the lower)
 hl = np.clip(1.6 - (((-dz - lo_h * .55) / (lo_h * .20)) ** 2 + (x / 0.0058) ** 2), 0, 1) ** .8 * (dz < 0)
-tint = tint * (1 - (hl * mask * outer * S)[..., None]) + np.array([252, 206, 204], np.float32) * (hl * mask * outer * .85 * S)[..., None]
+tint = tint * (1 - (hl * mask * outer * S)[..., None]) + np.array([252, 206, 204], np.float32) * (hl * mask * outer * .40 * S)[..., None]
 shade = np.exp(-((-dz - .0004) / .0012) ** 2) * (dz < 0) * np.clip(1 - u ** 3, 0, 1)
 tint = tint * (1 - (0.30 * shade * mask * outer * S)[..., None])
 # 2) upper lip: darker toward the mouth line (it turns under), faint light on the crest of the cupid's bow
@@ -83,7 +83,7 @@ lo_h = 0.0058 * taper ** .6
 dz = z - ZM
 upper = (dz >= 0) & (dz <= up_h)
 lower = (dz < 0) & (-dz <= lo_h)
-edge = 0.0007
+edge = 0.0005
 def soft(d, h): return np.clip((h - d) / edge, 0, 1)
 mask = np.where(dz >= 0, soft(dz, up_h), soft(-dz, lo_h)) * ok * (y < -0.05) * (np.abs(x) < W * 1.05)
 mask = np.clip(mask, 0, 1)
@@ -93,7 +93,7 @@ lipc0 = np.array([214, 128, 132], np.float32)
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
 # one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
 k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
-lipc = (np.array([220, 112, 118], np.float32) * (1 - k) + np.array([202, 94, 104], np.float32) * k) * (1 - .06 * inner[..., None])
+lipc = (np.array([212, 88, 100], np.float32) * (1 - k) + np.array([200, 78, 92], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
 tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])

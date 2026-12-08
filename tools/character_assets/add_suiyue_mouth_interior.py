@@ -95,18 +95,44 @@ def cavity(cz=1.4868, rx=.0200, rz=.0078, yf=-.069, yb=-.030, seg=28, rings=14):
     return fs
 cav = cavity(); finish(cav, lambda co: uv_cavity(co.y), ref=lambda c: Vector((0, c.y, 1.4855)), inward=True)
 # teeth (anime style): one smooth upper tooth band, no individual teeth, no lower row, no gums
-def band(xr=.0100, zt=1.4888, zb=1.4850, y0=-0.0605, curve=.0075, th=.0016, n=24):
+def band(xr=.0092, zt=1.4888, y0=-0.0605, curve=.0120, th=.0016, n=72):
+    """upper tooth arch: six touching teeth (central incisors longest, laterals, canines) with softly scalloped lower edges and an arch that curves back"""
+    def tooth_h(x):
+        ax = abs(x)
+        if ax < .0034: return .0034, .0017, 0.0               # centre, half-width
+        if ax < .0068: return .0032, .0017, .0034
+        return .0030, .0012, .0068
     secs = []
     for i in range(n + 1):
-        t = -1 + 2 * i / n; x = t * xr; y = y0 + curve * t * t
-        e = 0.0
-        secs.append([bm.verts.new((x, y, zt - e)), bm.verts.new((x, y, zb + e)), bm.verts.new((x, y + th, zb + e)), bm.verts.new((x, y + th, zt - e))])
+        x = -xr + 2 * xr * i / n; y = y0 + curve * (x / xr) ** 2
+        h, hw, off = tooth_h(x)
+        c = math.copysign(off + hw, x) if off else math.copysign(hw, x) if x != 0 else 0
+        zb = zt - h + .00035 * min(abs((abs(x) - (off + hw)) / hw), 1.4) ** 3
+        zb = max(zb, zt - h - .0001)
+        secs.append([bm.verts.new((x, y, zt)), bm.verts.new((x, y, zb)), bm.verts.new((x, y + th, zb)), bm.verts.new((x, y + th, zt))])
     fs = []
     for a_, b_ in zip(secs[:-1], secs[1:]):
         for k in range(4): fs.append(bm.faces.new((a_[k], a_[(k + 1) % 4], b_[(k + 1) % 4], b_[k])))
     fs.append(bm.faces.new(secs[0][::-1])); fs.append(bm.faces.new(secs[-1]))
     return fs
-tb = band(); finish(tb, lambda co: uv_tooth((1.4888 - co.z) / .0038, co.x), ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)), smooth=False)
+def lower_band(xr=.0085, zb=1.4778, y0=-0.0598, curve=.0100, th=.0015, n=56):
+    """simplified lower tooth arch (shorter, lightly scalloped top edge, flat bottom hidden behind the lower lip)"""
+    def hh(x):
+        ax = abs(x)
+        return (.0026, .0016, 0.0) if ax < .0032 else ((.0024, .0016, .0032) if ax < .0064 else (.0022, .0011, .0064))
+    secs = []
+    for i in range(n + 1):
+        x = -xr + 2 * xr * i / n; y = y0 + curve * (x / xr) ** 2
+        h, hw, off = hh(x)
+        zt = zb + h - .0003 * min(abs((abs(x) - (off + hw)) / hw), 1.4) ** 3
+        secs.append([bm.verts.new((x, y, zt)), bm.verts.new((x, y, zb)), bm.verts.new((x, y + th, zb)), bm.verts.new((x, y + th, zt))])
+    fs = []
+    for a_, b_ in zip(secs[:-1], secs[1:]):
+        for k in range(4): fs.append(bm.faces.new((a_[k], a_[(k + 1) % 4], b_[(k + 1) % 4], b_[k])))
+    fs.append(bm.faces.new(secs[0][::-1])); fs.append(bm.faces.new(secs[-1]))
+    return fs
+lb = lower_band(); finish(lb, lambda co: uv_tooth((co.z - 1.4778) / .0026, co.x * 1.17), ref=lambda c: Vector((c.x, c.y + .0008, 1.4791)), smooth=False)
+tb = band(); finish(tb, lambda co: uv_tooth((1.4888 - co.z) / .0038, co.x * 1.087), ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)), smooth=False)
 # tongue (with a shallow centre groove on top)
 tg = ellipsoid((0, -0.048, 1.4816), (0.0116, 0.0140, 0.0030), 24, 12)
 for f in tg:
