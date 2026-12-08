@@ -9,13 +9,20 @@ im0 = Image.open(src).convert("RGB")
 a = np.array(im0).astype(np.float32)
 m = np.load(mp)
 ok = np.isfinite(m[..., 0])
+# extend the position map a few texels past every island edge (nearest mapped texel) so the pale edge-bleed texels get painted too
+from scipy import ndimage as ndi
+dist, (iy, ix) = ndi.distance_transform_edt(~ok, return_indices=True)
+ext = (~ok) & (dist <= 4)
+m = np.where(ext[..., None], m[iy, ix], m)
+ok = np.isfinite(m[..., 0])
 # 1) remove pale squiggles/streaks left in the old lip paint: median-filter the lip neighbourhood
 from PIL import ImageFilter
 _x = np.nan_to_num(m[..., 0]); _z = np.nan_to_num(m[..., 2]); _y = np.nan_to_num(m[..., 1])
 zone = ok & (np.abs(_x) < .030) & (_z > 1.472) & (_z < 1.502) & (_y < -0.05)
 sm = np.array(im0.filter(ImageFilter.MedianFilter(11)).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)
 zf = np.array(Image.fromarray((zone * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32)[..., None] / 255
-a = a * (1 - zf) + sm * zf
+# (median zone disabled: it left a faint arc line under the lower lip and did not remove the squiggle)
+# a = a * (1 - zf) + sm * zf
 x = np.nan_to_num(m[..., 0]); z = np.nan_to_num(m[..., 2]); y = np.nan_to_num(m[..., 1])
 ZM = 1.4887            # mouth line height
 W = 0.0200             # half width
@@ -36,13 +43,22 @@ mask = np.clip(mask, 0, 1)
 lipc0 = np.array([214, 128, 132], np.float32)
 # inner (near mouth line) deeper, outer edge lighter -> volume; slight horizontal falloff toward corners
 inner = np.clip(1 - np.abs(dz) / np.maximum(np.where(dz >= 0, up_h, lo_h), 1e-5), 0, 1)
-lipc = lipc0[None, None, :] * (1 - .08 * inner[..., None]) + np.array([232, 150, 150], np.float32)[None, None, :] * (.0)
+# one continuous colour field: upper lip a touch deeper (it faces down, in shade), lower lip lighter, blended smoothly across the line
+k = (1 / (1 + np.exp(-dz / 0.0016)))[..., None]                       # 0 below the line .. 1 above
+lipc = (np.array([222, 140, 144], np.float32) * (1 - k) + np.array([204, 118, 126], np.float32) * k) * (1 - .06 * inner[..., None])
 hi = np.exp(-(((-dz - lo_h * .45) / (lo_h * .22)) ** 2)) * (dz < 0) * np.exp(-(x / 0.009) ** 2)
 base = np.where(mask[..., None] > 0, a, a)
-tint = a * (1 - .74 * S * mask[..., None]) + lipc * (.74 * S * mask[..., None])
+tint = a * (1 - .95 * S * mask[..., None]) + lipc * (.95 * S * mask[..., None])
 tint = tint + (hi * mask * 18 * S)[..., None] * np.array([1, .8, .8], np.float32)
 # mouth line: thin darker rose line along dz~0
 ln = np.exp(-(dz / 0.00032) ** 2) * ok * np.clip(1 - u ** 3, 0, 1) * (y < -0.05)
 tint = tint * (1 - .42 * S * ln[..., None]) + np.array([150, 80, 84], np.float32) * (.42 * S * ln[..., None])
-Image.fromarray(np.clip(tint, 0, 255).astype(np.uint8)).save(out)
+res = np.clip(tint, 0, 255).astype(np.uint8)
+# last pass: pale hair-thin streaks (edge bleed of neighbouring islands) near the mouth -> replace only those pixels by the local median
+rim = Image.fromarray(res); med = np.array(rim.filter(ImageFilter.MedianFilter(9))).astype(np.float32)
+dd = res.astype(np.float32).sum(2) - med.sum(2)
+flag = (dd > 7) & zone
+flag = ndi.binary_dilation(flag, iterations=2)
+res = np.where(flag[..., None], med.astype(np.uint8), res)
+Image.fromarray(res).save(out)
 print("painted", int((mask > .5).sum()), "lip texels")

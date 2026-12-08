@@ -46,11 +46,11 @@ def orient(faces, ref_fn, inward):
         c = f.calc_center_median(); d = ref_fn(c) - c
         if (f.normal.dot(d) > 0) != inward: bad.append(f)
     if bad: bmesh.ops.reverse_faces(bm, faces=bad)
-def finish(faces, uvfun, ref=None, inward=False):
+def finish(faces, uvfun, ref=None, inward=False, smooth=True):
     bm.normal_update()
     if ref: orient(faces, ref, inward)
     for f in faces:
-        f.smooth = True; f.material_index = 0
+        f.smooth = smooth; f.material_index = 0
         for l in f.loops: l[uvl].uv = uvfun(l.vert.co)
 def ellipsoid(c, r, seg=24, ring=12, flat_front=None):
     vs = []
@@ -76,7 +76,7 @@ def behind_skin(x, y, z, margin=.0060):
     """push a point behind the first skin surface hit when looking from the front (+y) so nothing pokes through the face"""
     h = _bvh.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
     return y if h[0] is None else max(y, h[0].y + margin)
-def cavity(cz=1.4855, rx=.0205, rz=.0095, yf=-.072, yb=-.030, seg=28, rings=14):
+def cavity(cz=1.4852, rx=.0205, rz=.0100, yf=-.072, yb=-.030, seg=28, rings=14):
     rv = []
     for i in range(rings + 1):
         t = i / rings; y = yf + (yb - yf) * t
@@ -94,32 +94,26 @@ def cavity(cz=1.4855, rx=.0205, rz=.0095, yf=-.072, yb=-.030, seg=28, rings=14):
     for j in range(seg): fs.append(bm.faces.new((rv[-1][j], rv[-1][(j + 1) % seg], cap)))
     return fs
 cav = cavity(); finish(cav, lambda co: uv_cavity(co.y), ref=lambda c: Vector((0, c.y, 1.4855)), inward=True)
-# teeth: individual rounded teeth along a curved arch, gum strips above/below them
-def tooth(cx, zc, hx, hz, ht, top):
-    res = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=7, radius=1.0)
-    ycv = lambda x: -0.0600 + 0.0080 * min((x / .0105) ** 2, 1.5)
-    sq = lambda c: math.copysign(abs(c) ** .55, c)       # squarer than a sphere: rounded-box tooth
-    for v in res["verts"]:
-        x = cx + sq(v.co.x) * hx; v.co = Vector((x, ycv(x) + sq(v.co.y) * ht, zc + sq(v.co.z) * hz))
-    fs = list({f for v in res["verts"] for f in v.link_faces})
-    zt, zb = zc + hz, zc - hz
-    uvf = (lambda co: uv_tooth((zt - co.z) / (2 * hz))) if top else (lambda co: uv_tooth((co.z - zb) / (2 * hz)))
-    finish(fs, uvf, ref=lambda c, cx=cx, zc=zc, ycv=ycv: Vector((cx, ycv(cx), zc)))
-for i in range(-3, 3):
-    cx = (i + .5) * .0034; m = abs(i + .5)
-    hx = .00170 if m < 1 else (.00165 if m < 2 else .00150)
-    hz = .0016 if m < 1 else (.0014 if m < 2 else .0013)
-    tooth(cx, 1.4848 - (.0002 if m > 2 else 0), hx, hz, .0011, True)
-    tooth(cx * .93, 1.4801, .00155 if m < 2 else .0014, .0011, .0009, False)
-gu = strip(1.4896, 1.4860, 0.0098, -0.0605, 0.0080, 0.0018); finish(gu, lambda co: UV_GUM, ref=lambda c: Vector((c.x, c.y + .0009, 1.4884)))
-gl = strip(1.4790, 1.4768, 0.0094, -0.0600, 0.0076, 0.0018); finish(gl, lambda co: UV_GUM, ref=lambda c: Vector((c.x, c.y + .0009, 1.4779)))
+# teeth (anime style): one smooth upper tooth band, no individual teeth, no lower row, no gums
+def band(xr=.0100, zt=1.4888, zb=1.4850, y0=-0.0605, curve=.0075, th=.0016, n=24):
+    secs = []
+    for i in range(n + 1):
+        t = -1 + 2 * i / n; x = t * xr; y = y0 + curve * t * t
+        e = 0.0
+        secs.append([bm.verts.new((x, y, zt - e)), bm.verts.new((x, y, zb + e)), bm.verts.new((x, y + th, zb + e)), bm.verts.new((x, y + th, zt - e))])
+    fs = []
+    for a_, b_ in zip(secs[:-1], secs[1:]):
+        for k in range(4): fs.append(bm.faces.new((a_[k], a_[(k + 1) % 4], b_[(k + 1) % 4], b_[k])))
+    fs.append(bm.faces.new(secs[0][::-1])); fs.append(bm.faces.new(secs[-1]))
+    return fs
+tb = band(); finish(tb, lambda co: uv_tooth((1.4888 - co.z) / .0038), ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)), smooth=False)
 # tongue (with a shallow centre groove on top)
 tg = ellipsoid((0, -0.050, 1.4795), (0.0120, 0.0150, 0.0040), 24, 12)
 for f in tg:
     for v in f.verts:
         if v.co.z > 1.4795 and not getattr(v, "_g", False): v.co.z -= .0007 * math.exp(-(v.co.x / .0022) ** 2)
 finish(tg, lambda co: uv_tongue(co.y), ref=lambda c: Vector((0, -0.050, 1.4795)))
-for v in bm.verts: v.co.y = behind_skin(v.co.x, v.co.y, v.co.z, .0045)
+for v in bm.verts: v.co.y = behind_skin(v.co.x, v.co.y, v.co.z, .0045 + .0035 * min(max((1.482 - v.co.z) / .004, 0), 1))
 inv = body.matrix_world.inverted()
 for v in bm.verts: v.co = inv @ v.co
 me = bpy.data.meshes.new("MouthInterior"); bm.to_mesh(me); bm.free()
