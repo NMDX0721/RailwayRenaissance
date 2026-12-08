@@ -88,7 +88,7 @@ def behind_skin(x, y, z, margin=.0060):
     """push a point behind the first skin surface hit when looking from the front (+y) so nothing pokes through the face"""
     h = _bvh.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
     return y if h[0] is None else max(y, h[0].y + margin)
-def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.0800, yb=-.030, seg=28, rings=14):
+def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.069, yb=-.030, seg=28, rings=14):
     rv = []
     for i in range(rings + 1):
         t = i / rings; y = yf + (yb - yf) * t
@@ -105,7 +105,7 @@ def cavity(cz=1.4868, rx=.0182, rz=.0078, yf=-.0800, yb=-.030, seg=28, rings=14)
     cap = bm.verts.new((0, yb, cz))
     for j in range(seg): fs.append(bm.faces.new((rv[-1][j], rv[-1][(j + 1) % seg], cap)))
     return fs
-cav = cavity(); finish(cav, lambda co: uv_cavity(co.y), ref=lambda c: Vector((0, c.y, 1.4855)), inward=True)
+cav = cavity(); N_CAV = len(bm.verts); finish(cav, lambda co: uv_cavity(co.y), ref=lambda c: Vector((0, c.y, 1.4855)), inward=True)
 # teeth (anime style): one smooth upper tooth band, no individual teeth, no lower row, no gums
 def band(xr=.0092, zt=1.4888, y0=-0.0605, curve=.0120, th=.0016, n=72):
     """upper tooth arch: six touching teeth (central incisors longest, laterals, canines) with softly scalloped lower edges and an arch that curves back"""
@@ -143,10 +143,10 @@ def lower_band(xr=.0085, zb=1.4778, y0=-0.0598, curve=.0100, th=.0015, n=56):
         for k in range(4): fs.append(bm.faces.new((a_[k], a_[(k + 1) % 4], b_[(k + 1) % 4], b_[k])))
     fs.append(bm.faces.new(secs[0][::-1])); fs.append(bm.faces.new(secs[-1]))
     return fs
-lb = lower_band(); finish(lb, lambda co: uv_tooth((co.z - 1.4778) / .0026, co.x * 1.17), ref=lambda c: Vector((c.x, c.y + .0008, 1.4791)), smooth=False)
-tb = band(); finish(tb, lambda co: uv_tooth((1.4888 - co.z) / .0038, co.x * 1.087), ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)), smooth=False)
+lb = lower_band(); N_LB = len(bm.verts); finish(lb, lambda co: uv_tooth((co.z - 1.4778) / .0026, co.x * 1.17), ref=lambda c: Vector((c.x, c.y + .0008, 1.4791)), smooth=False)
+tb = band(); N_TB = len(bm.verts); finish(tb, lambda co: uv_tooth((1.4888 - co.z) / .0038, co.x * 1.087), ref=lambda c: Vector((c.x, c.y + .0008, 1.4869)), smooth=False)
 # tongue (with a shallow centre groove on top)
-tg = ellipsoid((0, -0.048, 1.4818), (0.0112, 0.0140, 0.0032), 24, 12)
+tg = ellipsoid((0, -0.048, 1.4780), (0.0112, 0.0138, 0.0042), 24, 12)
 for f in tg:
     for v in f.verts:
         if v.co.z > 1.4816 and not getattr(v, "_g", False): pass  # no centre groove: tongue is one continuous rounded surface
@@ -208,6 +208,15 @@ for kbk in _kb[1:]:
         if pw.y < yh and (h[0].y - pw.y) < .012:
             pw.y = yh; kbk.data[vi].co = _Mi @ pw; _moved += 1
     print("CLAMP", kbk.name, _moved)
+
+# jaw follow: lower teeth move with the lower lip, tongue follows at 60 %
+_lw = [i for i in _ok if (lambda c: abs(c.x) < .004 and abs(c.y + .0835) < .004 and 1.4775 < c.z < 1.4860)(_Mw @ _basis.data[i].co)]
+print("JAW ref verts", len(_lw))
+for kbk in _kb[1:]:
+    if not kbk.name.startswith("Mouth_") or not _lw: continue
+    dj = sum(((kbk.data[i].co - _basis.data[i].co) for i in _lw), Vector()) / len(_lw)
+    for lo, hi, f in ((_n0 + N_CAV, _n0 + N_LB, 1.0), (_n0 + N_TB, len(_me.vertices), .6)):
+        for vi in range(lo, hi): kbk.data[vi].co = _basis.data[vi].co + dj * f
 print("RIM FOLLOW ok verts", len(_ok))
 bpy.ops.object.select_all(action="DESELECT")
 for o in bpy.context.scene.objects: o.select_set(True)
