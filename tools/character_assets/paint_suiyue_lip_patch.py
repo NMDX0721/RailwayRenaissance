@@ -17,12 +17,20 @@ def sample(u, v):
     x0 = int(np.floor(x)); y0 = int(np.floor(y)); tx = x - x0; ty = y - y0
     x0 = min(max(x0, 0), Wd - 2); y0 = min(max(y0, 0), H - 2)
     return (A[y0, x0] * (1 - tx) * (1 - ty) + A[y0, x0 + 1] * tx * (1 - ty) + A[y0 + 1, x0] * (1 - tx) * ty + A[y0 + 1, x0 + 1] * tx * ty)
-WET = np.array((176, 74, 84.)); CAV = np.array((122, 52, 58.))
+WET = np.array((172, 92, 98.)); CAV = np.array((122, 52, 58.))
+def soften(c):
+    """R6: the painted lips were a heavy lipstick red with vertical streaks; keep a light natural lip colour. Redness w (0 skin .. 1 lip)
+    pulls the colour towards a desaturated, slightly lighter copy of itself."""
+    r_ = c[0] - (c[1] + c[2]) / 2
+    w = min(max((r_ - 38) / 45.0, 0.0), 1.0); w = w * w * (3 - 2 * w)
+    lum = .3 * c[0] + .59 * c[1] + .11 * c[2]
+    soft = lum + (c - lum) * .56 + np.array((7., 8., 7.))
+    return c * (1 - w) + soft * w
 cols = []
 for u, v, kind, a, b, t in rec:
     base = sample(a, b)
-    if kind == 0: c = base
-    elif kind == 1: c = base * (1 - .20 * t ** 1.3)                       # rim rolls into shadow towards the contact line
+    if kind == 0: c = soften(base)
+    elif kind == 1: c = soften(base) * (1 - .20 * t ** 1.3)                       # rim rolls into shadow towards the contact line
     else:
         r0 = base * .80
         c = r0 * (1 - min(t / .4, 1)) + WET * min(t / .4, 1) if t < .4 else WET * (1 - (t - .4) / .6) + CAV * ((t - .4) / .6)
@@ -35,6 +43,13 @@ for v, lst in rows.items():
     lst.sort(key=lambda e: e[0]); us = np.array([e[0] for e in lst]); cs = np.array([e[1] for e in lst])
     xs = np.arange(X0, X1)
     filled[v] = np.stack([np.interp(xs, us, cs[:, k]) for k in range(3)], -1)
+rowkind = {}
+for u, v, kind, a, b, t in rec: rowkind[int(round(v))] = kind
+kx = np.exp(-np.arange(-24, 25) ** 2 / (2 * 7.0 ** 2)); kx /= kx.sum()
+for v, arr in filled.items():
+    if rowkind.get(v) == 0:                                           # outer rows: a horizontal blur removes the philtrum / glow streaks
+        pad = np.concatenate([np.repeat(arr[:1], 24, 0), arr, np.repeat(arr[-1:], 24, 0)])
+        filled[v] = np.stack([np.convolve(pad[:, k], kx, "valid") for k in range(3)], -1)
 vs = sorted(filled)
 for y in range(Y0, Y1):
     near = min(vs, key=lambda v: (abs(v - y), v))

@@ -57,6 +57,126 @@ dfl = bm.verts.layers.deform.active
 shp = [bm.verts.layers.shape[k.name] for k in me.shape_keys.key_blocks]   # shp[0] = Basis
 KN = [k.name for k in me.shape_keys.key_blocks]
 def W(v, s=0): return Mw @ v[shp[s]]
+# ---------------------------------------------------------------- 0b. R6: perioral surface - philtrum fill + local low-pass of the Meshy crumple
+# Every vertex of the skin around the mouth gets the same displacement in all shape-key layers, so the key deltas stay as they were.
+def sstp(v, a_, b_):
+    t_ = min(max((v - a_) / (b_ - a_), 0.0), 1.0); return t_ * t_ * (3 - 2 * t_)
+def shift_all(v, dw):
+    do = Mi3 @ dw
+    v.co = v.co + do
+    for sl in shp: v[sl] = v[sl] + do
+def band_w(x, y, z):
+    if y > -.060: return 0.0
+    dfp = max(abs(x) - (XC + MARGIN + .0025), (z_lo(x) - MARGIN - .0025) - z, z - (z_up(x) + MARGIN + .0025))
+    fin_ = sstp(dfp, 0.0, .0040)
+    e_ = math.hypot(x / .055, (z - 1.470) / .050)
+    fout_ = 1 - sstp(e_, .65, 1.0)
+    fnose = 1 - sstp(z, 1.4995, 1.5060)
+    return fin_ * fout_ * fnose
+# (0) local refinement: the Meshy skin around the mouth is 2-4 mm irregular triangles (that is the facetting / star artefacts); split every
+#     edge inside the band once (shape keys, UVs and skin weights are interpolated by bmesh), then smooth. New vertices are appended, so N moves.
+SUB_LEVELS = 2
+for lev in range(SUB_LEVELS):
+    wv = {v.index: band_w(*W(v)) for v in bm.verts if v.index < N}
+    cut = [e for e in bm.edges if e.verts[0].index < N and e.verts[1].index < N and not (e.verts[0].is_boundary or e.verts[1].is_boundary) and min(wv[e.verts[0].index], wv[e.verts[1].index]) > (.30 if lev == 0 else .55)]
+    bmesh.ops.subdivide_edges(bm, edges=cut, cuts=1, use_grid_fill=True, use_smooth_even=False)
+    bm.verts.index_update(); bm.verts.ensure_lookup_table(); bm.edges.index_update(); bm.faces.index_update(); bm.faces.ensure_lookup_table()
+    N = len(bm.verts)
+    print("REFINED level", lev, "split", len(cut), "edges, skin verts now", N)
+Pw0 = [W(v) for v in bm.verts]
+# (a) philtrum: the Meshy philtrum is a vertical wall 2.5 mm behind the lip tip, so the lip reads as an eave sticking out of it;
+#     bring the wall forward (peak 1.3 mm, 0 at the lip footprint and at the nose base) so skin -> lip is one convex volume
+PH_Z0, PH_Z1, PH_PK = 1.4935, 1.5018, 1.9e-3
+nfill = 0
+for v in bm.verts:
+    if v.index >= N: continue
+    p_ = Pw0[v.index]
+    if p_.y > -.060 or abs(p_.x) > .026 or not (PH_Z0 < p_.z < PH_Z1): continue
+    fz = sstp(p_.z, PH_Z0, PH_Z0 + .0030) * (1 - sstp(p_.z, PH_Z1 - .0040, PH_Z1))
+    fx = 1 - sstp(abs(p_.x), .008, .026)
+    amp = PH_PK * fz * fx
+    if amp > 1e-6: shift_all(v, Vector((0, -amp, 0))); nfill += 1
+print("PHILTRUM filled", nfill, "vertices")
+# (b) low-pass (Taubin, no shrink) of the rest shape in an elliptical band around the mouth, none inside the lip footprint + 2.5 mm
+Pw0 = [W(v) for v in bm.verts]
+_P = np.array([(q.x, q.y, q.z) for q in Pw0[:N]])
+_, cidP = np.unique(np.round(_P / 2e-6).astype(np.int64), axis=0, return_inverse=True); cidP = cidP.ravel(); ncP = int(cidP.max()) + 1
+cnt = np.bincount(cidP, minlength=ncP).astype(float)
+Xc = np.zeros((ncP, 3)); np.add.at(Xc, cidP, _P); Xc /= cnt[:, None]
+wc = np.array([band_w(*Xc[c]) for c in range(ncP)])
+ea = []; eb = []
+for e in bm.edges:
+    a_, b_ = e.verts[0].index, e.verts[1].index
+    if a_ >= N or b_ >= N: continue
+    ca, cb = cidP[a_], cidP[b_]
+    if ca != cb: ea += [ca, cb]; eb += [cb, ca]
+ea = np.array(ea); eb = np.array(eb)
+pairs = np.unique(np.stack([ea, eb], 1), axis=0); ea, eb = pairs[:, 0], pairs[:, 1]
+deg = np.maximum(np.bincount(ea, minlength=ncP), 1).astype(float)
+nbr = {}
+for a_, b_ in zip(ea.tolist(), eb.tolist()): nbr.setdefault(a_, set()).add(b_)
+wfp = np.array([sstp(max(abs(Xc[c][0]) - (XC + MARGIN + .0025), (z_lo(Xc[c][0]) - MARGIN - .0025) - Xc[c][2], Xc[c][2] - (z_up(Xc[c][0]) + MARGIN + .0025)), 0.0, .0040) if Xc[c][1] < -.060 else 0.0 for c in range(ncP)])
+X = Xc.copy(); act = wc > 1e-4
+def lap(Y):
+    sm = np.zeros_like(Y); np.add.at(sm, ea, Y[eb]); return sm / deg[:, None] - Y
+for it in range(30):
+    X += .5 * (wc * act)[:, None] * lap(X)
+    X += -.53 * (wc * act)[:, None] * lap(X)
+# folded faces: (1) faces whose orientation the smoothing flipped get their displacement halved, (2) faces that are already folded or
+# back-facing in the Meshy rest shape inside the region get a few plain Laplacian passes
+face_cs = []
+for f in bm.faces:
+    if any(v.index >= N for v in f.verts): continue
+    cs = [cidP[v.index] for v in f.verts]
+    if len(set(cs[:3])) == 3 and wc[cs].max() > 0: face_cs.append(cs[:3])
+FC = np.array(face_cs)
+def fnorm(Y): 
+    q = Y[FC]; return np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+n0 = fnorm(Xc)
+for rnd in range(8):
+    n1 = fnorm(X); bad = (n1 * n0).sum(1) < .25 * np.maximum((n0 * n0).sum(1), 1e-18)
+    if not bad.any(): break
+    cb = np.unique(FC[bad].ravel()); X[cb] = Xc[cb] + (X[cb] - Xc[cb]) * .5
+for rnd2 in range(30):                      # still folded: give those vertices their original place back, ease their neighbours
+    n1 = fnorm(X); bad = (n1 * n0).sum(1) < .25 * np.maximum((n0 * n0).sum(1), 1e-18)
+    if not bad.any(): break
+    cb = np.unique(FC[bad].ravel()); X[cb] = Xc[cb]
+    nb_ = set()
+    for c in cb.tolist(): nb_.update(nbr.get(c, ()))
+    nb_ = np.array(sorted(nb_ - set(cb.tolist())), dtype=int)
+    if len(nb_): X[nb_] = Xc[nb_]
+print("FOLD repair rounds", rnd, rnd2, "faces still folded", int(bad.sum()))
+
+dX = X - Xc; mag = np.linalg.norm(dX, axis=1)
+big = mag > 2.0e-3
+dX[big] *= (2.0e-3 / mag[big])[:, None]
+print("SMOOTHED perioral band: clusters", int(act.sum()), "max shift %.2f mm" % (np.linalg.norm(dX, axis=1).max() * 1000))
+for v in bm.verts:
+    if v.index >= N: continue
+    d_ = dX[cidP[v.index]]
+    if d_[0] or d_[1] or d_[2]: shift_all(v, Vector(d_))
+# (c) the same low-pass on the shape-key DELTAS of the mouth keys in that band (stretched corners / cheeks / chin crumple in A, O, ...)
+verts_by_c = [[] for _ in range(ncP)]
+for v in bm.verts:
+    if v.index < N and act[cidP[v.index]]: verts_by_c[cidP[v.index]].append(v)
+actc = np.where(act)[0]
+for ks, kn in enumerate(KN):
+    if ks == 0 or not kn.startswith("Mouth_"): continue
+    Dk = np.zeros((ncP, 3))
+    for c in actc:
+        m_ = verts_by_c[c]
+        Dk[c] = np.mean([tuple(Mw @ v[shp[ks]] - Mw @ v[shp[0]]) for v in m_], axis=0)
+    D0 = Dk.copy()
+    for it in range(24):
+        Dk += .5 * (wc * act)[:, None] * lap(Dk)
+        Dk += -.53 * (wc * act)[:, None] * lap(Dk)
+    chg = np.linalg.norm(Dk - D0, axis=1)
+    for c in actc:
+        dd = Dk[c] - D0[c]
+        for v in verts_by_c[c]:
+            q_ = Mw @ v[shp[ks]] + Vector(dd) + (Vector(D0[c]) - (Mw @ v[shp[ks]] - Mw @ v[shp[0]]))   # members share the cluster mean delta
+            v[shp[ks]] = Mi @ q_
+    print("SMOOTHED key delta", kn, "max change %.2f mm" % (chg.max() * 1000))
 # ---------------------------------------------------------------- 1. front surface of the original lips (depth + UV per x,z)
 GX = np.arange(-.030, .03001, .0002); GZ = np.arange(1.470, 1.50401, .0002)
 skin_faces = [f for f in bm.faces if all(v.index < N for v in f.verts)]
@@ -149,11 +269,11 @@ bm.normal_update(); flip = []
 for f in bm.faces:
     if max(v.index for v in f.verts) >= N: continue
     c = Mw @ f.calc_center_median()
-    if not (abs(c.x) < .05 and 1.450 < c.z < 1.505 and c.y < -.03): continue
+    if not (abs(c.x) < .075 and 1.410 < c.z < 1.535 and c.y < -.02): continue
     nb = [g for e in f.edges for g in e.link_faces if g is not f]
     if len(nb) < 2: continue
     m_ = sum((g.normal for g in nb), Vector())
-    if m_.length > 1e-9 and f.normal.dot(m_.normalized()) < -.3: flip.append(f)
+    if m_.length > 1e-9 and f.normal.dot(m_.normalized()) < -.15: flip.append(f)
 if flip: bmesh.ops.reverse_faces(bm, faces=flip)
 print("FLIPPED inconsistent skin faces", len(flip))
 # Meshy cracks: open edges whose vertices nearly coincide (< 0.1 mm) with another open-edge vertex (e.g. a slit on the chin
@@ -479,6 +599,34 @@ upT, tbV = dentition(UPA, [.0033, .0027, .0026, .0024, .0023], [.0017, .0016, .0
                      [1.4855, 1.4857, 1.4857, 1.4863, 1.4869], [0, 0, .0003, .0002, .0002], .245, True)
 loT, lbV = dentition(LOA, [.0023, .0025, .0026, .0024], [.0013, .0014, .0017, .0020], 1.4770,
                      [1.4837, 1.4835, 1.4838, 1.4828], [0, 0, .0004, .0003], -.28, False)
+def make_gum(ar, half_w, z_root, sz, tilt, z_ref, thick=.0020):
+    """R6: gum crescent hugging the tooth roots (labial bulge, over the root, hanging behind the teeth), ends tapering to the root line.
+    Seen from below the teeth now grow out of a pink arch instead of hanging as separate posts."""
+    prof = [(-.0005, -.0008), (-.0009, .0002), (-.0007, .0015), (-.0001, .0026), (.0009, .0030), (thick + .0006, .0024), (thick + .0014, .0010), (thick + .0016, -.0006)]
+    ns = 61; rows = []
+    for i in range(ns):
+        sv = -half_w + 2 * half_w * i / (ns - 1)
+        x0, y0, nr = ar.at(sv)
+        fd = sstp(half_w - abs(sv), 0.0, .0025)
+        ring = []
+        for dn, dz in prof:
+            dn_, dz_ = dn * fd, dz * fd
+            z = z_root + sz * dz_
+            ring.append(new_vert(Vector((x0 + nr[0] * dn_, y0 + nr[1] * dn_ + tilt * (z - z_ref), z)), {head_g: 1.0}))
+        rows.append(ring)
+    fs = [bm.faces.new((r0[k], r1[k], r1[k + 1], r0[k + 1])) for r0, r1 in zip(rows[:-1], rows[1:]) for k in range(len(prof) - 1)]
+    bm.normal_update()
+    votes = sum(1 if (Mw.to_3x3() @ f.normal).y < 0 else -1 for f in fs[:: len(prof) - 1])   # labial strip must face the camera
+    if votes < 0: bmesh.ops.reverse_faces(bm, faces=fs)
+    for f in fs:
+        f.smooth = True; f.material_index = 0
+        for l in f.loops:
+            l[uvl].uv = ((1310.5) / TEX, 1 - (162 + 60 * .4) / TEX)
+            if coll: l[coll] = (0, 0, 0, 0)
+    return [v for r in rows for v in r]
+gumU = make_gum(UPA, .0145, 1.4905, +1, .245, 1.486)
+gumL = make_gum(LOA, .0105, 1.4770, -1, -.28, 1.4825)
+tbV = tbV + gumU; lbV = lbV + gumL
 tg = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
 tgV = tg["verts"]
 for v in tgV:
@@ -506,12 +654,12 @@ for f in bm.faces:
     if f in lipS or max(vs) < N:
         for k in range(1, len(vs) - 1): front_tris.append((vs[0], vs[k], vs[k + 1]))
 bvh2 = BVHTree.FromPolygons(Pn, front_tris)
-for grp_ in upT + loT + [tgV]:
+for grp_ in upT + loT + [tgV, gumU, gumL]:
     need = 0.0; mg = .0035 if grp_ is tgV else .0020          # teeth may sit inside the closed lips' volume
 
     for v in grp_:
         p = Mw @ v.co; h = bvh2.ray_cast(Vector((p.x, -1.0, p.z)), Vector((0, 1, 0)))
-        if h[0] is not None and h[0].y > -.095 and p.y < h[0].y + mg: need = max(need, h[0].y + mg - p.y)
+        if h[0] is not None and -.095 < h[0].y < -.050 and p.y < h[0].y + mg: need = max(need, h[0].y + mg - p.y)
     if need > 0:
         for v in grp_:
             p = Mw @ v.co; p.y += need; v.co = Mi @ p

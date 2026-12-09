@@ -63,7 +63,8 @@ namespace RailwayRenaissance.Characters.EditorTools
                     if (noHair) foreach (var rnd in go.GetComponentsInChildren<Renderer>(true)) if (rnd != body) rnd.enabled = false;
                     var m = body.sharedMesh;
                     void Set(string n, float v) { int i = m.GetBlendShapeIndex(n); if (i >= 0) body.SetBlendShapeWeight(i, v); }
-                    if (pose == "blink" || pose == "smileblink") { Set("Blink_L", 100f); Set("Blink_R", 100f); if (pose == "smileblink") { Set("Mouth_Smile", 66f); Set("Eye_Smile", 45f); } }
+                    if (pose.Contains("+")) { foreach (var tk in pose.Split('+')) { var tw = tk.Split('@'); float wv = tw.Length > 1 ? float.Parse(tw[1]) : 80f; if (tw[0] == "Blink") { Set("Blink_L", wv); Set("Blink_R", wv); } else if (tw[0] == "EyeSmile") Set("Eye_Smile", wv); else if (tw[0] == "Smile") Set("Mouth_Smile", wv); else Set("Mouth_" + tw[0], wv); } }
+                    else if (pose == "blink" || pose == "smileblink") { Set("Blink_L", 100f); Set("Blink_R", 100f); if (pose == "smileblink") { Set("Mouth_Smile", 66f); Set("Eye_Smile", 45f); } }
                     else if (pose == "gazeR" || pose == "gazeD") { var pb = new MaterialPropertyBlock(); var mmv = pose == "gazeR" ? new Vector2(4.5f, 0f) : new Vector2(0f, -2.6f); pb.SetVector("_GazeR", new Vector4(mmv.x * 0.01078f, mmv.y * 0.02156f, 0, 0)); pb.SetVector("_GazeL", new Vector4(mmv.x * 0.01004f, mmv.y * 0.02008f, 0, 0)); body.SetPropertyBlock(pb, 1); }
                     else if (pose == "smile") Set("Mouth_Smile", 66f);
                     else if (pose != "rest") { var pw = pose.Split('@'); Set("Mouth_" + pw[0], pw.Length > 1 ? float.Parse(pw[1]) : 80f); }
@@ -76,7 +77,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                     cam.targetTexture = rt; cam.Render(); cam.Render(); Graphics.Blit(rt, o);
                     var prev = RenderTexture.active; RenderTexture.active = o;
                     var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply();
-                    File.WriteAllBytes($"{outDir}/{tag}{view}_{pose.Replace('@', '_')}.png", t.EncodeToPNG());
+                    File.WriteAllBytes($"{outDir}/{tag}{view}_{pose.Replace('@', '_').Replace('+', 'p')}.png", t.EncodeToPNG());
                     RenderTexture.active = prev; cam.targetTexture = null;
                     Object.DestroyImmediate(t); RenderTexture.ReleaseTemporary(rt); RenderTexture.ReleaseTemporary(o);
                     Object.DestroyImmediate(go);
