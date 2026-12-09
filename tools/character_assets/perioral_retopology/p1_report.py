@@ -57,6 +57,11 @@ np.savez(pre+"_polys.npz",polys=np.array(pl,dtype=object),cls=np.array(pc))
 # ---- checks
 res={}
 nm=sum(1 for e in bm.edges if len(e.link_faces)>2); res["nonmanifold_edges"]=nm
+nmpos=[]
+for e in bm.edges:
+    if len(e.link_faces)>2:
+        p=[(Mw@v.co) for v in e.verts]; nmpos.append([(round(q.x*1e3,1),round(q.y*1e3,1),round(q.z*1e3,1)) for q in p]+[len(e.link_faces)])
+res["nonmanifold_positions_mm_abs"]=nmpos
 deg=sum(1 for f in bm.faces if f.calc_area()<1e-10); res["degenerate_faces"]=deg
 # self-intersection of the new patch against the rest
 if nv0 is not None:

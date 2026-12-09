@@ -194,7 +194,11 @@ for j,(v,p,sd) in enumerate(zip(Lc,pc,side)):
     u=math.acos(max(-1,min(1,-p.x/xm)))/math.pi
     cols.append(dict(j=j,v=v,p=p,sd=sd,u=u))
 # rim z: slit ZC, upper/lower +-0.12 mm; corner columns 0
-def rim_z(sd): return ZC
+RIMUP=float(__import__("os").environ.get("P1_RIMUP","0.55"))*1e-3
+RIMLO=float(__import__("os").environ.get("P1_RIMLO","0"))*1e-3
+def rim_z(sd,x=0.0):
+    t=min(1,max(0,(abs(x)/19.9e-3-0.45)/0.45)); w=1-t*t*(3-2*t)
+    return ZC-RIMUP*w if sd>0 else ZC-RIMLO*w
 newv={}   # key -> BMVert
 def mkv(key,co,uv,donor):
     if key in newv: return newv[key]
@@ -229,7 +233,7 @@ for it in range(4):
     for i,c in enumerate(cols): c["rho"]=(r[i-1]+2*r[i]+r[(i+1)%len(cols)])/4
 for c in cols:
     key=ckey(c); sd=c["sd"]; u=c["u"]
-    zr=rim_z(sd); xr=c["p"].x
+    xr=c["p"].x; zr=rim_z(sd,xr)
     xR,zR=thetaR(u,sd if sd!=0 else 1)
     if sd==0: zR=ZC
     sc_=max(.6,c['rho']-2.0/A_R)
@@ -319,7 +323,21 @@ Lv=[v for v in Lv if v.is_valid]
 seenv=set(); Lv2=[]
 for v in Lv:
     if v not in seenv: seenv.add(v); Lv2.append(v)
-Lv=Lv2; print("WELDED seam pairs",len(tmap),"L_o unique verts",len(Lv))
+Lv=Lv2
+NSM=int(__import__('os').environ.get('P1_LSMOOTH','4'))
+for it in range(NSM):
+    pos=[Mw@v.co for v in Lv]; nl_=len(Lv); upd=[]
+    for i,v in enumerate(Lv):
+        p=pos[i]
+        if (p.z-ZC)*1e3<7.0 or abs(p.x)>0.012: continue
+        a=pos[(i-1)%nl_]; b=pos[(i+1)%nl_]
+        q=(a+b)*.5; x=p.x*.5+q.x*.5; z=p.z*.5+q.z*.5
+        y=ysm(x,z)
+        if y is None: y=p.y*.5+q.y*.5
+        upd.append((v,Vector((x,y,z))))
+    for v,q in upd: v.co=Mi@q
+print("LSMOOTH iterations",NSM)
+print("WELDED seam pairs",len(tmap),"L_o unique verts",len(Lv))
 # G ring (ordered by angle) with their stored uv
 Gcols=[]; seen=set()
 for i,c in enumerate(cols):
