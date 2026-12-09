@@ -1,0 +1,50 @@
+{
+ "eyeF_w0": {
+  "px_gt8": 0,
+  "max": 0
+ },
+ "eyeF_w50": {
+  "px_gt8": 3479,
+  "max": 102
+ },
+ "eyeF_w100": {
+  "px_gt8": 5426,
+  "max": 109
+ },
+ "eyeL_w0": {
+  "px_gt8": 0,
+  "max": 0
+ },
+ "eyeL_w50": {
+  "px_gt8": 0,
+  "max": 0
+ },
+ "eyeL_w100": {
+  "px_gt8": 0,
+  "max": 0
+ },
+ "mouth_w0": {
+  "px_gt8": 0,
+  "max": 0
+ },
+ "mouth_w50": {
+  "px_gt8": 15427,
+  "max": 104
+ },
+ "mouth_w100": {
+  "px_gt8": 24026,
+  "max": 111
+ },
+ "mouth45_w0": {
+  "px_gt8": 0,
+  "max": 0
+ },
+ "mouth45_w50": {
+  "px_gt8": 10771,
+  "max": 125
+ },
+ "mouth45_w100": {
+  "px_gt8": 18322,
+  "max": 123
+ }
+}
