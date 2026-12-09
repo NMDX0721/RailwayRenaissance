@@ -24,16 +24,17 @@ def light(name,loc,energy,size):
     o=bpy.data.objects.new(name,l); sc.collection.objects.link(o); o.location=loc
     d=(C-Vector(loc)); o.rotation_euler=d.to_track_quat("-Z","Y").to_euler()
 light("key",C+Vector((-.5,-.6,.5)),10,.5); light("fill",C+Vector((.6,-.5,.1)),3.5,.6); light("rim",C+Vector((0,.5,.4)),3,.5)
-def shot(name,yaw,pitch,dist,ortho):
+def shot(name,yaw,pitch,dist,ortho,tx=0,tz=0):
+    T=C+Vector((tx,0,tz))
     cam=bpy.data.cameras.new(name); cam.lens=85
     co=bpy.data.objects.new(name,cam); sc.collection.objects.link(co)
     y=math.radians(yaw); p=math.radians(pitch)
     d=Vector((math.sin(y)*math.cos(p),-math.cos(y)*math.cos(p),math.sin(p)))
-    co.location=C+d*dist; co.rotation_euler=(C-co.location).to_track_quat("-Z","Y").to_euler()
+    co.location=T+d*dist; co.rotation_euler=(T-co.location).to_track_quat("-Z","Y").to_euler()
     sc.camera=co
     sc.render.filepath=f"{pre}_{mode}_{name}.png"; bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(co)
-shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-35,0,.07,.05),("noseLow",0,12,.07,.05)]
+shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-25,0,.06,.05,-.02,0),("cornerR",25,0,.06,.05,.02,0),("noseLow",0,12,.07,.05,0,.012)]
 if mode=="wire":
     mod=body.modifiers.new("w","WIREFRAME"); mod.thickness=.0002
 for s in shots: shot(*s)
