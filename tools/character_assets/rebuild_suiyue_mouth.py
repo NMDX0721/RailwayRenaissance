@@ -45,6 +45,7 @@ _up = _up + UL_UP * _taper; _lo = _lo - LL_DN * _taper
 def z_up(x): return float(np.interp(min(abs(x), XC), _bx, _up))
 def z_lo(x): return float(np.interp(min(abs(x), XC), _bx, _lo))
 MARGIN = .0012
+SM_BND = float(os.environ.get("SM_BND", "2.5")) * 1e-3     # R7.5: smoothing band starts this far outside the lip footprint (0 = right at the hole boundary)
 def in_footprint(x, z, m=MARGIN):
     if abs(x) > XC + m: return False
     return z_lo(x) - m < z < z_up(x) + m
@@ -72,7 +73,7 @@ def shift_all(v, dw):
     for sl in shp: v[sl] = v[sl] + do
 def band_w(x, y, z):
     if y > -.060: return 0.0
-    dfp = max(abs(x) - (XC + MARGIN + .0025), (z_lo(x) - MARGIN - .0025) - z, z - (z_up(x) + MARGIN + .0025))
+    dfp = max(abs(x) - (XC + MARGIN + SM_BND), (z_lo(x) - MARGIN - SM_BND) - z, z - (z_up(x) + MARGIN + SM_BND))
     fin_ = sstp(dfp, 0.0, .0040)
     e_ = math.hypot(x / .055, (z - 1.470) / .050)
     fout_ = 1 - sstp(e_, .65, 1.0)
@@ -120,7 +121,7 @@ pairs = np.unique(np.stack([ea, eb], 1), axis=0); ea, eb = pairs[:, 0], pairs[:,
 deg = np.maximum(np.bincount(ea, minlength=ncP), 1).astype(float)
 nbr = {}
 for a_, b_ in zip(ea.tolist(), eb.tolist()): nbr.setdefault(a_, set()).add(b_)
-wfp = np.array([sstp(max(abs(Xc[c][0]) - (XC + MARGIN + .0025), (z_lo(Xc[c][0]) - MARGIN - .0025) - Xc[c][2], Xc[c][2] - (z_up(Xc[c][0]) + MARGIN + .0025)), 0.0, .0040) if Xc[c][1] < -.060 else 0.0 for c in range(ncP)])
+wfp = np.array([sstp(max(abs(Xc[c][0]) - (XC + MARGIN + SM_BND), (z_lo(Xc[c][0]) - MARGIN - SM_BND) - Xc[c][2], Xc[c][2] - (z_up(Xc[c][0]) + MARGIN + SM_BND)), 0.0, .0040) if Xc[c][1] < -.060 else 0.0 for c in range(ncP)])
 X = Xc.copy(); act = wc > 1e-4
 def lap(Y):
     sm = np.zeros_like(Y); np.add.at(sm, ea, Y[eb]); return sm / deg[:, None] - Y
