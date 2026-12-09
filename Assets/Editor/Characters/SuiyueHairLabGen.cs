@@ -13,16 +13,19 @@ namespace RailwayRenaissance.Characters.EditorTools
         public const string BasePrefab = "Assets/Prefabs/Characters/Suiyue_Base.prefab";
         public const string Fbx = "Assets/Models/Characters/Suiyue/Suiyue_Meshy_Base.fbx";
         public const string Dir = "Assets/Models/Characters/Suiyue/Experimental";
-        public const string MeshPath = Dir + "/Suiyue_HairLab_V1.asset";
-        public const string MatPath = Dir + "/Suiyue_HairLab_V1.mat";
+        public const string MeshPath = Dir + "/Suiyue_HairLab_V12.asset";
+        public const string MatPath = Dir + "/Suiyue_HairLab_V12.mat";
+        public const string ReviewMatPath = Dir + "/Suiyue_HairLab_V12_Review.mat";
+        public const string ZonesPath = Dir + "/Suiyue_HairLab_V12_Zones.asset";
+        public const string ReviewPrefabPath = "Assets/Prefabs/Characters/Experimental/Suiyue_HairLab_V12_Review.prefab";
         public const string TexPath = Dir + "/Textures/Suiyue_HairLab_Strand.png";
-        public const string PrefabPath = "Assets/Prefabs/Characters/Experimental/Suiyue_HairLab.prefab";
+        public const string PrefabPath = "Assets/Prefabs/Characters/Experimental/Suiyue_HairLab_V12.prefab";
         public static readonly Vector3 R = new Vector3(0.083f, 0.105f, 0.097f);
 
         // ---- profile tables (head frame: +z front, +x side, y up; angles are |azimuth| in degrees) ----
-        static readonly float[] ProfA = { 0, 20, 40, 52, 56, 70, 80, 92, 108, 120, 140, 180 };
+        static readonly float[] ProfA = { 0, 20, 40, 52, 61, 70, 80, 92, 108, 120, 140, 180 };
         // cap lower edge (the hairline): forehead, sideburn in front of the ear, above the ear, behind the ear, nape
-        static readonly float[] EdgeYs = { 0.066f, 0.064f, 0.062f, 0.056f, -0.016f, -0.018f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
+        static readonly float[] EdgeYs = { 0.080f, 0.071f, 0.052f, 0.034f, -0.016f, -0.018f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
         // where the long locks end
         static readonly float[] EndYs = { 0.0f, 0.0f, 0.0f, 0.0f, -0.07f, -0.07f, 0.02f, -0.13f, -0.27f, -0.33f, -0.385f, -0.40f };
         // outer radius (horizontal) of the long locks' lobe
@@ -102,7 +105,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         sealed class Builder
         {
             public List<Vector3> v = new List<Vector3>(); public List<Vector2> uv = new List<Vector2>(); public List<int> capT = new List<int>(); public List<int> lockT = new List<int>();
-            public List<int> lockId = new List<int>();
+            public List<int> lockId = new List<int>(); public List<int> kind = new List<int>(); public int curKind;
         }
 
         public static void Run()
@@ -147,7 +150,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             float Rnd() => (float)rng.NextDouble();
 
             // ---- cap ----
-            const int NPHI = 96, NROW = 22;
+            const int NPHI = 192, NROW = 22;
             int capBase = 0;
             var capIdx = new int[NPHI, NROW + 1];
             for (int i = 0; i < NPHI; i++)
@@ -164,7 +167,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                     float k = CapK(km, phi, Mathf.Min(th, 119f));
                     capIdx[i, j] = b.v.Count;
                     b.v.Add(Ell(phi, th, k));
-                    b.uv.Add(new Vector2((phi + 180f) / 360f, (float)j / NROW));
+                    b.uv.Add(new Vector2((phi + 180f) / 360f, (float)j / NROW)); b.kind.Add(1);
                 }
             }
             for (int i = 0; i < NPHI; i++)
@@ -188,34 +191,33 @@ namespace RailwayRenaissance.Characters.EditorTools
             knot /= Mathf.Max(1, nk);
             Vector3 knotDir = new Vector3(knot.x, knot.y, knot.z).normalized;
             sb.AppendLine($"bow centroid (head frame) {knot} dir {knotDir}");
-            // long locks (behind the ear and the back): three radial layers, outermost rooted highest
+            BuildEnvelope(go, hair, ov, isRed, C, sb);
+            // long locks (behind the ear and the back): three radial layers driven by the ORIGINAL back-hair envelope
             float step = 7.5f;
             for (int layer = 0; layer < 3; layer++)
                 for (int sign = -1; sign <= 1; sign += 2)
                     for (float aa = 106f + layer * step / 3f; aa <= 180.01f; aa += step)
                     {
                         if (sign < 0 && aa >= 179f) continue;
+                        b.curKind = 2 + layer;
                         MakeLong(b, km, C, sign * aa, layer, step, ref lockCount);
                     }
-            // long thin tails with staggered lengths
-            foreach (float ta in new[] { 112f, 126f, 139f, 152f, 165f, 177f })
-                for (int sign = -1; sign <= 1; sign += 2) { if (sign < 0 && ta > 176f) continue; MakeLong(b, km, C, sign * ta, 1, step, ref lockCount, true); }
-            // half-up: sweeps from the top/front to the knot, then the released bundle under the bow
+            // half-up: crown sweeps converging on the knot, then the released bundle under the bow
+            b.curKind = 5;
             for (int sign = -1; sign <= 1; sign += 2)
                 for (int n = 0; n < 4; n++)
-                    MakeSweep(b, km, C, sign * (10f + n * 14f), n, knotDir, sign * (0.12f + n * 0.12f), ref lockCount);
+                    MakeSweep(b, km, C, sign * (78f + n * 20f), n, knotDir, sign * (0.10f + n * 0.10f), ref lockCount);
+            b.curKind = 6;
             for (int i = 0; i < 9; i++) MakeRelease(b, C, knot, i, 9, ref lockCount);
-            // soft hairline fringe (skips the ear region)
-            { int fi = 0; for (float fp = -70f; fp <= 70.01f; fp += 4.5f) MakeFringe(b, km, C, fp, fi++, ref lockCount); }
-            { int fi = 100; for (float fp = 110f; fp <= 150.01f; fp += 5f) { MakeFringe(b, km, C, fp, fi++, ref lockCount); MakeFringe(b, km, C, -fp, fi++, ref lockCount); } }
-            // face-framing side locks
+            // centre-part framing locks: from the part line, over the forehead top, past the temple and down in front of the ear
+            b.curKind = 7;
             for (int sign = -1; sign <= 1; sign += 2)
-                for (int n = 0; n < 3; n++)
-                    MakeSide(b, km, C, sign, n, ref lockCount);
+                for (int n = 0; n < 6; n++)
+                    MakePart(b, km, C, sign, n, ref lockCount);
             FixLockWinding(b, C);
 
             // ---- assemble the lab mesh ----
-            var mesh = new Mesh { name = "Suiyue_HairLab_V1", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            var mesh = new Mesh { name = "Suiyue_HairLab_V12", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             // bow: original triangles whose three vertices are red-texel vertices
             var remap = new Dictionary<int, int>(); var bowV = new List<int>(); var bowT = new List<int>();
             var otri = orig.GetTriangles(0);
@@ -256,11 +258,11 @@ namespace RailwayRenaissance.Characters.EditorTools
             AssetDatabase.CreateAsset(mesh, MeshPath);
 
             // ---- strand texture ----
-            MakeStrandTexture(new Color(0.20f, 0.12f, 0.22f, 1f));   // placeholder dark violet matching the original hair look; real material work is P2
+            MakeStrandTexture(new Color(0.30f, 0.21f, 0.31f, 1f));   // placeholder dark violet near the original brightness; real material work is P2
             AssetDatabase.ImportAsset(TexPath);
             var ti = (TextureImporter)AssetImporter.GetAtPath(TexPath); ti.sRGBTexture = true; ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Clamp; ti.mipmapEnabled = true; ti.SaveAndReimport();
             var origMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Suiyue/Materials/Suiyue_Hair.mat");
-            var mat = new Material(origMat) { name = "Suiyue_HairLab_V1" };
+            var mat = new Material(origMat) { name = "Suiyue_HairLab_V12" };
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath));
             if (mat.HasProperty("_BumpMap")) mat.SetTexture("_BumpMap", null);
             if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0f);
@@ -275,7 +277,28 @@ namespace RailwayRenaissance.Characters.EditorTools
             System.IO.Directory.CreateDirectory("Assets/Prefabs/Characters/Experimental");
             PrefabUtility.SaveAsPrefabAsset(inst, PrefabPath);
             Object.DestroyImmediate(inst);
+            // review prefab: neutral Lit dark-violet material (readable, moderate specular), independent of the toon shader
+            {
+                var rm = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Suiyue_HairLab_V12_Review" };
+                rm.SetColor("_BaseColor", new Color(0.22f, 0.15f, 0.27f, 1f)); rm.SetFloat("_Smoothness", 0.38f); rm.SetFloat("_Metallic", 0f); rm.SetFloat("_Cull", 0f);
+                AssetDatabase.CreateAsset(rm, ReviewMatPath);
+                var inst2 = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefab));
+                var smr2 = inst2.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Suiyue_Hair");
+                smr2.sharedMesh = mesh; smr2.sharedMaterials = new[] { rm, rm, rm };
+                smr2.localBounds = new Bounds(new Vector3(0, -0.2f, 0), new Vector3(1.2f, 1.2f, 1.2f));
+                PrefabUtility.SaveAsPrefabAsset(inst2, ReviewPrefabPath); Object.DestroyImmediate(inst2);
+            }
+            // zone-colour mesh (same vertices / triangles, vertex colour per structural kind)
+            {
+                Color[] kc = { new Color(.9f, .15f, .15f), new Color(.55f, .55f, .6f), new Color(.2f, .45f, .95f), new Color(.1f, .75f, .85f), new Color(.15f, .85f, .45f), new Color(.95f, .8f, .1f), new Color(.95f, .5f, .1f), new Color(.85f, .2f, .85f) };
+                var zc = new List<Color>(); for (int i = 0; i < nBow; i++) zc.Add(kc[0]); for (int i = 0; i < nNew; i++) zc.Add(kc[Mathf.Clamp(b.kind[i], 0, 7)]);
+                var zm = new Mesh { name = "Suiyue_HairLab_V12_Zones", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                zm.SetVertices(vv); zm.SetNormals(nn); zm.SetColors(zc); zm.subMeshCount = 3;
+                zm.SetTriangles(bowT, 0); zm.SetTriangles(b.capT.Select(i => i + nBow).ToList(), 1); zm.SetTriangles(b.lockT.Select(i => i + nBow).ToList(), 2);
+                AssetDatabase.CreateAsset(zm, ZonesPath);
+            }
             AssetDatabase.SaveAssets();
+            Diagnose(b, km, C, sb);
 
             sb.AppendLine($"bow verts={nBow} tris={bowT.Count / 3}");
             sb.AppendLine($"cap verts={capVerts} tris={b.capT.Count / 3}");
@@ -349,7 +372,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                     float x = (float)c / (NC - 1) * 2f - 1f;           // -1..1
                     b.v.Add(P + B * (x * w * 0.5f) + N * (sag * w * (1f - x * x)));
                     b.uv.Add(new Vector2((float)c / (NC - 1), s * vRepeat));
-                    b.lockId.Add(lockSerial);
+                    b.lockId.Add(lockSerial); b.kind.Add(b.curKind);
                 }
             }
             for (int j = 0; j < rows - 1; j++)
@@ -366,10 +389,10 @@ namespace RailwayRenaissance.Characters.EditorTools
         static void MakeLong(Builder b, float[,] km, Vector3 C, float phi, int layer, float stepDeg, ref int count, bool tail = false)
         {
             float a = Mathf.Abs(phi);
-            float yEnd = Prof(EndYs, a) - layer * 0.035f + 0.022f * Mathf.Sin(a * 0.31f + layer * 1.3f) + 0.022f * Mathf.Sin(a * 1.13f + layer * 2.1f) - (tail ? 0.075f : 0f);
-            float off = 0.007f + layer * 0.0065f + (tail ? 0.010f : 0f);                         // layer 0 innermost .. 2 outermost
+            float yEnd = EnvLow(phi) + 0.06f - 0.032f * layer + 0.016f * Mathf.Sin(a * 0.31f + layer * 1.3f);
+            float off = 0.007f + layer * 0.0065f;                                              // layer 0 innermost .. 2 outermost
             float thLeave = -4f;
-            float thR = layer == 2 ? 64f : layer == 1 ? 46f : 24f;
+            float thR = layer == 2 ? 62f : layer == 1 ? 44f : 24f;
             var pts = new List<Vector3>();
             pts.Add(Ell(phi, thR, CapK(km, phi, thR) - 0.04f));
             int nm = 4;
@@ -379,20 +402,20 @@ namespace RailwayRenaissance.Characters.EditorTools
                 pts.Add(Ell(phi, th, CapK(km, phi, th) + off / R.y));
             }
             var edgeP = pts[pts.Count - 1]; float rEdge = new Vector2(edgeP.x, edgeP.z).magnitude; float yL = edgeP.y;
-            float rOut = Prof(RoutS, a) * (0.97f + 0.11f * layer) + 0.016f * Mathf.Sin(a * 0.27f);
-            rOut = Mathf.Max(rOut, rEdge + 0.012f);
-            float waveA = 0.022f, waveL = 0.19f + 0.03f * Mathf.Sin(a * 0.2f), ph0 = phi * 0.035f + layer * 0.9f;
+            yEnd = Mathf.Min(yEnd, yL - 0.12f);
+            float scale = 0.80f + 0.10f * layer;
+            float waveA = 0.010f, waveL = 0.20f + 0.03f * Mathf.Sin(a * 0.2f), ph0 = phi * 0.035f + layer * 0.9f;
             int nd = 8;
             for (int q = 1; q <= nd; q++)
             {
                 float t = (float)q / nd; float y = Mathf.Lerp(yL, yEnd, t);
                 float depth = yL - y;
-                float rh = rEdge + (rOut - rEdge) * Mathf.Sin(Mathf.Pow(t, 0.75f) * Mathf.PI * 0.5f);
-                rh *= 1f - 0.06f * S(0.8f, 1f, t);
-                rh += 0.022f * Mathf.Sin(t * Mathf.PI) * (0.5f + 0.5f * Mathf.Sin(a * 0.4f + layer));      // volume bulge in the middle of the length
+                float target = Mathf.Max(rEdge + 0.004f, EnvR(phi, y) * scale);
+                float rh = rEdge + (target - rEdge) * Mathf.Sin(Mathf.Pow(t, 0.75f) * Mathf.PI * 0.5f);
+                rh *= 1f - 0.04f * S(0.85f, 1f, t);
                 float env = S(0f, 0.3f, t);
-                float dAng = waveA * (Mathf.Sin(depth / waveL * 6.283f + ph0) + 0.35f * Mathf.Sin(depth / waveL * 12.566f + ph0 * 1.7f)) * env / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
-                float dR = 0.45f * waveA * Mathf.Cos(depth / waveL * 6.283f + ph0) * env;
+                float dAng = waveA * Mathf.Sin(depth / waveL * 6.283f + ph0) * env / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
+                float dR = 0.35f * waveA * Mathf.Cos(depth / waveL * 6.283f + ph0) * env;
                 float ph = (phi + dAng) * Mathf.Deg2Rad; float rr = rh + dR;
                 pts.Add(new Vector3(rr * Mathf.Sin(ph), y, rr * Mathf.Cos(ph)));
             }
@@ -402,10 +425,9 @@ namespace RailwayRenaissance.Characters.EditorTools
             {
                 int j = Mathf.Clamp(Mathf.RoundToInt(s * (cl.Count - 1)), 0, cl.Count - 1);
                 float rh = Mathf.Max(0.06f, new Vector2(cl[j].x, cl[j].z).magnitude);
-                float w = tail ? 0.016f : Mathf.Clamp(rh * ang, 0.022f, 0.056f);
-                float taper = 1f - 0.95f * Mathf.Pow(S(0.68f, 1f, s), 1.5f);
-                return w * taper * (1f + 0.10f * Mathf.Sin(s * Mathf.PI));
-            }, 0.10f, 3f, C);
+                float w = Mathf.Clamp(rh * ang, 0.022f, 0.056f);
+                return w * RoundTip(s, 0.93f) * (1f + 0.10f * Mathf.Sin(s * Mathf.PI));
+            }, 0.06f, 3f, C);
             count++;
         }
 
@@ -414,7 +436,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         static void MakeSweep(Builder b, float[,] km, Vector3 C, float phi0, int n, Vector3 knotDir, float lateral, ref int count)
         {
             float a0 = Mathf.Abs(phi0);
-            float th0 = ThetaOfY(EdgeY(a0), 1.07f) + 10f;
+            float th0 = 70f - n * 2f;
             Vector3 d0 = new Vector3(Mathf.Cos(th0 * Mathf.Deg2Rad) * Mathf.Sin(phi0 * Mathf.Deg2Rad), Mathf.Sin(th0 * Mathf.Deg2Rad), Mathf.Cos(th0 * Mathf.Deg2Rad) * Mathf.Cos(phi0 * Mathf.Deg2Rad));
             Vector3 qk = new Vector3(knotDir.x / R.x, knotDir.y / R.y, knotDir.z / R.z).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, qk).normalized;
@@ -425,7 +447,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 float t = (float)i / ns; float sm = t * t * (3 - 2 * t);
                 Vector3 d = Vector3.Slerp(d0, dk, sm).normalized;
                 float phi = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, th = Mathf.Asin(Mathf.Clamp(d.y, -1, 1)) * Mathf.Rad2Deg;
-                float off = -0.004f + (0.015f + n * 0.0012f) * S(0f, 0.25f, t);
+                float off = -0.004f + (0.014f + (n * 2 + (phi0 > 0 ? 1 : 0)) * 0.0028f) * S(0f, 0.25f, t);
                 pts.Add(Ell(phi, th, CapK(km, phi, th) + off / R.y));
             }
             var cl = CatmullResample(pts, 36);
@@ -439,8 +461,8 @@ namespace RailwayRenaissance.Characters.EditorTools
             float phiK = Mathf.Atan2(knot.x, knot.z) * Mathf.Rad2Deg; float r0 = new Vector2(knot.x, knot.z).magnitude;
             float f = (i - (n - 1) * 0.5f);
             float phiEnd = phiK + f * 7.5f;
-            float yEnd = Prof(EndYs, 180f - Mathf.Abs(Mathf.DeltaAngle(phiEnd, 180f))) - 0.02f + 0.04f * Mathf.Sin(i * 1.9f) - 0.02f;
-            float rOut = Prof(RoutS, 180f - Mathf.Abs(Mathf.DeltaAngle(phiEnd, 180f))) * 1.12f + 0.012f;
+            float yEnd = EnvLow(phiEnd) + 0.07f + 0.03f * Mathf.Sin(i * 1.9f);
+            
             var pts = new List<Vector3>();
             pts.Add(new Vector3(knot.x, knot.y, knot.z));
             int nd = 8;
@@ -449,13 +471,13 @@ namespace RailwayRenaissance.Characters.EditorTools
                 float t = (float)q / nd;
                 float y = Mathf.Lerp(knot.y, yEnd, t);
                 float phi = Mathf.Lerp(phiK, phiEnd, Mathf.Pow(t, 0.8f));
-                float rh = Mathf.Lerp(r0, rOut, Mathf.Sin(Mathf.Min(1f, t * 1.15f) * Mathf.PI * 0.5f)) + 0.016f * Mathf.Sin(t * Mathf.PI);
+                float rOutT = EnvR(Mathf.Lerp(phiK, phiEnd, t), y) * 0.95f; float rh = Mathf.Lerp(r0, rOutT, Mathf.Sin(Mathf.Min(1f, t * 1.15f) * Mathf.PI * 0.5f));
                 float dAng = 0.02f * Mathf.Sin((knot.y - y) / 0.19f * 6.283f + i * 0.7f) * S(0f, 0.3f, t) / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
                 float ph = (phi + dAng) * Mathf.Deg2Rad;
                 pts.Add(new Vector3(rh * Mathf.Sin(ph), y, rh * Mathf.Cos(ph)));
             }
             var cl = CatmullResample(pts, 40);
-            EmitStrip(b, cl, s => 0.040f * (1f + 0.12f * Mathf.Sin(s * Mathf.PI)) * (1f - 0.95f * Mathf.Pow(S(0.66f, 1f, s), 1.5f)), 0.10f, 3f, C);
+            EmitStrip(b, cl, s => 0.040f * (1f + 0.12f * Mathf.Sin(s * Mathf.PI)) * RoundTip(s, 0.92f), 0.10f, 3f, C);
             count++;
         }
 
@@ -507,6 +529,141 @@ namespace RailwayRenaissance.Characters.EditorTools
             float w0 = 0.027f - n * 0.003f;
             EmitStrip(b, cl, s => w0 * (1f + 0.25f * Mathf.Sin(s * Mathf.PI)) * (1f - 0.94f * Mathf.Pow(S(0.55f, 1f, s), 1.3f)), 0.12f, 2f, C);
             count++;
+        }
+
+
+        // ---- ORIGINAL back-hair envelope (constraint extracted from the unmodified FBX hair mesh) ----
+        const int EP = 60, EYN = 20; const float EY0 = -0.46f, EYS = 0.03f;     // phi 6deg bins, y bins of 3 cm from -0.46
+        static float[,] envR = new float[EP, EYN]; static float[] envLow = new float[EP];
+        static void BuildEnvelope(GameObject go, SkinnedMeshRenderer hair, Vector3[] ov, bool[] isRed, Vector3 C, StringBuilder sb)
+        {
+            var lists = new List<float>[EP, EYN]; var ys = new List<float>[EP];
+            for (int i = 0; i < EP; i++) { ys[i] = new List<float>(); for (int j = 0; j < EYN; j++) lists[i, j] = new List<float>(); }
+            var l2w = hair.transform.localToWorldMatrix;
+            for (int k = 0; k < ov.Length; k++)
+            {
+                if (isRed[k]) continue;
+                var p = go.transform.InverseTransformVector(l2w.MultiplyPoint3x4(ov[k]) - C);
+                float rh = new Vector2(p.x, p.z).magnitude; if (rh < 0.09f) continue;
+                float phi = Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg; int bi = Mathf.Clamp(Mathf.FloorToInt((phi + 180f) / 6f), 0, EP - 1);
+                ys[bi].Add(p.y); int bj = Mathf.FloorToInt((p.y - EY0) / EYS); if (bj >= 0 && bj < EYN) lists[bi, bj].Add(rh);
+            }
+            var raw = new float[EP, EYN];
+            for (int i = 0; i < EP; i++) for (int j = 0; j < EYN; j++) { var l = lists[i, j]; if (l.Count >= 4) { l.Sort(); raw[i, j] = l[Mathf.Min(l.Count - 1, (int)(l.Count * 0.75f))]; } }
+            // fill gaps along y (linear between valid bins, hold at the ends), then blur over phi
+            for (int i = 0; i < EP; i++)
+            {
+                int first = -1, last = -1; for (int j = 0; j < EYN; j++) if (raw[i, j] > 0) { if (first < 0) first = j; last = j; }
+                if (first < 0) continue;
+                for (int j = 0; j < EYN; j++) if (raw[i, j] <= 0)
+                {
+                    if (j < first) raw[i, j] = raw[i, first]; else if (j > last) raw[i, j] = raw[i, last];
+                    else { int a = j; while (raw[i, a] <= 0) a--; int c = j; while (raw[i, c] <= 0) c++; raw[i, j] = Mathf.Lerp(raw[i, a], raw[i, c], (float)(j - a) / (c - a)); }
+                }
+            }
+            for (int i = 0; i < EP; i++) for (int j = 0; j < EYN; j++) envR[i, j] = (raw[(i + EP - 1) % EP, j] + 2 * raw[i, j] + raw[(i + 1) % EP, j]) * 0.25f;
+            var low = new float[EP];
+            for (int i = 0; i < EP; i++) { var l = ys[i]; if (l.Count >= 25) { l.Sort(); low[i] = l[Mathf.Min(l.Count - 1, 2)]; } else low[i] = 99f; }
+            for (int i = 0; i < EP; i++) { float s = 0; int n = 0; for (int d = -1; d <= 1; d++) { float v = low[(i + d + EP) % EP]; if (v < 50f) { s += v; n++; } } envLow[i] = n > 0 ? s / n : -0.2f; }
+            var t = new StringBuilder("envelope lowest y by azimuth: ");
+            for (int i = 0; i < EP; i += 3) t.Append($"{-180 + i * 6 + 3}:{envLow[i]:F2}/{envR[i, 4]:F2} ");
+            sb.AppendLine(t.ToString());
+        }
+        static float EnvLow(float phi) { float f = (phi + 180f) / 6f - 0.5f; int i0 = Mathf.FloorToInt(f); float t = f - i0; return Mathf.Lerp(envLow[((i0 % EP) + EP) % EP], envLow[(((i0 + 1) % EP) + EP) % EP], t); }
+        static float EnvR(float phi, float y)
+        {
+            float f = (phi + 180f) / 6f - 0.5f, g = Mathf.Clamp((y - EY0) / EYS - 0.5f, 0f, EYN - 1.001f);
+            int i0 = Mathf.FloorToInt(f), j0 = Mathf.FloorToInt(g); float tp = f - i0, tg = g - j0;
+            int ia = ((i0 % EP) + EP) % EP, ib = (((i0 + 1) % EP) + EP) % EP;
+            return Mathf.Lerp(Mathf.Lerp(envR[ia, j0], envR[ib, j0], tp), Mathf.Lerp(envR[ia, j0 + 1], envR[ib, j0 + 1], tp), tg);
+        }
+        // rounded (elliptical) tip: full width until t0, then an elliptical close that never goes to a needle
+        static float RoundTip(float s, float t0)
+        {
+            if (s <= t0) return 1f;
+            float u = (s - t0) / (1f - t0); return Mathf.Max(0.10f, Mathf.Sqrt(Mathf.Max(0f, 1f - u * u)));
+        }
+
+        // Centre-part framing lock: root on the part line, over the forehead top, past the temple, then falling in front of the ear.
+        // Point on the skull/skin shell at azimuth phi (signed) and height y, lifted by off (m). Whole strand is a smooth function of (phi, y).
+        static Vector3 ShellPoint(float[,] km, float phi, float y, float off, float grow)
+        {
+            float k = 1.1f, th = 0f;
+            for (int it = 0; it < 5; it++) { th = ThetaOfY(y, k); k = CapK(km, phi, Mathf.Clamp(th, -39f, 119f)) + off / R.y; }
+            return Ell(phi, th, k * (1f + grow));
+        }
+        static void MakePart(Builder b, float[,] km, Vector3 C, float sign, int n, ref int count)
+        {
+            float a0 = 1.2f + 1.7f * n; float y0 = 0.100f - 0.003f * n;
+            float aS = 46f + 1.5f * n; float tS = 0.55f;                       // reaches the temple at t=tS, then falls
+            float aT = 57f + 5.2f * n; float yEnd = -0.11f - 0.050f * n;
+            float p = 0.8f + 0.5f * n; float curlPh = n * 1.7f;
+            var pts = new List<Vector3>(); int N = 26; float ySurfEnd = 0f;
+            for (int i = 0; i <= N; i++)
+            {
+                float t = (float)i / N; float a, y;
+                if (t <= tS)
+                {
+                    float u = t / tS; a = Mathf.Lerp(a0, aS, S(0f, 1f, Mathf.Pow(u, 0.92f)));
+                    float yE = EdgeY(a);
+                    y = yE + 0.016f * S(0f, 0.2f, u) + (y0 - yE - 0.016f) * Mathf.Pow(1f - u, p);
+                    ySurfEnd = y;
+                }
+                else
+                {
+                    float u = (t - tS) / (1f - tS);
+                    a = Mathf.Lerp(aS, aT, S(0f, 0.4f, u)) + 4.5f * Mathf.Sin(u * Mathf.PI * 1.6f + curlPh) * S(0.1f, 0.5f, u);
+                    y = Mathf.Lerp(ySurfEnd, yEnd, S(0f, 1f, u * 0.9f + 0.1f * u * u));
+                }
+                float off = -0.012f + (0.018f + 0.0038f * n) * S(0f, 0.22f, t);
+                float grow = (t > tS ? 0.18f * S(0f, 1f, (t - tS) / (1f - tS)) : 0f);
+                pts.Add(ShellPoint(km, sign * a, y, off, grow));
+            }
+            var cl = CatmullResample(pts, 52);
+            float w0 = 0.027f - 0.001f * n;
+            EmitStrip(b, cl, s => w0 * (1f + 0.12f * Mathf.Sin(s * Mathf.PI)) * RoundTip(s, 0.84f), 0.08f, 2f, C);
+            count++;
+        }
+
+        // ---- diagnostics ----
+        static void Diagnose(Builder b, float[,] km, Vector3 C, StringBuilder sb)
+        {
+            // 1) near-coincident vertices belonging to different locks (z-fight / interpenetration proxy)
+            var grid = new Dictionary<long, List<int>>(); int nLockV = b.lockId.Count; int capV = b.v.Count - nLockV; int hits = 0; const float cell = 0.003f;
+            long Key(int x, int y, int z) => ((long)(x + 4096) << 40) ^ ((long)(y + 4096) << 20) ^ (long)(z + 4096);
+            for (int i = 0; i < nLockV; i++)
+            {
+                var p = b.v[capV + i]; int cx = Mathf.FloorToInt(p.x / cell), cy = Mathf.FloorToInt(p.y / cell), cz = Mathf.FloorToInt(p.z / cell);
+                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++)
+                    if (grid.TryGetValue(Key(cx + dx, cy + dy, cz + dz), out var l))
+                        foreach (var j in l) if (b.lockId[j] != b.lockId[i] && (b.v[capV + j] - p).sqrMagnitude < 0.0012f * 0.0012f) hits++;
+                var kk = Key(cx, cy, cz); if (!grid.TryGetValue(kk, out var lst)) grid[kk] = lst = new List<int>(); lst.Add(i);
+            }
+            sb.AppendLine($"DIAG near-coincident vertex pairs between different locks (<1.2mm): {hits}");
+            // 2) strip twist: max angle between consecutive row normals; 3) root embedding vs cap; 4) tip widths
+            int rowsPer = 0; { int id0 = b.lockId[0]; while (rowsPer < nLockV && b.lockId[rowsPer] == id0) rowsPer++; }
+            int nStrips = 0, twisted = 0; float maxTw = 0f, minTip = 1e9f, sumTip = 0f; int unembedded = 0;
+            int nv = nLockV; int pos = 0;
+            while (pos < nv)
+            {
+                int id = b.lockId[pos]; int end = pos; while (end < nv && b.lockId[end] == id) end++;
+                int rows = (end - pos) / 5; float stripMax = 0f;
+                Vector3 prevN = Vector3.zero;
+                for (int r = 0; r < (int)(rows * 0.88f); r++)
+                {
+                    var a = b.v[capV + pos + r * 5]; var c = b.v[capV + pos + r * 5 + 4]; var m = b.v[capV + pos + r * 5 + 2];
+                    var tdir = r + 1 < rows ? b.v[capV + pos + (r + 1) * 5 + 2] - m : m - b.v[capV + pos + (r - 1) * 5 + 2];
+                    var nrm = Vector3.Cross(c - a, tdir).normalized;
+                    if (r > 0 && prevN != Vector3.zero) stripMax = Mathf.Max(stripMax, Vector3.Angle(prevN, nrm));
+                    prevN = nrm;
+                }
+                float tipW = Vector3.Distance(b.v[capV + pos + (rows - 1) * 5], b.v[capV + pos + (rows - 1) * 5 + 4]);
+                minTip = Mathf.Min(minTip, tipW); sumTip += tipW; nStrips++; maxTw = Mathf.Max(maxTw, stripMax); if (stripMax > 25f) twisted++;
+                var root = b.v[capV + pos + 2]; float phi = Mathf.Atan2(root.x, root.z) * Mathf.Rad2Deg, th = Mathf.Asin(Mathf.Clamp(root.y / root.magnitude, -1, 1)) * Mathf.Rad2Deg;
+                var qq = new Vector3(root.x / R.x, root.y / R.y, root.z / R.z).magnitude; if (qq > CapK(km, phi, Mathf.Min(th, 119f)) - 0.005f) unembedded++;
+                pos = end;
+            }
+            sb.AppendLine($"DIAG strips={nStrips} max row-to-row normal flip={maxTw:F1}deg strips over 25deg={twisted} tip width min={minTip * 1000f:F1}mm mean={sumTip / Mathf.Max(1, nStrips) * 1000f:F1}mm roots NOT sunk into cap={unembedded}");
         }
 
         static void MakeStrandTexture(Color avg)

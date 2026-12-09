@@ -56,7 +56,12 @@ namespace RailwayRenaissance.Characters.EditorTools
                 if (mode != "full")
                 {
                     foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r != hair) { var ms = new Material[r.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Grey(0.88f); r.sharedMaterials = ms; }
-                    if (mode == "cap" || mode == "locks")
+                    if (mode == "zones")
+                    {
+                        var zm = AssetDatabase.LoadAssetAtPath<Mesh>(SuiyueHairLabGen.ZonesPath); var m3 = Object.Instantiate(mesh); m3.colors = zm.colors; hair.sharedMesh = m3;
+                        var zmat = new Material(Shader.Find("Sprites/Default")); hair.sharedMaterials = new[] { zmat, zmat, zmat };
+                    }
+                    else if (mode == "cap" || mode == "locks")
                     {
                         // keep only that submesh; hide the body so the isolated geometry is readable
                         foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r != hair) r.enabled = false;
@@ -86,7 +91,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 foreach (var v in viewsArg.Split(','))
                 {
                     Vector3 tgt = C + new Vector3(0, -0.11f, 0); float dist = 1.25f; float yaw = 0, pitch = 8;
-                    switch (v) { case "front": yaw = 0; break; case "side": yaw = 90; break; case "back": yaw = 180; break; case "q45": yaw = 135; pitch = 14; break; case "top": pitch = 82; yaw = 180; tgt = C + new Vector3(0, 0, -0.02f); dist = 0.9f; break; case "bottom": pitch = -55; yaw = 160; dist = 1.2f; break; case "q45f": yaw = 40; pitch = 10; break; case "nape": yaw = 180; pitch = 0; tgt = C + new Vector3(0, -0.18f, 0); dist = 0.8f; break; }
+                    switch (v) { case "front": yaw = 0; break; case "side": yaw = 90; break; case "back": yaw = 180; break; case "q45": yaw = 135; pitch = 14; break; case "top": pitch = 82; yaw = 180; tgt = C + new Vector3(0, 0, -0.02f); dist = 0.9f; break; case "bottom": pitch = -55; yaw = 160; dist = 1.2f; break; case "q45f": yaw = 40; pitch = 10; break; case "fc": tgt = C + new Vector3(0, -0.03f, 0); dist = 0.6f; pitch = 4; break; case "l45": yaw = 40; tgt = C + new Vector3(0, -0.03f, 0); dist = 0.6f; pitch = 6; break; case "r45": yaw = -40; tgt = C + new Vector3(0, -0.03f, 0); dist = 0.6f; pitch = 6; break; case "ls": yaw = 90; tgt = C + new Vector3(0, -0.06f, 0); dist = 0.8f; pitch = 4; break; case "rs": yaw = -90; tgt = C + new Vector3(0, -0.06f, 0); dist = 0.8f; pitch = 4; break; case "bangs": yaw = 0; pitch = 28; tgt = C + new Vector3(0, 0.04f, 0.02f); dist = 0.5f; break; case "temple": yaw = 70; pitch = 8; tgt = C + new Vector3(0.02f, 0.0f, 0); dist = 0.5f; break; case "bow": yaw = 160; pitch = 12; tgt = C + new Vector3(0, 0.0f, -0.1f); dist = 0.55f; break; case "tail": yaw = 180; pitch = 0; tgt = C + new Vector3(0, -0.22f, 0); dist = 1.1f; break; case "nape": yaw = 180; pitch = 0; tgt = C + new Vector3(0, -0.18f, 0); dist = 0.8f; break; }
                     var dir = Quaternion.Euler(-pitch, yaw, 0) * Vector3.forward;       // camera sits at +dir from the target, looking back
                     cam.transform.position = tgt + dir * dist; cam.transform.LookAt(tgt);
                     Shot(cam, $"{mode}_{v}_{tag}");
