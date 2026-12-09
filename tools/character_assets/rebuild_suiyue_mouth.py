@@ -19,7 +19,7 @@ This script:
 Input must still have the original Meshy lips, e.g. the FBX of commit 8280768d7:
   git show 8280768d7:Assets/Models/Characters/Suiyue/Suiyue_Meshy_Base.fbx > base.fbx
 Run: blender -b --factory-startup -P rebuild_suiyue_mouth.py -- <base.fbx> <out.fbx>"""
-import sys, math
+import sys, math, os
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector
@@ -37,6 +37,11 @@ ZL, XC = 1.4887, .0200         # mouth line height, mouth corner |x| (measured f
 _bx = np.array([0, .002, .004, .006, .008, .010, .012, .014, .016, .018, .020])
 _up = np.array([1.4919, 1.4917, 1.4913, 1.4911, 1.4911, 1.4910, 1.4908, 1.4905, 1.4900, 1.4896, 1.4887])
 _lo = np.array([1.4818, 1.4818, 1.4820, 1.4824, 1.4829, 1.4836, 1.4841, 1.4845, 1.4854, 1.4865, 1.4887])
+# R7.3 experiment (env UL_UP/LL_DN/UL_BUL in mm, default 0 = R7.2 output; UL_UP=3 LL_DN=1.5 UL_BUL=2 was tried and rejected: jagged skin border, 90-degree plate unchanged): the lip footprint (hole in the skin the lip grid grows from) is taller: UL_UP / LL_DN millimetres at the centre, tapering to 0 at the corners
+UL_UP = float(os.environ.get("UL_UP", "0")) * 1e-3; LL_DN = float(os.environ.get("LL_DN", "0")) * 1e-3
+UL_BUL = float(os.environ.get("UL_BUL", "0")) * 1e-3     # extra forward volume of the upper lip front rows
+_taper = 1 - (_bx / XC) ** 2
+_up = _up + UL_UP * _taper; _lo = _lo - LL_DN * _taper
 def z_up(x): return float(np.interp(min(abs(x), XC), _bx, _up))
 def z_lo(x): return float(np.interp(min(abs(x), XC), _bx, _lo))
 MARGIN = .0012
@@ -86,7 +91,7 @@ for lev in range(SUB_LEVELS):
 Pw0 = [W(v) for v in bm.verts]
 # (a) philtrum: the Meshy philtrum is a vertical wall 2.5 mm behind the lip tip, so the lip reads as an eave sticking out of it;
 #     bring the wall forward (peak 1.3 mm, 0 at the lip footprint and at the nose base) so skin -> lip is one convex volume
-PH_Z0, PH_Z1, PH_PK = 1.4935, 1.5068, 2.6e-3
+PH_Z0, PH_Z1, PH_PK = 1.4935 + UL_UP, 1.5068 + UL_UP, 2.6e-3
 nfill = 0
 for v in bm.verts:
     if v.index >= N: continue
@@ -456,7 +461,7 @@ for jj, v in enumerate(cols):
         y = yb if not math.isfinite(yr) else (yr if not math.isfinite(yb) else yr * (1 - al) + yb * al)
         if not math.isfinite(y): y = B.y
         if k == 1: y = B.y + (y - B.y) * .5                # first row eases off the original surface
-        y += (.0016 if s > 0 else .0006) * c * ((k - 1) / (K_OUT - 1)) ** 1.2   # less pouty: vermilion eased back towards the rim
+        y += ((.0016 - UL_BUL) if s > 0 else .0006) * c * ((k - 1) / (K_OUT - 1)) ** 1.2   # less pouty: vermilion eased back towards the rim
         pts.append(Vector((x, y, z)))
     E2 = pts[-1]
     for k in range(1, K_ROLL + 1):
