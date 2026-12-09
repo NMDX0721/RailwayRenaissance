@@ -1,0 +1,32 @@
+{
+ "L": {
+  "red_zone_px": 2097,
+  "exposed_px": {
+   "orig": 1138,
+   "wide": 614,
+   "narrow": 914,
+   "new": 809
+  },
+  "exposed_pct": {
+   "orig": 54.3,
+   "wide": 29.3,
+   "narrow": 43.6,
+   "new": 38.6
+  }
+ },
+ "R": {
+  "red_zone_px": 2577,
+  "exposed_px": {
+   "orig": 2025,
+   "wide": 847,
+   "narrow": 1699,
+   "new": 1481
+  },
+  "exposed_pct": {
+   "orig": 78.6,
+   "wide": 32.9,
+   "narrow": 65.9,
+   "new": 57.5
+  }
+ }
+}
