@@ -25,7 +25,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         // ---- profile tables (head frame: +z front, +x side, y up; angles are |azimuth| in degrees) ----
         static readonly float[] ProfA = { 0, 20, 40, 52, 61, 70, 80, 92, 108, 120, 140, 180 };
         // cap lower edge (the hairline): forehead, sideburn in front of the ear, above the ear, behind the ear, nape
-        static readonly float[] EdgeYs = { 0.090f, 0.052f, 0.046f, 0.034f, -0.016f, -0.018f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
+        static readonly float[] EdgeYs = { 0.090f, 0.052f, 0.046f, 0.034f, 0.030f, 0.040f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
         // where the long locks end
         static readonly float[] EndYs = { 0.0f, 0.0f, 0.0f, 0.0f, -0.07f, -0.07f, 0.02f, -0.13f, -0.27f, -0.33f, -0.385f, -0.40f };
         // outer radius (horizontal) of the long locks' lobe
@@ -216,12 +216,16 @@ namespace RailwayRenaissance.Characters.EditorTools
             b.curKind = 7;
             for (int k = 0; k < 4; k++) MakeBang(b, km, C, PartPhi + 0.6f * k, PartPhi + 12f + 8f * k, 0.100f - 0.002f * k, 0.050f - 0.0045f * k, k, 0.026f, ref lockCount);
             for (int k = 0; k < 5; k++) MakeBang(b, km, C, PartPhi - 0.6f * k, PartPhi - 16f - 8f * k, 0.100f - 0.002f * k, new[] { 0.040f, 0.030f, 0.024f, 0.020f, 0.027f }[k], k + 4, 0.026f, ref lockCount);
+            MakeBang(b, km, C, PartPhi + 0.3f, PartPhi + 6f, 0.098f, 0.058f, 11, 0.020f, ref lockCount);
+            MakeBang(b, km, C, PartPhi + 0.9f, PartPhi + 20f, 0.098f, 0.052f, 12, 0.020f, ref lockCount);
+            MakeBang(b, km, C, PartPhi - 0.3f, PartPhi - 8f, 0.098f, 0.052f, 13, 0.020f, ref lockCount);
+            MakeBang(b, km, C, PartPhi - 0.9f, PartPhi - 28f, 0.098f, 0.040f, 14, 0.020f, ref lockCount);
             b.curKind = 8;
             for (int sign = -1; sign <= 1; sign += 2)
                 for (int k = 0; k < 3; k++) MakeSide2(b, km, C, sign, k, ref lockCount);
             b.curKind = 9;
-            MakeBang(b, km, C, PartPhi + 4f, PartPhi + 10f, 0.085f, 0.014f, 9, 0.010f, ref lockCount);
-            MakeBang(b, km, C, PartPhi - 6f, -28f, 0.080f, 0.034f, 10, 0.010f, ref lockCount);
+            MakeBang(b, km, C, PartPhi + 4f, PartPhi + 10f, 0.085f, 0.014f, 9, 0.008f, ref lockCount);
+            MakeBang(b, km, C, PartPhi - 6f, -28f, 0.080f, 0.034f, 10, 0.008f, ref lockCount);
             FixLockWinding(b, C);
 
             // ---- assemble the lab mesh ----
@@ -647,32 +651,27 @@ namespace RailwayRenaissance.Characters.EditorTools
                 pts.Add(ShellPoint(km, phi, y, off, 0f));
             }
             var cl = CatmullResample(pts, 28);
-            EmitStrip(b, cl, s => width * (1f + 0.15f * Mathf.Sin(s * Mathf.PI)) * Mathf.Lerp(1f, 0.10f, S(0.6f, 1f, s)), 0.08f, 2f, C);
+            EmitStrip(b, cl, s => width * (1f + 0.15f * Mathf.Sin(s * Mathf.PI)) * Mathf.Lerp(1f, 0.10f, S(0.6f, 1f, s)), 0.25f, 2f, C);
             count++;
         }
 
         // Ear-front side group: roots tucked under the bangs at the temple, then a soft S-wave down the cheek to a thin tip.
         static void MakeSide2(Builder b, float[,] km, Vector3 C, float sign, int k, ref int count)
         {
-            float aS = 44f + 2f * k, aT = 56f + 6f * k, yEnd = -0.15f - 0.09f * k; float tS = 0.42f;
-            var pts = new List<Vector3>(); int N = 22; float ySurf = 0.045f;
+            float a0 = 30f + 8f * k, aT = 48f + 10f * k, yEnd = -0.14f - 0.095f * k;
+            var pts = new List<Vector3>(); int N = 30;
             for (int i = 0; i <= N; i++)
             {
-                float t = (float)i / N; float a, y;
-                if (t <= tS) { float u = t / tS; a = Mathf.Lerp(aS - 26f, aS, S(0f, 1f, u)); y = Mathf.Lerp(0.098f, ySurf, S(0f, 1f, Mathf.Pow(u, 1.3f))); }
-                else
-                {
-                    float u = (t - tS) / (1f - tS);
-                    a = Mathf.Lerp(aS, aT, S(0f, 0.4f, u)) + 4.5f * Mathf.Sin(u * Mathf.PI * 1.7f + k * 1.9f) * S(0.1f, 0.5f, u);
-                    y = Mathf.Lerp(ySurf, yEnd, S(0f, 1f, u * 0.9f + 0.1f * u * u));
-                }
-                float off = -0.012f + (0.016f + 0.004f * k) * S(0f, 0.25f, t);
-                float grow = t > tS ? 0.16f * S(0f, 1f, (t - tS) / (1f - tS)) : 0f;
+                float t = (float)i / N;
+                float a = Mathf.Lerp(a0, aT, S(0f, 0.55f, t)) + 4f * Mathf.Sin(t * Mathf.PI * 1.7f + k * 1.9f) * S(0.25f, 0.6f, t);
+                float y = Mathf.Lerp(0.088f, yEnd, S(0f, 1f, Mathf.Pow(t, 0.85f)));
+                float off = -0.012f + (0.016f + 0.004f * k) * S(0f, 0.3f, t);
+                float grow = 0.05f * S(0.4f, 1f, t);
                 pts.Add(ShellPoint(km, sign * a, y, off, grow));
             }
-            var cl = CatmullResample(pts, 48);
-            float w0 = 0.026f - 0.002f * k;
-            EmitStrip(b, cl, s => w0 * (1f + 0.12f * Mathf.Sin(s * Mathf.PI)) * Mathf.Lerp(1f, 0.10f, S(0.55f, 1f, s)), 0.08f, 2f, C);
+            var cl = CatmullResample(pts, 50);
+            float w0 = 0.017f - 0.001f * k;
+            EmitStrip(b, cl, s => w0 * (1f + 0.15f * Mathf.Sin(s * Mathf.PI)) * Mathf.Lerp(1f, 0.30f, S(0.65f, 1f, s)), 0.55f, 2f, C);
             count++;
         }
 
