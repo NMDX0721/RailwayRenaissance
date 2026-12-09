@@ -6,6 +6,9 @@ if f.endswith(".fbx"):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f,use_anim=False)
 else: bpy.ops.wm.open_mainfile(filepath=f)
 sc=bpy.context.scene
+import os
+for kv in filter(None,os.environ.get('SK','').split(',')):
+    kk,vv=kv.split('='); bpy.data.objects['Suiyue_Body'].data.shape_keys.key_blocks[kk].value=float(vv)
 body=bpy.data.objects["Suiyue_Body"]
 for o in sc.objects:
     if o.type=="MESH" and o is not body: o.hide_render=True
