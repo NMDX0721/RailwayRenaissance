@@ -1,0 +1,24 @@
+{
+ "x<0 (char right)": {
+  "ear_height_mm": 47.2,
+  "counts": {
+   "above": 147,
+   "root": 409,
+   "inner": 1598,
+   "helix": 528,
+   "lobe": 356
+  },
+  "blink_affected_in_any_zone": 0
+ },
+ "x>0 (char left)": {
+  "ear_height_mm": 45.2,
+  "counts": {
+   "above": 99,
+   "root": 154,
+   "inner": 1585,
+   "helix": 520,
+   "lobe": 267
+  },
+  "blink_affected_in_any_zone": 0
+ }
+}
