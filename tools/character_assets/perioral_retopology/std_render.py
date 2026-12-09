@@ -13,6 +13,20 @@ body=bpy.data.objects["Suiyue_Body"]
 for o in sc.objects:
     if o.type=="MESH" and o is not body: o.hide_render=True
     if o.type in("LIGHT","CAMERA"): bpy.data.objects.remove(o)
+TX="D:/Unity Project/RailwayRenaissance/Assets/Models/Characters/Suiyue/Textures/"
+if mode=="real":
+    for sl in body.data.materials:
+        if sl is None: continue
+        sl.use_nodes=True; nt=sl.node_tree; nt.nodes.clear()
+        out=nt.nodes.new("ShaderNodeOutputMaterial"); bs=nt.nodes.new("ShaderNodeBsdfPrincipled")
+        def img(fn):
+            n=nt.nodes.new("ShaderNodeTexImage"); n.image=bpy.data.images.load(TX+fn); return n
+        if "Eye" in sl.name:
+            b=img("Suiyue_Eye_Base.png"); i=img("Suiyue_Eye_Iris.png"); mx=nt.nodes.new("ShaderNodeMix"); mx.data_type="RGBA"
+            nt.links.new(i.outputs["Alpha"],mx.inputs[0]); nt.links.new(b.outputs["Color"],mx.inputs[6]); nt.links.new(i.outputs["Color"],mx.inputs[7]); nt.links.new(mx.outputs[2],bs.inputs["Base Color"])
+        else:
+            b=img("Suiyue_Meshy_Body_Albedo.png"); nt.links.new(b.outputs["Color"],bs.inputs["Base Color"])
+        bs.inputs["Roughness"].default_value=.6; nt.links.new(bs.outputs[0],out.inputs[0])
 if mode in("clay","wire"):
     m=bpy.data.materials.new("clay"); m.use_nodes=True
     b=m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value=(.62,.6,.58,1); b.inputs["Roughness"].default_value=.55
@@ -42,7 +56,7 @@ def shot(name,yaw,pitch,dist,ortho,tx=0,tz=0):
     sc.camera=co
     sc.render.filepath=f"{pre}_{mode}_{name}.png"; bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(co)
-shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-20,0,.06,.05,-.02,0),("cornerR",20,0,.06,.05,.02,0),("eyes",0,0,.30,.3,0,.075),("eyeL",0,0,.12,.1,-.03,.078),("noseLow",0,12,.07,.05,0,.012)]
+shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-20,0,.06,.05,-.02,0),("cornerR",20,0,.06,.05,.02,0),("eyes",0,0,.30,.3,0,.075),("eyeL",0,0,.12,.1,-.03,.078),("eyeR",0,0,.12,.1,.03,.078),("noseLow",0,12,.07,.05,0,.012)]
 if mode=="wire":
     mod=body.modifiers.new("w","WIREFRAME"); mod.thickness=.0002
 only=os.environ.get('SHOTS')
