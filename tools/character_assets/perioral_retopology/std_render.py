@@ -17,6 +17,11 @@ if mode in("clay","wire"):
     m=bpy.data.materials.new("clay"); m.use_nodes=True
     b=m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value=(.62,.6,.58,1); b.inputs["Roughness"].default_value=.55
     sc.view_layers[0].material_override=m
+if mode=="tex":
+    m=bpy.data.materials.new("tex"); m.use_nodes=True; nt=m.node_tree
+    im=nt.nodes.new("ShaderNodeTexImage"); im.image=bpy.data.images.load("D:/Unity Project/RailwayRenaissance/Assets/Models/Characters/Suiyue/Textures/Suiyue_Meshy_Body_Albedo.png")
+    b=nt.nodes["Principled BSDF"]; nt.links.new(im.outputs["Color"],b.inputs["Base Color"]); b.inputs["Roughness"].default_value=.6
+    sc.view_layers[0].material_override=m
 sc.render.engine="CYCLES"; sc.cycles.samples=24; sc.cycles.use_denoising=False; sc.cycles.device="CPU"
 sc.render.resolution_x=sc.render.resolution_y=800
 w=bpy.data.worlds.new("w"); w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.8,.82,.85,1); w.node_tree.nodes["Background"].inputs[1].default_value=.35; sc.world=w
@@ -29,7 +34,7 @@ def light(name,loc,energy,size):
 light("key",C+Vector((-.5,-.6,.5)),10,.5); light("fill",C+Vector((.6,-.5,.1)),3.5,.6); light("rim",C+Vector((0,.5,.4)),3,.5)
 def shot(name,yaw,pitch,dist,ortho,tx=0,tz=0):
     T=C+Vector((tx,0,tz))
-    cam=bpy.data.cameras.new(name); cam.lens=85
+    cam=bpy.data.cameras.new(name); cam.lens=85; cam.clip_start=0.003
     co=bpy.data.objects.new(name,cam); sc.collection.objects.link(co)
     y=math.radians(yaw); p=math.radians(pitch)
     d=Vector((math.sin(y)*math.cos(p),-math.cos(y)*math.cos(p),math.sin(p)))
@@ -37,7 +42,7 @@ def shot(name,yaw,pitch,dist,ortho,tx=0,tz=0):
     sc.camera=co
     sc.render.filepath=f"{pre}_{mode}_{name}.png"; bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(co)
-shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-25,0,.06,.05,-.02,0),("cornerR",25,0,.06,.05,.02,0),("noseLow",0,12,.07,.05,0,.012)]
+shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-20,0,.06,.05,-.02,0),("cornerR",20,0,.06,.05,.02,0),("noseLow",0,12,.07,.05,0,.012)]
 if mode=="wire":
     mod=body.modifiers.new("w","WIREFRAME"); mod.thickness=.0002
 for s in shots: shot(*s)

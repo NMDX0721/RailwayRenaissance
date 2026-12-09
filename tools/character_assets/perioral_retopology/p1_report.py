@@ -80,13 +80,14 @@ if nv0 is not None:
         return (pcA.data[f.index].value,prA.data[f.index].value) if pcA else None
     def wk(f): return set((round(v.co.x/2e-6),round(v.co.y/2e-6),round(v.co.z/2e-6)) for v in f.verts)
     t1,f1=tree(newf); t2,f2=tree(oth)
-    shared_fp=0
+    shared_fp=0; det=[]
     pr=t1.overlap(t2); cnt=0; ex=[]; cex=[]; from collections import Counter; ocl=Counter()
     cls_of={f.index:k for f,k in zip(bm.faces,cls)}
     for i,j in pr:
         if wk(f1[i])&wk(f2[j]):
             shared_fp+=1; continue
         cnt+=1; ocl[cls_of[f2[j].index]]+=1
+        det.append(dict(kind='patch_vs_rest',region={0:'skin',1:'lip',2:'cavity',3:'teeth',4:'tongue'}[cls_of[f2[j].index]],newface=f1[i].index,newverts=[v.index for v in f1[i].verts],newtag=tag(f1[i]),newco=[[round(c*1e3,2) for c in (Mw@v.co)] for v in f1[i].verts],otherface=f2[j].index,otherverts=[v.index for v in f2[j].verts],otherco=[[round(c*1e3,2) for c in (Mw@v.co)] for v in f2[j].verts]))
         if cls_of[f2[j].index]==2 and len(cex)<8: cex.append((tag(f1[i]),[tuple(round(c,1) for c in ((v.co.x*1e3,v.co.y*1e3,(v.co.z-ZC)*1e3))) for v in f2[j].verts]))
         if len(ex)<5: c=f1[i].calc_center_median(); ex.append((round(c.x*1e3,1),round(c.y*1e3,1),round((c.z-ZC)*1e3,1)))
     res["patch_vs_rest_intersections"]=cnt; res["cav_examples"]=cex; res["intersects_with_class"]={str(k):v for k,v in ocl.items()}; res["intersection_examples_mm"]=ex
@@ -97,9 +98,10 @@ if nv0 is not None:
         if wk(f1[i])&wk(f1[j]):
             shared_fp+=1; continue
         cnt+=1
+        det.append(dict(kind='patch_self',facea=f1[i].index,verts_a=[v.index for v in f1[i].verts],tag_a=tag(f1[i]),co_a=[[round(c*1e3,2) for c in (Mw@v.co)] for v in f1[i].verts],faceb=f1[j].index,verts_b=[v.index for v in f1[j].verts],tag_b=tag(f1[j]),co_b=[[round(c*1e3,2) for c in (Mw@v.co)] for v in f1[j].verts]))
         if len(sex)<12: c=f1[i].calc_center_median(); sex.append((round(c.x*1e3,1),round(c.y*1e3,1),round((c.z-ZC)*1e3,1))); tags.append((tag(f1[i]),tag(f1[j]),sex[-1],[round(x,1) for x in ((lambda c:(c.x*1e3,c.y*1e3,(c.z-ZC)*1e3))(f1[j].calc_center_median()))]))
     res["patch_self_intersections"]=cnt; res["self_examples_mm"]=sex; res["self_tags"]=tags
-    res["new_faces"]=len(newf); res["shared_boundary_false_positives"]=shared_fp
+    res["details"]=det; res["new_faces"]=len(newf); res["shared_boundary_false_positives"]=shared_fp
 # closed-lip tooth visibility (rest pose): rays from many cameras to each tooth vertex, blocked by any non-tooth face
 allf=[f for f,k in zip(bm.faces,cls) if k in (0,1,2,4,5)]
 tr,_=tree(allf) if nv0 is not None else (None,None)

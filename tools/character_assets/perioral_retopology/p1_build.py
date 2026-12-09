@@ -12,7 +12,7 @@ EARS=int(__import__('os').environ.get('P1_EARS','4'))
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=src,use_anim=False)
 b=bpy.data.objects["Suiyue_Body"]; me=b.data; Mw=b.matrix_world; Mi=Mw.inverted()
 ZC=1.4887
-bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv.active; dl=bm.verts.layers.deform.active; shl=list(bm.verts.layers.shape.values()); il=bm.verts.layers.int.new('isnew'); pcl=bm.faces.layers.int.new('pcol'); prw=bm.faces.layers.int.new('prow')
+bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv.active; dl=bm.verts.layers.deform.active; shl=list(bm.verts.layers.shape.values()); il=bm.verts.layers.int.new('isnew'); prl=bm.verts.layers.int.new('prole'); pcl=bm.faces.layers.int.new('pcol'); prw=bm.faces.layers.int.new('prow')
 print("SHAPELAYERS",len(shl),"deform",dl is not None)
 def blk(f):
     u=f.loops[0][uvl].uv; px,py=u.x*4096,(1-u.y)*4096
@@ -184,7 +184,7 @@ def outer_y_at(c,z):
     return pts[-1][0].y if abs(pts[-1][0].z-z)<abs(pts[0][0].z-z) else pts[0][0].y
 # ---------------- strips
 import mathutils
-Nc=len(Lc); N_LIN=int(__import__('os').environ.get('P1_NLIN','5')); LIN_BACK=float(__import__('os').environ.get('P1_LINBACK','1.2'))*1e-3
+Nc=len(Lc); N_LIN=int(__import__('os').environ.get('P1_NLIN','5')); LIN_BACK=float(__import__('os').environ.get('P1_LINBACK','2.2'))*1e-3
 S_OUT=[0,.05,.11,.18,.27,.38,.52,.70,.85,1.0]
 def thetaR(u,sd): 
     th=math.pi*u; c=math.cos(th); sn=math.sin(th)
@@ -208,6 +208,7 @@ def mkv(key,co,uv,donor):
         nv[dl].clear()
         for gk,gw in donor[dl].items(): nv[dl][gk]=gw
     nv[il]=1; nv.hide=False
+    nv[prl]=(1 if key[0]=='lin' else (4 if (key[0]=='out' and key[2]==0) else (2 if key[0]=='out' else 3)))
     newv[key]=(nv,uv); return newv[key]
 bm.verts.index_update()
 # canonical key per column outer part: columns sharing a corner (|x|~xm, side 0) merge
@@ -450,7 +451,7 @@ for f in fo:
     addface(vs,uvs,"bridge"); ntri+=1
 print("BRIDGE tris",ntri,"G",nG,"L",nL)
 stl=[nvv for k,(nvv,_) in newv.items() if isinstance(k,tuple) and k and k[0] in ("st","cdt")]
-for it in range(int(__import__('os').environ.get('P1_RELAX','20'))):
+for it in range(int(__import__('os').environ.get('P1_RELAX','12'))):
     tgt=[]
     for v in stl:
         nb=[e.other_vert(v) for e in v.link_edges]
@@ -524,6 +525,8 @@ for key,(nvv,_u) in newv.items():
     if b>1e-6: p.y-=b; nvv.co=Mi@p
 # ---------------- lining must stay behind the NEW outer lip surface (thickness tapers to a thin edge at the commissure)
 THK_MIN=float(__import__('os').environ.get('P1_THKMIN','0.3'))*1e-3
+linset=set(linv)
+tipcols={c['j'] for c in cols if c['sd']==0}
 colkey={c["j"]:ckey(c) for c in cols}
 outv={}; linc={}
 for key,(nv,uv) in newv.items():
@@ -591,6 +594,23 @@ for it in range(8):
     print("CORNERCLAMP pass",it,"moved",moved,"outer shifted",sh,"max fwd mm %.2f"%(max(D.values(),default=0)*1e3))
     if moved==0: break
 print("FWD total max mm %.2f"%(max(fwd.values())*1e3),"cols moved",sum(1 for x in fwd.values() if x>0))
+# ---------------- commissure: tip lining of the two corner columns is eased forward (value from the P1.4 per-face report)
+TIPFWD=float(__import__('os').environ.get('P1_TIPFWD','0.3'))*1e-3
+if TIPFWD>0:
+    for key_,(v,_u) in newv.items():
+        if key_[0]=="lin" and key_[1] in tipcols and key_[2]>=1:
+            p=Mw@v.co; p.x+=(1 if p.x>0 else -1)*TIPFWD*min(1.0,key_[2]/2.0); v.co=Mi@p
+CAVBACK=float(__import__('os').environ.get('P1_CAVBACK','0.6'))*1e-3
+if CAVBACK>0:
+    lck={(round((Mw@v.co).x/2e-6),round((Mw@v.co).y/2e-6),round((Mw@v.co).z/2e-6)) for v in Lcs}
+    movedc=0
+    for f in bm.faces:
+        if blk(f)!="cav": continue
+        for v in f.verts:
+            p=Mw@v.co
+            if abs(p.x)>19.0e-3 and (round(p.x/2e-6),round(p.y/2e-6),round(p.z/2e-6)) not in lck and not v[il]:
+                p.y+=CAVBACK; v.co=Mi@p; movedc+=1
+    print("CAVBACK moved",movedc)
 for v in free+linv:
     for sl in shl: v[sl]=v.co.copy()
 for gname in ("strip","bridge"):
