@@ -85,6 +85,8 @@ namespace RailwayRenaissance.World
         Vector3 filledAt = new(float.MaxValue, 0f, 0f), collidedAt = new(float.MaxValue, 0f, 0f);
         int filledFrame = -1;
         bool oldHidden, planted;
+        WufengTreeR6 treeR6;                                 // 冻结乔木 tree_frozen_v1（R6.1）；缺资源或 TREE_R6=0 时为 null，退回旧乔木
+        public WufengTreeR6 TreeR6 => treeR6;
 
         public int Models => models.Count;
         public static int ReviewHide = -1;                 // 评审用：>=0 时不画这一类（Kind 的序号），量它的整帧开销
@@ -117,6 +119,7 @@ namespace RailwayRenaissance.World
             ReplaceRocks();
             PlantTea();
             FlushFixed();
+            var r6 = new WufengTreeR6(); if (r6.Load()) { treeR6 = r6; r6.ApplyMeshyFixed(); }
             planted = true;
             ShowOld(!WufengAnimeInterior.On);
         }
@@ -383,6 +386,21 @@ namespace RailwayRenaissance.World
             foreach (var patch in forest.patches.Values) DrawPatch(ref settings, patch, eye, forest.near, forest.mid);
             foreach (var patch in fixedPatches) DrawPatch(ref settings, patch, eye, 25f, 85f);
             DrawShrubs(cam, eye);
+            if (treeR6 != null && treeR6.Active) DrawTreesR6(cam);
+        }
+
+        void DrawTreesR6(Camera cam)
+        {
+            treeR6.Begin(cam);
+            foreach (var patch in forest.patches.Values) AddTreesR6(cam, patch);
+            foreach (var patch in fixedPatches) AddTreesR6(cam, patch);
+            treeR6.End(cam);
+        }
+
+        void AddTreesR6(Camera cam, Patch patch)
+        {
+            for (int i = 0; i < models.Count; i++)
+                if (models[i].kind == Kind.Tree && patch.items[i].Length > 0) treeR6.Add(cam, patch.bounds, patch.items[i], models[i].node.inverse);
         }
 
         void DrawPatch(ref RenderParams settings, Patch patch, Vector3 eye, float near, float mid)
@@ -394,6 +412,7 @@ namespace RailwayRenaissance.World
             {
                 var matrices = patch.items[i];
                 if (matrices.Length == 0 || d > Reach[(int)models[i].kind] || (int)models[i].kind == ReviewHide) continue;
+                if (treeR6 != null && treeR6.Active && models[i].kind == Kind.Tree) continue;     // 乔木改由 WufengTreeR6 绘制
                 if (shrubKit && models[i].kind == Kind.Shrub) continue;        // 新灌木另走跨块合批
                 var mesh = models[i].mesh[lod] != null ? models[i].mesh[lod] : models[i].mesh[0];
                 settings.matProps = models[i].block;
@@ -728,7 +747,13 @@ namespace RailwayRenaissance.World
                     float f1 = Mathf.Repeat(pick * 7.31f, 1f), f2 = Mathf.Repeat(size * 5.17f + which, 1f), f3 = Mathf.Repeat(which * 11.7f, 1f);
                     stretch = new Vector3(scale * vis * Mathf.Lerp(0.86f, 1.16f, f1) * (Mathf.Repeat(pick * 13.1f, 1f) > 0.5f ? -1f : 1f), scale * vis * Mathf.Lerp(0.84f, 1.22f, f2), scale * vis * Mathf.Lerp(0.86f, 1.16f, f3));
                 }
-                lists[model].Add(Matrix4x4.TRS(at, tilt * Quaternion.Euler(0f, yaw, 0f), stretch) * models[model].node);
+                var placed = Matrix4x4.TRS(at, tilt * Quaternion.Euler(0f, yaw, 0f), stretch) * models[model].node;
+                if (kind == Kind.Tree)                             // 乔木位置覆盖表（净空整治）：只移动最终矩阵与碰撞占位，随机序列不变
+                {
+                    var before = (Vector3)placed.GetColumn(3);
+                    if (WufengTreeOverrides.Apply(ref placed)) at += (Vector3)placed.GetColumn(3) - before;
+                }
+                lists[model].Add(placed);
                 taken.Add(new Vector3(x, z, own));
                 if (kind == Kind.Boulder || kind == Kind.Tree || kind == Kind.Stump || kind == Kind.Shrub)
                     solids.Add(new Thing { kind = kind, at = at, scale = scale, flat = form == 's' });
