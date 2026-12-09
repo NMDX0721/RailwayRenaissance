@@ -26,6 +26,8 @@ namespace RailwayRenaissance.Characters.EditorTools
             Debug.Log("SUIYUE_NPC_PREFAB " + (v != null ? Target : "FAILED"));
         }
 
+        static string Tag() { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tag") return "_" + a[i + 1]; return ""; }
+
         // Batch check: open the corridor scene, spawn her in edit mode, render a view of her.
         public static void Verify()
         {
@@ -43,17 +45,18 @@ namespace RailwayRenaissance.Characters.EditorTools
             foreach (var r in p.Actor.GetComponentsInChildren<Renderer>()) Debug.Log("SUIYUE_NPC_R " + r.name + " en=" + r.enabled + " b=" + r.bounds.center + " lights=" + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length);
             cam.nearClipPlane = .05f; cam.farClipPlane = 600f; cam.fieldOfView = 40f;
             Directory.CreateDirectory("Library/SuiyueCloseup");
-            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f) })
+            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f), ("hairA", 1.5f, 120f), ("hairB", 1.5f, 200f), ("hairC", 1.5f, 40f) })
             {
                 var t = p.Actor;
                 cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.35f;
-                cam.transform.LookAt(t.position + Vector3.up * 0.95f);
+                cam.transform.LookAt(t.position + Vector3.up * (name.StartsWith("hair") ? 1.45f : 0.95f));
+                if (name.StartsWith("hair")) { cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.5f; cam.transform.LookAt(t.position + Vector3.up * 1.4f); }
                 var rt = new RenderTexture(1600, 900, 24);
                 cam.targetTexture = rt; for (int k = 0; k < 6; k++) { cam.Render(); System.Threading.Thread.Sleep(700); }
                 RenderTexture.active = rt;
                 var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); tex.Apply();
-                File.WriteAllBytes("Library/SuiyueCloseup/scene_" + name + ".png", tex.EncodeToPNG());
+                File.WriteAllBytes("Library/SuiyueCloseup/scene_" + name + Tag() + ".png", tex.EncodeToPNG());
                 RenderTexture.active = null; cam.targetTexture = null;
             }
             Debug.Log("SUIYUE_NPC_VERIFY_DONE");

@@ -37,6 +37,9 @@ Shader "RailwayRenaissance/AnimeToon"
         _HairSpecIntensity("Hair Specular", Range(0, 1)) = 0.42
         _HairAnisoTightness("Hair Highlight Tightness", Range(8, 40)) = 28
         _HairSatin("Hair Satin Lighting", Range(0, 1)) = 0
+        _HairDepth("Hair Self-Shadow Depth", Range(0, 1)) = 0
+        _HairHemi("Hair Top/Underside Contrast", Range(0, 1)) = 0
+        _HairRingTint("Hair Highlight Tint", Color) = (1, 1, 1, 1)
         _RimColor("Rim Color", Color) = (1.0, 0.92, 0.88, 1)
         _RimPower("Rim Power", Range(1, 10)) = 4.2
         _RimIntensity("Rim Intensity", Range(0, 1)) = 0.22
@@ -95,6 +98,9 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _HairSpecIntensity;
                 half _HairAnisoTightness;
                 half _HairSatin;
+                half _HairDepth;
+                half _HairHemi;
+                half4 _HairRingTint;
                 half4 _RimColor;
                 half _RimPower;
                 half _RimIntensity;
@@ -153,7 +159,7 @@ Shader "RailwayRenaissance/AnimeToon"
             {
                 half NdotL = dot(N, light.direction);
                 half satin = saturate(hairMask * _HairSatin);
-                half hairShadow = lerp(light.shadowAttenuation, 1.0h, satin * 0.93h);
+                half hairShadow = lerp(light.shadowAttenuation, 1.0h, satin * 0.93h * (1.0h - 0.85h * _HairDepth));
                 half atten = light.distanceAttenuation * hairShadow;
                 half skinSoft = max(faceMask, 1.0h - hairMask) * _FaceShadowSoft;
                 half softAtten = lerp(atten, lerp(_FaceShadowFloor, 1.0h, atten), skinSoft);
@@ -161,7 +167,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 half celTerm = halfLambert * softAtten;
                 half aaWidth = max(_ShadowSmooth, fwidth(celTerm) * 1.5h);
                 half cel = smoothstep(_ShadowThreshold - aaWidth, _ShadowThreshold + aaWidth, celTerm);
-                cel = lerp(cel, smoothstep(0.07h, 0.96h, celTerm), satin * 0.72h);
+                cel = lerp(cel, smoothstep(0.07h, 0.96h, celTerm), satin * 0.72h * (1.0h - 0.7h * _HairDepth));
 
                 half3 shadowTint = lerp(_ShadowColor.rgb, _HairShadowColor.rgb, hairMask);
                 half3 litTerm = lerp(shadowTint, half3(1.0h, 1.0h, 1.0h), cel);
@@ -184,7 +190,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 glint = lerp(glint, silkGlint, satin);
                 half angelRing = glint * hairMask * _HairSpecIntensity * 0.65h * cel;
 
-                outSpec = _SpecColor.rgb * light.color * (spec + angelRing);
+                outSpec = _SpecColor.rgb * light.color * (spec + angelRing * (1.0h + 0.8h * _HairDepth) * lerp(1.0h, _HairRingTint.rgb, hairMask));
             }
 
             half4 frag(Varyings IN) : SV_Target
@@ -241,6 +247,8 @@ Shader "RailwayRenaissance/AnimeToon"
                 // Ambient SH: soft floor for skin, deeper contrast for hair curls
                 half ambFloor = lerp(_AmbientFloor, 0.14h, IN.hairMask);
                 half3 sh = max(SampleSH(N), ambFloor.xxx);
+                half hemi = saturate(N.y * 0.5h + 0.5h);
+                sh *= lerp(1.0h, lerp(0.3h, 1.5h, hemi), _HairHemi * IN.hairMask) * lerp(1.0h, 0.8h, _HairDepth * IN.hairMask);
                 totalIrradiance += sh * 0.22h;
 
                 // Additional URP lights (e.g. cabin lamps / station lanterns)

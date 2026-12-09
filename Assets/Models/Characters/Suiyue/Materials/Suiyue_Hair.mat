@@ -47,8 +47,10 @@ Material:
     - _FaceShadowFloor: 0.88
     - _FaceShadowSoft: 0.65
     - _HairAnisoTightness: 13
+    - _HairDepth: 1
+    - _HairHemi: 1
     - _HairSatin: 0.88
-    - _HairSpecIntensity: 0.5
+    - _HairSpecIntensity: 0.62
     - _NormalScale: 0.1
     - _RimIntensity: 0.22
     - _RimPower: 4.2
@@ -64,6 +66,7 @@ Material:
     - _GazeL: {r: 0, g: 0, b: 0, a: 0}
     - _GazeR: {r: 0, g: 0, b: 0, a: 0}
     - _HairShadowColor: {r: 0.38, g: 0.3, b: 0.46, a: 1}
+    - _HairRingTint: {r: 1, g: 0.93, b: 0.88, a: 1}
     - _RimColor: {r: 1, g: 0.92, b: 0.88, a: 1}
     - _ShadowColor: {r: 0.93, g: 0.88, b: 0.88, a: 1}
     - _SpecColor: {r: 1, g: 0.96, b: 0.94, a: 1}
