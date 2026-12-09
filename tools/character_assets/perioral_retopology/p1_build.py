@@ -635,6 +635,36 @@ for e in edges:
     if len(e.link_faces)==1:
         p=(Mw@e.verts[0].co); print("OPENEDGE %.1f %.1f %.1f"%(p.x*1e3,p.y*1e3,(p.z-ZC)*1e3), "Lc" if e.verts[0] in Lcs and e.verts[1] in Lcs else "", "inseq" if any(e.verts[0] in (va,vb) for va,vb in seq) else "notseq", "newv0" if e.verts[0] in [x[0] for x in newv.values()] else "", len(e.verts[0].link_faces), len(e.verts[1].link_faces))
 print('NEWVERTS',len(newv))
+# ---------------- UV: a face must not span UV islands (smeared texture). Corners farther than SPAN px from the median corner are snapped to the nearest in-island corner.
+SPAN=float(__import__('os').environ.get('P1_UVSPAN','48'))/4096.0
+nspan=0; nflat=0
+for f,g in newfaces:
+    if not f.is_valid: continue
+    uvs=[Vector(l[uvl].uv) for l in f.loops]
+    if max((a-b).length for a in uvs for b in uvs)<=SPAN: continue
+    nspan+=1
+    med=Vector((sorted(u.x for u in uvs)[len(uvs)//2],sorted(u.y for u in uvs)[len(uvs)//2]))
+    best=min(uvs,key=lambda u:(u-med).length)
+    for l,u in zip(f.loops,uvs):
+        if (u-best).length>SPAN: l[uvl].uv=best.copy(); nflat+=1
+print("UVSPAN faces spanning islands",nspan,"corners snapped",nflat)
+# outer rows far from the lip carry skin colour: map them to the skin UV of the nearest ring vertex so no rectangular lip-colour patch leaks outward
+ROWSKIN=int(__import__('os').environ.get('P1_ROWSKIN','9'))
+nfset=set(f for f,g in newfaces if f.is_valid)
+skinuv=[]
+for v in Lv:
+    if not v.is_valid: continue
+    for l in v.link_loops:
+        if l.face not in nfset:
+            skinuv.append((Mw@v.co,Vector(l[uvl].uv))); break
+nskin=0
+for f,g in newfaces:
+    if not f.is_valid or g!="strip" or f[prw]<ROWSKIN: continue
+    c=Mw@f.calc_center_median()
+    p,u=min(skinuv,key=lambda t:(t[0]-c).length)
+    for l in f.loops: l[uvl].uv=u.copy()
+    nskin+=1
+print("ROWSKIN faces set to skin uv",nskin,"of",len(skinuv),"ring uv samples")
 bm.to_mesh(me)
 import numpy as np
 me.update()
