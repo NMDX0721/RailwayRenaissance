@@ -22,10 +22,10 @@ def blk(f):
     if 1316<=px<1328 and 160<=py<=224: return "tongue"
     return None
 def wc(f): return Mw@f.calc_center_median()
-lip=[f for f in bm.faces if blk(f)=="lip" and abs(wc(f).x)<.06 and wc(f).y<-.05 and 1.40<wc(f).z<1.56]
+lip=[f for f in bm.faces if blk(f)=="lip" and f.material_index==0 and abs(wc(f).x)<.06 and wc(f).y<-.05 and 1.40<wc(f).z<1.52]
 print("LIPFACES",len(lip))
 # reference surface = the R7.2 front surface (skin + old lip grid) before anything is deleted; used for position, normal and UV of the new rows
-ref_faces=[f for f in bm.faces if blk(f) in (None,"lip") and abs(wc(f).x)<.10 and wc(f).y<-.02 and 1.36<wc(f).z<1.62]
+ref_faces=[f for f in bm.faces if f.material_index==0 and blk(f) in (None,"lip") and abs(wc(f).x)<.10 and wc(f).y<-.02 and 1.36<wc(f).z<1.62]
 Pw={v.index:(Mw@v.co) for v in bm.verts}
 ref_vids=sorted({v.index for f in ref_faces for v in f.verts}); remap={vi:i for i,vi in enumerate(ref_vids)}
 ref_loops=[[(remap[v.index]) for v in f.verts] for f in ref_faces]

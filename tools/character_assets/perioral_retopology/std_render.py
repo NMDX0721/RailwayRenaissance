@@ -42,7 +42,10 @@ def shot(name,yaw,pitch,dist,ortho,tx=0,tz=0):
     sc.camera=co
     sc.render.filepath=f"{pre}_{mode}_{name}.png"; bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(co)
-shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-20,0,.06,.05,-.02,0),("cornerR",20,0,.06,.05,.02,0),("noseLow",0,12,.07,.05,0,.012)]
+shots=[("front",0,0,.13,.1),("deg45",45,0,.13,.1),("deg90",90,0,.13,.1),("up20",0,-20,.13,.1),("up45",0,-45,.13,.1),("lowerface",0,0,.30,.3),("fullface",0,0,.9,1),("cornerL",-20,0,.06,.05,-.02,0),("cornerR",20,0,.06,.05,.02,0),("eyes",0,0,.30,.3,0,.075),("eyeL",0,0,.12,.1,-.03,.078),("noseLow",0,12,.07,.05,0,.012)]
 if mode=="wire":
     mod=body.modifiers.new("w","WIREFRAME"); mod.thickness=.0002
-for s in shots: shot(*s)
+only=os.environ.get('SHOTS')
+for s in shots:
+    if only and s[0] not in only.split(','): continue
+    shot(*s)
