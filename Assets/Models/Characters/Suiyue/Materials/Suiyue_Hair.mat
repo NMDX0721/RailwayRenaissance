@@ -47,7 +47,7 @@ Material:
     - _FaceShadowFloor: 0.88
     - _FaceShadowSoft: 0.65
     - _HairAnisoTightness: 13
-    - _HairDepth: 1
+    - _HairDepth: 0.75
     - _HairHemi: 1
     - _HairSatin: 0.88
     - _HairSpecIntensity: 0.62

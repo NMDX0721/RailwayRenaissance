@@ -58,7 +58,8 @@ Material:
     - _SmoothnessScale: 0.35
     - _SpecIntensity: 0.2
     - _SpecSmoothness: 28
-    - _SssIntensity: 0.035
+    - _SkinForm: 0.75
+    - _SssIntensity: 0.05
     - _UseIris: 0
     m_Colors:
     - _BaseColor: {r: 0.98, g: 0.96, b: 0.95, a: 1}

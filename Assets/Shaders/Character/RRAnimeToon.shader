@@ -37,6 +37,7 @@ Shader "RailwayRenaissance/AnimeToon"
         _HairSpecIntensity("Hair Specular", Range(0, 1)) = 0.42
         _HairAnisoTightness("Hair Highlight Tightness", Range(8, 40)) = 28
         _HairSatin("Hair Satin Lighting", Range(0, 1)) = 0
+        _SkinForm("Skin Form Shading", Range(0, 1)) = 0
         _HairDepth("Hair Self-Shadow Depth", Range(0, 1)) = 0
         _HairHemi("Hair Top/Underside Contrast", Range(0, 1)) = 0
         _HairRingTint("Hair Highlight Tint", Color) = (1, 1, 1, 1)
@@ -98,6 +99,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _HairSpecIntensity;
                 half _HairAnisoTightness;
                 half _HairSatin;
+                half _SkinForm;
                 half _HairDepth;
                 half _HairHemi;
                 half4 _HairRingTint;
@@ -171,8 +173,13 @@ Shader "RailwayRenaissance/AnimeToon"
 
                 half3 shadowTint = lerp(_ShadowColor.rgb, _HairShadowColor.rgb, hairMask);
                 half3 litTerm = lerp(shadowTint, half3(1.0h, 1.0h, 1.0h), cel);
-                half sssBand = smoothstep(0.0h, 0.45h, cel) * (1.0h - smoothstep(0.45h, 1.0h, cel)) * faceMask * _SssIntensity;
+                half sssBand = smoothstep(0.0h, 0.45h, cel) * (1.0h - smoothstep(0.45h, 1.0h, cel)) * lerp(faceMask, 1.0h - hairMask, _SkinForm) * _SssIntensity;
                 outIrradiance = (litTerm + _SssColor.rgb * sssBand) * light.color;
+                // Skin form shading: soft light-to-shade gradient across the body (zero cast-shadow bands) with a warm terminator
+                half skinW = _SkinForm * (1.0h - hairMask);
+                half formT = smoothstep(0.12h, 0.88h, halfLambert);
+                half3 formTint = lerp(half3(1.0h, 0.87h, 0.85h), half3(1.0h, 1.0h, 1.0h), smoothstep(0.25h, 0.7h, formT));
+                outIrradiance *= lerp(half3(1.0h, 1.0h, 1.0h), formTint * (0.66h + 0.42h * formT), skinW);
                 // Cast shadows on skin only dim slightly: no hard pink-tinted bands across forehead and neck.
                 outIrradiance *= lerp(1.0h, lerp(0.92h, 1.0h, atten), skinSoft);
 
