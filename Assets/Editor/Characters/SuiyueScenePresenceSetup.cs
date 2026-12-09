@@ -49,13 +49,14 @@ namespace RailwayRenaissance.Characters.EditorTools
             foreach (var r in p.Actor.GetComponentsInChildren<Renderer>()) Debug.Log("SUIYUE_NPC_R " + r.name + " en=" + r.enabled + " b=" + r.bounds.center + " lights=" + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length);
             cam.nearClipPlane = .05f; cam.farClipPlane = 600f; cam.fieldOfView = 40f;
             Directory.CreateDirectory("Library/SuiyueCloseup");
-            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f), ("hairA", 1.5f, 120f), ("hairB", 1.5f, 200f), ("hairC", 1.5f, 40f), ("hairD", 0.8f, 100f), ("hairE", 0.8f, 140f), ("hairF", 0.8f, 65f), ("hairG", 0.8f, 180f), ("skinF", 2.8f, 20f), ("skinS", 2.8f, 110f), ("faceF", 1.0f, 25f) })
+            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f), ("hairA", 1.5f, 120f), ("hairB", 1.5f, 200f), ("hairC", 1.5f, 40f), ("hairD", 0.8f, 100f), ("hairE", 0.8f, 140f), ("hairF", 0.8f, 65f), ("hairG", 0.8f, 180f), ("earA", 0.45f, 90f), ("earB", 0.45f, 60f), ("earC", 0.45f, 120f), ("earD", 0.45f, 30f), ("skinF", 2.8f, 20f), ("skinS", 2.8f, 110f), ("faceF", 1.0f, 25f) })
             {
                 var t = p.Actor;
                 cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.35f;
                 cam.transform.LookAt(t.position + Vector3.up * (name.StartsWith("hair") ? 1.45f : 0.95f));
                 if (name == "skinF" || name == "skinS") { cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.1f; cam.transform.LookAt(t.position + Vector3.up * 0.95f); }
                 if (name == "faceF") { cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.55f; cam.transform.LookAt(t.position + Vector3.up * 1.5f); }
+                if (name.StartsWith("ear")) { var hp = t.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * 0.075f; cam.transform.position = hp + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist; cam.transform.LookAt(hp); }
                 if (name.StartsWith("hair")) { cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.5f; cam.transform.LookAt(t.position + Vector3.up * 1.4f); }
                 var rt = new RenderTexture(1600, 900, 24);
                 cam.targetTexture = rt; for (int k = 0; k < 6; k++) { cam.Render(); System.Threading.Thread.Sleep(700); }

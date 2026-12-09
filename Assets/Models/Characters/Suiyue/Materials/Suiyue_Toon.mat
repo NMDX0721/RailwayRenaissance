@@ -58,7 +58,7 @@ Material:
     - _SmoothnessScale: 0.35
     - _SpecIntensity: 0.2
     - _SpecSmoothness: 28
-    - _ScalpCap: 1
+    - _ScalpCap: 0
     - _ScalpDebug: 0
     - _SkinForm: 0.75
     - _SssIntensity: 0.05

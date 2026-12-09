@@ -238,6 +238,10 @@ PrefabInstance:
       value: -0.22243325
       objectReference: {fileID: 0}
     - target: {fileID: 4843258315075644190, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 00cc377379be940408b8a1710826f296, type: 2}
+    - target: {fileID: 4843258315075644190, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: fd2c733a169327e4aabdd4fb2b1565ad, type: 2}
@@ -1025,6 +1029,7 @@ MonoBehaviour:
   hair: {fileID: 0}
   headCenterLocal: {x: 0, y: 0.075, z: 0.01}
   headRadius: 0.088
+  body: {fileID: 0}
 --- !u!4 &9124786965357220615 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 931611482999148126, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}
