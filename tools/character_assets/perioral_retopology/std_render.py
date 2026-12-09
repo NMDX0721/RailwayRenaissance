@@ -27,9 +27,14 @@ if mode=="real":
         else:
             b=img("Suiyue_Meshy_Body_Albedo.png"); nt.links.new(b.outputs["Color"],bs.inputs["Base Color"])
         bs.inputs["Roughness"].default_value=.6; nt.links.new(bs.outputs[0],out.inputs[0])
-if mode in("clay","wire"):
+if mode in("clay","wire","cwire"):
     m=bpy.data.materials.new("clay"); m.use_nodes=True
     b=m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value=(.62,.6,.58,1); b.inputs["Roughness"].default_value=.55
+    if mode=="cwire":
+        nt=m.node_tree; wf=nt.nodes.new("ShaderNodeWireframe"); wf.use_pixel_size=True; wf.inputs["Size"].default_value=1.1
+        em=nt.nodes.new("ShaderNodeBsdfDiffuse"); em.inputs["Color"].default_value=(.02,.02,.03,1)
+        mx=nt.nodes.new("ShaderNodeMixShader"); nt.links.new(wf.outputs["Fac"],mx.inputs[0]); nt.links.new(b.outputs[0],mx.inputs[1]); nt.links.new(em.outputs[0],mx.inputs[2])
+        nt.links.new(mx.outputs[0],nt.nodes["Material Output"].inputs[0])
     sc.view_layers[0].material_override=m
 if mode=="tex":
     m=bpy.data.materials.new("tex"); m.use_nodes=True; nt=m.node_tree

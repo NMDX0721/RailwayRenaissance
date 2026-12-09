@@ -15,3 +15,8 @@ for nm,m in (("new",isnew_e),("all",np.ones(len(ed),bool))):
     for e in top:
         a,b=ed[e]; c=((B[a]+B[b])/2@M.T+t-[0,0,1.4887])*1000
         print("STR  ",nm,round(r[e],2),"lenB mm",round(lb[e]*1000,2),"roles",pr[a],pr[b],"pos mm",c.round(1))
+
+idx=np.where(ok)[0]; top=idx[np.argsort(r[idx])[:8]]
+for e in top:
+    a,b=ed[e]; c=((B[a]+B[b])/2@M.T+t-[0,0,1.4887])*1000
+    print("STR  compress",round(r[e],2),"lenB mm",round(lb[e]*1000,2),"isnew",isn[a],isn[b],"roles",pr[a],pr[b],"pos",c.round(1))

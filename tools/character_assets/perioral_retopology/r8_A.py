@@ -134,12 +134,17 @@ print("LINING t range",tl[m1].min().round(2),tl[m1].max().round(2),"unreached",i
 wb=wpatch*ss(env*E("A_WB",3.0))*np.where(lip,1.0,ss(reach*2.0))
 # old skin (not part of the patch): wider envelope so the jaw/cheek/chin region fades into the old key smoothly (no creases/shards from a narrow transition)
 env2=np.clip(1-(xm/E("A_XW2",31.0))**2,0,1)**EXP
-dz2=np.where(low,-HL*env2,HU*env2)*reach
+wzs=1.5+E("A_WZK",0.7)*np.clip(xm-14.0,0,None)
+lowfr=np.where(xm>E("A_SPL0",15.0), ss(0.5-zr/(2*wzs)), low.astype(float))   # smooth up/low split for skin around the corner (no hard shear across z=0)
+reach_lc=ss((zr+E('A_CHIN0',50.0))/E('A_CHINL',38.0)); reach_uc=ss((26-zr)/18.0)
+reach2=lowfr*reach_lc+(1-lowfr)*reach_uc
+dz2=(-HL*lowfr*env2+HU*(1-lowfr)*env2)*reach2
 dy2=LBK*reach_l*np.where(low,1,0)*np.clip(1-(xm/34.0)**2,0,1)**0.5*ss((xm-12.0)/10.0)+LBK*reach_l*np.where(low,1,0)*np.clip(1-(xm/E('A_LBKW',19.0))**2,0,1)*(1-ss((xm-12.0)/10.0))
+dy2=dy2-UFW*upper_edge*E('A_UFW2',1.0)
 Dctl2=np.stack([dxc*0, dy2, dz2+dzc],1)
 newlike=np.isin(role,[1,2,4])
 wo=np.where(inreg,1.0,0.0)*ss((E("A_XFADE",40.0)-xm)/10.0)*ss(reach*2.0)
-s2=ss((xm-E("A_S2A",12.0))/E("A_S2B",12.0))*(role==2)
+s2=np.maximum(ss((np.abs(zr)-E("A_S2Z0",6.0))/E("A_S2Z1",10.0)),ss((xm-E("A_S2X0",24.0))/E("A_S2XW",8.0)))*(role==2)
 Dmix=(1-s2)[:,None]*Dctl+s2[:,None]*Dctl2; wmix=(1-s2)*wb+s2*wo
 Dw=np.where((cls==0)[:,None]&newlike[:,None], Dw+wmix[:,None]*(Dmix-Dw), Dw)
 Dw=np.where((cls==0)[:,None]&~newlike[:,None], Dw+wo[:,None]*(Dctl2-Dw), Dw)

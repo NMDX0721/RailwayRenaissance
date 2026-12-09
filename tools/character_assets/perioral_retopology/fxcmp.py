@@ -6,6 +6,6 @@ def keys(first,fn):
     def arr(k):
         x=np.zeros(n*3); kb[k].data.foreach_get('co',x); return (x.reshape(-1,3)@M.T)+t
     return n,arr('Basis'),arr('Mouth_A'),arr('Blink')
-n1,B1,A1,K1=keys(False,"D:/Unity Project/RailwayRenaissance/Library/SuiyueWork/r8A2.blend")
-n2,B2,A2,K2=keys(True,"D:/Unity Project/RailwayRenaissance/Library/SuiyueWork/r8A2.fbx")
+n1,B1,A1,K1=keys(False,"D:/Unity Project/RailwayRenaissance/Library/SuiyueWork/r8A3.blend")
+n2,B2,A2,K2=keys(True,"D:/Unity Project/RailwayRenaissance/Library/SuiyueWork/r8A3.fbx")
 print("FXCMP verts",n1,n2,"basis max diff mm",np.abs(B1-B2).max()*1000,"A displacement max diff mm",np.abs((A1-B1)-(A2-B2)).max()*1000,"Blink disp diff mm",np.abs((K1-B1)-(K2-B2)).max()*1000)
