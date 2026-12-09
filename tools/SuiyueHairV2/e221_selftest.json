@@ -1,0 +1,61 @@
+{
+ "body_world_bbox": [
+  [
+   -0.335,
+   -0.139,
+   -0.0
+  ],
+  [
+   0.335,
+   0.139,
+   1.7
+  ]
+ ],
+ "orig_hair_world_bbox": [
+  [
+   -0.211,
+   -0.136,
+   1.115
+  ],
+  [
+   0.21,
+   0.275,
+   1.761
+  ]
+ ],
+ "v21_world_bbox": [
+  [
+   -0.211,
+   -0.136,
+   1.115
+  ],
+  [
+   0.21,
+   0.275,
+   1.761
+  ]
+ ],
+ "cap_world_bbox": [
+  [
+   -0.068,
+   0.037,
+   1.62
+  ],
+  [
+   0.05,
+   0.129,
+   1.7
+  ]
+ ],
+ "ray_known_hit": true,
+ "ray_known_miss": true,
+ "overlap_known_true": true,
+ "overlap_known_false": true,
+ "skin_inside_point_signed_dist_mm(<0 means detector says inside)": -85.74,
+ "skin_outside_point_signed_dist_mm(>0)": 100.25,
+ "old_local_space_bvh_finds_head_center_neighbour": false,
+ "cap_vs_skin_signed_mm_min_max": [
+  0.6,
+  2.78
+ ]
+}
