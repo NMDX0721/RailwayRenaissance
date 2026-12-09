@@ -1,0 +1,477 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+namespace RailwayRenaissance.Characters.EditorTools
+{
+    // EXPERIMENTAL hair rebuild (P1): a continuous hair cap + procedurally generated main locks (wide thin arc-section strips,
+    // tapered, rooted into the cap, following a flow field) + the original bow. Never touches the official FBX / prefab / materials.
+    public static class SuiyueHairLabGen
+    {
+        public const string BasePrefab = "Assets/Prefabs/Characters/Suiyue_Base.prefab";
+        public const string Fbx = "Assets/Models/Characters/Suiyue/Suiyue_Meshy_Base.fbx";
+        public const string Dir = "Assets/Models/Characters/Suiyue/Experimental";
+        public const string MeshPath = Dir + "/Suiyue_HairLab_V1.asset";
+        public const string MatPath = Dir + "/Suiyue_HairLab_V1.mat";
+        public const string TexPath = Dir + "/Textures/Suiyue_HairLab_Strand.png";
+        public const string PrefabPath = "Assets/Prefabs/Characters/Experimental/Suiyue_HairLab.prefab";
+        public static readonly Vector3 R = new Vector3(0.083f, 0.105f, 0.097f);
+
+        // ---- profile tables (head frame: +z front, +x side, y up; angles are |azimuth| in degrees) ----
+        static readonly float[] ProfA = { 0, 20, 40, 52, 56, 70, 80, 92, 108, 120, 140, 180 };
+        // cap lower edge (the hairline): forehead, sideburn in front of the ear, above the ear, behind the ear, nape
+        static readonly float[] EdgeYs = { 0.066f, 0.064f, 0.062f, 0.056f, -0.016f, -0.018f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
+        // where the long locks end
+        static readonly float[] EndYs = { 0.0f, 0.0f, 0.0f, 0.0f, -0.07f, -0.07f, 0.02f, -0.13f, -0.27f, -0.33f, -0.385f, -0.40f };
+        // outer radius (horizontal) of the long locks' lobe
+        static readonly float[] RoutS = { 0.13f, 0.13f, 0.13f, 0.13f, 0.12f, 0.12f, 0.13f, 0.17f, 0.20f, 0.23f, 0.25f, 0.255f };
+
+        static float Prof(float[] ys, float a)
+        {
+            a = Mathf.Abs(a);
+            for (int i = 0; i < ProfA.Length - 1; i++)
+                if (a <= ProfA[i + 1]) { float t = (a - ProfA[i]) / (ProfA[i + 1] - ProfA[i]); t = t * t * (3 - 2 * t); return Mathf.Lerp(ys[i], ys[i + 1], t); }
+            return ys[ys.Length - 1];
+        }
+        public static float EdgeY(float a) => Prof(EdgeYs, a);
+        static float S(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+        public static Vector3 Ell(float phiDeg, float thDeg, float k)
+        {
+            float p = phiDeg * Mathf.Deg2Rad, t = thDeg * Mathf.Deg2Rad;
+            return new Vector3(R.x * k * Mathf.Cos(t) * Mathf.Sin(p), R.y * k * Mathf.Sin(t), R.z * k * Mathf.Cos(t) * Mathf.Cos(p));
+        }
+        static float ThetaOfY(float y, float k) => Mathf.Asin(Mathf.Clamp(y / (R.y * k), -0.99f, 0.99f)) * Mathf.Rad2Deg;
+
+        // ---- scene context ----
+        public sealed class Ctx
+        {
+            public GameObject go; public Vector3 C; public SkinnedMeshRenderer hair, body; public Transform head;
+            public Matrix4x4 w2l; public float[,] kmap; public const int NP = 90, NT = 48;   // 4 deg bins; theta from -48..+144? see Bin()
+        }
+        const int BP = 90; const int BT = 40;        // phi bins of 4 deg (-180..180), theta bins of 4 deg (-40..120)
+        static void Bin(float phi, float th, out int bp, out int bt) { bp = Mathf.FloorToInt((phi + 180f) / 4f); bt = Mathf.FloorToInt((th + 40f) / 4f); }
+
+        public static float[,] BuildSkinK(GameObject go, Vector3 C, SkinnedMeshRenderer body)
+        {
+            var bm = new Mesh(); bm.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; body.BakeMesh(bm);
+            var bv = bm.vertices; var bl = Matrix4x4.TRS(body.transform.position, body.transform.rotation, Vector3.one);
+            var km = new float[BP, BT];
+            foreach (var p0 in bv)
+            {
+                var p = go.transform.InverseTransformVector(bl.MultiplyPoint3x4(p0) - C);
+                var q = new Vector3(p.x / R.x, p.y / R.y, p.z / R.z); float rr = q.magnitude;
+                if (rr < 0.75f || rr > 1.8f) continue;
+                var u = q / rr; float phi = Mathf.Atan2(u.x, u.z) * Mathf.Rad2Deg, th = Mathf.Asin(Mathf.Clamp(u.y, -1, 1)) * Mathf.Rad2Deg;
+                if (th < -40f || th >= 120f) continue;
+                Bin(phi, th, out int bp, out int bt); bp = Mathf.Clamp(bp, 0, BP - 1); bt = Mathf.Clamp(bt, 0, BT - 1);
+                km[bp, bt] = Mathf.Max(km[bp, bt], rr);
+            }
+            Object.DestroyImmediate(bm);
+            // 3x3 max, then two box blurs (wrap in phi) so the cap never dips into a bin that had no skin sample
+            km = Filter(km, true); km = Filter(km, false); km = Filter(km, false);
+            return km;
+        }
+        static float[,] Filter(float[,] a, bool max)
+        {
+            var o = new float[BP, BT];
+            for (int i = 0; i < BP; i++) for (int j = 0; j < BT; j++)
+            {
+                float m = 0, s = 0; int n = 0;
+                for (int di = -1; di <= 1; di++) for (int dj = -1; dj <= 1; dj++)
+                {
+                    int ii = (i + di + BP) % BP, jj = Mathf.Clamp(j + dj, 0, BT - 1); float v = a[ii, jj];
+                    m = Mathf.Max(m, v); s += v; n++;
+                }
+                o[i, j] = max ? m : s / n;
+            }
+            return o;
+        }
+        public static float SkinK(float[,] km, float phi, float th)
+        {
+            float fp = (phi + 180f) / 4f - 0.5f, ft = (th + 40f) / 4f - 0.5f;
+            int i0 = Mathf.FloorToInt(fp), j0 = Mathf.FloorToInt(ft); float tp = fp - i0, tt = ft - j0;
+            float Get(int i, int j) => km[((i % BP) + BP) % BP, Mathf.Clamp(j, 0, BT - 1)];
+            return Mathf.Lerp(Mathf.Lerp(Get(i0, j0), Get(i0 + 1, j0), tp), Mathf.Lerp(Get(i0, j0 + 1), Get(i0 + 1, j0 + 1), tp), tt);
+        }
+        static float CapK(float[,] km, float phi, float th) => Mathf.Max(1.07f, SkinK(km, phi, th) * 1.06f + 0.016f);
+
+        // ---- geometry builder ----
+        sealed class Builder
+        {
+            public List<Vector3> v = new List<Vector3>(); public List<Vector2> uv = new List<Vector2>(); public List<int> capT = new List<int>(); public List<int> lockT = new List<int>();
+            public List<int> lockId = new List<int>();
+        }
+
+        public static void Run()
+        {
+            System.IO.Directory.CreateDirectory(Dir + "/Textures");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefab);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            try { Generate(go); }
+            finally { Object.DestroyImmediate(go); }
+            EditorApplication.Exit(0);
+        }
+
+        static void Generate(GameObject go)
+        {
+            var sb = new StringBuilder("HAIRLAB_GEN\n");
+            var an = go.GetComponentInChildren<Animator>(); var head = an.GetBoneTransform(HumanBodyBones.Head);
+            Vector3 C = head.position + Vector3.up * 0.075f;
+            var hair = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Suiyue_Hair");
+            var body = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Suiyue_Body");
+            var orig = AssetDatabase.LoadAllAssetsAtPath(Fbx).OfType<Mesh>().First(m => m.name == "Suiyue_Hair");
+            int headIdx = System.Array.IndexOf(hair.bones, head);
+            sb.AppendLine($"head bone index {headIdx}");
+            var w2l = hair.transform.worldToLocalMatrix;
+            var km = BuildSkinK(go, C, body);
+
+            // ---- strand texture + material (copy of the hair material, own texture, no bump) ----
+            var tex = new Texture2D(2, 2); tex.LoadImage(System.IO.File.ReadAllBytes("Assets/Models/Characters/Suiyue/Textures/Suiyue_Meshy_Hair_Albedo.png"));
+            var ouv = orig.uv; var ov = orig.vertices;
+            // red (bow) texels
+            var isRed = new bool[ov.Length]; Color avg = Color.black; int na = 0;
+            for (int i = 0; i < ov.Length; i++)
+            {
+                var c = tex.GetPixelBilinear(ouv[i].x, ouv[i].y);
+                isRed[i] = c.r > 0.40f && c.r > 2.2f * Mathf.Max(c.g, c.b);
+                if (!isRed[i] && (i % 7 == 0)) { avg += c; na++; }
+            }
+            avg /= Mathf.Max(1, na); avg.a = 1;
+            sb.AppendLine($"avg hair colour {avg}");
+
+            var b = new Builder();
+            var rng = new System.Random(20261209);
+            float Rnd() => (float)rng.NextDouble();
+
+            // ---- cap ----
+            const int NPHI = 96, NROW = 22;
+            int capBase = 0;
+            var capIdx = new int[NPHI, NROW + 1];
+            for (int i = 0; i < NPHI; i++)
+            {
+                float phi = -180f + 360f * i / NPHI;
+                float yEdge = EdgeY(phi) - 0.004f;
+                float th0 = ThetaOfY(yEdge, 1.07f);
+                for (int it = 0; it < 4; it++) th0 = ThetaOfY(yEdge, CapK(km, phi, th0));     // k varies with the skin, so solve for the angle that lands exactly on the target height
+                for (int j = 0; j <= NROW; j++)
+                {
+                    float th = Mathf.Lerp(th0, 90f, (float)j / NROW);
+                    if (j == NROW) { th = 90f; }
+                    if (j == NROW && i > 0) { capIdx[i, j] = capIdx[0, j]; continue; }
+                    float k = CapK(km, phi, Mathf.Min(th, 119f));
+                    capIdx[i, j] = b.v.Count;
+                    b.v.Add(Ell(phi, th, k));
+                    b.uv.Add(new Vector2((phi + 180f) / 360f, (float)j / NROW));
+                }
+            }
+            for (int i = 0; i < NPHI; i++)
+            {
+                int i2 = (i + 1) % NPHI;
+                for (int j = 0; j < NROW; j++)
+                {
+                    int a0 = capIdx[i, j], a1 = capIdx[i2, j], c0 = capIdx[i, j + 1], c1 = capIdx[i2, j + 1];
+                    // outward-facing winding: verified below by test on the first quad
+                    AddTri(b.capT, a0, a1, c0); if (c0 != c1) AddTri(b.capT, a1, c1, c0);
+                }
+            }
+            FixWinding(b, b.capT, C);
+            int capVerts = b.v.Count;
+
+            // ---- locks ----
+            int lockCount = 0;
+            // bow knot (centroid of the bow vertices) in head-frame directions
+            Vector3 knot = Vector3.zero; int nk = 0;
+            for (int i = 0; i < ov.Length; i++) if (isRed[i]) { knot += go.transform.InverseTransformVector(hair.transform.localToWorldMatrix.MultiplyPoint3x4(ov[i]) - C); nk++; }
+            knot /= Mathf.Max(1, nk);
+            Vector3 knotDir = new Vector3(knot.x, knot.y, knot.z).normalized;
+            sb.AppendLine($"bow centroid (head frame) {knot} dir {knotDir}");
+            // long locks (behind the ear and the back): three radial layers, outermost rooted highest
+            float step = 7.5f;
+            for (int layer = 0; layer < 3; layer++)
+                for (int sign = -1; sign <= 1; sign += 2)
+                    for (float aa = 106f + layer * step / 3f; aa <= 180.01f; aa += step)
+                    {
+                        if (sign < 0 && aa >= 179f) continue;
+                        MakeLong(b, km, C, sign * aa, layer, step, ref lockCount);
+                    }
+            // sweep locks over the top, front hairline to the bow knot
+            if (System.Environment.GetCommandLineArgs().Contains("-labSweeps"))
+            for (int sign = -1; sign <= 1; sign += 2)
+                for (int n = 0; n < 4; n++)
+                    MakeSweep(b, km, C, sign * (16f + n * 15f), n, knotDir, sign * (0.10f + n * 0.10f), ref lockCount);
+            // face-framing locks in front of the ear
+            for (int sign = -1; sign <= 1; sign += 2)
+                for (int n = 0; n < 2; n++)
+                    MakeFrame(b, km, C, sign * (68f + n * 8f), n, ref lockCount);
+            FixLockWinding(b, C);
+
+            // ---- assemble the lab mesh ----
+            var mesh = new Mesh { name = "Suiyue_HairLab_V1", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            // bow: original triangles whose three vertices are red-texel vertices
+            var remap = new Dictionary<int, int>(); var bowV = new List<int>(); var bowT = new List<int>();
+            var otri = orig.GetTriangles(0);
+            if (orig.subMeshCount > 1) sb.AppendLine($"WARNING orig submeshes {orig.subMeshCount}");
+            for (int t = 0; t < otri.Length; t += 3)
+                if ((isRed[otri[t]] ? 1 : 0) + (isRed[otri[t + 1]] ? 1 : 0) + (isRed[otri[t + 2]] ? 1 : 0) >= 2)
+                    for (int q = 0; q < 3; q++)
+                    {
+                        if (!remap.TryGetValue(otri[t + q], out int ni)) { ni = bowV.Count; remap[otri[t + q]] = ni; bowV.Add(otri[t + q]); }
+                        bowT.Add(ni);
+                    }
+            int nBow = bowV.Count, nNew = b.v.Count;
+            var vv = new List<Vector3>(); var nn = new List<Vector3>(); var uu = new List<Vector2>(); var cc = new List<Color>(); var tt = new List<Vector4>();
+            var oNor = orig.normals; var oTan = orig.tangents; var oCol = orig.colors; var oBW = orig.boneWeights;
+            var bw = new List<BoneWeight>();
+            foreach (var i in bowV) { vv.Add(ov[i]); nn.Add(oNor[i]); uu.Add(ouv[i]); tt.Add(oTan.Length > 0 ? oTan[i] : new Vector4(1, 0, 0, 1)); cc.Add(oCol.Length > 0 ? oCol[i] : new Color(0, 1, 0, 1)); bw.Add(oBW[i]); }
+            // new geometry: computed in the head frame, converted to mesh space; normals recalculated on a temporary mesh
+            var tmp = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            var newLocal = b.v.Select(p => w2l.MultiplyPoint3x4(C + p)).ToArray();
+            tmp.vertices = newLocal; tmp.uv = b.uv.ToArray();
+            tmp.subMeshCount = 2; tmp.SetTriangles(b.capT, 0); tmp.SetTriangles(b.lockT, 1);
+            tmp.RecalculateNormals(); tmp.RecalculateTangents();
+            var tn = tmp.normals; var tta = tmp.tangents;
+            for (int i = 0; i < capVerts; i++) { var q = b.v[i]; var gn = new Vector3(q.x / (R.x * R.x), q.y / (R.y * R.y), q.z / (R.z * R.z)).normalized; tn[i] = w2l.MultiplyVector(gn).normalized; }
+            for (int i = 0; i < nNew; i++)
+            {
+                vv.Add(newLocal[i]); nn.Add(tn[i]); uu.Add(b.uv[i]); tt.Add(tta[i]); cc.Add(new Color(0, 1, 0, 1));
+                bw.Add(new BoneWeight { boneIndex0 = headIdx, weight0 = 1f });
+            }
+            mesh.SetVertices(vv); mesh.SetNormals(nn); mesh.SetUVs(0, uu); mesh.SetColors(cc); mesh.SetTangents(tt);
+            mesh.boneWeights = bw.ToArray(); mesh.bindposes = orig.bindposes;
+            mesh.subMeshCount = 3;
+            mesh.SetTriangles(bowT, 0);
+            mesh.SetTriangles(b.capT.Select(i => i + nBow).ToList(), 1);
+            mesh.SetTriangles(b.lockT.Select(i => i + nBow).ToList(), 2);
+            mesh.RecalculateBounds();
+            Object.DestroyImmediate(tmp);
+            AssetDatabase.CreateAsset(mesh, MeshPath);
+
+            // ---- strand texture ----
+            MakeStrandTexture(new Color(0.20f, 0.12f, 0.22f, 1f));   // placeholder dark violet matching the original hair look; real material work is P2
+            AssetDatabase.ImportAsset(TexPath);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(TexPath); ti.sRGBTexture = true; ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Clamp; ti.mipmapEnabled = true; ti.SaveAndReimport();
+            var origMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Suiyue/Materials/Suiyue_Hair.mat");
+            var mat = new Material(origMat) { name = "Suiyue_HairLab_V1" };
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath));
+            if (mat.HasProperty("_BumpMap")) mat.SetTexture("_BumpMap", null);
+            if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0f);
+            AssetDatabase.CreateAsset(mat, MatPath);
+
+            // ---- lab prefab: variant of the base prefab, hair mesh + materials swapped ----
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefab));
+            var smr = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Suiyue_Hair");
+            smr.sharedMesh = mesh;
+            smr.sharedMaterials = new[] { origMat, mat, mat };
+            smr.localBounds = new Bounds(new Vector3(0, -0.2f, 0), new Vector3(1.2f, 1.2f, 1.2f));
+            System.IO.Directory.CreateDirectory("Assets/Prefabs/Characters/Experimental");
+            PrefabUtility.SaveAsPrefabAsset(inst, PrefabPath);
+            Object.DestroyImmediate(inst);
+            AssetDatabase.SaveAssets();
+
+            sb.AppendLine($"bow verts={nBow} tris={bowT.Count / 3}");
+            sb.AppendLine($"cap verts={capVerts} tris={b.capT.Count / 3}");
+            sb.AppendLine($"locks={lockCount} verts={nNew - capVerts} tris={b.lockT.Count / 3}");
+            sb.AppendLine($"TOTAL verts={mesh.vertexCount} tris={(bowT.Count + b.capT.Count + b.lockT.Count) / 3} (original: {ov.Length} verts / {orig.triangles.Length / 3} tris)");
+            Debug.Log(sb.ToString());
+        }
+
+        static void AddTri(List<int> l, int a, int b, int c) { l.Add(a); l.Add(b); l.Add(c); }
+
+        static void FixWinding(Builder b, List<int> tris, Vector3 C)
+        {
+            // flip each triangle so its geometric normal faces away from the head centre
+            for (int t = 0; t < tris.Count; t += 3)
+            {
+                var p0 = b.v[tris[t]]; var p1 = b.v[tris[t + 1]]; var p2 = b.v[tris[t + 2]];
+                var n = Vector3.Cross(p1 - p0, p2 - p0); var c = (p0 + p1 + p2) / 3f;
+                if (Vector3.Dot(n, c) < 0) { int x = tris[t + 1]; tris[t + 1] = tris[t + 2]; tris[t + 2] = x; }
+            }
+        }
+        static void FixLockWinding(Builder b, Vector3 C) => FixWinding(b, b.lockT, C);
+
+        // ---- centreline helpers ----
+        static List<Vector3> CatmullResample(List<Vector3> pts, int rows)
+        {
+            // dense Catmull-Rom, then arc-length resample
+            var dense = new List<Vector3>();
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                var p0 = pts[Mathf.Max(0, i - 1)]; var p1 = pts[i]; var p2 = pts[i + 1]; var p3 = pts[Mathf.Min(pts.Count - 1, i + 2)];
+                for (int s = 0; s < 12; s++)
+                {
+                    float t = s / 12f, t2 = t * t, t3 = t2 * t;
+                    dense.Add(0.5f * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
+                }
+            }
+            dense.Add(pts[pts.Count - 1]);
+            var len = new float[dense.Count]; for (int i = 1; i < dense.Count; i++) len[i] = len[i - 1] + Vector3.Distance(dense[i], dense[i - 1]);
+            var res = new List<Vector3>(); int k = 0;
+            for (int r = 0; r <= rows; r++)
+            {
+                float target = len[len.Length - 1] * r / rows;
+                while (k < len.Length - 2 && len[k + 1] < target) k++;
+                float seg = len[k + 1] - len[k]; float t = seg > 1e-6f ? (target - len[k]) / seg : 0f;
+                res.Add(Vector3.Lerp(dense[k], dense[k + 1], t));
+            }
+            return res;
+        }
+
+        static int lockSerial;
+        // 5-column arc strip along a centreline. widthFn(s) gives the full width at s in 0..1.
+        static void EmitStrip(Builder b, List<Vector3> cl, System.Func<float, float> widthFn, float sag, float vRepeat, Vector3 C)
+        {
+            const int NC = 5;
+            int rows = cl.Count; int baseIdx = b.v.Count;
+            for (int j = 0; j < rows; j++)
+            {
+                float s = (float)j / (rows - 1);
+                var P = cl[j];
+                var T = (cl[Mathf.Min(rows - 1, j + 1)] - cl[Mathf.Max(0, j - 1)]).normalized;
+                // outward reference: radial from the head centre on top of the head, horizontal radial below the equator (hanging hair)
+                var rad = P - C; var hor = new Vector3(P.x, 0f, P.z); if (hor.sqrMagnitude < 1e-6f) hor = rad;
+                float hw = S(0.03f, -0.03f, P.y);
+                var outw = Vector3.Lerp(rad.normalized, hor.normalized, hw).normalized;
+                outw = (outw - T * Vector3.Dot(outw, T)).normalized;     // make it perpendicular to the strand direction
+                var B = Vector3.Cross(T, outw).normalized;              // across the strip
+                var N = outw;                                           // outward normal of the strip
+                float w = widthFn(s);
+                for (int c = 0; c < NC; c++)
+                {
+                    float x = (float)c / (NC - 1) * 2f - 1f;           // -1..1
+                    b.v.Add(P + B * (x * w * 0.5f) + N * (sag * w * (1f - x * x)));
+                    b.uv.Add(new Vector2((float)c / (NC - 1), s * vRepeat));
+                    b.lockId.Add(lockSerial);
+                }
+            }
+            for (int j = 0; j < rows - 1; j++)
+                for (int c = 0; c < NC - 1; c++)
+                {
+                    int a = baseIdx + j * NC + c, bb = a + 1, cc = a + NC, dd = cc + 1;
+                    AddTri(b.lockT, a, bb, cc); AddTri(b.lockT, bb, dd, cc);
+                }
+            lockSerial++;
+        }
+
+        // Long locks: leave the head at the equator and hang along a smooth lobe. Fully deterministic: neighbouring locks share
+        // phase (coherent waves), layers are ordered radially (no random jitter), so strips never cross or z-fight.
+        static void MakeLong(Builder b, float[,] km, Vector3 C, float phi, int layer, float stepDeg, ref int count)
+        {
+            float a = Mathf.Abs(phi);
+            float yEnd = Prof(EndYs, a) - layer * 0.035f + 0.018f * Mathf.Sin(a * 0.31f + layer * 1.3f);
+            float off = 0.007f + layer * 0.0065f;                         // layer 0 innermost .. 2 outermost
+            float thLeave = -4f;
+            float thR = layer == 2 ? 78f : layer == 1 ? 50f : 24f;
+            var pts = new List<Vector3>();
+            pts.Add(Ell(phi, thR, CapK(km, phi, thR) - 0.04f));
+            int nm = 4;
+            for (int i = 0; i <= nm; i++)
+            {
+                float th = Mathf.Lerp(thR, thLeave, (float)i / nm);
+                pts.Add(Ell(phi, th, CapK(km, phi, th) + off / R.y));
+            }
+            var edgeP = pts[pts.Count - 1]; float rEdge = new Vector2(edgeP.x, edgeP.z).magnitude; float yL = edgeP.y;
+            float rOut = Prof(RoutS, a) * (0.88f + 0.10f * layer) + 0.012f * Mathf.Sin(a * 0.27f);
+            rOut = Mathf.Max(rOut, rEdge + 0.012f);
+            float waveA = 0.012f, waveL = 0.17f, ph0 = phi * 0.035f + layer * 0.9f;
+            int nd = 8;
+            for (int q = 1; q <= nd; q++)
+            {
+                float t = (float)q / nd; float y = Mathf.Lerp(yL, yEnd, t);
+                float depth = yL - y;
+                float rh = rEdge + (rOut - rEdge) * Mathf.Sin(Mathf.Pow(t, 0.75f) * Mathf.PI * 0.5f);
+                rh *= 1f - 0.06f * S(0.8f, 1f, t);
+                float env = S(0f, 0.3f, t);
+                float dAng = waveA * Mathf.Sin(depth / waveL * 6.283f + ph0) * env / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
+                float dR = 0.45f * waveA * Mathf.Cos(depth / waveL * 6.283f + ph0) * env;
+                float ph = (phi + dAng) * Mathf.Deg2Rad; float rr = rh + dR;
+                pts.Add(new Vector3(rr * Mathf.Sin(ph), y, rr * Mathf.Cos(ph)));
+            }
+            var cl = CatmullResample(pts, 44);
+            float ang = stepDeg * Mathf.Deg2Rad * 1.35f;
+            EmitStrip(b, cl, s =>
+            {
+                int j = Mathf.Clamp(Mathf.RoundToInt(s * (cl.Count - 1)), 0, cl.Count - 1);
+                float rh = Mathf.Max(0.06f, new Vector2(cl[j].x, cl[j].z).magnitude);
+                float w = Mathf.Clamp(rh * ang, 0.022f, 0.052f);
+                float taper = 1f - 0.95f * Mathf.Pow(S(0.68f, 1f, s), 1.5f);
+                return w * taper * (1f + 0.10f * Mathf.Sin(s * Mathf.PI));
+            }, 0.10f, 3f, C);
+            count++;
+        }
+
+        // Sweep locks: great-circle paths over the skull from the hairline to the bow knot (the half-up gathering).
+        static void MakeSweep(Builder b, float[,] km, Vector3 C, float phi0, int n, Vector3 knotDir, float lateral, ref int count)
+        {
+            float sign = Mathf.Sign(phi0); float a0 = Mathf.Abs(phi0);
+            float th0 = ThetaOfY(EdgeY(a0), 1.07f) + 12f;
+            Vector3 u0 = Ell(phi0, th0, 1f).normalized;                         // not the true surface normal, only a direction
+            Vector3 q0 = new Vector3(u0.x / R.x, u0.y / R.y, u0.z / R.z).normalized;
+            // work in the unit-sphere space of the ellipsoid, then map back with Ell()
+            Vector3 qk = new Vector3(knotDir.x / R.x, knotDir.y / R.y, knotDir.z / R.z).normalized;
+            Vector3 d0 = new Vector3(Mathf.Cos(th0 * Mathf.Deg2Rad) * Mathf.Sin(phi0 * Mathf.Deg2Rad), Mathf.Sin(th0 * Mathf.Deg2Rad), Mathf.Cos(th0 * Mathf.Deg2Rad) * Mathf.Cos(phi0 * Mathf.Deg2Rad));
+            // knot target, spread sideways so the strands fan into a bundle rather than a single point
+            Vector3 side = Vector3.Cross(Vector3.up, qk).normalized;
+            Vector3 dk = (qk + side * lateral).normalized;
+            var pts = new List<Vector3>(); int ns = 14;
+            for (int i = 0; i <= ns; i++)
+            {
+                float t = (float)i / ns; float sm = t * t * (3 - 2 * t);
+                Vector3 d = Vector3.Slerp(d0, dk, sm).normalized;
+                float phi = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, th = Mathf.Asin(Mathf.Clamp(d.y, -1, 1)) * Mathf.Rad2Deg;
+                float k = CapK(km, phi, th) + (0.004f + n * 0.0007f) / R.y;
+                pts.Add(Ell(phi, th, k));
+            }
+            pts[0] = Ell(phi0, th0 + 3f, CapK(km, phi0, th0) - 0.03f);
+            var cl = CatmullResample(pts, 34);
+            EmitStrip(b, cl, s => 0.040f * (1f - 0.25f * s) * (1f - 0.92f * Mathf.Pow(S(0.8f, 1f, s), 1.2f)), 0.10f, 2f, C);
+            count++;
+        }
+
+        // Face-framing locks hanging in front of the ear.
+        static void MakeFrame(Builder b, float[,] km, Vector3 C, float phi, int n, ref int count)
+        {
+            float a = Mathf.Abs(phi); float sign = Mathf.Sign(phi);
+            float thE = ThetaOfY(EdgeY(a) , 1.07f);
+            var pts = new List<Vector3>();
+            pts.Add(Ell(phi, thE + 30f, CapK(km, phi, thE + 30f) - 0.03f));
+            for (int i = 0; i <= 3; i++)
+            {
+                float th = Mathf.Lerp(thE + 26f, thE, i / 3f);
+                pts.Add(Ell(phi, th, CapK(km, phi, th) + 0.009f / R.y));
+            }
+            float yEnd = -0.07f - n * 0.05f;
+            var last = pts[pts.Count - 1]; float rE = new Vector2(last.x, last.z).magnitude;
+            for (int q = 1; q <= 4; q++)
+            {
+                float t = q / 4f; float y = Mathf.Lerp(last.y, yEnd, t);
+                float ang = (a + t * 7f + 3f * Mathf.Sin(t * 4f + n * 1.7f)) * Mathf.Deg2Rad;
+                float rr = Mathf.Max(rE, 0.094f) + 0.006f * t;
+                pts.Add(new Vector3(sign * rr * Mathf.Sin(ang), y, rr * Mathf.Cos(ang)));
+            }
+            var cl = CatmullResample(pts, 26);
+            EmitStrip(b, cl, s => 0.020f * (1f - 0.92f * Mathf.Pow(S(0.5f, 1f, s), 1.3f)), 0.10f, 2f, C);
+            count++;
+        }
+
+        static void MakeStrandTexture(Color avg)
+        {
+            const int W = 64, H = 256;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float u = (float)x / W, v = (float)y / H;
+                    float n = 0.5f + 0.5f * Mathf.Sin(u * 6.283f * 7f + Mathf.Sin(v * 6.283f * 2f) * 0.8f);
+                    n = 0.5f * n + 0.5f * (0.5f + 0.5f * Mathf.Sin(u * 6.283f * 17f + v * 3f));
+                    float k = Mathf.Lerp(0.82f, 1.12f, n) * Mathf.Lerp(1.05f, 0.9f, v);
+                    t.SetPixel(x, y, new Color(Mathf.Clamp01(avg.r * k), Mathf.Clamp01(avg.g * k), Mathf.Clamp01(avg.b * k), 1f));
+                }
+            t.Apply();
+            System.IO.File.WriteAllBytes(TexPath, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+        }
+    }
+}
