@@ -86,14 +86,14 @@ for lev in range(SUB_LEVELS):
 Pw0 = [W(v) for v in bm.verts]
 # (a) philtrum: the Meshy philtrum is a vertical wall 2.5 mm behind the lip tip, so the lip reads as an eave sticking out of it;
 #     bring the wall forward (peak 1.3 mm, 0 at the lip footprint and at the nose base) so skin -> lip is one convex volume
-PH_Z0, PH_Z1, PH_PK = 1.4935, 1.5018, 1.9e-3
+PH_Z0, PH_Z1, PH_PK = 1.4935, 1.5068, 2.6e-3
 nfill = 0
 for v in bm.verts:
     if v.index >= N: continue
     p_ = Pw0[v.index]
-    if p_.y > -.060 or abs(p_.x) > .026 or not (PH_Z0 < p_.z < PH_Z1): continue
-    fz = sstp(p_.z, PH_Z0, PH_Z0 + .0030) * (1 - sstp(p_.z, PH_Z1 - .0040, PH_Z1))
-    fx = 1 - sstp(abs(p_.x), .008, .026)
+    if p_.y > -.060 or abs(p_.x) > .032 or not (PH_Z0 < p_.z < PH_Z1): continue
+    fz = sstp(p_.z, PH_Z0, PH_Z0 + .0030) * (1 - sstp(p_.z, PH_Z1 - .0075, PH_Z1))
+    fx = 1 - sstp(abs(p_.x), .012, .032)
     amp = PH_PK * fz * fx
     if amp > 1e-6: shift_all(v, Vector((0, -amp, 0))); nfill += 1
 print("PHILTRUM filled", nfill, "vertices")
