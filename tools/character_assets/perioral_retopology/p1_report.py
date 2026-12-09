@@ -70,22 +70,26 @@ if nv0 is not None:
                 idx.append(vv[v.index])
             L.append(tuple(idx))
         return BVHTree.FromPolygons(P,L,all_triangles=False),fs
+    pcA=me.attributes.get('pcol'); prA=me.attributes.get('prow')
+    def tag(f):
+        return (pcA.data[f.index].value,prA.data[f.index].value) if pcA else None
     t1,f1=tree(newf); t2,f2=tree(oth)
-    pr=t1.overlap(t2); cnt=0; ex=[]; from collections import Counter; ocl=Counter()
+    pr=t1.overlap(t2); cnt=0; ex=[]; cex=[]; from collections import Counter; ocl=Counter()
     cls_of={f.index:k for f,k in zip(bm.faces,cls)}
     for i,j in pr:
         if set(v.index for v in f1[i].verts)&set(v.index for v in f2[j].verts): continue
         cnt+=1; ocl[cls_of[f2[j].index]]+=1
+        if cls_of[f2[j].index]==2 and len(cex)<8: cex.append((tag(f1[i]),[tuple(round(c,1) for c in ((v.co.x*1e3,v.co.y*1e3,(v.co.z-ZC)*1e3))) for v in f2[j].verts]))
         if len(ex)<5: c=f1[i].calc_center_median(); ex.append((round(c.x*1e3,1),round(c.y*1e3,1),round((c.z-ZC)*1e3,1)))
-    res["patch_vs_rest_intersections"]=cnt; res["intersects_with_class"]={str(k):v for k,v in ocl.items()}; res["intersection_examples_mm"]=ex
+    res["patch_vs_rest_intersections"]=cnt; res["cav_examples"]=cex; res["intersects_with_class"]={str(k):v for k,v in ocl.items()}; res["intersection_examples_mm"]=ex
     # self intersections within the patch itself
-    pr=t1.overlap(t1); cnt=0; sex=[]
+    pr=t1.overlap(t1); cnt=0; sex=[]; tags=[]
     for i,j in pr:
         if i>=j: continue
         if set(v.index for v in f1[i].verts)&set(v.index for v in f1[j].verts): continue
         cnt+=1
-        if len(sex)<12: c=f1[i].calc_center_median(); sex.append((round(c.x*1e3,1),round(c.y*1e3,1),round((c.z-ZC)*1e3,1)))
-    res["patch_self_intersections"]=cnt; res["self_examples_mm"]=sex
+        if len(sex)<12: c=f1[i].calc_center_median(); sex.append((round(c.x*1e3,1),round(c.y*1e3,1),round((c.z-ZC)*1e3,1))); tags.append((tag(f1[i]),tag(f1[j]),sex[-1],[round(x,1) for x in ((lambda c:(c.x*1e3,c.y*1e3,(c.z-ZC)*1e3))(f1[j].calc_center_median()))]))
+    res["patch_self_intersections"]=cnt; res["self_examples_mm"]=sex; res["self_tags"]=tags
     res["new_faces"]=len(newf)
 # closed-lip tooth visibility (rest pose): rays from many cameras to each tooth vertex, blocked by any non-tooth face
 allf=[f for f,k in zip(bm.faces,cls) if k in (0,1,2,4,5)]

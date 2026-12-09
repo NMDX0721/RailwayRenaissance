@@ -12,7 +12,7 @@ EARS=int(__import__('os').environ.get('P1_EARS','4'))
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=src,use_anim=False)
 b=bpy.data.objects["Suiyue_Body"]; me=b.data; Mw=b.matrix_world; Mi=Mw.inverted()
 ZC=1.4887
-bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv.active; dl=bm.verts.layers.deform.active; shl=list(bm.verts.layers.shape.values()); il=bm.verts.layers.int.new('isnew')
+bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv.active; dl=bm.verts.layers.deform.active; shl=list(bm.verts.layers.shape.values()); il=bm.verts.layers.int.new('isnew'); pcl=bm.faces.layers.int.new('pcol'); prw=bm.faces.layers.int.new('prow')
 print("SHAPELAYERS",len(shl),"deform",dl is not None)
 def blk(f):
     u=f.loops[0][uvl].uv; px,py=u.x*4096,(1-u.y)*4096
@@ -32,6 +32,14 @@ ref_loops=[[(remap[v.index]) for v in f.verts] for f in ref_faces]
 bvh=BVHTree.FromPolygons([tuple(Pw[vi]) for vi in ref_vids],[tuple(l) for l in ref_loops],all_triangles=False)
 ref_uv=[[l[uvl].uv.copy() for l in f.loops] for f in ref_faces]; ref_pos=[[Pw[v.index].copy() for v in f.verts] for f in ref_faces]
 from mathutils.interpolate import poly_3d_calc
+SMK=float(__import__('os').environ.get('P1_SMK','1.0'))*1e-3
+def ysm(x,z):
+    ys=[]
+    for dx in (-SMK,0,SMK):
+        for dz in (-SMK,0,SMK):
+            h=bvh.ray_cast(Vector((x+dx,-.30,z+dz)),Vector((0,1,0)),.5)
+            if h[0] is not None: ys.append(h[0].y)
+    return sum(ys)/len(ys) if ys else None
 def ref_hit(x,z):
     h=bvh.ray_cast(Vector((x,-.30,z)),Vector((0,1,0)),.5)
     if h[0] is None: return None
@@ -56,7 +64,11 @@ def order_loop(edges):
         if cur is start: break
         seq.append(cur)
     return seq
-Lc=order_loop(Ec); print("LC",len(Lc),"edges",len(Ec))
+Lc=order_loop(Ec)
+_p=[Mw@v.co for v in Lc]; _i0=min(range(len(Lc)),key=lambda i:(round(_p[i].x,5),-_p[i].z))
+Lc=Lc[_i0:]+Lc[:_i0]
+if (Mw@Lc[1].co).z>(Mw@Lc[0].co).z: Lc=[Lc[0]]+Lc[1:][::-1]
+print("LC",len(Lc),"edges",len(Ec))
 # cavity-side face winding at each L_c edge (to orient the new lining the opposite way)
 # ---- delete old lip grid + skin in replacement region
 def inR(p,s=0.0):
@@ -203,6 +215,7 @@ nan=0
 def donor_for(p):
     best=None;bd=9
     for v in near_donors:
+        if not v.is_valid: continue
         d=((Mw@v.co)-p).length
         if d<bd: bd=d;best=v
     return best
@@ -232,7 +245,9 @@ for c in cols:
         x=rim.x+(xR-rim.x)*sv; z=rim.z+(zR-rim.z)*sv
         h=ref_hit(x,z)
         if h is None: y=rim.y; uv=uvrim
-        else: y=h[0].y; uv=h[2]
+        else:
+            y=ysm(x,z); uv=h[2]
+            if y is None: y=h[0].y
         if si==0: y=yrim; uv=uvrim
         ptsO.append((Vector((x,y,z)),uv))
     c["rim"]=rim; c["O"]=ptsO; c["uvrim"]=uvrim
@@ -242,7 +257,9 @@ for c in cols:
     for t in range(1,N_LIN):
         e=t/N_LIN
         yo=outer_y_at(c,p.z)
-        Cc=Vector((p.x+(rim.x-p.x)*.15,max(rim.y+LIN_BACK*max(.15,math.sin(math.pi*c["u"]))**.8,yo+LIN_THK),p.z))
+        Cc=Vector((p.x+(rim.x-p.x)*.15,min(max(rim.y+LIN_BACK*max(.15,math.sin(math.pi*c["u"]))**.8,yo+LIN_THK),p.y),p.z))
+        wq=abs(p.x)/xm; wC=min(1,max(0,(wq-.78)/.17)); wC=wC*wC*(3-2*wC)
+        Cc=Cc*(1-wC)+((p+rim)*.5)*wC
         co=p*(1-e)**2+Cc*(2*(1-e)*e)+rim*(e*e)
         uv=Vector(v.link_loops[0][uvl].uv)*(1-e)+c["uvrim"]*e
         d=donor_for(co); row.append(mkv(("lin",c["j"],t),co,uv,d))
@@ -250,10 +267,18 @@ for c in cols:
     for si,(co,uv) in enumerate(c["O"]):
         d=donor_for(co); row.append(mkv(("out",key,si),co,uv,d))
     strip.append(row)
+for jj in (0,1,2,3,67,68):
+    print("STRIPDUMP",jj,cols[jj]["sd"],[("%.1f,%.1f,%.1f"%((Mw@r[0].co).x*1e3,(Mw@r[0].co).y*1e3,((Mw@r[0].co).z-ZC)*1e3)) for r in strip[jj][:8]])
 print("STRIPS",len(strip),"verts/strip",len(strip[0]),"new verts",len(newv))
+# diagnostics: where the cavity ring front L_c is in front of the outer lip surface (lining would have to go backwards)
+viol=[]
+for c in cols:
+    yo=outer_y_at(c,c['p'].z); d=(c['p'].y)-(yo+LIN_THK)   # p.y more negative than yo+THK => L_c in front of outer surface
+    if d<0: viol.append((c['j'],round(d*1e3,2)))
+print("LC_VIOL",len(viol),viol)
 # ---------------- faces
 newfaces=[]
-def addface(vs,uvs,grp):
+def addface(vs,uvs,grp,tag=(-1,-1)):
     vs2=[]; uv2=[]
     for v,u in zip(vs,uvs):
         if vs2 and v is vs2[-1]: continue
@@ -262,7 +287,7 @@ def addface(vs,uvs,grp):
     if len(set(vs2))<3: return None
     try: f=bm.faces.new(vs2)
     except ValueError: return None
-    f.material_index=0
+    f.material_index=0; f[pcl]=tag[0]; f[prw]=tag[1]
     for l,u in zip(f.loops,uv2): l[uvl].uv=u
     newfaces.append((f,grp)); return f
 def vt(item): return item[0] if isinstance(item,tuple) and not isinstance(item[0],bmesh.types.BMVert) is False else item
@@ -276,44 +301,135 @@ for i in range(Nc):
     for k in range(len(r0)-1):
         vs=[V(r0[k]),V(r0[k+1]),V(r1[k+1]),V(r1[k])]
         uvs=[UVof(r0[k],k),UVof(r0[k+1],k),UVof(r1[k+1],k),UVof(r1[k],k)]
-        addface(vs,uvs,"strip")
+        addface(vs,uvs,"strip",(i,k))
 print("STRIPFACES",len(newfaces))
-# ---------------- bridge G_o -> L_o
-def phi_of(p):
-    x=p.x/(A_R*1e-3); dz=(p.z-ZC)*1e3; B=BU if dz>0 else BL
-    return math.atan2(dz/B,x)
+# ---------------- bridge G_o -> L_o : constrained Delaunay triangulation of the annulus with Steiner points
+import mathutils.geometry as mg
+# 1. weld the UV-seam duplicates on the skin hole boundary (positions are identical; Blender keeps UVs per loop)
+Lv=[]; tmap={}
+n_=len(seq)
+for i in range(n_):
+    va,vb=seq[i]; na=seq[(i+1)%n_][0]
+    Lv.append(va)
+    if vb is not na and vb.is_valid and na.is_valid and vb not in tmap and na not in tmap: tmap[vb]=na
+tmap={k:v for k,v in tmap.items() if k is not v and v not in tmap}
+if tmap: bmesh.ops.weld_verts(bm,targetmap=tmap)
+Lv=[tmap.get(v,v) if v in tmap else v for v in Lv]
+Lv=[v for v in Lv if v.is_valid]
+seenv=set(); Lv2=[]
+for v in Lv:
+    if v not in seenv: seenv.add(v); Lv2.append(v)
+Lv=Lv2; print("WELDED seam pairs",len(tmap),"L_o unique verts",len(Lv))
+# G ring (ordered by angle) with their stored uv
 Gcols=[]; seen=set()
 for i,c in enumerate(cols):
     k=ckey(c)
     if k in seen: continue
     seen.add(k); Gcols.append((strip[i][-1],c))
-Gv=[g[0] for g in Gcols]
-Gth=[phi_of(Mw@g[0][0].co) for g in Gcols]
-Lseq=seq[:]
-th0=[phi_of(Mw@va.co) for va,vb in Lseq]
-# direction
-d=sum(((th0[(i+1)%len(th0)]-th0[i]+math.pi)%(2*math.pi)-math.pi) for i in range(len(th0)))
-if d<0: Lseq=[(vb,va) for va,vb in reversed(Lseq)]
-th0=[phi_of(Mw@va.co) for va,vb in Lseq]
-base=th0[0]
-def rel(t): return (t-base)%(2*math.pi)
-Lph=[rel(t) for t in th0]; mx=0
-for i in range(len(Lph)):
-    Lph[i]=max(Lph[i],mx); mx=Lph[i]
-Lph.append(2*math.pi)
-G=sorted(range(len(Gv)),key=lambda i:rel(Gth[i])); Gv=[Gv[i] for i in G]; Gph=[rel(Gth[i]) for i in G]; Gph.append(2*math.pi)
-Gv.append(Gv[0])
-i=j=0; ntri=0
-while i<len(Gv)-1 or j<len(Lseq):
-    advG = i<len(Gv)-1 and (j>=len(Lseq) or Gph[i+1]<=Lph[j+1])
-    if advG:
-        va=V(Gv[i]); vb=V(Gv[i+1]); vc=Lseq[min(j,len(Lseq)-1)][0] if j<len(Lseq) else Lseq[-1][1]
-        addface([va,vb,vc],[UVof(Gv[i],0),UVof(Gv[i+1],0),Vector(vc.link_loops[0][uvl].uv)],"bridge"); i+=1
-    else:
-        a_,b_=Lseq[j]; va=V(Gv[min(i,len(Gv)-1)])
-        addface([va,b_,a_],[UVof(Gv[min(i,len(Gv)-1)],0),Vector(b_.link_loops[0][uvl].uv),Vector(a_.link_loops[0][uvl].uv)],"bridge"); j+=1
-    ntri+=1
-print("BRIDGE tris",ntri,"G",len(Gv)-1,"L",len(Lseq))
+def phi_of(p):
+    x=p.x/(A_R*1e-3); dz=(p.z-ZC)*1e3; B=BU if dz>0 else BL
+    return math.atan2(dz/B,x)
+Gcols.sort(key=lambda g:phi_of(Mw@g[0][0].co))
+Gv=[g[0][0] for g in Gcols]; Guv=[g[0][1] for g in Gcols]
+P2=[]; pv=[]; kind=[]
+for v in Lv: p=Mw@v.co; P2.append((p.x*1e3,p.z*1e3)); pv.append(v); kind.append("L")
+for v in Gv: p=Mw@v.co; P2.append((p.x*1e3,p.z*1e3)); pv.append(v); kind.append("G")
+nL=len(Lv); nG=len(Gv)
+def poly_idx(lo,hi): return list(range(lo,hi))
+def pip(pt,poly):
+    x,y=pt; c=False; n=len(poly)
+    for i in range(n):
+        x1,y1=poly[i]; x2,y2=poly[(i+1)%n]
+        if (y1>y)!=(y2>y) and x<(x2-x1)*(y-y1)/(y2-y1+1e-18)+x1: c=not c
+    return c
+# order L ring by angle too (walk order is already cyclic; polygon for pip)
+Lpoly=[P2[i] for i in range(nL)]; Gpoly=[P2[nL+i] for i in range(nG)]
+def run_cdt(pts):
+    edges=[(i,(i+1)%nL) for i in range(nL)]+[(nL+i,nL+(i+1)%nG) for i in range(nG)]
+    r=mg.delaunay_2d_cdt(pts,edges,[],0,1e-5)
+    vo,eo,fo,ov,oe,of=r
+    keep=[]
+    for f in fo:
+        if len(f)!=3: continue
+        c=tuple(sum(vo[i][k] for i in f)/3 for k in (0,1))
+        if pip(c,Lpoly) and not pip(c,Gpoly): keep.append(f)
+    return vo,eo,keep,ov,oe,of
+pts=list(P2)
+def circum(a,b,c):
+    ax,ay=a;bx,by=b;cx,cy=c; d=2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by))
+    if abs(d)<1e-12: return None
+    ux=((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/d
+    uy=((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/d
+    return (ux,uy)
+def tri_minang(a,b,c):
+    def ang(p,q,r):
+        u=(q[0]-p[0],q[1]-p[1]); w=(r[0]-p[0],r[1]-p[1]); n1=math.hypot(*u); n2=math.hypot(*w)
+        if n1*n2<1e-12: return 0
+        return math.degrees(math.acos(max(-1,min(1,(u[0]*w[0]+u[1]*w[1])/(n1*n2)))))
+    return min(ang(a,b,c),ang(b,c,a),ang(c,a,b))
+MINANG=float(__import__('os').environ.get('P1_MINANG','24')); MAXP=int(__import__('os').environ.get('P1_REFINE','14'))
+for ps in range(MAXP):
+    vo,eo,fo,ov,oe,of=run_cdt(pts)
+    bad=[]
+    for f in fo:
+        if len(f)!=3: continue
+        a_,b_,c_=[vo[i] for i in f]; m=tri_minang(a_,b_,c_)
+        if m<MINANG: bad.append((m,f))
+    bad.sort(key=lambda t:t[0]); added=0; taken=[]
+    for m,f in bad:
+        a_,b_,c_=[tuple(vo[i]) for i in f]; cc=circum(a_,b_,c_)
+        if cc is None: continue
+        if not pip(cc,Lpoly) or pip(cc,Gpoly): cc=((a_[0]+b_[0]+c_[0])/3,(a_[1]+b_[1]+c_[1])/3)
+        if any(math.hypot(cc[0]-q[0],cc[1]-q[1])<.55 for q in pts) or any(math.hypot(cc[0]-q[0],cc[1]-q[1])<1.6 for q in taken): continue
+        pts.append(cc); taken.append(cc); added+=1
+    print("CDT pass",ps,"tris",sum(1 for f in fo if len(f)==3),"bad",len(bad),"added",added)
+    if added==0: break
+vo,eo,fo,ov,oe,of=run_cdt(pts)
+# 2. vertices for steiner points
+stv={}
+def get_v(idx_out):
+    src=ov[idx_out]
+    if src: 
+        k=src[0]
+        if k<nL+nG: return pv[k],None
+        if k in stv: return stv[k]
+        x,z=pts[k][0]*1e-3,pts[k][1]*1e-3
+        y=ysm(x,z); h=ref_hit(x,z)
+        if y is None: y=h[0].y if h else -.075
+        uv=h[2] if h else Vector((0,0))
+        d=donor_for(Vector((x,y,z))); nvv,_=mkv(("st",k),Vector((x,y,z)),uv,d); stv[k]=(nvv,uv); return stv[k]
+    # no source (CDT-inserted point): create
+    x,z=vo[idx_out][0]*1e-3,vo[idx_out][1]*1e-3
+    key=("cdt",idx_out)
+    y=ysm(x,z); h=ref_hit(x,z)
+    if y is None: y=h[0].y if h else -.075
+    uv=h[2] if h else Vector((0,0)); d=donor_for(Vector((x,y,z))); nvv,_=mkv(key,Vector((x,y,z)),uv,d); return nvv,uv
+ntri=0
+for f in fo:
+    if len(f)!=3: continue
+    vs=[];uvs=[]
+    for i in f:
+        v,uv=get_v(i)
+        if uv is None:
+            p=Mw@v.co; h=ref_hit(p.x,p.z); uv=h[2] if h else Vector(v.link_loops[0][uvl].uv)
+        vs.append(v); uvs.append(uv)
+    if len(set(vs))<3: continue
+    addface(vs,uvs,"bridge"); ntri+=1
+print("BRIDGE tris",ntri,"G",nG,"L",nL)
+stl=[nvv for k,(nvv,_) in newv.items() if isinstance(k,tuple) and k and k[0] in ("st","cdt")]
+for it in range(int(__import__('os').environ.get('P1_RELAX','20'))):
+    tgt=[]
+    for v in stl:
+        nb=[e.other_vert(v) for e in v.link_edges]
+        if not nb: continue
+        pw=Mw@v.co; cx=sum((Mw@n.co).x for n in nb)/len(nb); cz=sum((Mw@n.co).z for n in nb)/len(nb)
+        tgt.append((v,cx,cz))
+    for v,cx,cz in tgt:
+        pw=Mw@v.co; x=pw.x*.4+cx*.6; z=pw.z*.4+cz*.6
+        y=ysm(x,z)
+        if y is None: y=pw.y
+        v.co=Mw.inverted()@Vector((x,y,z))
+print("RELAXED",len(stl))
 # ---------------- orientation: compare with the reference surface normal
 def orient(grp_name):
     fs=[f for f,g in newfaces if g==grp_name and f.is_valid]
@@ -349,7 +465,7 @@ for key,(nv,uv) in newv.items():
     elif key[0]=="out" and key[2]<len(S_OUT)-1:
         free.append(nv)
         if key[2]==0: rimv.add(nv)
-SMP=int(__import__("os").environ.get("P1_SMOOTH","10"))
+SMP=int(__import__("os").environ.get("P1_SMOOTH","25"))
 for it in range(SMP):
     newpos={}
     for v in free:
