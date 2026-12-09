@@ -1,0 +1,168 @@
+{
+ "label": "original FBX Suiyue_Hair",
+ "verts": 148036,
+ "tris": 296847,
+ "faces": 296847,
+ "duplicate_verts": 0,
+ "islands": 5,
+ "island_sizes_small": [
+  121,
+  118,
+  64,
+  15
+ ],
+ "degenerate_faces": 0,
+ "boundary_edges": 657,
+ "multi_face_edges": 0,
+ "loose_edges": 0,
+ "winding_inconsistent_edges": 0,
+ "boundary_loops": 13,
+ "small_hole_loops(<=24 edges)": 10,
+ "boundary_loop_top": [
+  {
+   "len_mm": 2055.2,
+   "edges": 485,
+   "at": [
+    -0.004,
+    0.004,
+    1.544
+   ]
+  },
+  {
+   "len_mm": 171.4,
+   "edges": 15,
+   "at": [
+    0.082,
+    0.02,
+    1.584
+   ]
+  },
+  {
+   "len_mm": 130.3,
+   "edges": 32,
+   "at": [
+    0.057,
+    0.044,
+    1.489
+   ]
+  },
+  {
+   "len_mm": 115.3,
+   "edges": 29,
+   "at": [
+    -0.049,
+    0.047,
+    1.486
+   ]
+  },
+  {
+   "len_mm": 97.5,
+   "edges": 20,
+   "at": [
+    0.085,
+    -0.032,
+    1.576
+   ]
+  },
+  {
+   "len_mm": 84.2,
+   "edges": 17,
+   "at": [
+    0.061,
+    -0.049,
+    1.506
+   ]
+  },
+  {
+   "len_mm": 51.9,
+   "edges": 12,
+   "at": [
+    -0.059,
+    0.027,
+    1.501
+   ]
+  },
+  {
+   "len_mm": 39.0,
+   "edges": 10,
+   "at": [
+    0.053,
+    -0.063,
+    1.494
+   ]
+  },
+  {
+   "len_mm": 36.9,
+   "edges": 8,
+   "at": [
+    0.07,
+    0.032,
+    1.506
+   ]
+  },
+  {
+   "len_mm": 33.5,
+   "edges": 9,
+   "at": [
+    -0.019,
+    0.056,
+    1.427
+   ]
+  },
+  {
+   "len_mm": 28.2,
+   "edges": 8,
+   "at": [
+    0.071,
+    -0.055,
+    1.56
+   ]
+  },
+  {
+   "len_mm": 17.9,
+   "edges": 9,
+   "at": [
+    -0.052,
+    -0.056,
+    1.503
+   ]
+  }
+ ],
+ "self_intersecting_pairs": 1361,
+ "self_int_bbox": [
+  [
+   -0.162,
+   -0.078,
+   1.139
+  ],
+  [
+   0.163,
+   0.238,
+   1.737
+  ]
+ ],
+ "self_int_zones": {
+  "low-back-R": 735,
+  "low-back-L": 599,
+  "top-front-C": 11,
+  "low-back-C": 6,
+  "upper-back-L": 5,
+  "low-front-R": 2,
+  "low-front-L": 1,
+  "top-back-L": 1,
+  "top-front-L": 1
+ },
+ "skin_penetrating_verts": 8362,
+ "skin_pen_zones": {
+  "low-back-R": 1974,
+  "low-back-L": 1815,
+  "low-mid-R": 1420,
+  "low-mid-L": 1174,
+  "low-back-C": 616,
+  "upper-front-R": 328,
+  "low-front-R": 257,
+  "upper-front-C": 235,
+  "upper-front-L": 205,
+  "low-front-L": 117
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "verts": 1798,
+ "tris": 3410,
+ "skin_penetrating": 0,
+ "gap_min_mm": 0.596157236941508,
+ "gap_max_mm": 2.7818978123832494,
+ "diag": {
+  "label": "cap",
+  "verts": 1798,
+  "tris": 3410,
+  "faces": 3410,
+  "duplicate_verts": 0,
+  "islands": 1,
+  "island_sizes_small": [],
+  "degenerate_faces": 0,
+  "boundary_edges": 184,
+  "multi_face_edges": 0,
+  "loose_edges": 0,
+  "winding_inconsistent_edges": 0,
+  "boundary_loops": 1,
+  "small_hole_loops(<=24 edges)": 0,
+  "boundary_loop_top": [
+   {
+    "len_mm": 517.9,
+    "edges": 184,
+    "at": [
+     -0.001,
+     0.078,
+     1.671
+    ]
+   }
+  ],
+  "self_intersecting_pairs": 0,
+  "skin_penetrating_verts": 0
+ }
+}

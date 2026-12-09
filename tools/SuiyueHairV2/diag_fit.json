@@ -1,0 +1,182 @@
+{
+ "label": "official fit Suiyue_Hair_Fit (Unity mesh, welded by position)",
+ "verts": 214987,
+ "tris": 296847,
+ "faces": 296847,
+ "duplicate_verts": 66951,
+ "islands": 3248,
+ "island_sizes_small": [
+  502,
+  502,
+  488,
+  463,
+  435,
+  431,
+  420,
+  413,
+  411,
+  394,
+  378,
+  378,
+  351,
+  322,
+  321,
+  320,
+  318,
+  318,
+  317,
+  309,
+  306,
+  305,
+  304,
+  302,
+  301,
+  299,
+  295,
+  292,
+  290
+ ],
+ "degenerate_faces": 0,
+ "boundary_edges": 126755,
+ "multi_face_edges": 0,
+ "loose_edges": 0,
+ "winding_inconsistent_edges": 0,
+ "boundary_loops": 3290,
+ "small_hole_loops(<=24 edges)": 1047,
+ "boundary_loop_top": [
+  {
+   "len_mm": 1204.1,
+   "edges": 263,
+   "at": [
+    0.063,
+    0.103,
+    1.347
+   ]
+  },
+  {
+   "len_mm": 971.5,
+   "edges": 171,
+   "at": [
+    0.083,
+    0.122,
+    1.498
+   ]
+  },
+  {
+   "len_mm": 930.3,
+   "edges": 188,
+   "at": [
+    -0.056,
+    0.125,
+    1.649
+   ]
+  },
+  {
+   "len_mm": 802.3,
+   "edges": 189,
+   "at": [
+    -0.119,
+    0.107,
+    1.4
+   ]
+  },
+  {
+   "len_mm": 800.5,
+   "edges": 163,
+   "at": [
+    -0.11,
+    0.13,
+    1.378
+   ]
+  },
+  {
+   "len_mm": 796.5,
+   "edges": 179,
+   "at": [
+    -0.011,
+    0.183,
+    1.379
+   ]
+  },
+  {
+   "len_mm": 774.0,
+   "edges": 143,
+   "at": [
+    0.115,
+    0.096,
+    1.379
+   ]
+  },
+  {
+   "len_mm": 757.9,
+   "edges": 183,
+   "at": [
+    -0.041,
+    0.192,
+    1.242
+   ]
+  },
+  {
+   "len_mm": 736.0,
+   "edges": 161,
+   "at": [
+    -0.06,
+    0.155,
+    1.376
+   ]
+  },
+  {
+   "len_mm": 729.6,
+   "edges": 174,
+   "at": [
+    -0.037,
+    0.055,
+    1.454
+   ]
+  },
+  {
+   "len_mm": 729.3,
+   "edges": 200,
+   "at": [
+    0.048,
+    0.059,
+    1.449
+   ]
+  },
+  {
+   "len_mm": 719.3,
+   "edges": 122,
+   "at": [
+    0.11,
+    0.037,
+    1.458
+   ]
+  }
+ ],
+ "self_intersecting_pairs": 9732,
+ "self_int_bbox": [
+  [
+   -0.207,
+   -0.135,
+   1.115
+  ],
+  [
+   0.207,
+   0.273,
+   1.761
+  ]
+ ],
+ "self_int_zones": {
+  "low-back-L": 3326,
+  "low-back-R": 3162,
+  "low-back-C": 607,
+  "low-mid-R": 445,
+  "low-mid-L": 389,
+  "low-front-L": 228,
+  "upper-back-L": 213,
+  "low-front-R": 145,
+  "upper-front-L": 131,
+  "upper-back-R": 130
+ },
+ "skin_penetrating_verts": 0
+}
