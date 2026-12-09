@@ -1,0 +1,63 @@
+using System.IO;
+using RailwayRenaissance.World;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace RailwayRenaissance.Characters.EditorTools
+{
+    public static class SuiyueScenePresenceSetup
+    {
+        const string Source = "Assets/Prefabs/Characters/Suiyue_Base.prefab";
+        const string Target = "Assets/Resources/World/SuiyueNpc.prefab";
+
+        [MenuItem("Tools/Suiyue/Build Scene NPC Prefab")]
+        public static void Run()
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
+            if (src == null) { Debug.LogError("missing " + Source); return; }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.name = "SuiyueNpc";
+            var print = inst.GetComponent<SuiyueUnderwearPrint>();
+            if (print != null) print.SetVisible(false);
+            var v = PrefabUtility.SaveAsPrefabAsset(inst, Target);
+            Object.DestroyImmediate(inst);
+            AssetDatabase.SaveAssets();
+            Debug.Log("SUIYUE_NPC_PREFAB " + (v != null ? Target : "FAILED"));
+        }
+
+        // Batch check: open the corridor scene, spawn her in edit mode, render a view of her.
+        public static void Verify()
+        {
+            Run();
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/WufengCorridor_V1.unity", OpenSceneMode.Single);
+            var go = new GameObject("SuiyueScenePresence");
+            var p = go.AddComponent<SuiyueScenePresence>();
+            Physics.SyncTransforms();
+            bool ok = p.TrySpawn();
+            Debug.Log("SUIYUE_NPC_SPAWN ok=" + ok + (ok ? " pos=" + p.Actor.position + " yaw=" + p.Actor.eulerAngles.y : ""));
+            if (!ok) { EditorApplication.Exit(2); return; }
+            var cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>(FindObjectsInactive.Include);
+            if (cam == null) cam = new GameObject("VerifyCam").AddComponent<Camera>();
+            cam.gameObject.SetActive(true); cam.enabled = true;
+            foreach (var r in p.Actor.GetComponentsInChildren<Renderer>()) Debug.Log("SUIYUE_NPC_R " + r.name + " en=" + r.enabled + " b=" + r.bounds.center + " lights=" + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length);
+            cam.nearClipPlane = .05f; cam.farClipPlane = 600f; cam.fieldOfView = 40f;
+            Directory.CreateDirectory("Library/SuiyueCloseup");
+            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f) })
+            {
+                var t = p.Actor;
+                cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.35f;
+                cam.transform.LookAt(t.position + Vector3.up * 0.95f);
+                var rt = new RenderTexture(1600, 900, 24);
+                cam.targetTexture = rt; for (int k = 0; k < 6; k++) { cam.Render(); System.Threading.Thread.Sleep(700); }
+                RenderTexture.active = rt;
+                var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); tex.Apply();
+                File.WriteAllBytes("Library/SuiyueCloseup/scene_" + name + ".png", tex.EncodeToPNG());
+                RenderTexture.active = null; cam.targetTexture = null;
+            }
+            Debug.Log("SUIYUE_NPC_VERIFY_DONE");
+            EditorApplication.Exit(0);
+        }
+    }
+}
