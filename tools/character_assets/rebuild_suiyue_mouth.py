@@ -266,15 +266,32 @@ print("DELETED lip faces", len(dele))
 
 # ---------------------------------------------------------------- 2b. flipped Meshy triangles around the mouth
 bm.normal_update(); flip = []
+# adjacency is taken through position-welded clusters: Meshy splits vertices along UV seams, so link_faces alone misses neighbours
+_wk = {}
+def wkey(v): q = Pw[v.index]; return (round(q.x / 2e-6), round(q.y / 2e-6), round(q.z / 2e-6))
+_edge = {}
 for f in bm.faces:
     if max(v.index for v in f.verts) >= N: continue
-    c = Mw @ f.calc_center_median()
-    if not (abs(c.x) < .075 and 1.410 < c.z < 1.535 and c.y < -.02): continue
-    nb = [g for e in f.edges for g in e.link_faces if g is not f]
-    if len(nb) < 2: continue
-    m_ = sum((g.normal for g in nb), Vector())
-    if m_.length > 1e-9 and f.normal.dot(m_.normalized()) < -.15: flip.append(f)
-if flip: bmesh.ops.reverse_faces(bm, faces=flip)
+    ks = [wkey(v) for v in f.verts]
+    for a_ in range(len(ks)):
+        k = (ks[a_], ks[(a_ + 1) % len(ks)]); k = k if k[0] <= k[1] else (k[1], k[0])
+        if k[0] != k[1]: _edge.setdefault(k, []).append(f)
+for rnd_ in range(3):
+    found = []
+    for f in bm.faces:
+        if max(v.index for v in f.verts) >= N: continue
+        c = Mw @ f.calc_center_median()
+        if not (abs(c.x) < .075 and 1.410 < c.z < 1.540 and c.y < -.02): continue
+        ks = [wkey(v) for v in f.verts]; nb = set()
+        for a_ in range(len(ks)):
+            k = (ks[a_], ks[(a_ + 1) % len(ks)]); k = k if k[0] <= k[1] else (k[1], k[0])
+            for g in _edge.get(k, ()):
+                if g is not f: nb.add(g)
+        if len(nb) < 2: continue
+        m_ = sum((g.normal for g in nb), Vector())
+        if m_.length > 1e-9 and f.normal.dot(m_.normalized()) < -.15: found.append(f)
+    if not found: break
+    bmesh.ops.reverse_faces(bm, faces=found); bm.normal_update(); flip += found
 print("FLIPPED inconsistent skin faces", len(flip))
 # Meshy cracks: open edges whose vertices nearly coincide (< 0.1 mm) with another open-edge vertex (e.g. a slit on the chin
 # that shows as a white tick, and opens once the chin moves) are snapped together in the rest pose and every key
@@ -889,6 +906,11 @@ for j in range(NC):
 np.savez(out + ".lippatch.npz", rec=np.array(rec, np.float64), box=np.array([2176, 1760, 2368, 1840]))
 print("PATCH recipe", len(rec))
 # ---------------------------------------------------------------- write back
+# n-gons (grid-fill leftovers) are triangulated here: a concave n-gon is split by the importer's fan triangulation into
+# triangles that can face backwards and vanish under back-face culling (visible as see-through triangles on the cheek)
+_ng = [f for f in bm.faces if len(f.verts) > 3]
+bmesh.ops.triangulate(bm, faces=_ng, quad_method='BEAUTY', ngon_method='BEAUTY')
+print("TRIANGULATED faces", len(_ng))
 bm.to_mesh(me); bm.free(); me.update()
 print("FINAL verts", len(me.vertices), "faces", len(me.polygons), "keys", len(me.shape_keys.key_blocks))
 bpy.ops.object.select_all(action="DESELECT")
