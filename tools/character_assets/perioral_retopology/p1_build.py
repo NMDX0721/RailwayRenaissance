@@ -32,7 +32,7 @@ ref_loops=[[(remap[v.index]) for v in f.verts] for f in ref_faces]
 bvh=BVHTree.FromPolygons([tuple(Pw[vi]) for vi in ref_vids],[tuple(l) for l in ref_loops],all_triangles=False)
 ref_uv=[[l[uvl].uv.copy() for l in f.loops] for f in ref_faces]; ref_pos=[[Pw[v.index].copy() for v in f.verts] for f in ref_faces]
 from mathutils.interpolate import poly_3d_calc
-SMK=float(__import__('os').environ.get('P1_SMK','1.0'))*1e-3
+SMK=float(__import__('os').environ.get('P1_SMK','0.0'))*1e-3
 def ysm(x,z):
     ys=[]
     for dx in (-SMK,0,SMK):
@@ -465,7 +465,7 @@ for key,(nv,uv) in newv.items():
     elif key[0]=="out" and key[2]<len(S_OUT)-1:
         free.append(nv)
         if key[2]==0: rimv.add(nv)
-SMP=int(__import__("os").environ.get("P1_SMOOTH","25"))
+SMP=int(__import__("os").environ.get("P1_SMOOTH","6"))
 for it in range(SMP):
     newpos={}
     for v in free:
@@ -502,5 +502,29 @@ for e in edges:
     if len(e.link_faces)==1:
         p=(Mw@e.verts[0].co); print("OPENEDGE %.1f %.1f %.1f"%(p.x*1e3,p.y*1e3,(p.z-ZC)*1e3), "Lc" if e.verts[0] in Lcs and e.verts[1] in Lcs else "", "inseq" if any(e.verts[0] in (va,vb) for va,vb in seq) else "notseq", "newv0" if e.verts[0] in [x[0] for x in newv.values()] else "", len(e.verts[0].link_faces), len(e.verts[1].link_faces))
 print('NEWVERTS',len(newv))
-bm.to_mesh(me); bpy.ops.wm.save_as_mainfile(filepath=outb)
+bm.to_mesh(me)
+import numpy as np
+me.update()
+nv_=len(me.vertices); isn=np.zeros(nv_,np.int32); me.attributes['isnew'].data.foreach_get('value',isn)
+npoly=len(me.polygons); nl=len(me.loops)
+lv=np.zeros(nl,np.int32); me.loops.foreach_get('vertex_index',lv)
+ls=np.zeros(npoly,np.int32); me.polygons.foreach_get('loop_start',ls); lt=np.zeros(npoly,np.int32); me.polygons.foreach_get('loop_total',lt)
+lp=np.repeat(np.arange(npoly),lt)
+pn=np.zeros(npoly*3,np.float32); me.polygons.foreach_get('normal',pn); pn=pn.reshape(-1,3)
+pa=np.zeros(npoly,np.float32); me.polygons.foreach_get('area',pa)
+newp=np.zeros(npoly,bool); np.logical_or.at(newp,lp,isn[lv]==1)
+cn=np.zeros(nl*3,np.float32); me.corner_normals.foreach_get('vector',cn); cn=cn.reshape(-1,3).copy()
+# old-face normal at vertex (average of existing corner normals of old faces), else geometric from all faces
+old_acc=np.zeros((nv_,3)); old_cnt=np.zeros(nv_)
+om=~newp[lp]
+np.add.at(old_acc,lv[om],cn[om]); np.add.at(old_cnt,lv[om],1)
+geo=np.zeros((nv_,3)); np.add.at(geo,lv,pn[lp]*pa[lp][:,None])
+vn=np.where(old_cnt[:,None]>0,old_acc/np.maximum(old_cnt,1)[:,None],geo)
+vn/=np.maximum(np.linalg.norm(vn,axis=1),1e-12)[:,None]
+nm_=newp[lp]; cn[nm_]=vn[lv[nm_]]
+for p in me.polygons:
+    if newp[p.index]: p.use_smooth=True
+me.normals_split_custom_set(cn.astype(np.float32).tolist())
+print("NORMALS set for",int(nm_.sum()),"new loops")
+bpy.ops.wm.save_as_mainfile(filepath=outb)
 bm.free()
