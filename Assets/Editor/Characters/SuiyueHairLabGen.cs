@@ -25,7 +25,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         // ---- profile tables (head frame: +z front, +x side, y up; angles are |azimuth| in degrees) ----
         static readonly float[] ProfA = { 0, 20, 40, 52, 61, 70, 80, 92, 108, 120, 140, 180 };
         // cap lower edge (the hairline): forehead, sideburn in front of the ear, above the ear, behind the ear, nape
-        static readonly float[] EdgeYs = { 0.090f, 0.052f, 0.046f, 0.034f, 0.030f, 0.040f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
+        static readonly float[] EdgeYs = { 0.066f, 0.050f, 0.044f, 0.034f, 0.030f, 0.040f, 0.044f, 0.054f, 0.054f, -0.014f, -0.062f, -0.072f };
         // where the long locks end
         static readonly float[] EndYs = { 0.0f, 0.0f, 0.0f, 0.0f, -0.07f, -0.07f, 0.02f, -0.13f, -0.27f, -0.33f, -0.385f, -0.40f };
         // outer radius (horizontal) of the long locks' lobe
@@ -169,7 +169,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                     float k = CapK(km, phi, Mathf.Min(th, 119f));
                     capIdx[i, j] = b.v.Count;
                     b.v.Add(Ell(phi, th, k));
-                    b.uv.Add(new Vector2((phi + 180f) / 360f, (float)j / NROW)); b.kind.Add(1);
+                    b.uv.Add(new Vector2(0.22f + 0.56f * Mathf.Repeat((phi + 180f) / 10f, 1f), (float)j / NROW * 0.6f)); b.kind.Add(1);
                 }
             }
             for (int i = 0; i < NPHI; i++)
@@ -213,19 +213,23 @@ namespace RailwayRenaissance.Characters.EditorTools
             for (int i = 0; i < 9; i++) MakeRelease(b, C, knot, i, 9, ref lockCount);
             // centre-part framing locks: from the part line, over the forehead top, past the temple and down in front of the ear
             // A2: front face zones -- main bang clumps (asymmetric), ear-front side groups, loose transition strands
+            // A3: volume first -- wide soft main bang clumps (tilting to -x), shorter +x clumps, interleaved secondary locks, few fine strands
+            b.curKind = 11;
+            for (int k = 0; k < 7; k++) MakeFlow(b, km, C, PartPhi + 180f + (k - 3) * 9f, 76f, PartPhi + (k - 3) * 10f, 66f, k, ref lockCount);
             b.curKind = 7;
-            for (int k = 0; k < 4; k++) MakeBang(b, km, C, PartPhi + 0.6f * k, PartPhi + 12f + 8f * k, 0.100f - 0.002f * k, 0.050f - 0.0045f * k, k, 0.026f, ref lockCount);
-            for (int k = 0; k < 5; k++) MakeBang(b, km, C, PartPhi - 0.6f * k, PartPhi - 16f - 8f * k, 0.100f - 0.002f * k, new[] { 0.040f, 0.030f, 0.024f, 0.020f, 0.027f }[k], k + 4, 0.026f, ref lockCount);
-            MakeBang(b, km, C, PartPhi + 0.3f, PartPhi + 6f, 0.098f, 0.058f, 11, 0.020f, ref lockCount);
-            MakeBang(b, km, C, PartPhi + 0.9f, PartPhi + 20f, 0.098f, 0.052f, 12, 0.020f, ref lockCount);
-            MakeBang(b, km, C, PartPhi - 0.3f, PartPhi - 8f, 0.098f, 0.052f, 13, 0.020f, ref lockCount);
-            MakeBang(b, km, C, PartPhi - 0.9f, PartPhi - 28f, 0.098f, 0.040f, 14, 0.020f, ref lockCount);
+            for (int k = 0; k < 4; k++) MakeBang(b, km, C, PartPhi - 3f * k, PartPhi - 20f - 9f * k, 0.100f - 0.002f * k, new[] { 0.040f, 0.030f, 0.024f, 0.030f }[k], k, 0.054f - 0.004f * k, 0.40f, 0.009f + 0.003f * k, 0.70f, ref lockCount);
+            for (int k = 0; k < 3; k++) MakeBang(b, km, C, PartPhi + 3f * k, PartPhi + 8f + 11f * k, 0.100f - 0.002f * k, new[] { 0.052f, 0.040f, 0.034f }[k], k + 4, 0.048f - 0.004f * k, 0.40f, 0.009f + 0.003f * k, 0.70f, ref lockCount);
+            b.curKind = 10;
+            float[] secEnd = { -20f, -32f, -42f, 14f, 26f, 38f }; float[] secTip = { 0.027f, 0.031f, 0.037f, 0.042f, 0.038f, 0.036f };
+            for (int k = 0; k < 6; k++) MakeBang(b, km, C, PartPhi + (k < 3 ? -0.6f : 0.6f) * (k % 3 + 1), PartPhi + secEnd[k], 0.100f, secTip[k], k + 8, 0.030f, 0.35f, 0.019f + 0.002f * k, 0.78f, ref lockCount);
+            b.curKind = 9;
+            MakeBang(b, km, C, PartPhi + 3f, PartPhi + 9f, 0.100f, 0.020f, 20, 0.009f, 0.3f, 0.026f, 0.6f, ref lockCount);
+            MakeBang(b, km, C, PartPhi - 3f, PartPhi - 12f, 0.100f, 0.022f, 21, 0.009f, 0.3f, 0.027f, 0.6f, ref lockCount);
+            MakeBang(b, km, C, PartPhi - 5f, PartPhi - 24f, 0.100f, 0.024f, 22, 0.009f, 0.3f, 0.028f, 0.6f, ref lockCount);
+            MakeBang(b, km, C, PartPhi + 6f, PartPhi + 20f, 0.100f, 0.030f, 23, 0.009f, 0.3f, 0.029f, 0.6f, ref lockCount);
             b.curKind = 8;
             for (int sign = -1; sign <= 1; sign += 2)
                 for (int k = 0; k < 3; k++) MakeSide2(b, km, C, sign, k, ref lockCount);
-            b.curKind = 9;
-            MakeBang(b, km, C, PartPhi + 4f, PartPhi + 10f, 0.085f, 0.014f, 9, 0.008f, ref lockCount);
-            MakeBang(b, km, C, PartPhi - 6f, -28f, 0.080f, 0.034f, 10, 0.008f, ref lockCount);
             FixLockWinding(b, C);
 
             // ---- assemble the lab mesh ----
@@ -276,6 +280,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             var origMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Suiyue/Materials/Suiyue_Hair.mat");
             var mat = new Material(origMat) { name = "Suiyue_HairLab_V12" };
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath));
+            if (mat.HasProperty("_HairSatin")) mat.SetFloat("_HairSatin", 0.30f); if (mat.HasProperty("_HairSpecIntensity")) mat.SetFloat("_HairSpecIntensity", 0.22f); if (mat.HasProperty("_RimIntensity")) mat.SetFloat("_RimIntensity", 0.10f);
             if (mat.HasProperty("_BumpMap")) mat.SetTexture("_BumpMap", null);
             if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0f);
             AssetDatabase.CreateAsset(mat, MatPath);
@@ -302,14 +307,15 @@ namespace RailwayRenaissance.Characters.EditorTools
             }
             // zone-colour mesh (same vertices / triangles, vertex colour per structural kind)
             {
-                Color[] kc = { new Color(.9f, .15f, .15f), new Color(.55f, .55f, .6f), new Color(.2f, .45f, .95f), new Color(.1f, .75f, .85f), new Color(.15f, .85f, .45f), new Color(.95f, .8f, .1f), new Color(.95f, .5f, .1f), new Color(.85f, .2f, .85f), new Color(.6f, .35f, .1f), new Color(.1f, .1f, .1f) }; Color[] kcOld = { new Color(.9f, .15f, .15f), new Color(.55f, .55f, .6f), new Color(.2f, .45f, .95f), new Color(.1f, .75f, .85f), new Color(.15f, .85f, .45f), new Color(.95f, .8f, .1f), new Color(.95f, .5f, .1f), new Color(.85f, .2f, .85f) };
-                var zc = new List<Color>(); for (int i = 0; i < nBow; i++) zc.Add(kc[0]); for (int i = 0; i < nNew; i++) zc.Add(kc[Mathf.Clamp(b.kind[i], 0, 9)]);
+                Color[] kc = { new Color(.9f, .15f, .15f), new Color(.55f, .55f, .6f), new Color(.2f, .45f, .95f), new Color(.1f, .75f, .85f), new Color(.15f, .85f, .45f), new Color(.95f, .8f, .1f), new Color(.95f, .5f, .1f), new Color(.85f, .2f, .85f), new Color(.6f, .35f, .1f), new Color(.1f, .1f, .1f), new Color(.95f, .6f, .75f) }; Color[] kcOld = { new Color(.9f, .15f, .15f), new Color(.55f, .55f, .6f), new Color(.2f, .45f, .95f), new Color(.1f, .75f, .85f), new Color(.15f, .85f, .45f), new Color(.95f, .8f, .1f), new Color(.95f, .5f, .1f), new Color(.85f, .2f, .85f) };
+                var zc = new List<Color>(); for (int i = 0; i < nBow; i++) zc.Add(kc[0]); for (int i = 0; i < nNew; i++) zc.Add(kc[Mathf.Clamp(b.kind[i], 0, 10)]);
                 var zm = new Mesh { name = "Suiyue_HairLab_V12_Zones", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 zm.SetVertices(vv); zm.SetNormals(nn); zm.SetColors(zc); zm.subMeshCount = 3;
                 zm.SetTriangles(bowT, 0); zm.SetTriangles(b.capT.Select(i => i + nBow).ToList(), 1); zm.SetTriangles(b.lockT.Select(i => i + nBow).ToList(), 2);
                 AssetDatabase.CreateAsset(zm, ZonesPath);
             }
             AssetDatabase.SaveAssets();
+            System.IO.File.WriteAllLines("Library/SuiyueHairLab/flow_v12.txt", flowLog); flowLog.Clear();
             Diagnose(b, km, C, sb);
 
             sb.AppendLine($"bow verts={nBow} tris={bowT.Count / 3}");
@@ -360,10 +366,11 @@ namespace RailwayRenaissance.Characters.EditorTools
             return res;
         }
 
-        static int lockSerial;
+        static int lockSerial; static readonly List<string> flowLog = new List<string>();
         // 5-column arc strip along a centreline. widthFn(s) gives the full width at s in 0..1.
         static void EmitStrip(Builder b, List<Vector3> cl, System.Func<float, float> widthFn, float sag, float vRepeat, Vector3 C)
         {
+            flowLog.Add(b.curKind + ":" + string.Join(" ", cl.Select(q => $"{q.x:F4},{q.y:F4},{q.z:F4}")));
             const int NC = 5;
             int rows = cl.Count; int baseIdx = b.v.Count;
             for (int j = 0; j < rows; j++)
@@ -639,19 +646,19 @@ namespace RailwayRenaissance.Characters.EditorTools
 
 
         // Bang clump: from the part, diagonally across the forehead, ending in a soft pointed tip above the eye line.
-        static void MakeBang(Builder b, float[,] km, Vector3 C, float phi0, float phiEnd, float y0, float yTip, int k, float width, ref int count)
+        static void MakeBang(Builder b, float[,] km, Vector3 C, float phi0, float phiEnd, float y0, float yTip, int k, float width, float sag, float offMax, float tipT, ref int count)
         {
             var pts = new List<Vector3>(); int N = 14;
             for (int i = 0; i <= N; i++)
             {
                 float t = (float)i / N;
-                float phi = Mathf.Lerp(phi0, phiEnd, S(0f, 1f, Mathf.Pow(t, 0.85f)));
+                float phi = Mathf.Lerp(phi0, phiEnd, S(0f, 1f, Mathf.Pow(t, 0.85f))) + Mathf.Sign(phiEnd - phi0) * 2.5f * Mathf.Sin(t * Mathf.PI * 1.3f + k * 1.3f) * S(0.2f, 0.6f, t);
                 float y = Mathf.Lerp(y0, yTip, S(0f, 1f, Mathf.Pow(t, 0.8f)));
-                float off = -0.012f + (0.016f + 0.0035f * k) * S(0f, 0.25f, t);
+                float off = -0.012f + (offMax + 0.012f) * S(0f, 0.5f, t);
                 pts.Add(ShellPoint(km, phi, y, off, 0f));
             }
             var cl = CatmullResample(pts, 28);
-            EmitStrip(b, cl, s => width * (1f + 0.15f * Mathf.Sin(s * Mathf.PI)) * Mathf.Lerp(1f, 0.10f, S(0.6f, 1f, s)), 0.25f, 2f, C);
+            EmitStrip(b, cl, s => width * (1f + 0.12f * Mathf.Sin(s * Mathf.PI)) * RoundTip(s, tipT), sag, 2f, C);
             count++;
         }
 
@@ -672,6 +679,27 @@ namespace RailwayRenaissance.Characters.EditorTools
             var cl = CatmullResample(pts, 50);
             float w0 = 0.017f - 0.001f * k;
             EmitStrip(b, cl, s => w0 * (1f + 0.15f * Mathf.Sin(s * Mathf.PI)) * Mathf.Lerp(1f, 0.30f, S(0.65f, 1f, s)), 0.55f, 2f, C);
+            count++;
+        }
+
+
+        // Crown flow strip: combed from behind the crown, over the top and forward into the bangs (continuous top-to-forehead flow).
+        static void MakeFlow(Builder b, float[,] km, Vector3 C, float phiS, float thS, float phiE, float thE, int k, ref int count)
+        {
+            Vector3 D(float ph, float th) => new Vector3(Mathf.Cos(th * Mathf.Deg2Rad) * Mathf.Sin(ph * Mathf.Deg2Rad), Mathf.Sin(th * Mathf.Deg2Rad), Mathf.Cos(th * Mathf.Deg2Rad) * Mathf.Cos(ph * Mathf.Deg2Rad));
+            Vector3 d0 = D(phiS, thS), d1 = D(phiE, thE);
+            var pts = new List<Vector3>(); int N = 16;
+            for (int i = 0; i <= N; i++)
+            {
+                float t = (float)i / N; Vector3 d = Vector3.Slerp(d0, d1, S(0f, 1f, t)).normalized;
+                float ph = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, th = Mathf.Asin(Mathf.Clamp(d.y, -1, 1)) * Mathf.Rad2Deg;
+                float off = -0.010f + (0.0045f + 0.0012f * (k % 3) + 0.010f) * S(0f, 0.3f, t);
+                pts.Add(Ell(ph, th, CapK(km, ph, th) + off / R.y));
+            }
+            // continue down the forehead wall so the flow lands in the bang roots (no gap between crown and forehead hair)
+            for (int q = 1; q <= 6; q++) pts.Add(ShellPoint(km, phiE, Mathf.Lerp(0.104f, 0.082f, q / 6f), 0.0055f + 0.0012f * (k % 3), 0f));
+            var cl = CatmullResample(pts, 36);
+            EmitStrip(b, cl, s => 0.050f * (1f + 0.10f * Mathf.Sin(s * Mathf.PI)) * RoundTip(s, 0.90f), 0.35f, 2f, C);
             count++;
         }
 
@@ -726,7 +754,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                     float u = (float)x / W, v = (float)y / H;
                     float n = 0.5f + 0.5f * Mathf.Sin(u * 6.283f * 7f + Mathf.Sin(v * 6.283f * 2f) * 0.8f);
                     n = 0.5f * n + 0.5f * (0.5f + 0.5f * Mathf.Sin(u * 6.283f * 17f + v * 3f));
-                    float k = Mathf.Lerp(0.82f, 1.12f, n) * Mathf.Lerp(1.05f, 0.9f, v);
+                    float k = Mathf.Lerp(0.82f, 1.12f, n) * Mathf.Lerp(1.05f, 0.9f, v) * Mathf.Lerp(0.5f, 1f, 1f - Mathf.SmoothStep(0.36f, 0.5f, Mathf.Abs(u - 0.5f)));
                     t.SetPixel(x, y, new Color(Mathf.Clamp01(avg.r * k), Mathf.Clamp01(avg.g * k), Mathf.Clamp01(avg.b * k), 1f));
                 }
             t.Apply();
