@@ -51,6 +51,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 Vector3 C = head.position + Vector3.up * 0.075f;
                 var hair = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Suiyue_Hair");
                 foreach (var hb in go.GetComponentsInChildren<SuiyueHairBlend>(true)) hb.Apply();
+                if (Arg("-orig", "0") == "1") { hair.sharedMesh = AssetDatabase.LoadAllAssetsAtPath(SuiyueHairLabGen.Fbx).OfType<Mesh>().First(m => m.name == "Suiyue_Hair"); }
                 var mesh = hair.sharedMesh; bool lab = mesh.subMeshCount == 3;
                 GameObject wireGo = null;
                 if (mode != "full")
