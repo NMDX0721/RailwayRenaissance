@@ -4,7 +4,7 @@ new,old,out=sys.argv[1:4]
 A=np.load(new); B=np.load(old); ZC=1.4887
 col={0:"#9a8a80",1:"#d08090",2:"#7a3a8a",3:"#222222",4:"#c8509a",5:"#2a7fd0"}
 fig,ax=plt.subplots(1,4,figsize=(22,6))
-for i,k in enumerate(("x0","x8","x14","x20")):
+for i,k in enumerate(("x0.0","x8.0","x14.0","x20.0")):
     for d,ls,alpha in ((B[k],"--",.9),(A[k],"-",1)):
         if len(d)==0: continue
         segs=[[(-s[0]*1e3,(s[1]-ZC)*1e3),(-s[2]*1e3,(s[3]-ZC)*1e3)] for s in d]
