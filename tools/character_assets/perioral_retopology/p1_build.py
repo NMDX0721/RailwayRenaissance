@@ -267,8 +267,8 @@ for c in cols:
     for si,(co,uv) in enumerate(c["O"]):
         d=donor_for(co); row.append(mkv(("out",key,si),co,uv,d))
     strip.append(row)
-for jj in (0,1,2,3,67,68):
-    print("STRIPDUMP",jj,cols[jj]["sd"],[("%.1f,%.1f,%.1f"%((Mw@r[0].co).x*1e3,(Mw@r[0].co).y*1e3,((Mw@r[0].co).z-ZC)*1e3)) for r in strip[jj][:8]])
+for jj in range(0,9):
+    print("STRIPDUMP",jj,cols[jj]["sd"],[("%.1f,%.1f,%.1f"%((Mw@r[0].co).x*1e3,(Mw@r[0].co).y*1e3,((Mw@r[0].co).z-ZC)*1e3)) for r in strip[jj][:11]])
 print("STRIPS",len(strip),"verts/strip",len(strip[0]),"new verts",len(newv))
 # diagnostics: where the cavity ring front L_c is in front of the outer lip surface (lining would have to go backwards)
 viol=[]
@@ -342,8 +342,23 @@ def pip(pt,poly):
         x1,y1=poly[i]; x2,y2=poly[(i+1)%n]
         if (y1>y)!=(y2>y) and x<(x2-x1)*(y-y1)/(y2-y1+1e-18)+x1: c=not c
     return c
+def seg_d(p,a,b):
+    ax,ay=a;bx,by=b;px,py=p; dx,dy=bx-ax,by-ay; t=max(0,min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy+1e-18))); return math.hypot(px-ax-t*dx,py-ay-t*dy)
+def Ldist(pt): return min(seg_d(pt,P2[i],P2[(i+1)%nL]) for i in range(nL))
+nfix=0
+for gi in range(nG):
+    k=nL+gi; pt=P2[k]; tries=0
+    while (not pip(pt,P2[:nL]) or Ldist(pt)<0.6) and tries<60:
+        pt=(pt[0]*0.985,(pt[1]-ZC*1e3)*0.985+ZC*1e3); tries+=1
+    if tries:
+        P2[k]=pt; nfix+=1
+        v=Gv[gi]; x,z=pt[0]*1e-3,pt[1]*1e-3; y=ysm(x,z)
+        if y is None: y=(Mw@v.co).y
+        v.co=Mi@Vector((x,y,z))
+print("GRING pulled inside L polygon:",nfix)
 # order L ring by angle too (walk order is already cyclic; polygon for pip)
 Lpoly=[P2[i] for i in range(nL)]; Gpoly=[P2[nL+i] for i in range(nG)]
+pts=list(P2)
 def run_cdt(pts):
     edges=[(i,(i+1)%nL) for i in range(nL)]+[(nL+i,nL+(i+1)%nG) for i in range(nG)]
     r=mg.delaunay_2d_cdt(pts,edges,[],0,1e-5)
@@ -465,7 +480,7 @@ for key,(nv,uv) in newv.items():
     elif key[0]=="out" and key[2]<len(S_OUT)-1:
         free.append(nv)
         if key[2]==0: rimv.add(nv)
-SMP=int(__import__("os").environ.get("P1_SMOOTH","6"))
+SMP=int(__import__("os").environ.get("P1_SMOOTH","3"))
 for it in range(SMP):
     newpos={}
     for v in free:
@@ -478,6 +493,86 @@ for it in range(SMP):
     for v,p in newpos.items(): v.co=Mi@p
     for v in free+linv:
         if v not in rimv: clamp_teeth(v)
+# ---------------- lip volume (geometry, not texture): vermilion bulge on the outer rows, fades to zero toward the commissure
+BU_UP=float(__import__('os').environ.get('P1_BULGE_UP','0.8'))*1e-3; BU_LO=float(__import__('os').environ.get('P1_BULGE_LO','1.2'))*1e-3
+for key,(nvv,_u) in newv.items():
+    if key[0]!="out" or key[2]>=len(S_OUT)-1: continue
+    p=Mw@nvv.co; dz=(p.z-ZC)*1e3
+    wx=max(0.0,1-(abs(p.x)/(A_R*1e-3*0.62))**2)
+    if dz>=0: amp=BU_UP; z0=2.8; sg=2.2
+    else: amp=BU_LO; z0=-3.6; sg=2.8
+    if wx<=0: continue
+    b=amp*wx*math.exp(-((dz-z0)/sg)**2)
+    if b>1e-6: p.y-=b; nvv.co=Mi@p
+# ---------------- lining must stay behind the NEW outer lip surface (thickness tapers to a thin edge at the commissure)
+THK_MIN=float(__import__('os').environ.get('P1_THKMIN','0.3'))*1e-3
+colkey={c["j"]:ckey(c) for c in cols}
+outv={}; linc={}
+for key,(nv,uv) in newv.items():
+    if key[0]=="out": outv.setdefault(key[1],[]).append((key[2],nv))
+    if key[0]=="lin": linc.setdefault(key[1],[]).append((key[2],nv))
+ncol=len(cols); STEP=float(__import__('os').environ.get('P1_FWD','0.25'))*1e-3
+fwd={c["j"]:0.0 for c in cols}
+for it in range(int(__import__('os').environ.get('P1_FWDIT','0'))):
+    lf=[f for f,g in newfaces if f.is_valid and g=="strip" and f[prw]<5]
+    lvs=sorted({v.index for f in lf for v in f.verts}); lm={k:i for i,k in enumerate(lvs)}
+    bm.verts.ensure_lookup_table()
+    lbv=BVHTree.FromPolygons([tuple(Mw@bm.verts[k].co) for k in lvs],[tuple(lm[v.index] for v in f.verts) for f in lf],all_triangles=False)
+    hit=lbv.overlap(tbvh); bad=sorted({f[pcl] for f,_ in [(lf[a_],0) for a_,_b in hit]})
+    if not bad: print("TEETHFWD done at pass",it); break
+    grow=set()
+    for j in bad:
+        for dj in (-1,0,1): grow.add((j+dj)%ncol)
+    for j in grow:
+        fwd[j]+=STEP
+        for t,nv in linc.get(j,[]):
+            if t>=1:
+                p=Mw@nv.co; p.y-=STEP*min(1.0,t/2.0); nv.co=Mi@p
+        for si,nv in outv.get(colkey[j],[]):
+            w=max(0.0,1-si/5.0)
+            if w>0:
+                p=Mw@nv.co; p.y-=STEP*w; nv.co=Mi@p
+    print("TEETHFWD pass",it,"overlap pairs",len(hit),"cols",bad if it in (0,39) else len(bad), "rows",sorted({lf[a_][prw] for a_,_b in hit}) if it in (0,39) else "")
+XC=float(__import__('os').environ.get('P1_XCLAMP','14'))*1e-3
+totf={}; CAPF=float(__import__('os').environ.get('P1_CAPF','1.5'))*1e-3
+for it in range(8):
+    ofs=[f for f,g in newfaces if f.is_valid and g=="strip" and f[prw]>=5]
+    ovs=sorted({v.index for f in ofs for v in f.verts}); om_={k:i for i,k in enumerate(ovs)}
+    bm.verts.ensure_lookup_table()
+    obv=BVHTree.FromPolygons([tuple(Mw@bm.verts[k].co) for k in ovs],[tuple(om_[v.index] for v in f.verts) for f in ofs],all_triangles=False)
+    moved=0; D={}
+    for key_,(v,_uv) in [(k,x) for k,x in newv.items() if k[0]=="lin"]:
+        p=Mw@v.co
+        if abs(p.x)<XC: continue
+        h=obv.ray_cast(Vector((p.x,-.30,p.z)),Vector((0,1,0)),.5)
+        if h[0] is None: continue
+        thk=max(THK_MIN,LIN_THK*min(1.0,abs(p.z-ZC)/1.5e-3))
+        lim=cols[key_[1]]["p"].y-0.1e-3
+        tgt=h[0].y+thk
+        if p.y<tgt:
+            p.y=min(tgt,lim); v.co=Mi@p; moved+=1
+            if tgt>lim: ck=colkey[key_[1]]; D[ck]=max(D.get(ck,0),tgt-lim)
+    uniq=[]
+    for c in cols:
+        k=colkey[c["j"]]
+        if k not in uniq: uniq.append(k)
+    for _ in range(3):
+        D2={}
+        for i,k in enumerate(uniq):
+            n=[D.get(uniq[(i-1)%len(uniq)],0),D.get(k,0),D.get(uniq[(i+1)%len(uniq)],0)]
+            D2[k]=max(D.get(k,0),(n[0]+2*n[1]+n[2])/4)
+        D=D2
+    sh=0
+    for k,dv in D.items():
+        dv=min(dv,CAPF-totf.get(k,0.0))
+        if dv<=1e-6: continue
+        totf[k]=totf.get(k,0.0)+dv
+        for si,nv in outv.get(k,[]):
+            w=max(0.0,1-si/5.0)
+            if w>0: p=Mw@nv.co; p.y-=dv*w; nv.co=Mi@p; sh+=1
+    print("CORNERCLAMP pass",it,"moved",moved,"outer shifted",sh,"max fwd mm %.2f"%(max(D.values(),default=0)*1e3))
+    if moved==0: break
+print("FWD total max mm %.2f"%(max(fwd.values())*1e3),"cols moved",sum(1 for x in fwd.values() if x>0))
 for v in free+linv:
     for sl in shl: v[sl]=v.co.copy()
 for gname in ("strip","bridge"):
