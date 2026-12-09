@@ -912,6 +912,22 @@ for j in range(NC):
 np.savez(out + ".lippatch.npz", rec=np.array(rec, np.float64), box=np.array([2176, 1760, 2368, 1840]))
 print("PATCH recipe", len(rec))
 # ---------------------------------------------------------------- write back
+# R7.6 experiment A: corrective for the upper-lip wedge in the open-mouth keys. The wedge (outer lip rows in front of the skin line) is only
+# 2-3 mm tall and sticks 4-6 mm out of the skin line, which reads as a horizontal shelf at 90 degrees once the jaw drops. In the key (not in
+# Basis) the part of the wedge that is in front of the skin line is curled: pulled back by CURL_Y and down by CURL_Z of its excess.
+A_CURL = float(os.environ.get("A_CURL", "0"))
+if A_CURL > 0:
+    SKIN_Y = -.0800; nchg = 0
+    for ki in [KN.index(k_) for k_ in os.environ.get("A_CURL_KEYS", "Mouth_A").split(",")]:
+        for v in bm.verts:
+            if v.index < N: continue
+            p0 = Mw @ v[shp[0]]
+            if not (p0.z >= ZL - .0008 and p0.y < -.0790 and abs(p0.x) < XC + .0005): continue
+            pk = Mw @ v[shp[ki]]; e = max(0.0, SKIN_Y - pk.y)
+            if e <= 0: continue
+            d = Vector((0, A_CURL * .65 * e, -A_CURL * .35 * e))
+            v[shp[ki]] = v[shp[ki]] + Mi3 @ d; nchg += 1
+    print("A_CURL applied to", nchg, "vertex-key pairs")
 # n-gons (grid-fill leftovers) are triangulated here: a concave n-gon is split by the importer's fan triangulation into
 # triangles that can face backwards and vanish under back-face culling (visible as see-through triangles on the cheek)
 _ng = [f for f in bm.faces if len(f.verts) > 3]
