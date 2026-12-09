@@ -1,0 +1,28 @@
+{
+ "nonmanifold_edges": 3,
+ "degenerate_faces": 430,
+ "teeth_verts": 3240,
+ "teeth_visible_at_rest": {
+  "yaw0_pit-35": 0,
+  "yaw0_pit-20": 0,
+  "yaw0_pit0": 0,
+  "yaw0_pit15": 0,
+  "yaw20_pit-35": 0,
+  "yaw20_pit-20": 0,
+  "yaw20_pit0": 0,
+  "yaw20_pit15": 0,
+  "yaw40_pit-35": 0,
+  "yaw40_pit-20": 0,
+  "yaw40_pit0": 0,
+  "yaw40_pit15": 0,
+  "yaw-20_pit-35": 0,
+  "yaw-20_pit-20": 0,
+  "yaw-20_pit0": 0,
+  "yaw-20_pit15": 0,
+  "yaw-40_pit-35": 0,
+  "yaw-40_pit-20": 0,
+  "yaw-40_pit0": 0,
+  "yaw-40_pit15": 0
+ },
+ "teeth_visible_total_cams_gt0": 0
+}
