@@ -197,15 +197,21 @@ namespace RailwayRenaissance.Characters.EditorTools
                         if (sign < 0 && aa >= 179f) continue;
                         MakeLong(b, km, C, sign * aa, layer, step, ref lockCount);
                     }
-            // sweep locks over the top, front hairline to the bow knot
-            if (System.Environment.GetCommandLineArgs().Contains("-labSweeps"))
+            // long thin tails with staggered lengths
+            foreach (float ta in new[] { 112f, 126f, 139f, 152f, 165f, 177f })
+                for (int sign = -1; sign <= 1; sign += 2) { if (sign < 0 && ta > 176f) continue; MakeLong(b, km, C, sign * ta, 1, step, ref lockCount, true); }
+            // half-up: sweeps from the top/front to the knot, then the released bundle under the bow
             for (int sign = -1; sign <= 1; sign += 2)
                 for (int n = 0; n < 4; n++)
-                    MakeSweep(b, km, C, sign * (16f + n * 15f), n, knotDir, sign * (0.10f + n * 0.10f), ref lockCount);
-            // face-framing locks in front of the ear
+                    MakeSweep(b, km, C, sign * (10f + n * 14f), n, knotDir, sign * (0.12f + n * 0.12f), ref lockCount);
+            for (int i = 0; i < 9; i++) MakeRelease(b, C, knot, i, 9, ref lockCount);
+            // soft hairline fringe (skips the ear region)
+            { int fi = 0; for (float fp = -70f; fp <= 70.01f; fp += 4.5f) MakeFringe(b, km, C, fp, fi++, ref lockCount); }
+            { int fi = 100; for (float fp = 110f; fp <= 150.01f; fp += 5f) { MakeFringe(b, km, C, fp, fi++, ref lockCount); MakeFringe(b, km, C, -fp, fi++, ref lockCount); } }
+            // face-framing side locks
             for (int sign = -1; sign <= 1; sign += 2)
-                for (int n = 0; n < 2; n++)
-                    MakeFrame(b, km, C, sign * (68f + n * 8f), n, ref lockCount);
+                for (int n = 0; n < 3; n++)
+                    MakeSide(b, km, C, sign, n, ref lockCount);
             FixLockWinding(b, C);
 
             // ---- assemble the lab mesh ----
@@ -357,13 +363,13 @@ namespace RailwayRenaissance.Characters.EditorTools
 
         // Long locks: leave the head at the equator and hang along a smooth lobe. Fully deterministic: neighbouring locks share
         // phase (coherent waves), layers are ordered radially (no random jitter), so strips never cross or z-fight.
-        static void MakeLong(Builder b, float[,] km, Vector3 C, float phi, int layer, float stepDeg, ref int count)
+        static void MakeLong(Builder b, float[,] km, Vector3 C, float phi, int layer, float stepDeg, ref int count, bool tail = false)
         {
             float a = Mathf.Abs(phi);
-            float yEnd = Prof(EndYs, a) - layer * 0.035f + 0.018f * Mathf.Sin(a * 0.31f + layer * 1.3f);
-            float off = 0.007f + layer * 0.0065f;                         // layer 0 innermost .. 2 outermost
+            float yEnd = Prof(EndYs, a) - layer * 0.035f + 0.022f * Mathf.Sin(a * 0.31f + layer * 1.3f) + 0.022f * Mathf.Sin(a * 1.13f + layer * 2.1f) - (tail ? 0.075f : 0f);
+            float off = 0.007f + layer * 0.0065f + (tail ? 0.010f : 0f);                         // layer 0 innermost .. 2 outermost
             float thLeave = -4f;
-            float thR = layer == 2 ? 78f : layer == 1 ? 50f : 24f;
+            float thR = layer == 2 ? 64f : layer == 1 ? 46f : 24f;
             var pts = new List<Vector3>();
             pts.Add(Ell(phi, thR, CapK(km, phi, thR) - 0.04f));
             int nm = 4;
@@ -373,9 +379,9 @@ namespace RailwayRenaissance.Characters.EditorTools
                 pts.Add(Ell(phi, th, CapK(km, phi, th) + off / R.y));
             }
             var edgeP = pts[pts.Count - 1]; float rEdge = new Vector2(edgeP.x, edgeP.z).magnitude; float yL = edgeP.y;
-            float rOut = Prof(RoutS, a) * (0.88f + 0.10f * layer) + 0.012f * Mathf.Sin(a * 0.27f);
+            float rOut = Prof(RoutS, a) * (0.97f + 0.11f * layer) + 0.016f * Mathf.Sin(a * 0.27f);
             rOut = Mathf.Max(rOut, rEdge + 0.012f);
-            float waveA = 0.012f, waveL = 0.17f, ph0 = phi * 0.035f + layer * 0.9f;
+            float waveA = 0.022f, waveL = 0.19f + 0.03f * Mathf.Sin(a * 0.2f), ph0 = phi * 0.035f + layer * 0.9f;
             int nd = 8;
             for (int q = 1; q <= nd; q++)
             {
@@ -383,8 +389,9 @@ namespace RailwayRenaissance.Characters.EditorTools
                 float depth = yL - y;
                 float rh = rEdge + (rOut - rEdge) * Mathf.Sin(Mathf.Pow(t, 0.75f) * Mathf.PI * 0.5f);
                 rh *= 1f - 0.06f * S(0.8f, 1f, t);
+                rh += 0.022f * Mathf.Sin(t * Mathf.PI) * (0.5f + 0.5f * Mathf.Sin(a * 0.4f + layer));      // volume bulge in the middle of the length
                 float env = S(0f, 0.3f, t);
-                float dAng = waveA * Mathf.Sin(depth / waveL * 6.283f + ph0) * env / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
+                float dAng = waveA * (Mathf.Sin(depth / waveL * 6.283f + ph0) + 0.35f * Mathf.Sin(depth / waveL * 12.566f + ph0 * 1.7f)) * env / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
                 float dR = 0.45f * waveA * Mathf.Cos(depth / waveL * 6.283f + ph0) * env;
                 float ph = (phi + dAng) * Mathf.Deg2Rad; float rr = rh + dR;
                 pts.Add(new Vector3(rr * Mathf.Sin(ph), y, rr * Mathf.Cos(ph)));
@@ -395,64 +402,110 @@ namespace RailwayRenaissance.Characters.EditorTools
             {
                 int j = Mathf.Clamp(Mathf.RoundToInt(s * (cl.Count - 1)), 0, cl.Count - 1);
                 float rh = Mathf.Max(0.06f, new Vector2(cl[j].x, cl[j].z).magnitude);
-                float w = Mathf.Clamp(rh * ang, 0.022f, 0.052f);
+                float w = tail ? 0.016f : Mathf.Clamp(rh * ang, 0.022f, 0.056f);
                 float taper = 1f - 0.95f * Mathf.Pow(S(0.68f, 1f, s), 1.5f);
                 return w * taper * (1f + 0.10f * Mathf.Sin(s * Mathf.PI));
             }, 0.10f, 3f, C);
             count++;
         }
 
-        // Sweep locks: great-circle paths over the skull from the hairline to the bow knot (the half-up gathering).
+        // Sweep locks (half-up gathering): great-circle paths over the skull from the hairline zone to the bow knot, ordered
+        // side by side so they converge without crossing. Starts exactly on the surface and rises, so there is no kinked root.
         static void MakeSweep(Builder b, float[,] km, Vector3 C, float phi0, int n, Vector3 knotDir, float lateral, ref int count)
         {
-            float sign = Mathf.Sign(phi0); float a0 = Mathf.Abs(phi0);
-            float th0 = ThetaOfY(EdgeY(a0), 1.07f) + 12f;
-            Vector3 u0 = Ell(phi0, th0, 1f).normalized;                         // not the true surface normal, only a direction
-            Vector3 q0 = new Vector3(u0.x / R.x, u0.y / R.y, u0.z / R.z).normalized;
-            // work in the unit-sphere space of the ellipsoid, then map back with Ell()
-            Vector3 qk = new Vector3(knotDir.x / R.x, knotDir.y / R.y, knotDir.z / R.z).normalized;
+            float a0 = Mathf.Abs(phi0);
+            float th0 = ThetaOfY(EdgeY(a0), 1.07f) + 10f;
             Vector3 d0 = new Vector3(Mathf.Cos(th0 * Mathf.Deg2Rad) * Mathf.Sin(phi0 * Mathf.Deg2Rad), Mathf.Sin(th0 * Mathf.Deg2Rad), Mathf.Cos(th0 * Mathf.Deg2Rad) * Mathf.Cos(phi0 * Mathf.Deg2Rad));
-            // knot target, spread sideways so the strands fan into a bundle rather than a single point
+            Vector3 qk = new Vector3(knotDir.x / R.x, knotDir.y / R.y, knotDir.z / R.z).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, qk).normalized;
             Vector3 dk = (qk + side * lateral).normalized;
-            var pts = new List<Vector3>(); int ns = 14;
+            var pts = new List<Vector3>(); int ns = 16;
             for (int i = 0; i <= ns; i++)
             {
                 float t = (float)i / ns; float sm = t * t * (3 - 2 * t);
                 Vector3 d = Vector3.Slerp(d0, dk, sm).normalized;
                 float phi = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, th = Mathf.Asin(Mathf.Clamp(d.y, -1, 1)) * Mathf.Rad2Deg;
-                float k = CapK(km, phi, th) + (0.004f + n * 0.0007f) / R.y;
-                pts.Add(Ell(phi, th, k));
+                float off = -0.004f + (0.015f + n * 0.0012f) * S(0f, 0.25f, t);
+                pts.Add(Ell(phi, th, CapK(km, phi, th) + off / R.y));
             }
-            pts[0] = Ell(phi0, th0 + 3f, CapK(km, phi0, th0) - 0.03f);
-            var cl = CatmullResample(pts, 34);
-            EmitStrip(b, cl, s => 0.040f * (1f - 0.25f * s) * (1f - 0.92f * Mathf.Pow(S(0.8f, 1f, s), 1.2f)), 0.10f, 2f, C);
+            var cl = CatmullResample(pts, 36);
+            EmitStrip(b, cl, s => 0.030f * (1f + 0.25f * Mathf.Sin(s * Mathf.PI)) * (1f - 0.92f * Mathf.Pow(S(0.82f, 1f, s), 1.2f)), 0.10f, 2f, C);
             count++;
         }
 
-        // Face-framing locks hanging in front of the ear.
-        static void MakeFrame(Builder b, float[,] km, Vector3 C, float phi, int n, ref int count)
+        // Released bundle: starts under the bow knot, fans out and falls over the back lobe (outermost layer). The bow becomes the tie.
+        static void MakeRelease(Builder b, Vector3 C, Vector3 knot, int i, int n, ref int count)
         {
-            float a = Mathf.Abs(phi); float sign = Mathf.Sign(phi);
-            float thE = ThetaOfY(EdgeY(a) , 1.07f);
+            float phiK = Mathf.Atan2(knot.x, knot.z) * Mathf.Rad2Deg; float r0 = new Vector2(knot.x, knot.z).magnitude;
+            float f = (i - (n - 1) * 0.5f);
+            float phiEnd = phiK + f * 7.5f;
+            float yEnd = Prof(EndYs, 180f - Mathf.Abs(Mathf.DeltaAngle(phiEnd, 180f))) - 0.02f + 0.04f * Mathf.Sin(i * 1.9f) - 0.02f;
+            float rOut = Prof(RoutS, 180f - Mathf.Abs(Mathf.DeltaAngle(phiEnd, 180f))) * 1.12f + 0.012f;
             var pts = new List<Vector3>();
-            pts.Add(Ell(phi, thE + 30f, CapK(km, phi, thE + 30f) - 0.03f));
+            pts.Add(new Vector3(knot.x, knot.y, knot.z));
+            int nd = 8;
+            for (int q = 1; q <= nd; q++)
+            {
+                float t = (float)q / nd;
+                float y = Mathf.Lerp(knot.y, yEnd, t);
+                float phi = Mathf.Lerp(phiK, phiEnd, Mathf.Pow(t, 0.8f));
+                float rh = Mathf.Lerp(r0, rOut, Mathf.Sin(Mathf.Min(1f, t * 1.15f) * Mathf.PI * 0.5f)) + 0.016f * Mathf.Sin(t * Mathf.PI);
+                float dAng = 0.02f * Mathf.Sin((knot.y - y) / 0.19f * 6.283f + i * 0.7f) * S(0f, 0.3f, t) / Mathf.Max(0.05f, rh) * Mathf.Rad2Deg;
+                float ph = (phi + dAng) * Mathf.Deg2Rad;
+                pts.Add(new Vector3(rh * Mathf.Sin(ph), y, rh * Mathf.Cos(ph)));
+            }
+            var cl = CatmullResample(pts, 40);
+            EmitStrip(b, cl, s => 0.040f * (1f + 0.12f * Mathf.Sin(s * Mathf.PI)) * (1f - 0.95f * Mathf.Pow(S(0.66f, 1f, s), 1.5f)), 0.10f, 3f, C);
+            count++;
+        }
+
+        // Soft hairline: short tapered tips of varying length along the cap edge, so the hairline reads as layered strands, not a cut.
+        static void MakeFringe(Builder b, float[,] km, Vector3 C, float phi, int idx, ref int count)
+        {
+            float a = Mathf.Abs(phi);
+            float h = Mathf.Abs((Mathf.Sin(idx * 12.9898f) * 43758.5453f) % 1f);
+            float L = 0.008f + 0.016f * h + (a > 54f ? 0.012f : 0f);
+            float yE = EdgeY(a);
+            var pts = new List<Vector3>(); int ns = 4;
+            for (int i = 0; i <= ns; i++)
+            {
+                float t = (float)i / ns; float y = Mathf.Lerp(yE + 0.012f, yE - L, t);
+                float k = 1.1f, th = 0f; for (int it = 0; it < 4; it++) { th = ThetaOfY(y, k); k = CapK(km, phi, th); }
+                float off = (i == 0 ? -0.002f : 0.0035f + 0.002f * Mathf.Sin(t * Mathf.PI));
+                // slight sideways drift so neighbouring tips do not line up
+                pts.Add(Ell(phi + Mathf.Sin(idx * 2.3f) * 1.2f * t, th, k + off / R.y));
+            }
+            var cl = CatmullResample(pts, 10);
+            EmitStrip(b, cl, s => 0.0135f * (1f - 0.93f * Mathf.Pow(S(0.35f, 1f, s), 1.1f)), 0.10f, 1f, C);
+            count++;
+        }
+
+        // Designed side locks in front of the ear: root at the temple, down the cheek with a gentle forward-then-back S, staggered lengths.
+        static void MakeSide(Builder b, float[,] km, Vector3 C, float sign, int n, ref int count)
+        {
+            float phiR = 56f + n * 5.5f; float a = phiR;
+            float thE = ThetaOfY(EdgeY(a), 1.07f);
+            float yEnd = -0.115f - n * 0.065f;
+            var pts = new List<Vector3>();
+            float phiS = sign * phiR;
+            pts.Add(Ell(phiS, thE + 32f, CapK(km, phiS, thE + 32f) - 0.03f));
             for (int i = 0; i <= 3; i++)
             {
-                float th = Mathf.Lerp(thE + 26f, thE, i / 3f);
-                pts.Add(Ell(phi, th, CapK(km, phi, th) + 0.009f / R.y));
+                float th = Mathf.Lerp(thE + 28f, thE, i / 3f);
+                pts.Add(Ell(phiS, th, CapK(km, phiS, th) + (0.007f + n * 0.004f) / R.y));
             }
-            float yEnd = -0.07f - n * 0.05f;
             var last = pts[pts.Count - 1]; float rE = new Vector2(last.x, last.z).magnitude;
-            for (int q = 1; q <= 4; q++)
+            int nd = 6;
+            for (int q = 1; q <= nd; q++)
             {
-                float t = q / 4f; float y = Mathf.Lerp(last.y, yEnd, t);
-                float ang = (a + t * 7f + 3f * Mathf.Sin(t * 4f + n * 1.7f)) * Mathf.Deg2Rad;
-                float rr = Mathf.Max(rE, 0.094f) + 0.006f * t;
+                float t = (float)q / nd; float y = Mathf.Lerp(last.y, yEnd, t);
+                float ang = (a + 13f * t - 7f * Mathf.Sin(t * Mathf.PI * 1.25f)) * Mathf.Deg2Rad;
+                float rr = Mathf.Max(rE, 0.094f) + 0.012f * Mathf.Sin(t * Mathf.PI) + 0.005f * n;
                 pts.Add(new Vector3(sign * rr * Mathf.Sin(ang), y, rr * Mathf.Cos(ang)));
             }
-            var cl = CatmullResample(pts, 26);
-            EmitStrip(b, cl, s => 0.020f * (1f - 0.92f * Mathf.Pow(S(0.5f, 1f, s), 1.3f)), 0.10f, 2f, C);
+            var cl = CatmullResample(pts, 34);
+            float w0 = 0.027f - n * 0.003f;
+            EmitStrip(b, cl, s => w0 * (1f + 0.25f * Mathf.Sin(s * Mathf.PI)) * (1f - 0.94f * Mathf.Pow(S(0.55f, 1f, s), 1.3f)), 0.12f, 2f, C);
             count++;
         }
 
