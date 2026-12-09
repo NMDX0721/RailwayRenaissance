@@ -8,10 +8,12 @@ This script:
   2. finds the hole outline on the welded skin and grows a parametric lip grid from it: row 0 is the original outline vertices
      (no seam), the outer rows follow the measured front surface of the original lips, the rim rolls round with a 0.9 mm radius,
      and lining rows run back to the mouth cavity, which is built with the same columns (one closed surface skin -> lip -> mouth);
-  3. upper tooth arch (wider, ends tucked into the cheeks), simplified lower arch, tongue;
+  3. individual rounded teeth on an upper / lower arch (5 + 4 per side, small gaps, tilted crowns), tongue with a high dorsum;
+     the cavity front ring sits just in front of the teeth so the lips are a ~5 mm bulb, not a 2 cm tube; the lips overlap
+     0.8 mm at rest and every tooth is tested by rays to stay hidden behind the closed lips (rest, smile, sad, pout);
   4. shape keys: outer-lip vertices interpolate the deltas of the original front-layer lip vertices of the same lip (upper/lower),
-     the rim and lining follow their column's rim vertex, the cavity front fades out over six rings and is kept behind the
-     deformed skin, lower teeth / tongue follow the lower lip;
+     corners close to a point, the upper lip lifts a little in open keys; a jaw rotation (hinge y=0, z=1.500, angle from each
+     key's lower-lip drop) moves chin skin, lower teeth, tongue and the cavity floor; chin-skin deltas are smoothed;
   5. lip UVs go column x row into a free 192x80 block of the body albedo (x2176-2368, y1760-1840); the colours for it are written
      to <out>.lippatch.npz and painted by paint_suiyue_lip_patch.py (front-projected copy of the existing lip painting).
 Input must still have the original Meshy lips, e.g. the FBX of commit 8280768d7:
@@ -142,6 +144,37 @@ bmesh.ops.delete(bm, geom=dele, context="FACES_ONLY")
 bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
 print("DELETED lip faces", len(dele))
 
+# ---------------------------------------------------------------- 2b. flipped Meshy triangles around the mouth
+bm.normal_update(); flip = []
+for f in bm.faces:
+    if max(v.index for v in f.verts) >= N: continue
+    c = Mw @ f.calc_center_median()
+    if not (abs(c.x) < .05 and 1.450 < c.z < 1.505 and c.y < -.03): continue
+    nb = [g for e in f.edges for g in e.link_faces if g is not f]
+    if len(nb) < 2: continue
+    m_ = sum((g.normal for g in nb), Vector())
+    if m_.length > 1e-9 and f.normal.dot(m_.normalized()) < -.3: flip.append(f)
+if flip: bmesh.ops.reverse_faces(bm, faces=flip)
+print("FLIPPED inconsistent skin faces", len(flip))
+# Meshy cracks: open edges whose vertices nearly coincide (< 0.1 mm) with another open-edge vertex (e.g. a slit on the chin
+# that shows as a white tick, and opens once the chin moves) are snapped together in the rest pose and every key
+bverts = [v for v in bm.verts if v.index < N and any(e.is_boundary for e in v.link_edges)]
+bverts = [v for v in bverts if (lambda q: abs(q.x) < .06 and 1.44 < q.z < 1.52 and q.y < -.02 and not in_footprint(q.x, q.z, .003))(Pw[v.index])]
+kdb = KDTree(len(bverts))
+for n_, v in enumerate(bverts): kdb.insert(Pw[v.index], n_)
+kdb.balance(); snapped = 0; done_ = set()
+for n_, v in enumerate(bverts):
+    if n_ in done_: continue
+    grp = [m for _, m, d in kdb.find_range(Pw[v.index], .0001)]
+    if len(grp) < 2: continue
+    done_.update(grp)
+    if max((Pw[bverts[m].index] - Pw[v.index]).length for m in grp) < 1e-6: continue    # exact UV-seam twins: already fine
+    for sl in shp:
+        avg = sum((bverts[m][sl] for m in grp), Vector()) / len(grp)
+        for m in grp: bverts[m][sl] = avg.copy()
+    for m in grp: bverts[m].co = bverts[m][shp[0]].copy(); Pw[bverts[m].index] = Mw @ bverts[m].co
+    snapped += 1
+print("SNAPPED near-coincident crack vertices", snapped)
 # ---------------------------------------------------------------- 3. hole outline on the welded skin
 # cidR: vertices welded by rest position (UV-seam duplicates and the split lip corners); cidA: welded only when they coincide in
 # every shape key (so a split corner gives two columns that open apart when the mouth opens)
@@ -245,9 +278,19 @@ side = [s_ if s_ else 1 for s_ in side]
 NC = len(cols)
 # ---------------------------------------------------------------- 4. lip grid in world rest pose
 K_OUT, K_ROLL, K_LIN = 10, 4, 5
-R_ROLL, GAP = .0009, .0002
-CZ, RX, RZ, YB, RINGS = 1.4868, .0182, .0078, -.030, 14
+R_ROLL, GAP = .0013, -.0008          # lips touch (slight overlap) at rest: no see-through slit in profile
+YB, RINGS = -.030, 14
+# cavity front ring (row NR) sits just in front of the teeth, so the lips are a rounded bulb ~5 mm thick, not a 2 cm tube
+RX0 = .0200
+ZU_C, ZL_C = 1.4945, 1.4790          # upper / lower vestibule (above the upper gum, below the lower teeth crowns)
+YU_C, YL_C = -.0803, -.0730          # depth of the front ring at the upper / lower centre
+def zcav(t, sa, kk=1.0):
+    """cavity ring height: palate rises a little, the floor drops quickly to make room for the tongue"""
+    top = ZU_C + .0035 * min(1, t / .3); flo = ZL_C - .0070 * min(1, t / .2) ** .7
+    zc = (top + flo) / 2 if t > 0 else ZL
+    return zc + ((top - zc) if sa > 0 else (zc - flo)) * kk * sa
 xb = max(abs(Pw[v.index].x) for v in cols)
+YC = max(depth(.0192, ZL), depth(-.0192, ZL)) + .0025              # cavity front at the mouth corners
 grid = []           # grid[j] = list of world points, rows 1.. (row 0 is cols[j])
 cav_a = []
 Bs = csmooth(np.array([tuple(Pw[v.index]) for v in cols]), 1.6)
@@ -264,7 +307,7 @@ for jj, v in enumerate(cols):
     s = side[jj]
     c = math.sqrt(max(0.0, 1 - (xe / XC) ** 2))
     ze = ZL + s * GAP / 2 * c
-    r = R_ROLL * max(c, .25)
+    r = R_ROLL * (1.4 if s > 0 else 1.2) * max(c, .25)       # rounded rims: the upper lip reads as a bulb in profile
     zpre = ze + s * r                                       # where the roll starts (r away from the lip contact line)
     pts = []
     for k in range(1, K_OUT + 1):
@@ -276,6 +319,7 @@ for jj, v in enumerate(cols):
         y = yb if not math.isfinite(yr) else (yr if not math.isfinite(yb) else yr * (1 - al) + yb * al)
         if not math.isfinite(y): y = B.y
         if k == 1: y = B.y + (y - B.y) * .5                # first row eases off the original surface
+        y += (.0016 if s > 0 else .0006) * c * ((k - 1) / (K_OUT - 1)) ** 1.2   # less pouty: vermilion eased back towards the rim
         pts.append(Vector((x, y, z)))
     E2 = pts[-1]
     for k in range(1, K_ROLL + 1):
@@ -284,7 +328,10 @@ for jj, v in enumerate(cols):
     Rend = pts[-1]
     a = math.acos(max(-1, min(1, xe / XC))) * s
     cav_a.append(a)
-    C0 = Vector((RX * 1.3 * math.cos(a), -.070 + .006 * min((abs(math.cos(a))) ** 2, 1), CZ + RZ * math.sin(a)))
+    sa = math.sin(a); cx = RX0 * math.cos(a); cz = zcav(0, sa)
+    yt = YC + ((YU_C if sa > 0 else YL_C) - YC) * abs(sa) ** .7
+    dz_ = depth(cx, cz)
+    C0 = Vector((cx, max(yt, dz_ + .003) if math.isfinite(dz_) else yt, cz))
     Lh = (C0 - Rend).length * .9
     for k in range(1, K_LIN + 1):
         t = k / K_LIN
@@ -294,12 +341,11 @@ for jj, v in enumerate(cols):
 NR = K_OUT + K_ROLL + K_LIN            # rows after row 0; last row = cavity ring 0
 # cavity rings 1..RINGS with the same columns
 for j in range(NC):
-    a = cav_a[j]
+    a = cav_a[j]; y0_ = grid[j][-1].y
     for i in range(1, RINGS + 1):
-        t = i / RINGS; y = -.070 + (YB + .070) * t
+        t = i / RINGS; y = y0_ + (YB - y0_) * t
         kk = 1.0 if t < .45 else math.cos((t - .45) / .55 * math.pi / 2)
-        x = RX * (1 + .30 * max(0, 1 - t / .35)) * kk * math.cos(a); z = CZ + RZ * kk * math.sin(a)
-        grid[j].append(Vector((x, y, z)))
+        grid[j].append(Vector((RX0 * kk * math.cos(a), y, zcav(t, math.sin(a), kk))))
 NROW = NR + RINGS
 # ---------------------------------------------------------------- 5. create verts/faces
 deltas = {}                                                  # vert -> list of world deltas per shape key
@@ -321,7 +367,7 @@ for j, v0 in enumerate(cols):
     for k, p in enumerate(grid[j]):
         row.append(new_vert(p, grp if k < NR else {head_g: 1.0}))     # lip + lining: weights of the outline vertex; cavity: head
     GV.append(row)
-cap = new_vert(Vector((0, YB, CZ)), {head_g: 1.0})
+cap = new_vert(Vector((0, YB, zcav(1, 0))), {head_g: 1.0})
 # UV layout: upper block rows y1772..1798, lower block y1802..1828, columns x2188..2356
 PX0, PX1 = 2188, 2356
 UPY, LOY = 1774, 1804
@@ -366,55 +412,92 @@ print("LIP grid columns", NC, "rows", NROW, "faces lip", len(lipF), "cavity", le
 # ---------------------------------------------------------------- 6. teeth and tongue (rigid, head-weighted)
 def uv_tooth(t, x=0.0): return ((1294 + 8.5 * max(-1, min(1, x / .0100))) / TEX, 1 - (162 + 60 * min(max(t, 0), 1)) / TEX)
 def uv_tongue(y): t = min(max((y + 0.038) / -0.030, 0), 1); return (1322 / TEX, 1 - (162 + 60 * t) / TEX)
-def arch(xr, y0, curve, th, n, edge_fn, top):
-    """tooth arch: x across, curving back by 'curve' at the ends; edge_fn(x) -> (z_top, z_bottom)"""
-    secs = []
-    for i in range(n + 1):
-        u = -1 + 2 * i / n; x = u * xr; y = y0 + curve * u * u
-        zt, zb = edge_fn(x)
-        secs.append([new_vert(Vector((x, y, zt)), {head_g: 1.0}), new_vert(Vector((x, y, zb)), {head_g: 1.0}),
-                     new_vert(Vector((x, y + th, zb)), {head_g: 1.0}), new_vert(Vector((x, y + th, zt)), {head_g: 1.0})])
+class Arch:
+    """dental arch y = y0 + curve*(x/xr)^2 at the incisal level, sampled by arc length from the midline"""
+    def __init__(s_, xr, y0, curve):
+        s_.xr, s_.y0, s_.curve = xr, y0, curve
+        us = np.linspace(0, 1.6, 4001); xs = us * xr; ys = y0 + curve * us * us
+        s_.xs, s_.ys = xs, ys; s_.ss = np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))])
+    def at(s_, sv):
+        """point and inward normal (towards the tongue) at signed arc length sv"""
+        sg = 1 if sv >= 0 else -1; sv = abs(sv)
+        x = float(np.interp(sv, s_.ss, s_.xs)); y = float(np.interp(sv, s_.ss, s_.ys))
+        tx, ty = 1.0, 2 * s_.curve * x / s_.xr ** 2; l = math.hypot(tx, ty)
+        return sg * x, y, (-sg * ty / l, tx / l)
+def make_tooth(ar, sc, wid, thick, z_root, z_edge, tilt, cusp, upper):
+    """one rounded tooth: superellipse cross-section that follows the arch, tilted (crown leans out), narrowing and
+    thinning towards the incisal edge with rounded corners; a canine/premolar gets a cusp of height 'cusp'"""
+    hw = wid / 2; NS = 20
+    rows = [0, .25, .5, .7, .82, .9, .95, .985, 1.0]
+    rings = []
+    for v in rows:
+        lat_s = (.84 + .16 * min(1.0, v / .6) ** .8) if v < .82 else max(0.0, 1 - min((v - .82) / .18, 1.0) ** 2.2) ** .5 * .14 + .86
+        th = thick * (1 - .35 * v * v)
+        ring = []
+        for n in range(NS):
+            ph = 2 * math.pi * n / NS; c_, s2 = math.cos(ph), math.sin(ph)
+            lat = hw * lat_s * math.copysign(abs(c_) ** (2 / 4.0), c_)
+            dep = th * (.5 - .5 * math.copysign(abs(s2) ** (2 / 2.6), s2))      # 0 = labial face
+            ze = z_edge + cusp * min(abs(lat) / hw, 1) ** 1.3 * (1 if upper else -1)
+            z = z_root + (ze - z_root) * v
+            x, y, nrm = ar.at(sc + lat)
+            y = y + nrm[1] * dep + tilt * (z - z_edge); x = x + nrm[0] * dep
+            ring.append(new_vert(Vector((x, y, z)), {head_g: 1.0}))
+        rings.append(ring)
     fs = []
-    for a_, b_ in zip(secs[:-1], secs[1:]):
-        for k in range(4): fs.append(bm.faces.new((a_[k], a_[(k + 1) % 4], b_[(k + 1) % 4], b_[k])))
-    fs.append(bm.faces.new(secs[0][::-1])); fs.append(bm.faces.new(secs[-1]))
-    return fs, [v for s in secs for v in s]
-def upper_edge(x):
-    ax = abs(x); zt = 1.4888
-    if ax < .0034: h, hw, off = .0034, .0017, 0.0
-    elif ax < .0068: h, hw, off = .0032, .0017, .0034
-    elif ax < .0094: h, hw, off = .0030, .0013, .0068
-    else: h, hw, off = .0030 * max(.06, 1 - (ax - .0094) / .0029) ** .8, .0012, .0094   # premolars taper to nothing inside the cheek
-    zb = zt - h + .00035 * min(abs((ax - (off + hw)) / hw), 1.4) ** 3
-    return zt, max(zb, zt - h - .0001)
-def lower_edge(x):
-    ax = abs(x); zb = 1.4778
-    if ax < .0032: h, hw, off = .0026, .0016, 0.0
-    elif ax < .0064: h, hw, off = .0024, .0016, .0032
-    else: h, hw, off = .0022 * max(.06, 1 - max(0, ax - .0082) / .0026) ** .8, .0011, .0064
-    return zb + h - .0003 * min(abs((ax - (off + hw)) / hw), 1.4) ** 3, zb
-lbF, lbV = arch(.0108, -.0598, .0135, .0015, 64, lower_edge, False)
-tbF, tbV = arch(.0122, -.0605, .0160, .0016, 84, upper_edge, True)
-def finish(fs, uvfun, ref, smooth):
+    for r0, r1 in zip(rings[:-1], rings[1:]):
+        for n in range(NS): fs.append(bm.faces.new((r0[n], r0[(n + 1) % NS], r1[(n + 1) % NS], r1[n])))
+    caps = [bm.faces.new(rings[0][::-1]), bm.faces.new(rings[-1])]
+    fs += bmesh.ops.triangulate(bm, faces=caps, quad_method="BEAUTY", ngon_method="BEAUTY")["faces"]   # no n-gons (tangents)
+    vs = [v for r in rings for v in r]
+    ctr = sum((Mw @ v.co for v in vs), Vector()) / len(vs)
     bm.normal_update()
-    bad = [f for f in fs if f.normal.dot(Mi @ ref(Mw @ f.calc_center_median()) - f.calc_center_median()) > 0]
+    bad = [f for f in fs if f.normal.dot(Mi @ ctr - f.calc_center_median()) > 0]
     if bad: bmesh.ops.reverse_faces(bm, faces=bad)
     for f in fs:
-        f.smooth = smooth; f.material_index = 0
+        f.smooth = True; f.material_index = 0
         for l in f.loops:
-            l[uvl].uv = uvfun(Mw @ l.vert.co)
+            p = Mw @ l.vert.co
+            n_ = l.vert.index; ri = vs.index(l.vert) // NS; ni = vs.index(l.vert) % NS
+            ph = 2 * math.pi * ni / NS
+            l[uvl].uv = uv_tooth(rows[ri], .0100 * math.copysign(abs(math.cos(ph)) ** .5, math.cos(ph)))
             if coll: l[coll] = (0, 0, 0, 0)
-finish(lbF, lambda co: uv_tooth((co.z - 1.4778) / .0026, co.x * 1.17 * .0085 / .0108), lambda c: Vector((c.x, c.y + .0008, 1.4791)), False)
-finish(tbF, lambda co: uv_tooth((1.4888 - co.z) / .0038, co.x * 1.087 * .0092 / .0122), lambda c: Vector((c.x, c.y + .0008, 1.4869)), False)
+    return fs, vs
+def dentition(ar, widths, thicks, z_root, edges, cusps, tilt, upper, gap=.00012):
+    allV = []; teeth = []
+    for sg in (1, -1):
+        sacc = gap / 2
+        for w_, t_, ze, cu in zip(widths, thicks, edges, cusps):
+            sc = sg * (sacc + w_ / 2); sacc += w_ + gap
+            fs, vs = make_tooth(ar, sc, w_ - .00004, t_, z_root, ze, tilt, cu, upper)
+            teeth.append(vs); allV += vs
+    return teeth, allV
+UPA = Arch(.0124, -.0785, .0170)
+LOA = Arch(.0108, -.0722, .0130)
+# upper: central, lateral, canine, two premolars (crowns hang below the mouth line, roots hidden under the vestibule)
+upT, tbV = dentition(UPA, [.0033, .0027, .0026, .0024, .0023], [.0017, .0016, .0019, .0022, .0022], 1.4905,
+                     [1.4855, 1.4857, 1.4857, 1.4863, 1.4869], [0, 0, .0003, .0002, .0002], .245, True)
+loT, lbV = dentition(LOA, [.0023, .0025, .0026, .0024], [.0013, .0014, .0017, .0020], 1.4770,
+                     [1.4837, 1.4835, 1.4838, 1.4828], [0, 0, .0004, .0003], -.28, False)
 tg = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
 tgV = tg["verts"]
 for v in tgV:
-    p = Vector((v.co.x * .0112, -.048 + v.co.y * .0138, 1.4780 + v.co.z * .0042)); v.co = Mi @ p
+    # tongue: tip low behind the lower teeth, dorsum high (shows at the bottom of the opening when the jaw drops)
+    fr = max(0.0, -v.co.y)
+    p = Vector((v.co.x * .0105 * (1 - .25 * fr * fr), -.0515 + v.co.y * .0165, 1.4805 + v.co.z * .0058 - .0035 * fr * fr)); v.co = Mi @ p
     for s in shp: v[s] = v.co.copy()
     v[dfl][head_g] = 1.0
 tgF = list({f for v in tgV for f in v.link_faces})
-finish(tgF, lambda co: uv_tongue(co.y), lambda c: Vector((0, -.048, 1.4816)), True)
-# keep teeth/tongue behind the rebuilt lips (ray from the front against the new skin)
+bm.normal_update()
+_tc = Mi @ Vector((0, -.0515, 1.4800))
+bad = [f for f in tgF if f.normal.dot(_tc - f.calc_center_median()) > 0]
+if bad: bmesh.ops.reverse_faces(bm, faces=bad)
+for f in tgF:
+    f.smooth = True; f.material_index = 0
+    for l in f.loops:
+        l[uvl].uv = uv_tongue((Mw @ l.vert.co).y)
+        if coll: l[coll] = (0, 0, 0, 0)
+# keep teeth/tongue behind the rebuilt lips (ray from the front against the new skin); whole teeth move rigidly
 bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
 Pn = [Mw @ v.co for v in bm.verts]
 front_tris = []
@@ -423,11 +506,17 @@ for f in bm.faces:
     if f in lipS or max(vs) < N:
         for k in range(1, len(vs) - 1): front_tris.append((vs[0], vs[k], vs[k + 1]))
 bvh2 = BVHTree.FromPolygons(Pn, front_tris)
-for v in tbV + lbV + tgV:
-    p = Mw @ v.co; h = bvh2.ray_cast(Vector((p.x, -1.0, p.z)), Vector((0, 1, 0)))
-    if h[0] is not None and h[0].y > -.075 and p.y < h[0].y + .0035:
-        p.y = h[0].y + .0035; v.co = Mi @ p
-        for s in shp: v[s] = v.co.copy()
+for grp_ in upT + loT + [tgV]:
+    need = 0.0; mg = .0035 if grp_ is tgV else .0020          # teeth may sit inside the closed lips' volume
+
+    for v in grp_:
+        p = Mw @ v.co; h = bvh2.ray_cast(Vector((p.x, -1.0, p.z)), Vector((0, 1, 0)))
+        if h[0] is not None and h[0].y > -.095 and p.y < h[0].y + mg: need = max(need, h[0].y + mg - p.y)
+    if need > 0:
+        for v in grp_:
+            p = Mw @ v.co; p.y += need; v.co = Mi @ p
+            for s in shp: v[s] = v.co.copy()
+        print("PUSHED tooth/tongue back by %.2f mm" % (need * 1000))
 
 # ---------------------------------------------------------------- 7. shape-key deltas
 def kd_of(idx):
@@ -439,7 +528,7 @@ srcD = {}
 def delta(i, s): return (Mw @ bm.verts[i][shp[s]]) - (Mw @ bm.verts[i][shp[0]])
 moving = [s for s in range(1, len(shp)) if any(delta(i, s).length > 5e-5 for i in src_up[::3] + src_lo[::3])]
 print("KEYS moving the lips", [KN[s] for s in moving])
-rimD = {}
+rimD = {}; SEALED = []
 raw = np.zeros((len(moving), NC, K_OUT, 3))
 for j in range(NC):
     kd, lst = (kd_up, src_up) if side[j] > 0 else (kd_lo, src_lo)
@@ -454,42 +543,187 @@ for si, s in enumerate(moving):
         raw[si, :, k] = csmooth(raw[si, :, k], 3.0, side)    # neighbouring columns of the same lip move together
     for k in range(2, K_OUT - 1):                             # and along each column (rows 3..9)
         raw[si, :, k] = (raw[si, :, k - 1] + 2 * raw[si, :, k] + raw[si, :, k + 1]) / 4
+    fin = np.zeros((NC, K_OUT, 3))
     for j in range(NC):
         for k in range(1, K_OUT + 1):
             dd = Vector(raw[si, j, k - 1])
             if k == 1: dd = (dd + delta(GV[j][0].index, s)) * .5   # first row: half the outline vertex's own motion
+            fin[j, k - 1] = tuple(dd)
+    # mouth corners: upper and lower lip meet in a point instead of a vertical cut, so near the corner both lips move
+    # towards their common mean motion (full at the corner column, none at 70 % of the half-width; rim rows most)
+    fin2 = fin.copy()
+    lo_drop = -min((fin[j, K_OUT - 1, 2] for j in range(NC) if side[j] < 0 and abs(XE[j]) < .004), default=0)
+    sealed = lo_drop < .0012           # smile / sad / pout: the lips stay closed, no slit of teeth between them
+    print("SEAL", KN[s], "lower-lip drop %.2f mm" % (lo_drop * 1000), sealed)
+    if sealed: SEALED.append(s)
+    for j in range(NC):
+        cw = min(max((abs(XE[j]) / XC - .70) / .30, 0), 1); cw = cw * cw * (3 - 2 * cw)
+        if sealed: cw = 1.0
+        if cw <= 0: continue
+        pj = min((jj for jj in range(NC) if side[jj] != side[j]), key=lambda jj: abs(XE[jj] - XE[j]))
+        for k in range(K_OUT):
+            rw = min(1.0, (k + 1) / 4.0) if not sealed else min(1.0, max(0.0, (k - 3) / 5.0))
+            fin2[j, k] = fin[j, k] + cw * rw * ((fin[j, k] + fin[pj, k]) / 2 - fin[j, k])
+    if not sealed:
+        for j in range(NC):
+            if side[j] < 0: continue
+            cj = math.sqrt(max(0.0, 1 - (XE[j] / XC) ** 2))
+            for k in range(K_OUT):
+                fin2[j, k, 2] += .0011 * min(1.0, lo_drop / .0087) * cj * ((k + 1) / K_OUT) ** 1.5
+    for j in range(NC):
+        for k in range(1, K_OUT + 1):
+            dd = Vector(fin2[j, k - 1])
             p = Mw @ GV[j][k][shp[0]]; GV[j][k][shp[s]] = Mi @ (p + dd)
             if k == K_OUT: rimD[(j, s)] = dd
-for j in range(NC):
-    for k in range(K_OUT + 1, NROW + 1):
-        v = GV[j][k]; p = Mw @ v[shp[0]]
-        if k <= NR: f = 1.0 - .15 * (k - K_OUT) / (NR - K_OUT)
-        else: f = .85 * max(0.0, 1 - (k - NR) / 6)
-        for s in moving: v[shp[s]] = Mi @ (p + rimD[(j, s)] * f)
-# keep cavity rings (not the lining) behind the deformed skin + lips in every pose
-skin_polys = [tuple(v.index for v in f.verts) for f in bm.faces if all(v.index < N for v in f.verts) or f in lipS]
-for s in [0]:                      # rest pose only: the cavity front is now stitched to the lips, so the poses need no push
-    Pk = [Mw @ v[shp[s]] for v in bm.verts]
-    bt = BVHTree.FromPolygons(Pk, skin_polys); moved = 0
-    for j in range(NC):
-        for k in range(NR + 1, NROW + 1):
-            v = GV[j][k]; pw = Mw @ v[shp[s]]
-            h = bt.ray_cast(Vector((pw.x, -1.0, pw.z)), Vector((0, 1, 0)))
-            if h[0] is None: continue
-            yh = h[0].y + .0030
-            if pw.y < yh and (h[0].y - pw.y) < .012:
-                dy = yh - pw.y; pw.y = yh; v[shp[s]] = Mi @ pw; moved += 1
-                if s == 0:                       # rest pose: shift every key by the same amount (keeps the deltas)
-                    v.co = v[shp[0]].copy()
-                    for s2 in moving: v[shp[s2]] = Mi @ ((Mw @ v[shp[s2]]) + Vector((0, dy, 0)))
-    if moved: print("CLAMP", KN[s], moved)
-# lower teeth follow the lower lip rim (centre columns), tongue at 60 %
-jc = [j for j in range(NC) if side[j] < 0 and abs(grid[j][K_OUT - 1].x) < .006]
+# ---------------------------------------------------------------- 7b. jaw: the lower jaw rotates about the jaw joint
+# The Meshy keys open the mouth by stretching the lower lip only (Mouth_A: lip -9 mm, chin -0.4 mm). Each key gets a jaw
+# rotation sized from its lower-lip drop; skin below the mouth gets whatever part of that rotation it is not already doing,
+# the lower teeth, tongue and the cavity floor follow the jaw, upper teeth and palate stay with the skull.
+HJ = Vector((0.0, 0.000, 1.500))
+def jaw(p, phi):
+    q = p - HJ; c_, s_ = math.cos(phi), math.sin(phi)
+    return Vector((p.x, HJ.y + q.y * c_ - q.z * s_, HJ.z + q.y * s_ + q.z * c_)) - p
+def sstep(v, a, b):
+    t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t)
+def jaw_mask(p):
+    lo = ZL - .009 - .4 * max(0, abs(p.x) - .02)
+    return sstep(p.z, ZL - .001, lo) * sstep(p.z, 1.440, 1.456) * sstep(p.y, .015, -.010)
+PHI = {}
 for s in moving:
-    dj = sum((rimD[(j, s)] for j in jc), Vector()) / max(len(jc), 1)
-    for vs_, f in ((lbV, 1.0), (tgV, .6)):
-        for v in vs_: v[shp[s]] = Mi @ ((Mw @ v[shp[0]]) + dj * f)
-print("JAW columns", len(jc))
+    dz = [delta(i, s).z for i in src_lo if abs(Pw[i].x) < .004]
+    drop = max(0.0, -min(dz)) if dz else 0.0
+    PHI[s] = .8 * drop / .083
+print("JAW angles (deg)", {KN[s]: round(math.degrees(PHI[s]), 2) for s in moving})
+def add_shortfall(v, p, s, m):
+    J = jaw(p, PHI[s]); L = J.length
+    if L < 1e-7 or m <= 0: return
+    d_old = (Mw @ v[shp[s]]) - p; Jh = J / L
+    pr = min(max(d_old.dot(Jh), 0.0), L)
+    v[shp[s]] = Mi @ (p + d_old + (J - Jh * pr) * m)
+nj = 0
+for i in range(N):
+    p = Pw[i]
+    if not (1.438 < p.z < ZL and p.y < .016 and abs(p.x) < .09): continue
+    m = jaw_mask(p)
+    if m <= 0: continue
+    nj += 1
+    for s in moving: add_shortfall(bm.verts[i], p, s, m)
+for j in range(NC):
+    for k in range(1, K_OUT + 1):
+        v = GV[j][k]; p = Mw @ v[shp[0]]; m = jaw_mask(p)
+        for s in moving: add_shortfall(v, p, s, m)
+    for s in moving: rimD[(j, s)] = (Mw @ GV[j][K_OUT][shp[s]]) - (Mw @ GV[j][K_OUT][shp[0]])
+print("JAW skin vertices", nj)
+ring_ids = {v.index for v in cols}
+reg = {}
+for i in range(N):
+    p = Pw[i]
+    if not bm.verts[i].link_faces or cidR[i] in reg: continue
+    if 1.452 < p.z < ZL - .0004 and abs(p.x) < .045 and p.y < -.03 and not in_footprint(p.x, p.z, .0004):
+        reg[cidR[i]] = 1
+nbr = defaultdict(set); memA = defaultdict(list)
+for i in range(N):
+    if cidR[i] in reg: memA[cidR[i]].append(i)
+for f in bm.faces:
+    vs = [v.index for v in f.verts]
+    if max(vs) >= N: continue
+    for a_ in range(len(vs)):
+        ca, cb = cidR[vs[a_]], cidR[vs[(a_ + 1) % len(vs)]]
+        if ca != cb and (ca in reg or cb in reg): nbr[ca].add(cb); nbr[cb].add(ca)
+fixed = {cidR[i] for i in ring_ids}
+rep_of = {}
+for i in range(N): rep_of.setdefault(cidR[i], i)
+for s in moving:
+    if PHI[s] <= 0: continue
+    D = {}
+    for c in set(reg) | {n for c in reg for n in nbr[c]}:
+        ms_ = memA[c] if c in memA else [rep_of[c]]
+        D[c] = sum((delta(i, s) for i in ms_), Vector()) / len(ms_)
+    for it in range(10):
+        Dn = {}
+        for c in reg:
+            if c in fixed or not nbr[c]: continue
+            avg = sum((D[n] for n in nbr[c]), Vector()) / len(nbr[c])
+            w_ = sstep(Pw[rep_of[c]].z, ZL - .0004, ZL - .0030)        # full smoothing below the lower lip, none at its edge
+            Dn[c] = D[c] + (avg - D[c]) * .5 * w_
+        D.update(Dn)
+    for c in reg:
+        if c in fixed: continue
+        for i in memA[c]: bm.verts[i][shp[s]] = Mi @ (Pw[i] + D[c])
+print("SMOOTHED chin deltas, clusters", len(reg))
+def lowerness(a):
+    t = min(max((.3 - math.sin(a)) / .6, 0), 1); return t * t * (3 - 2 * t)
+for j in range(NC):
+    Lj = lowerness(cav_a[j])
+    p0 = Mw @ GV[j][NR][shp[0]]
+    for s in moving:
+        D0 = jaw(p0, PHI[s]) * Lj + rimD[(j, s)] * (1 - Lj) * .6          # front ring of the cavity
+        for k in range(K_OUT + 1, NROW + 1):
+            v = GV[j][k]; p = Mw @ v[shp[0]]
+            if k <= K_OUT + K_ROLL: d = rimD[(j, s)]                                  # rolled rim: with the lip
+            elif k <= NR: u = (k - K_OUT - K_ROLL) / K_LIN; d = rimD[(j, s)] * (1 - u) + D0 * u   # lining
+            else:
+                i_ = k - NR
+                d = jaw(p, PHI[s]) * Lj + rimD[(j, s)] * (1 - Lj) * .6 * max(0.0, 1 - i_ / 3)
+            v[shp[s]] = Mi @ (p + d)
+for s in moving:
+    p = Mw @ cap[shp[0]]; cap[shp[s]] = Mi @ (p + jaw(p, PHI[s]) * .5)
+# keep cavity rings (not the lining) behind the deformed skin + lips at rest
+skin_polys = [tuple(v.index for v in f.verts) for f in bm.faces if all(v.index < N for v in f.verts) or f in lipS]
+Pk = [Mw @ v[shp[0]] for v in bm.verts]
+bt = BVHTree.FromPolygons(Pk, skin_polys); moved = 0
+for j in range(NC):
+    for k in range(NR + 1, NROW + 1):
+        v = GV[j][k]; pw = Mw @ v[shp[0]]
+        h = bt.ray_cast(Vector((pw.x, -1.0, pw.z)), Vector((0, 1, 0)))
+        if h[0] is None: continue
+        yh = h[0].y + .0030
+        if pw.y < yh and (h[0].y - pw.y) < .012:
+            dy = yh - pw.y; pw.y = yh; v[shp[0]] = Mi @ pw; moved += 1
+            v.co = v[shp[0]].copy()
+            for s2 in moving: v[shp[s2]] = Mi @ ((Mw @ v[shp[s2]]) + Vector((0, dy, 0)))
+print("CLAMP rest", moved)
+# closed mouth (rest, smile, sad, pout): no tooth may show between the lips from any usual camera angle. Rays from every
+# tooth vertex towards the camera must hit lips/skin/cavity; a tooth that can be seen moves back 0.25 mm at a time.
+inner = set(tbV) | set(lbV) | set(tgV)
+occ = [tuple(v.index for v in f.verts) for f in bm.faces if not any(v in inner for v in f.verts)]
+dirs = []
+for yw in (0, 20, -20, 35, -35, 45, -45, 55, -55, 70, -70):
+    for pt in (0, 15, -15):
+        r_, q_ = math.radians(yw), math.radians(pt)
+        dirs.append(Vector((math.sin(r_) * math.cos(q_), -math.cos(r_) * math.cos(q_), math.sin(q_))))   # towards the camera
+trees = []
+_R = [Mw @ v[shp[0]] for v in bm.verts]
+trees.append(BVHTree.FromPolygons(_R, occ))
+for s in [s_ for s_ in SEALED if KN[s_].startswith("Mouth_")]:   # shape keys are linear but the lip contact can open part-way: test 1/3, 2/3, full
+    _K = [Mw @ v[shp[s]] for v in bm.verts]
+    for w_ in (1 / 3, 2 / 3, 1.0): trees.append(BVHTree.FromPolygons([a_ + (b_ - a_) * w_ for a_, b_ in zip(_R, _K)], occ))
+def seen(vs_):
+    """number of (vertex, direction, pose) rays from the tooth that reach the camera unobstructed; single rays slipping
+    through a shared mesh edge are ignored, a real slit between the lips lets dozens through"""
+    n = 0; ex = None
+    for v in vs_:
+        p = Mw @ v.co
+        for d in dirs:
+            for t_ in trees:
+                if t_.ray_cast(p + d * 2e-5, d, .5)[0] is None: n += 1; ex = ex or (tuple(round(c, 4) for c in p), tuple(round(c, 2) for c in d), trees.index(t_))
+    return n, ex
+for grp_ in upT + loT:
+    n_ = 0
+    while n_ < 12:
+        cnt, ex = seen(grp_)
+        if n_ == 0 and cnt: print("  tooth rays escaping:", cnt, "e.g.", ex)
+        if cnt < 6: break
+        n_ += 1
+        for v in grp_:
+            p = Mw @ v.co; p.y += .00025; v.co = Mi @ p
+            for s in shp: v[s] = v.co.copy()
+    if n_: print("HIDDEN tooth behind closed lips: moved back %.2f mm%s" % (n_ * .25, "" if n_ < 12 else " (still visible!)"))
+# lower teeth rotate with the jaw, the tongue a little less
+for s in moving:
+    for vs_, f in ((lbV, 1.0), (tgV, .85)):
+        for v in vs_:
+            p = Mw @ v[shp[0]]; v[shp[s]] = Mi @ (p + jaw(p, PHI[s] * f))
 # ---------------------------------------------------------------- 8. lip patch colour recipe for paint_suiyue_lip_patch.py
 rec = []   # (u_px, v_px, kind, a, b): kind 0 = copy albedo at uv (a,b); kind 1 = roll (a = rim albedo u, b = v; depth in row); kind 2 = lining t
 for j in range(NC):
