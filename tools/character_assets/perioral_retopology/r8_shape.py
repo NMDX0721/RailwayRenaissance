@@ -18,9 +18,16 @@ def cv(arr,xm): return float(np.interp(xm,X,arr))
 def g(x,s): return math.exp(-(x/s)**2)
 def ss(t): t=max(0,min(1,t)); return t*t*(3-2*t)
 sk=me.shape_keys.key_blocks[0].data if me.shape_keys else None
+import bmesh
+bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv.active; cls=np.zeros(len(me.vertices),np.int8)
+for v in bm.verts:
+    for l in v.link_loops:
+        px,py=l[uvl].uv.x*4096,(1-l[uvl].uv.y)*4096
+        if (1264<=px<1304 or 1316<=px<1328) and 160<=py<=224: cls[v.index]=1; break
+bm.free()
 n=0
 for i,v in enumerate(me.vertices):
-    if role[i]==1 or role[i]==4: continue
+    if role[i]==1 or role[i]==4 or cls[i]: continue
     p=Mw@v.co; xm=abs(p.x)*1000; zr=(p.z-ZC)*1000
     if xm>32 or abs(zr)>26 or p.y>-0.03: continue
     pin=ss((abs(zr)-0.4)/2.5)
