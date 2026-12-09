@@ -1,0 +1,15 @@
+LV before w=0 self 0 vs_rest 1 {'skin': 1} nonman 1 teeth_vis_cams 0
+FLIPW 0.0 all 0 new 0
+STR new max 1.0 n>3 0 n>2 0
+LV before w=0.25 self 0 vs_rest 1 {'skin': 1} nonman 1 teeth_vis_cams 20
+FLIPW 0.25 all 7 new 0
+STR new max 1.53 n>3 0 n>2 0
+LV before w=0.5 self 0 vs_rest 1 {'skin': 1} nonman 1 teeth_vis_cams 20
+FLIPW 0.5 all 9 new 1
+STR new max 2.31 n>3 0 n>2 2
+LV before w=0.75 self 0 vs_rest 1 {'skin': 1} nonman 1 teeth_vis_cams 20
+FLIPW 0.75 all 15 new 1
+STR new max 3.25 n>3 1 n>2 7
+LV before w=1 self 0 vs_rest 1 {'skin': 1} nonman 1 teeth_vis_cams 20
+FLIPW 1.0 all 23 new 1
+STR new max 4.23 n>3 3 n>2 16

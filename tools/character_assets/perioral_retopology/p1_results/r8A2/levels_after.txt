@@ -1,0 +1,15 @@
+LV after w=0 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 0
+FLIPW 0.0 all 0 new 0
+STR new max 1.0 n>3 0 n>2 0
+LV after w=0.25 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW 0.25 all 2 new 0
+STR new max 2.99 n>3 0 n>2 2
+LV after w=0.5 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW 0.5 all 2 new 0
+STR new max 5.36 n>3 3 n>2 19
+LV after w=0.75 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW 0.75 all 4 new 0
+STR new max 7.78 n>3 16 n>2 27
+LV after w=1 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW 1.0 all 5 new 0
+STR new max 10.2 n>3 21 n>2 39

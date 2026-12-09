@@ -53,7 +53,7 @@ D0=(Dold['Mouth_A']@Mw.T)*1000                   # old displacement, world mm
 jaw=np.where(cls>0, ss((1.5-zr)/6.0), 0.0)
 Dw=D0*(1+(JK-1)*jaw[:,None]*(cls>0)[:,None])
 # --- lip control field (applies to the perioral patch and surrounding skin; old displacement elsewhere)
-cand=np.where((xm<36)&(zr>-34)&(zr<28)&(yy<-0.03)&(cls==0))[0]
+cand=np.where((xm<36)&(zr>-52)&(zr<28)&(yy<-0.03)&(cls==0))[0]
 outer=outer_mask(W,[tuple(p.vertices) for p in me.polygons],cand)
 inreg=outer
 env=np.clip(1-(xm/XW)**2,0,1)**EXP
@@ -78,7 +78,7 @@ for it in range(2):
 print("RIM upper",int(((role==4)&~low).sum()),"lower",int(((role==4)&low).sum()),"unassigned",int(((role==4)&(cnt==0)).sum()))
 dz=np.where(low, -HL*env, HU*env)
 # vertical reach: strong near lip, decays toward chin/nose
-reach_l=np.where(zr<0, ss((zr+34)/22.0), 0.0)     # 1 at slit..-12, falls to 0 at -34
+reach_l=np.where(zr<0, ss((zr+E('A_CHIN0',50.0))/E('A_CHINL',38.0)), 0.0)     # 1 at slit..-12, falls to 0 at -34
 reach_u=np.where(zr>=0, ss((26-zr)/18.0), 0.0)
 reach=np.where(low,reach_l,reach_u)
 dz=dz*reach
@@ -87,11 +87,15 @@ lip=np.isin(role,[1,4])
 dz=np.where(lip, np.where(low,-HL*env,HU*env), dz)
 # corners: drop and tuck; falls off with distance from corner
 gc=np.exp(-(((xm-21.0)/4.0)**2))*np.exp(-((zr/7.0)**2))
-dzc=-CZ*gc
+dzc=-CZ*gc*np.where(np.isin(role,[1,4]),1.0,E("A_CZO",0.5))
 dxc=-np.sign(W[:,0])*CX*gc
 # lip volume / roll: lower lip comes forward (neg y), upper lip rolls back
 vl=np.exp(-(((zr+6.0)/5.0)**2))*env*(zr<1); vu=np.exp(-(((zr-4.5)/4.0)**2))*env*(zr>-1)
 dy=-ROLL*vl+URL*vu
+LBK=E("A_LBK",2.0); UFW=E("A_UFW",0.7); UBK=E("A_UBK",0.4)
+dy=dy+LBK*reach_l*np.where(low,1,0)*np.clip(1-(xm/E("A_LBKW",19.0))**2,0,1)**1.0     # lower lip + chin travel back along the jaw arc
+upper_edge=np.exp(-(((zr-2.5)/3.0)**2))*env*(~low)
+dy=dy-UFW*upper_edge*(role!=1)+UBK*upper_edge*(role==1)                   # thicker upper lip edge: outer rows forward, lining back
 Dctl=np.stack([dxc, dy, dz+dzc],1)
 wpatch=np.where(inreg, 1.0, 0.0)*(ss((36-xm)/12.0))
 wpatch=np.where(lip, 1.0, wpatch)
@@ -126,8 +130,19 @@ m1=(role==1)
 tl=np.where(m1&(d_rim>=0)&(d_ring>=0), d_rim/np.maximum(d_rim+d_ring,1), 0.0)
 Dctl=Dctl.copy(); Dctl[m1]=(1-tl[m1,None])*Dctl[m1]+tl[m1,None]*D0l[m1]
 print("LINING t range",tl[m1].min().round(2),tl[m1].max().round(2),"unreached",int((m1&(d_rim<0)).sum()),int((m1&(d_ring<0)).sum()))
+
 wb=wpatch*ss(env*E("A_WB",3.0))*np.where(lip,1.0,ss(reach*2.0))
-Dw=np.where((cls==0)[:,None], Dw+wb[:,None]*(Dctl-Dw), Dw)
+# old skin (not part of the patch): wider envelope so the jaw/cheek/chin region fades into the old key smoothly (no creases/shards from a narrow transition)
+env2=np.clip(1-(xm/E("A_XW2",31.0))**2,0,1)**EXP
+dz2=np.where(low,-HL*env2,HU*env2)*reach
+dy2=LBK*reach_l*np.where(low,1,0)*np.clip(1-(xm/34.0)**2,0,1)**0.5*ss((xm-12.0)/10.0)+LBK*reach_l*np.where(low,1,0)*np.clip(1-(xm/E('A_LBKW',19.0))**2,0,1)*(1-ss((xm-12.0)/10.0))
+Dctl2=np.stack([dxc*0, dy2, dz2+dzc],1)
+newlike=np.isin(role,[1,2,4])
+wo=np.where(inreg,1.0,0.0)*ss((E("A_XFADE",40.0)-xm)/10.0)*ss(reach*2.0)
+s2=ss((xm-E("A_S2A",12.0))/E("A_S2B",12.0))*(role==2)
+Dmix=(1-s2)[:,None]*Dctl+s2[:,None]*Dctl2; wmix=(1-s2)*wb+s2*wo
+Dw=np.where((cls==0)[:,None]&newlike[:,None], Dw+wmix[:,None]*(Dmix-Dw), Dw)
+Dw=np.where((cls==0)[:,None]&~newlike[:,None], Dw+wo[:,None]*(Dctl2-Dw), Dw)
 # vestibule: front part of the cavity (ring + floor/roof right behind it) follows the lip travel so the mucosa is not stretched across a step
 ymm=W[:,1]*1000
 wy=ss((-62.0-ymm)/14.0)
