@@ -298,6 +298,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 39672425038999566}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7443121420581222776}
   m_SourcePrefab: {fileID: 100100000, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}
 --- !u!4 &455145019711897333 stripped
 Transform:
@@ -1007,6 +1010,21 @@ MonoBehaviour:
   dayHaloGain: 1
   nightHaloGain: 3
   nightOverride: -1
+--- !u!114 &7443121420581222776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9118970120098586632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d33448ac80ac25048bac36d035c6e474, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailwayRenaissance.Characters.SuiyueHairBlend
+  hair: {fileID: 0}
+  headCenterLocal: {x: 0, y: 0.075, z: 0.01}
+  headRadius: 0.088
 --- !u!4 &9124786965357220615 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 931611482999148126, guid: 2f496075e3cdce7458861c77640dc28f, type: 3}

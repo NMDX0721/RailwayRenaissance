@@ -58,6 +58,8 @@ Material:
     - _SmoothnessScale: 0.35
     - _SpecIntensity: 0.2
     - _SpecSmoothness: 28
+    - _ScalpCap: 1
+    - _ScalpDebug: 0
     - _SkinForm: 0.75
     - _SssIntensity: 0.05
     - _UseIris: 0
@@ -67,6 +69,7 @@ Material:
     - _GazeR: {r: 0, g: 0, b: 0, a: 0}
     - _HairShadowColor: {r: 0.56, g: 0.5, b: 0.62, a: 1}
     - _OutlineColor: {r: 0.2, g: 0.14, b: 0.18, a: 1}
+    - _ScalpColor: {r: 0.17, g: 0.12, b: 0.19, a: 1}
     - _RimColor: {r: 1, g: 0.92, b: 0.88, a: 1}
     - _ShadowColor: {r: 0.93, g: 0.88, b: 0.88, a: 1}
     - _SpecColor: {r: 1, g: 0.96, b: 0.94, a: 1}

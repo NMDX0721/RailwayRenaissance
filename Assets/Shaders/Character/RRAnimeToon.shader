@@ -37,6 +37,12 @@ Shader "RailwayRenaissance/AnimeToon"
         _HairSpecIntensity("Hair Specular", Range(0, 1)) = 0.42
         _HairAnisoTightness("Hair Highlight Tightness", Range(8, 40)) = 28
         _HairSatin("Hair Satin Lighting", Range(0, 1)) = 0
+        _HairRootDark("Hair Root Contact Darkening", Range(0, 1)) = 0
+        _HairRootSpan("Hair Root Span (m)", Range(0.005, 0.12)) = 0.05
+        _HairSoft("Hair Texture Softening (mip bias)", Range(0, 3)) = 0
+        _ScalpCap("Temple Scalp Hair Cover", Range(0, 1)) = 0
+        _ScalpDebug("Scalp Debug", Range(0, 1)) = 0
+        _ScalpColor("Scalp Colour", Color) = (0.17, 0.12, 0.19, 1)
         _SkinForm("Skin Form Shading", Range(0, 1)) = 0
         _HairDepth("Hair Self-Shadow Depth", Range(0, 1)) = 0
         _HairHemi("Hair Top/Underside Contrast", Range(0, 1)) = 0
@@ -100,6 +106,15 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _HairAnisoTightness;
                 half _HairSatin;
                 half _SkinForm;
+                half _ScalpCap;
+                half _ScalpDebug;
+                half4 _ScalpColor;
+                float4x4 _HeadFrame;
+                half _HairRootDark;
+                half _HairRootSpan;
+                half _HairSoft;
+                float4 _HeadCenter;
+                float _HeadRadius;
                 half _HairDepth;
                 half _HairHemi;
                 half4 _HairRingTint;
@@ -195,6 +210,10 @@ Shader "RailwayRenaissance/AnimeToon"
                 half glint = pow(sinTH, _HairAnisoTightness);
                 half silkGlint = (glint * 0.27h + pow(NdotH, 6.0h) * 0.55h) * smoothstep(0.0h, 0.65h, NdotH);
                 glint = lerp(glint, silkGlint, satin);
+                half3 hairT2 = SafeNormalize(B - N * 0.38h);
+                half TdotH2 = dot(hairT2, H);
+                half glint2 = pow(sqrt(saturate(1.0h - TdotH2 * TdotH2)), _HairAnisoTightness * 0.55h) * smoothstep(0.0h, 0.6h, NdotH);
+                glint += glint2 * 0.34h * satin;
                 half angelRing = glint * hairMask * _HairSpecIntensity * 0.65h * cel;
 
                 outSpec = _SpecColor.rgb * light.color * (spec + angelRing * (1.0h + 0.8h * _HairDepth) * lerp(1.0h, _HairRingTint.rgb, hairMask));
@@ -202,7 +221,7 @@ Shader "RailwayRenaissance/AnimeToon"
 
             half4 frag(Varyings IN) : SV_Target
             {
-                half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                half4 baseSample = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, IN.uv, _HairSoft * IN.hairMask);
                 half eyeShade = 1.0h;
                 if (_UseIris > 0.5h)
                 {
@@ -230,6 +249,17 @@ Shader "RailwayRenaissance/AnimeToon"
                 half3 albedo = baseSample.rgb * _BaseColor.rgb;
                 if (_UseIris > 0.5h) albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.80h, 0.85h, 0.96h), 1.0h - eyeShade) * eyeShade;
 
+                if (_ScalpCap > 0.001h)
+                {
+                    // Temple / above-ear skin that the hair mesh leaves bare gets a dark hair-coloured scalp so the hair reads as covering it.
+                    float3 lp = mul(_HeadFrame, float4(IN.positionWS, 1.0)).xyz;
+                    float fore = smoothstep(0.035, 0.06, lp.z) * (1.0 - smoothstep(0.055, 0.075, abs(lp.x)));
+                    float thr = lerp(-0.004, 0.026, smoothstep(-0.05, 0.065, lp.z)) + 0.0055 * sin(lp.z * 170.0 + lp.x * 55.0) + 0.003 * sin(lp.z * 430.0);
+                    float w = smoothstep(thr, thr + 0.02, lp.y) * (1.0 - fore) * smoothstep(0.0, 0.01, 0.2 - lp.y);
+                    w *= (1.0 - IN.hairMask) * _ScalpCap;
+                    albedo = lerp(albedo, _ScalpColor.rgb, saturate((half)w));
+                    if (_ScalpDebug > 0.5h) albedo = lerp(albedo, half3(1, 0, 1), saturate((half)w));
+                }
                 half4 maskSample = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, IN.uv);
                 half smoothness = maskSample.a * _SmoothnessScale;
 
@@ -283,6 +313,13 @@ Shader "RailwayRenaissance/AnimeToon"
                 half3 rimTerm = _RimColor.rgb * mainLight.color * fresnel * rimMask * _RimIntensity;
                 rimTerm *= lerp(1.0h, 0.52h, saturate(IN.hairMask * _HairSatin));
 
+                if (_HairRootDark > 0.001h && IN.hairMask > 0.5h)
+                {
+                    half rd = smoothstep(_HeadRadius, _HeadRadius + _HairRootSpan, distance(IN.positionWS, _HeadCenter.xyz));
+                    half rootOcc = lerp(1.0h - _HairRootDark, 1.0h, rd);
+                    albedo *= rootOcc;
+                    totalSpec *= lerp(0.35h, 1.0h, rd);
+                }
                 half3 color = albedo * totalIrradiance + totalSpec + rimTerm;
                 color = MixFog(color, IN.fogCoord);
                 return half4(color, 1.0h);

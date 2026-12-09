@@ -16,6 +16,9 @@ namespace RailwayRenaissance.Characters.EditorTools
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
             if (src == null) { Debug.LogError("missing " + Source); return; }
+            var baseRoot = PrefabUtility.LoadPrefabContents(Source);
+            if (baseRoot.GetComponent<SuiyueHairBlend>() == null) { baseRoot.AddComponent<SuiyueHairBlend>(); PrefabUtility.SaveAsPrefabAsset(baseRoot, Source); }
+            PrefabUtility.UnloadPrefabContents(baseRoot);
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
             inst.name = "SuiyueNpc";
             var print = inst.GetComponent<SuiyueUnderwearPrint>();
@@ -39,13 +42,14 @@ namespace RailwayRenaissance.Characters.EditorTools
             bool ok = p.TrySpawn();
             Debug.Log("SUIYUE_NPC_SPAWN ok=" + ok + (ok ? " pos=" + p.Actor.position + " yaw=" + p.Actor.eulerAngles.y : ""));
             if (!ok) { EditorApplication.Exit(2); return; }
+            foreach (var hb in p.Actor.GetComponentsInChildren<SuiyueHairBlend>(true)) { hb.Apply(); var an = p.Actor.GetComponentInChildren<Animator>(); var hd = an.GetBoneTransform(HumanBodyBones.Head); Debug.Log("SUIYUE_HEAD scale=" + hd.lossyScale + " pos=" + hd.position + " actor=" + p.Actor.position + " animScale=" + an.transform.lossyScale); }
             var cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>(FindObjectsInactive.Include);
             if (cam == null) cam = new GameObject("VerifyCam").AddComponent<Camera>();
             cam.gameObject.SetActive(true); cam.enabled = true;
             foreach (var r in p.Actor.GetComponentsInChildren<Renderer>()) Debug.Log("SUIYUE_NPC_R " + r.name + " en=" + r.enabled + " b=" + r.bounds.center + " lights=" + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length);
             cam.nearClipPlane = .05f; cam.farClipPlane = 600f; cam.fieldOfView = 40f;
             Directory.CreateDirectory("Library/SuiyueCloseup");
-            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f), ("hairA", 1.5f, 120f), ("hairB", 1.5f, 200f), ("hairC", 1.5f, 40f), ("skinF", 2.8f, 20f), ("skinS", 2.8f, 110f), ("faceF", 1.0f, 25f) })
+            foreach (var (name, dist, yaw) in new[] { ("near", 3.0f, 100f), ("far", 2.2f, 140f), ("hairA", 1.5f, 120f), ("hairB", 1.5f, 200f), ("hairC", 1.5f, 40f), ("hairD", 0.8f, 100f), ("hairE", 0.8f, 140f), ("hairF", 0.8f, 65f), ("hairG", 0.8f, 180f), ("skinF", 2.8f, 20f), ("skinS", 2.8f, 110f), ("faceF", 1.0f, 25f) })
             {
                 var t = p.Actor;
                 cam.transform.position = t.position + Quaternion.Euler(0, t.eulerAngles.y + yaw, 0) * Vector3.forward * dist + Vector3.up * 1.35f;
