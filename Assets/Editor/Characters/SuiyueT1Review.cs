@@ -9,7 +9,10 @@ namespace RailwayRenaissance.Characters.EditorTools
     /// <summary>R8-T1 Unity acceptance renders. -executeMethod ...SuiyueT1Review.Run</summary>
     public static class SuiyueT1Review
     {
-        const string Out = "docs/for-ai/r8_t1/unity";
+        static string Out = System.Environment.GetEnvironmentVariable("T1_OUT") ?? "docs/for-ai/r8_t1/unity";
+        static string Variant = System.Environment.GetEnvironmentVariable("T1_VARIANT");
+        static bool Short = System.Environment.GetEnvironmentVariable("T1_SHORT") == "1";
+        static readonly string[] ShortList = { "ext_front_A100", "ext_front_A50", "den_front_A100", "inside_front_teeth_A100", "single_front_tooth", "junction_upper_front", "single_back_tooth" };
         static GameObject Fresh(out SkinnedMeshRenderer body)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SuiyueT1Setup.PrefabPath));
@@ -27,6 +30,9 @@ namespace RailwayRenaissance.Characters.EditorTools
         {
             if (cur != null) Object.DestroyImmediate(cur);
             SkinnedMeshRenderer nb; cur = Fresh(out nb); go = cur;
+            if (!string.IsNullOrEmpty(Variant))
+                foreach (var sm in cur.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (sm.name.StartsWith("Suiyue_Teeth") || sm.name.StartsWith("Suiyue_Gum")) { var mc = new Material(sm.sharedMaterial); SuiyueT1Setup.Apply(mc, sm.name.StartsWith("Suiyue_Teeth") ? "Teeth" : "Gum", Variant); sm.sharedMaterial = mc; }
             foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (s.sharedMesh == null) continue; int i = s.sharedMesh.GetBlendShapeIndex("Mouth_A");
@@ -40,7 +46,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
         public static void Run()
         {
-            Directory.CreateDirectory(Out);
+            Directory.CreateDirectory(Out); if (!string.IsNullOrEmpty(Variant)) Debug.Log("[T1Review] variant " + Variant);
             EditorSceneManager.OpenScene("Assets/Scenes/Experimental/Suiyue_R8_T1_Test.unity");
             var existing = GameObject.Find("Suiyue_R8_T1"); if (existing) Object.DestroyImmediate(existing);
             var cam = Camera.main; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.62f, .66f, .72f); cam.nearClipPlane = 0.005f; cam.farClipPlane = 20f;
@@ -52,6 +58,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             // helper: OutDir in Diag is fixed, so use our own writer
             void Snap(string name, int w = 640, int h = 480)
             {
+                if (Short && System.Array.IndexOf(ShortList, name) < 0) return;
                 var rt = RenderTexture.GetTemporary(w * 2, h * 2, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4; var o = RenderTexture.GetTemporary(w, h, 0);
                 cam.targetTexture = rt; cam.Render(); cam.Render(); Graphics.Blit(rt, o);
                 var prev = RenderTexture.active; RenderTexture.active = o; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply();

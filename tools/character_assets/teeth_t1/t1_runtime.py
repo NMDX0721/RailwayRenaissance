@@ -38,6 +38,36 @@ for k in MOUTH:
 # ---- remove old teeth faces from the experimental Body copy (R7.2/Preview.1a untouched: this is a separate blend session)
 bmesh.ops.delete(bm, geom=tface, context='FACES'); bm.to_mesh(me); bm.free(); me.update()
 print("body verts after removing old teeth", len(me.vertices))
+from mathutils.bvhtree import BVHTree
+_Vb = key_pos('Basis')
+SKIN = BVHTree.FromPolygons([tuple(v) for v in _Vb], [tuple(p.vertices) for p in me.polygons])
+def skinfit(V, margin, F=None, smooth_iters=4):
+    """lower arch only: keep every vertex behind the first outer skin surface seen from the front at rest (lip / chin sulcus of the A3 face).
+    Clamp, then relax only the moved vertices (Laplacian on mesh neighbours) and clamp again, so the gum does not get torn ripples."""
+    V = V.copy(); moved = np.zeros(len(V), bool)
+    nb = None
+    if F is not None:
+        nb = [set() for _ in range(len(V))]
+        for f in F:
+            for i in range(len(f)): nb[f[i]].add(f[(i + 1) % len(f)]); nb[f[i]].add(f[i - 1])
+    def clamp():
+        cnt = 0
+        for i, p in enumerate(V):
+            h = SKIN.ray_cast(Vector((p[0], -0.4, p[2])), Vector((0, 1, 0)))
+            if h[0] is not None and h[0].y + margin > p[1]: V[i, 1] = h[0].y + margin; moved[i] = True; cnt += 1
+        return cnt
+    n = clamp()
+    if nb is not None and n:
+        grow = moved.copy()
+        for _ in range(3):
+            for i in np.where(grow)[0]:
+                for j in nb[i]: grow[j] = True
+        idx = np.where(grow)[0]
+        for _ in range(smooth_iters):
+            W = V.copy()
+            for i in idx: W[i] = 0.5 * V[i] + 0.5 * np.mean([V[j] for j in nb[i]], axis=0)
+            V = W; clamp()
+    print("SKINFIT moved", n, "of", len(V)); return V
 # Preview.1a vertex-colour fix: default-white corners on the perioral patch (R=faceMask,G=hairMask in RRAnimeToon) -> skin value (0,0,0,1)
 _ca = me.color_attributes["Color"]; _nfix = 0
 for l in me.loops:
@@ -51,7 +81,7 @@ uvname = me.uv_layers.active.name; cname = me.color_attributes.active_color.name
 masters = [o for o in dst.objects if o]
 for o in masters: bpy.context.scene.collection.objects.link(o)
 bpy.context.view_layer.update()
-def world_mesh(objs, name, tile_fn):
+def world_mesh(objs, name, tile_fn, fitm=None):
     V = []; F = []; UV = []; base = 0
     for i, o in enumerate(objs):
         mw = np.array(o.matrix_world); vs = np.array([v.co[:] for v in o.data.vertices]); vs = (vs @ mw[:3, :3].T) + mw[:3, 3]
@@ -60,6 +90,7 @@ def world_mesh(objs, name, tile_fn):
             F.append([base + vi for vi in p.vertices]); UV.append([tile_fn(i, uvl_[li].uv) for li in p.loop_indices])
         V.append(vs); base += len(vs)
     V = np.concatenate(V)
+    if fitm is not None: V = skinfit(V, fitm, F)
     m = bpy.data.meshes.new(name); m.from_pydata([tuple(v) for v in to_local(V)], [], [tuple(f) for f in F]); m.update()
     uv = m.uv_layers.new(name=uvname); li = 0
     for f, fu in zip(F, UV):
@@ -93,10 +124,10 @@ res = {}
 for jaw, jn in (("U", "Upper"), ("L", "Lower")):
     teeth = sorted([o for o in masters if o.name.startswith("Tooth_") and ((o.name[6] in "12") == (jaw == "U"))], key=lambda o: (o.name[6:7], o.name[7:]))
     order = sorted(teeth, key=lambda o: (int(o.name[6]), int(o.name[7:])))
-    mt, Vt = world_mesh(order, f"Suiyue_Teeth_{jn}", tile_teeth if jaw == "U" else (lambda i, uv: tile_teeth(i + 14, uv)))
+    mt, Vt = world_mesh(order, f"Suiyue_Teeth_{jn}", tile_teeth if jaw == "U" else (lambda i, uv: tile_teeth(i + 14, uv)), 0.00015 if jaw == "L" else None)
     ot = mk_obj(f"Suiyue_Teeth_{jn}", mt, "Suiyue_Teeth_T1")
     gm = [o for o in masters if o.name == f"Gum_{jn}"][0]
-    mg, Vg = world_mesh([gm], f"Suiyue_Gum_{jn}", tile_gum_u if jaw == "U" else tile_gum_l)   # one 2048 gum atlas: upper gum v 0..0.5, lower gum v 0.5..1
+    mg, Vg = world_mesh([gm], f"Suiyue_Gum_{jn}", tile_gum_u if jaw == "U" else tile_gum_l, 0.0004 if jaw == "L" else None)   # one 2048 gum atlas: upper gum v 0..0.5, lower gum v 0.5..1
     og = mk_obj(f"Suiyue_Gum_{jn}", mg, "Suiyue_Gum_T1")
     if jaw == "L":
         add_keys(ot, Vt, "L"); add_keys(og, Vg, "L")

@@ -65,6 +65,25 @@ namespace RailwayRenaissance.Characters.EditorTools
             ti.SaveAndReimport();
         }
 
+        /// <summary>Teeth/gum shading variants (RRAnimeToon): A = first T1 look (strong porcelain highlight), B = soft low-spec, C = slight enamel gloss anime (chosen).
+        /// Vertex colour (0,1,0,1): R=faceMask 0 -> face normal/skin-soft paths off; G=hairMask 1 -> enables material normal strength, the Blinn spec term (_HairSpecIntensity*0.45) AND the
+        /// anisotropic 'angel ring' term (glint^_HairAnisoTightness * _HairSpecIntensity*0.65): with a low tightness that term is a broad wash over every lit face, so C pushes tightness high.
+        /// G also selects _HairShadowColor (set = _ShadowColor), the 0.14 ambient floor, hair-only features (all zeroed) and disables _SssColor / skin-soft (R=0,G=1).</summary>
+        public static void Apply(Material m, string kind, string variant)
+        {
+            bool teeth = kind == "Teeth";
+            m.SetFloat("_NormalScale", teeth ? 0.32f : 0.30f);
+            m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", 0.2f);
+            m.SetColor("_SpecColor", Color.white); m.SetFloat("_SmoothnessScale", 1f);
+            m.SetFloat("_RimIntensity", 0.04f); m.SetFloat("_AmbientFloor", 0.28f);
+            switch (variant)
+            {
+                case "A": m.SetFloat("_HairSpecIntensity", teeth ? 0.55f : 0.30f); m.SetFloat("_SpecSmoothness", teeth ? 56f : 24f); m.SetFloat("_HairAnisoTightness", 40f); m.SetFloat("_RimIntensity", 0.06f); break;
+                case "B": m.SetFloat("_HairSpecIntensity", teeth ? 0.10f : 0.06f); m.SetFloat("_SpecSmoothness", 24f); m.SetFloat("_HairAnisoTightness", 900f); break;
+                default:  m.SetFloat("_HairSpecIntensity", teeth ? 0.34f : 0.12f); m.SetFloat("_SpecSmoothness", teeth ? 90f : 30f); m.SetFloat("_HairAnisoTightness", 900f); break;
+            }
+        }
+
         static Material Mat(string path, Shader toon, string kind)
         {
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -79,12 +98,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             m.SetFloat("_HairSatin", 0f); m.SetFloat("_HairDepth", 0f); m.SetFloat("_HairHemi", 0f); m.SetFloat("_HairSoft", 0f); m.SetFloat("_HairRootDark", 0f);
             m.SetFloat("_ScalpCap", 0f); m.SetFloat("_ScalpDebug", 0f); m.SetColor("_HairRingTint", Color.white);
             m.SetFloat("_SkinForm", 0f); m.SetFloat("_UseIris", 0f); m.SetFloat("_Cutoff", 0f); m.SetFloat("_OutlineWidth", 0f);
-            m.SetFloat("_NormalScale", kind == "Teeth" ? 0.55f : 0.6f);
-            m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", 0.2f);
-            m.SetColor("_SssColor", kind == "Teeth" ? new Color(1f, 0.86f, 0.78f) : new Color(0.98f, 0.5f, 0.5f)); m.SetFloat("_SssIntensity", kind == "Teeth" ? 0.03f : 0.08f);
-            m.SetColor("_SpecColor", Color.white); m.SetFloat("_SmoothnessScale", 1f);
-            m.SetFloat("_HairSpecIntensity", kind == "Teeth" ? 0.55f : 0.30f); m.SetFloat("_SpecSmoothness", kind == "Teeth" ? 56f : 24f); m.SetFloat("_HairAnisoTightness", 40f);
-            m.SetFloat("_RimIntensity", 0.06f); m.SetFloat("_AmbientFloor", 0.28f);
+            Apply(m, kind, "C");
             EditorUtility.SetDirty(m);
             return m;
         }

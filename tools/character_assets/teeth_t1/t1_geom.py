@@ -5,14 +5,14 @@ import numpy as np, math
 MM = 1e-3
 Z0 = 1.4843               # rest occlusal plane (R7.2 old teeth: lower top 1.4837, upper bottom 1.4849)
 YC0_U = -0.0780 + 0.0021  # arch centre line at midline (upper central labial surface at y=-78.0 mm like R7.2 front y=-78.4)
-OVERJET = 3.6 * MM      # lower arch sits behind the upper one; also keeps the lower incisors behind the recessed lower lip / mentolabial sulcus of the A3 face
+OVERJET = 3.1 * MM      # lower arch sits behind the upper one; also keeps the lower incisors behind the recessed lower lip / mentolabial sulcus of the A3 face
 ARCH_C = {'U': 0.100, 'L': 0.108}   # parabola y = yc0 + c*x^2  (x,y in mm -> c in 1/mm)
 # name, W, D, H(wall), A(cusp amplitude), n(superellipse), tip z offset vs occlusal plane (mm), tilt deg (crown towards labial)
 SPEC = {
- 'U': [('1', 5.3, 4.2, 6.4, 0.0, 2.8, -0.9, 8), ('2', 4.2, 3.8, 5.6, 0.0, 2.7, -0.8, 10), ('3', 4.8, 4.8, 5.2, 2.4, 2.2, -0.5, 4),
-       ('4', 4.4, 6.0, 4.4, 1.6, 2.4, 0.15, 0), ('5', 4.3, 5.8, 4.2, 1.4, 2.4, 0.15, 0), ('6', 6.2, 6.8, 3.4, 1.5, 2.7, 0.2, 0), ('7', 5.8, 6.4, 3.2, 1.3, 2.7, 0.2, 0)],
- 'L': [('1', 3.4, 3.2, 4.6, 0.0, 2.8, 0.0, 2), ('2', 3.8, 3.4, 5.0, 0.0, 2.8, 0.0, 3), ('3', 4.3, 4.4, 4.6, 2.2, 2.2, -0.05, 2),
-       ('4', 4.3, 4.8, 4.4, 1.5, 2.4, -0.15, 0), ('5', 4.4, 5.0, 4.2, 1.2, 2.4, -0.15, 0), ('6', 6.4, 6.2, 3.4, 1.4, 2.7, -0.15, 0), ('7', 6.0, 5.8, 3.2, 1.3, 2.7, -0.15, 0)],
+ 'U': [('1', 5.4, 4.2, 6.4, 0.0, 3.6, -0.9, 8), ('2', 4.3, 3.8, 5.6, 0.0, 3.4, -0.8, 10), ('3', 4.8, 4.8, 5.4, 1.6, 2.6, -0.5, 4),
+       ('4', 4.4, 6.0, 4.4, 1.4, 2.8, 0.15, 0), ('5', 4.3, 5.8, 4.2, 1.2, 2.8, 0.15, 0), ('6', 6.2, 6.8, 3.4, 1.5, 3.0, 0.2, 0), ('7', 5.8, 6.4, 3.2, 1.3, 3.0, 0.2, 0)],
+ 'L': [('1', 3.9, 3.3, 4.8, 0.0, 3.5, 0.0, 2), ('2', 4.1, 3.5, 5.2, 0.0, 3.4, 0.0, 3), ('3', 4.5, 4.4, 4.9, 1.5, 2.6, -0.05, 2),
+       ('4', 4.3, 4.8, 4.4, 1.3, 2.8, -0.15, 0), ('5', 4.4, 5.0, 4.2, 1.1, 2.8, -0.15, 0), ('6', 6.4, 6.2, 3.4, 1.4, 3.0, -0.15, 0), ('7', 6.0, 5.8, 3.2, 1.3, 3.0, -0.15, 0)],
 }
 def ss(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -48,19 +48,20 @@ def cap_dz(k, jaw, name, u, v, sg, A):
     """extra crown height (mm) above the wall top at normalised outline coordinates u (mesio-distal, +=distal*sg), v (+labial)"""
     u = np.asarray(u) * sg   # sg: +1 if local +x is distal
     if k == 'I':
-        return -0.30 * u ** 2 + 0.10 * np.cos(3 * math.pi * u) * ss(0.2, 0.8, 1 - np.abs(v))   # slightly curved edge, faint mamelon scallops
+        cr = 0.55 if name == '1' else 0.85                      # rounded incisal corners (lateral rounder than central)
+        return -cr * np.abs(u) ** 2.6 + 0.05 * np.cos(3 * math.pi * u) * ss(0.2, 0.8, 1 - np.abs(v))
     if k == 'C':
         r = np.sqrt((u - 0.05) ** 2 + (v * 0.9) ** 2)
-        return A * np.clip(1 - r, 0, 1) ** 1.35 - 0.35 * np.abs(u) ** 2
+        return A * np.clip(1 - r * r, 0, 1) ** 1.2 - 0.30 * np.abs(u) ** 2      # rounded (not conical) canine cusp
     rim = 0.22 * np.exp(-((np.abs(u) - 0.92) / 0.16) ** 2)
     if k == 'P':
         if jaw == 'U' and name == '4': ab, al = 1.6, 1.15
         elif jaw == 'U': ab, al = 1.35, 1.2
         elif name == '4': ab, al = 1.55, 0.45
         else: ab, al = 1.3, 1.0
-        z = ab * gau(u, v, 0, 0.5, 0.55, 0.42) + al * gau(u, v, 0.05, -0.5, 0.5, 0.42) + rim
+        z = ab * gau(u, v, 0, 0.5, 0.75, 0.50) + al * gau(u, v, 0.05, -0.5, 0.7, 0.50) + rim
         z -= 0.45 * np.exp(-(v / 0.09) ** 2) * ss(1.0, 0.7, np.abs(u))
-        return z * 1.35 - 0.0
+        return z * 1.0
     # molars
     if jaw == 'U':
         z = (1.5 * gau(u, v, 0.48, 0.5, 0.42, 0.42) + 1.15 * gau(u, v, -0.48, 0.5, 0.42, 0.42)
@@ -76,8 +77,19 @@ def sup(th, n):
     c, s = np.cos(th), np.sin(th)
     return np.sign(c) * np.abs(c) ** (2.0 / n), np.sign(s) * np.abs(s) ** (2.0 / n)
 
+def taubin(V, faces, iters, lam=0.45, mu=-0.47):
+    n = len(V); nb = [set() for _ in range(n)]
+    for f in faces:
+        for i in range(len(f)):
+            nb[f[i]].add(f[(i + 1) % len(f)]); nb[f[i]].add(f[i - 1])
+    idx = np.concatenate([[i] * len(x) for i, x in enumerate(nb)]).astype(int); jdx = np.concatenate([list(x) for x in nb]).astype(int); cnt = np.array([len(x) for x in nb], float)[:, None]
+    for _ in range(iters):
+        for w in (lam, mu):
+            acc = np.zeros_like(V); np.add.at(acc, idx, V[jdx]); V = V + w * (acc / cnt - V)
+    return V
+
 def build_tooth(jaw, name, W, D, H, A, n, sg, nwall=14, nroot=2, root_len=None):
-    root_len = root_len if root_len is not None else (2.2 if jaw == 'U' else 0.8)
+    root_len = root_len if root_len is not None else (1.2 if jaw == 'U' else 0.6)
     """local tooth mesh (metres): dict(V, faces, uvs). x mesio-distal (sg=+1: +x distal), y labial+, z root->crown, cervix at z=0"""
     k = kind(name)
     N = {'I': 20, 'C': 22, 'P': 24, 'M': 28}[k]
@@ -90,7 +102,7 @@ def build_tooth(jaw, name, W, D, H, A, n, sg, nwall=14, nroot=2, root_len=None):
         return cx * a, np.where(sy >= 0, bl, bp) * sy
     rings = []; vc = []
     for j in range(nroot, 0, -1):                      # root stub, bottom -> cervix
-        f = j / nroot; sc = 1.0 - 0.45 * f ** 1.3
+        f = j / nroot; sc = 1.0 - 0.62 * f ** 1.1
         x, y = outline(0.0, sc, sc); rings.append((x, y, np.full(N, -root_len * f))); vc.append(0.02 + 0.18 * (1 - f))
     for j in range(nwall + 1):                         # crown wall
         t = j / nwall; x, y = outline(t)
@@ -116,7 +128,9 @@ def build_tooth(jaw, name, W, D, H, A, n, sg, nwall=14, nroot=2, root_len=None):
         i2 = (i + 1) % N
         faces.append((vb, ringv[0][i2], ringv[0][i])); uvs.append(((ucol[i] + 0.5 / N, 0.0), (ucol[i + 1], vc[0]), (ucol[i], vc[0])))
         faces.append((vt, ringv[R - 1][i], ringv[R - 1][i2])); uvs.append(((ucol[i] + 0.5 / N, 1.0), (ucol[i], vc[R - 1]), (ucol[i + 1], vc[R - 1])))
-    V = np.array(verts, float) * MM
+    V = np.array(verts, float)
+    V = taubin(V, faces, {'I': 3, 'C': 3, 'P': 2, 'M': 1}[k])      # remove faceting / hard ridges of the procedural height field
+    V = V * MM
     vol = 0.0
     for f in faces:
         for q in range(1, len(f) - 1):
@@ -127,25 +141,73 @@ def build_tooth(jaw, name, W, D, H, A, n, sg, nwall=14, nroot=2, root_len=None):
 
 
 # ------------------------------------------------------------------ arch layout
-def arch_curve(jaw, xmax_mm=40.0, n=4000):
-    c = ARCH_C[jaw] * 1.0  # per mm
-    yc0 = (YC0_U if jaw == 'U' else YC0_U + OVERJET) / MM   # mm
-    x = np.linspace(0, xmax_mm, n); y = yc0 + c * x ** 2
-    seg = np.hypot(np.diff(x), np.diff(y)); s = np.concatenate([[0], np.cumsum(seg)])
-    return x, y, s, c, yc0
+ARCH = {'U': dict(kf=0.010, k0=0.15, s0=10.0, w=4.0), 'L': dict(kf=0.024, k0=0.11, s0=8.8, w=3.6)}
+_arch_cache = {}
+def arch_curve(jaw, smax=60.0, n=6000):
+    """right half arch, arc-length parametrised. Curvature: nearly flat across the incisors, a tight turn at the canine, then almost straight
+    (posterior teeth run roughly parallel): kappa(s) = kf + k0*exp(-((s-s0)/w)^2). Returns x, y (mm), s, tangent angle psi."""
+    if jaw in _arch_cache: return _arch_cache[jaw]
+    p = ARCH[jaw]; s = np.linspace(0, smax, n); ds = s[1] - s[0]
+    kap = p['kf'] + p['k0'] * np.exp(-((s - p['s0']) / p['w']) ** 2)
+    psi = np.concatenate([[0], np.cumsum((kap[1:] + kap[:-1]) / 2 * ds)])
+    x = np.concatenate([[0], np.cumsum(np.cos((psi[1:] + psi[:-1]) / 2) * ds)])
+    y = np.concatenate([[0], np.cumsum(np.sin((psi[1:] + psi[:-1]) / 2) * ds)])
+    yc0 = (YC0_U if jaw == 'U' else YC0_U + OVERJET) / MM
+    _arch_cache[jaw] = (x, y + yc0, s, psi); return _arch_cache[jaw]
+
 def at_s(jaw, sq):
-    """right-side point at arc length sq (mm): x, y (mm), unit tangent (distal), unit outward normal"""
-    x, y, s, c, yc0 = arch_curve(jaw)
-    xi = np.interp(sq, s, x); yi = yc0 + c * xi ** 2
-    T = np.array([1.0, 2 * c * xi]); T /= np.hypot(*T)
-    N = np.array([2 * c * xi, -1.0]); N /= np.hypot(*N)
+    """right-side point at arc length sq (mm): x, y (mm), unit tangent (distal, +x side), unit outward (labial, -y at the midline) normal"""
+    x, y, s, psi = arch_curve(jaw)
+    xi = float(np.interp(sq, s, x)); yi = float(np.interp(sq, s, y)); ps = float(np.interp(sq, s, psi))
+    T = np.array([math.cos(ps), math.sin(ps)]); N = np.array([math.sin(ps), -math.cos(ps)])
     return xi, yi, T, N
 
+def _plan_outline(t, jaw, sc, tt):
+    """world-plan outline (mm) of crown t (a SPEC row) centred at arc length sc, evaluated at crown height fraction tt (right side)"""
+    nm, W, D, H, A, n, tz, tilt = t
+    k = kind(nm); fa, fl, fp = prof(k, tt, jaw); th = np.linspace(0, 2 * math.pi, 96, endpoint=False)
+    cx, sy = sup(th, n); a = W / 2 * float(fa); bl = D / 2 * float(fl); bp = D / 2 * float(fp)
+    lx = cx * a; ly = np.where(sy >= 0, bl, bp) * sy
+    xi, yi, T, N = at_s(jaw, sc)
+    P = np.stack([xi + lx * T[0] + ly * N[0] * -1 * -1, yi + lx * T[1] + ly * N[1]], 1)   # local +y (labial) = outward normal N
+    return P
+
+def _inside(P, poly):
+    x, y = P[:, 0], P[:, 1]; px, py = poly[:, 0], poly[:, 1]; qx, qy = np.roll(px, -1), np.roll(py, -1); ins = np.zeros(len(P), bool)
+    for ax, ay, bx, by in zip(px, py, qx, qy):
+        c = ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay + 1e-12) + ax); ins ^= c
+    return ins
+
+def _touch_arc(jaw, row_a, sa, row_b, tt_a, tt_b, gap=0.10):
+    """smallest centre arc-length for tooth b such that its crown just touches tooth a (no overlap, residual gap `gap` mm)"""
+    A = _plan_outline(row_a, jaw, sa, tt_a); lo = sa + row_a[1] * 0.4; hi = sa + row_a[1] + row_b[1]
+    for _ in range(40):
+        mid = (lo + hi) / 2; B = _plan_outline(row_b, jaw, mid, tt_b)
+        # penetration depth proxy: any vertex inside the other polygon (then shift further) ; allow gap tolerance by testing a slightly grown copy of A
+        pen = _inside(B, A).any() or _inside(A, B).any()
+        if pen: lo = mid
+        else: hi = mid
+    return hi + gap
+
 def layout(jaw):
-    """per tooth placement dicts for both sides. world frame: origin at crown centre, cervix level."""
-    out = []; s0 = 0.0
-    for (nm, W, D, H, A, n, tz, tilt) in SPEC[jaw]:
-        sc = (s0 + W / 2) * 1.04 - 0.40; s0 += W
+    """per tooth placement dicts for both sides. Tooth centres are solved so that neighbouring crowns TOUCH (no overlap, no gap) along the curved arch."""
+    out = []; centres = []; prev = None
+    TT = {'I': 0.55, 'C': 0.6, 'P': 0.65, 'M': 0.7}
+    for row in SPEC[jaw]:
+        nm, W, D, H, A, n, tz, tilt = row; k = kind(nm)
+        if prev is None:
+            # first tooth: its mesial face touches the midline plane x=0 (mirror image touches here)
+            lo, hi = 0.0, W
+            for _ in range(40):
+                mid = (lo + hi) / 2; P = _plan_outline(row, jaw, mid, TT[k])
+                if P[:, 0].min() < 0.0: lo = mid
+                else: hi = mid
+            sc = hi + 0.10
+        else:
+            sc = _touch_arc(jaw, prev[0], prev[1], row, TT[kind(prev[0][0])], TT[k])
+        centres.append(sc); prev = (row, sc)
+    for row, sc in zip(SPEC[jaw], centres):
+        nm, W, D, H, A, n, tz, tilt = row
         for side in (+1, -1):                               # +1: +x side
             xi, yi, T, N = at_s(jaw, sc)
             d = -1.0 if jaw == 'U' else 1.0                  # crown direction (z)
@@ -177,29 +239,30 @@ def _env(teeth, jaw, s, h, lab):
             best = max(best, b * (1 - (abs(x) / a) ** t['n']) ** (1 / t['n']))
     return best
 
-def build_gum(jaw, lay, step=0.67, g_lab=None, g_lin=3.5):
+def build_gum(jaw, lay, step=0.5, g_lab=None, g_lin=3.5):
     g_lab = g_lab if g_lab is not None else (5.0 if jaw == 'U' else 1.5)
     teeth = [t for t in lay if t['side'] == 1]
     d = teeth[0]['d']
-    bounds = np.concatenate([[0], np.cumsum([t['W'] for t in teeth])])
+    bounds = np.array([0.0] + [t['s_center'] + t['W'] / 2 for t in teeth])      # contact points between neighbours (+ distal end)
+    bounds[1:-1] = [(teeth[i]['s_center'] + teeth[i]['W'] / 2 + teeth[i + 1]['s_center'] - teeth[i + 1]['W'] / 2) / 2 for i in range(len(teeth) - 1)]
     send = bounds[-1] + 0.9
     ns = 2 * int(math.ceil(send / step)) + 1
     ss_ = np.linspace(-send, send, ns)
     cs = np.array([t['s_center'] for t in teeth]); czs = np.array([t['zc'] for t in teeth])
-    lab_h = [None, -0.5, -1.3, -2.6, -g_lab]; lab_g = [-0.10, 0.10, 0.35, 0.70, 1.2]
-    if jaw == 'L': lab_h = [None, -0.4, -0.9, -1.6, -g_lab]; lab_g = [-0.10, 0.06, 0.0, -0.9, -2.8]   # lower labial gum tucks back under the recessed lip/chin of the A3 face
-    lin_h = [None, -0.5, -1.2, -2.2, -g_lin]; lin_g = [-0.10, 0.10, 0.25, 0.45, 0.6]
+    lab_h = [None, -0.5, -1.3, -2.6, -g_lab]; lab_g = [0.06, 0.22, 0.45, 0.75, 1.2]
+    if jaw == 'L': lab_h = [None, -0.4, -0.9, -1.6, -g_lab]; lab_g = [0.04, 0.14, 0.0, -0.9, -2.8]   # lower labial gum tucks back under the recessed lip/chin of the A3 face
+    lin_h = [None, -0.5, -1.2, -2.2, -g_lin]; lin_g = [0.06, 0.20, 0.30, 0.45, 0.6]
     L = 5 + 1 + 5 + 1
     raw = np.zeros((ns, 2, 5)); hs_ = np.zeros((ns, 2, 5)); hmv = np.zeros(ns)
     for ii, s in enumerate(ss_):
         sa = abs(s)
         dd = float(np.min(np.abs(bounds - sa)))
-        hp = 1.5 - 0.6 * float(ss(10, 30, sa))
-        hm = 0.15 + hp * math.exp(-(dd / 0.85) ** 2); hmv[ii] = hm
+        hp = 1.0 - 0.4 * float(ss(10, 30, sa))
+        hm = 0.15 + hp * math.exp(-(dd / 1.25) ** 2); hmv[ii] = hm
         for li, (lab, hs, gs) in enumerate(((True, lab_h, lab_g), (False, lin_h, lin_g))):
             for q in range(5):
                 h = hm if q == 0 else (hm - 0.5 if q == 1 else hs[q])
-                raw[ii, li, q] = _env(teeth, jaw, sa, max(h, 0.0), lab) + gs[q]; hs_[ii, li, q] = h
+                raw[ii, li, q] = _env(teeth, jaw, sa, max(h, 0.0), lab) + gs[q] + (0.6 * math.exp(-(dd / 1.1) ** 2) if q <= 2 else 0.0); hs_[ii, li, q] = h
     sig = [0.0, 0.0, 0.7, 1.8, 2.8]
     for q in range(2, 5):                      # deeper levels follow the arch smoothly, not each crown bulge
         k = int(sig[q] / step * 3) + 1; xs = np.arange(-k, k + 1) * step; w = np.exp(-(xs / sig[q]) ** 2 / 2); w /= w.sum()

@@ -34,7 +34,7 @@ for o in bpy.data.objects:
 sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("SAMPLES", "32")); sc.cycles.use_denoising = False; sc.cycles.device = "CPU"
 sc.render.resolution_x = int(os.environ.get("RW", "900")); sc.render.resolution_y = int(os.environ.get("RH", "700"))
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.85, .86, .88, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .6; sc.world = w
-sc.view_settings.view_transform = "Standard"
+sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = float(os.environ.get("EXPO", "0"))
 C = Vector((0, -0.065, 1.484))
 def light(n, loc, e, size):
     l = bpy.data.lights.new(n, "AREA"); l.energy = e; l.size = size; o = bpy.data.objects.new(n, l); sc.collection.objects.link(o); o.location = loc

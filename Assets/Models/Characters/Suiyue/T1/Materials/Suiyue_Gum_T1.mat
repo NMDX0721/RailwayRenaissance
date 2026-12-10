@@ -46,16 +46,16 @@ Material:
     - _FaceNormalScale: 0.12
     - _FaceShadowFloor: 0.55
     - _FaceShadowSoft: 0.65
-    - _HairAnisoTightness: 40
+    - _HairAnisoTightness: 900
     - _HairDepth: 0
     - _HairHemi: 0
     - _HairRootDark: 0
     - _HairRootSpan: 0.05
     - _HairSatin: 0
     - _HairSoft: 0
-    - _HairSpecIntensity: 0.3
-    - _NormalScale: 0.6
-    - _RimIntensity: 0.06
+    - _HairSpecIntensity: 0.12
+    - _NormalScale: 0.3
+    - _RimIntensity: 0.04
     - _RimPower: 4.2
     - _ScalpCap: 0
     - _ScalpDebug: 0
@@ -64,7 +64,7 @@ Material:
     - _SkinForm: 0
     - _SmoothnessScale: 1
     - _SpecIntensity: 0.2
-    - _SpecSmoothness: 24
+    - _SpecSmoothness: 30
     - _SssIntensity: 0.08
     - _UseIris: 0
     m_Colors:

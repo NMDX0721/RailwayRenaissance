@@ -49,7 +49,7 @@ def normal_from_height(h, strength):
     n = np.stack([-gx * strength, gy * strength, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=2, keepdims=True)
     return n * 0.5 + 0.5
 Image.fromarray((alb * 255).astype(np.uint8)).save(f"{out}/Suiyue_Teeth_T1_Albedo.png")
-Image.fromarray((normal_from_height(hgt, 2.0) * 255).astype(np.uint8)).save(f"{out}/Suiyue_Teeth_T1_Normal.png")
+Image.fromarray((normal_from_height(hgt, 1.1) * 255).astype(np.uint8)).save(f"{out}/Suiyue_Teeth_T1_Normal.png")
 # ---- gum
 H = W = 2048
 v = np.linspace(0, 1, H)[:, None] * np.ones((1, W)); u = np.ones((H, 1)) * np.linspace(0, 1, W)[None, :]
@@ -57,12 +57,12 @@ vl = np.where(v < 0.5, v * 2, (v - 0.5) * 2)                 # local v inside ea
 q = vl * 12                                                   # loop point index: 0..4 labial (margin->deep), 5 base, 6..10 lingual (deep->margin), 11 top
 depth = np.where(q <= 5, np.clip(q / 4.0, 0, 1), np.where(q <= 11, np.clip((11 - q) / 5.0, 0, 1), 0))
 margin = np.exp(-(np.where(q <= 5, q, 11 - q) / 0.9) ** 2)
-base = np.array([0.93, 0.60, 0.58]); deep = np.array([0.80, 0.37, 0.41]); mg = np.array([0.96, 0.70, 0.66])
+base = np.array([0.93, 0.67, 0.64]); deep = np.array([0.82, 0.52, 0.52]); mg = np.array([0.95, 0.75, 0.71])
 g = base * (1 - depth[..., None]) + deep * depth[..., None]
 g = g * (1 - margin[..., None] * 0.6) + mg * margin[..., None] * 0.6
-nz = vnoise(H, W, 40, 160, 11, wrap_x=False) - 0.5; g = g * (1 + 0.05 * nz[..., None]); g = np.clip(g, 0, 1)
+nz = vnoise(H, W, 40, 160, 11, wrap_x=False) - 0.5; g = g * (1 + 0.022 * nz[..., None]); g = np.clip(g, 0, 1)
 Image.fromarray((g * 255).astype(np.uint8)).save(f"{out}/Suiyue_Gum_T1_Albedo.png")
 gh = vnoise(H, W, 300, 1200, 12, wrap_x=False) * 0.5 + vnoise(H, W, 120, 480, 13, wrap_x=False) * 0.5     # stippled attached gingiva
 gh = gh * (1 - 0.5 * depth) 
-Image.fromarray((normal_from_height(gh, 3.0) * 255).astype(np.uint8)).save(f"{out}/Suiyue_Gum_T1_Normal.png")
+Image.fromarray((normal_from_height(gh, 0.9) * 255).astype(np.uint8)).save(f"{out}/Suiyue_Gum_T1_Normal.png")
 print("textures written to", out)
