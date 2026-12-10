@@ -11,6 +11,7 @@ from PIL import Image, ImageFilter
 K_WIDTH = float(sys.argv[1]) if len(sys.argv) > 1 else 0.65   # closed band width as a fraction of the open width
 BULGE = float(sys.argv[2]) if len(sys.argv) > 2 else 0.8      # mm
 OUT = sys.argv[3] if len(sys.argv) > 3 else "D"
+LASH2 = OUT.startswith("E12")   # E1.2-A: refined lash outline (D stays byte-identical as the E1.1 baseline)
 
 R = load(); T = R["tri"]; S = R["S"]; ec = R["ec"]; ids = R["ids"]
 P0 = (S["C0"][0] - ec) * 1000; P1 = (S["C100"][0] - ec) * 1000; N0 = S["C0"][1]; D = P1 - P0
@@ -207,12 +208,31 @@ Zball = np.max([samp(Zd, colx + ox, yy) for ox in (-0.5, 0, 0.5) for yy in (ytop
 zt = np.maximum(np.maximum(zt, Zany + 0.5), Zball + 0.5)
 for _ in range(4): zt[1:-1] = np.maximum(zt[1:-1], 0.25 * zt[:-2] + 0.5 * zt[1:-1] + 0.25 * zt[2:])
 open_top = np.c_[colx, ytop, zt + 0.15]
+if LASH2:
+    # the lower edge (the eye aperture) keeps the painted shape; character is added upwards only: a smooth fuller outer third (separate points were tried and read as notches)
+    extra = 0.55 * sm(0.0, 0.22, frac) ** 1.3 * (1 - sm(0.26, 0.62, frac))
+    ytop_l = ytop + extra
+    thin = 1 - 0.45 * sm(0.55, 0.92, frac)                                  # finer towards the nose
+    ybot = np.where(frac > 0.5, ytop - (ytop - ybot) * thin, ybot)
+    tipw = np.clip(frac / 0.045, 0.04, 1) * np.clip((1 - frac) / 0.10, 0.04, 1)   # sharp at both ends
+    wd = ytop - ybot
+    for lo_, hi_, d_ in ((0.17, frac < 0.17, frac), (0.14, frac > 0.86, 1 - frac)):     # both ends are clean wedges, no bumps from the paint trace
+        wref = np.interp(lo_ if d_ is frac else 1 - lo_, frac, wd)
+        wd = np.where(hi_, wref * np.clip(d_ / lo_, 0.03, 1) ** (0.5 if d_ is frac else 0.8), wd)      # outer end stays a little fuller: covers the corner
+    ybot = ytop - wd
+    Zup = np.max([samp(np.where(Zsk0 > -1e8, Zsk0, -1e3), colx + ox, ytop_l + oy) for ox in (-0.35, 0, 0.35) for oy in (-0.3, 0.0)], axis=0)
+    zt = np.where((Zup > -100) & (Zup < zt + 1.5), np.maximum(zt, Zup + 0.45), zt)
+    for _ in range(40): zt[1:-1] = np.where(frac[1:-1] > 0.72, np.maximum(zt[1:-1], 0.5 * zt[:-2] + 0.5 * zt[2:]), zt[1:-1])   # no depth jitter at the nose end
+    open_top = np.c_[colx, ytop_l, zt + 0.15]
 tip = (frac < 0.12) | (frac > 0.86)
 yb_s = ybot.copy()
 for _ in range(10): yb_s[1:-1] = 0.25 * yb_s[:-2] + 0.5 * yb_s[1:-1] + 0.25 * yb_s[2:]
-ybot = np.where(tip, np.minimum(yb_s, ytop - 0.1), ybot)
+ybot = ybot if LASH2 else np.where(tip, np.minimum(yb_s, ytop - 0.1), ybot)
 open_bot = np.c_[colx, ybot, np.maximum(samp(Zd, colx, ybot) + 0.5, zt - 0.6)]
 open_mid = np.c_[colx, (ytop + ybot) / 2, np.maximum(samp(Zd, colx, (ytop + ybot) / 2) + 0.5, zt - 0.25)]
+
+if LASH2:                                                              # the hair-thin nose tip must not cut into the skin at rest
+    for row_ in (open_bot, open_mid): row_[frac > 0.93, 2] = np.maximum(row_[frac > 0.93, 2], open_top[frac > 0.93, 2])
 
 # closed: the top row stays welded to the travelling lid edge; the ribbon below it narrows to a tapered stroke
 root1 = R0 + root_move
@@ -223,9 +243,22 @@ Zc = height(Pn, cls != 1); vc = Zc > -1e8; Zcs, _ = gauss(Zc, vc, 1.0); Zc = np.
 zline = np.max([samp(Zc, rx, ry + o) for o in (0.5, 0.0, -0.6, -1.2)], axis=0)
 for _ in range(4): zline[1:-1] = np.maximum(zline[1:-1], 0.25 * zline[:-2] + 0.5 * zline[1:-1] + 0.25 * zline[2:])
 for _ in range(2): zline[1:-1] = np.maximum(zline[1:-1], 0.25 * zline[:-2] + 0.5 * zline[1:-1] + 0.25 * zline[2:])
+if LASH2:
+    # closing: the outer end is drawn in along the lid edge (it used to run far back round the side of the face), thickest in the outer third,
+    # fine at both ends
+    XO = -13.6
+    rx = np.where(frac < 0.3, np.maximum(rx, XO + (rx - rx.min()) * (rx[int(0.3 * (M - 1))] - XO) / (rx[int(0.3 * (M - 1))] - rx.min())), rx)
+    ry = arc(rx)
+    wmax = 1.45
+    w1 = wmax * np.clip(frac / 0.26, 0, 1) ** 0.75 * (1 - 0.5 * sm(0.34, 0.85, frac)) * np.clip((1 - frac) / 0.16, 0, 1) ** 0.8 + 0.04
+    zline = np.max([samp(Zc, rx, ry + o) for o in (0.5, 0.0, -0.6, -1.2, -1.8)], axis=0)
+    for _ in range(6): zline[1:-1] = np.maximum(zline[1:-1], 0.25 * zline[:-2] + 0.5 * zline[1:-1] + 0.25 * zline[2:])
+    w1 = w1 + 0
 closed_top = np.c_[rx, ry + 0.3, zline + 0.45]
 closed_mid = np.c_[rx, ry + 0.3 - (w1 + 0.1) * 0.5, zline + 0.45]
 closed_bot = np.c_[rx, ry + 0.2 - w1, zline + 0.45]
+if LASH2:                                                              # overlap a little further onto the lid so no eyeball slivers open between lid and band while closing
+    up_ = 0.35 * sm(0.03, 0.15, frac) * (1 - sm(0.45, 0.7, frac)); closed_top[:, 1] += up_; closed_mid[:, 1] += 0.5 * up_
 V0 = np.vstack([open_bot, open_mid, open_top]); V1 = np.vstack([closed_bot, closed_mid, closed_top])
 tris = []
 for r in range(2):
@@ -341,3 +374,22 @@ if OUT == "D":
         prof = np.exp(-(v_[:, None] / 0.36) ** 2) * (1 - sm(0.7, 0.95, np.abs(v_[:, None]))) * endf[None, :] * strength
         img = sc[None] * (1 - prof[..., None]) + lc[None] * prof[..., None]
         Image.fromarray(np.clip(img[::-1], 0, 255).astype(np.uint8)).save(ROOT + f"Library/E11/{nm}.png")
+
+# ---------------- E1.2-A candidate B: short tapered line as a MULTIPLY tint (linear values), faded by a material property -----------------
+if OUT == "E12":
+    A = Image.open(ROOT + "Assets/Models/Characters/Suiyue/Textures/Suiyue_Meshy_Body_Albedo.png").convert("RGB")
+    Ds_ = np.asarray(Image.open(ROOT + "Library/E11/crease_Ds.png").convert("RGB")).astype(float)[::-1] / 255   # row 0 = v -1
+    lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    H_, W_ = Ds_.shape[:2]; u_ = np.linspace(0, 1, W_); v_ = np.linspace(-1, 1, H_)
+    skinc = Ds_[0]                                                         # outermost row of the Ds strip texture is pure local skin
+    mid = Ds_[np.argmin(np.abs(v_))]; endf = np.clip(np.minimum(u_, 1 - u_) / 0.14, 0, 1)
+    linec = skinc + (mid - skinc) / np.maximum(0.45 * endf[:, None] * np.exp(-(v_[np.argmin(np.abs(v_))] / 0.36) ** 2), 0.05)
+    linec = np.clip(np.where((endf > 0.99)[:, None], linec, np.nan), 0, 1)
+    for c in range(3): ok_ = ~np.isnan(linec[:, c]); linec[:, c] = np.interp(u_, u_[ok_], linec[ok_, c])
+    along = sm(0.02, 0.26, u_) * (1 - sm(0.62, 0.94, u_))                   # short, biased to the outer-middle, fading at both ends
+    sig = 0.34 * (0.35 + 0.65 * along)                                      # and getting thinner with it
+    prof = np.exp(-(v_[:, None] / sig[None, :]) ** 2) * (1 - sm(0.7, 0.95, np.abs(v_[:, None]))) * along[None, :] * 0.43
+    img = skinc[None] * (1 - prof[..., None]) + linec[None] * prof[..., None]
+    tint = np.clip(lin(img) / np.maximum(lin(skinc[None]), 1e-3), 0, 1)
+    Image.fromarray(np.round(tint[::-1] * 255).astype(np.uint8)).save(ROOT + "Library/E11/crease_B_tint.png")
+    print("B tint: darkest", np.round(tint.min((0, 1)), 3), "visible u", np.round(u_[along > 0.1][[0, -1]], 2))

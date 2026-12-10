@@ -16,10 +16,10 @@ namespace RailwayRenaissance.Characters.EditorTools
     public static class SuiyueEyeLabE11
     {
         const string Out = "Library/E11"; const string Shots = Out + "/shots";
-        static readonly StringBuilder R = new StringBuilder(); static void Log(string s) { R.AppendLine(s); Debug.Log("[B3] " + s); }
+        static readonly StringBuilder R = new StringBuilder(); internal static string Report => R.ToString(); static void Log(string s) { R.AppendLine(s); Debug.Log("[B3] " + s); }
         static SuiyueB3Verify.Variants V; static SkinnedMeshRenderer body; static Material[] orig; static Material matBall; static Material matBand, matSkinClean, matCrease, matCreaseSoft;
 
-        static void Init()
+        internal static void Init()
         {
             Directory.CreateDirectory(Shots);
             V = SuiyueB3Verify.Build(); SuiyueEyeLabAnatomy.Setup(); body = SuiyueEyeLabAnatomy.body; orig = body.sharedMaterials; SuiyueEyeLabAnatomy.origMats = orig;
@@ -143,8 +143,8 @@ namespace RailwayRenaissance.Characters.EditorTools
             m.RecalculateBounds(); return m;
         }
 
-        class Kind { public string name; public Mesh mesh; public Material[] mats, color; public int[] gazeSlots; }
-        static List<Kind> Kinds(params string[] wanted)
+        internal class Kind { public bool lab; public string name; public Mesh mesh; public Material[] mats, color; public int[] gazeSlots; }
+        internal static List<Kind> Kinds(params string[] wanted)
         {
             var f = (Func<Color, Material>)SuiyueEyeLabAnatomy.Flat; Material backF = f(new Color(.85f, .15f, .6f)), skinF = f(new Color(.62f, .6f, .62f)), other = f(new Color(.35f, .35f, .4f)), ball = f(new Color(.1f, .75f, .25f)), bandF = f(new Color(1f, .55f, .05f));
             if (bandF.HasProperty("_Cull")) bandF.SetFloat("_Cull", 0f);
@@ -180,9 +180,9 @@ namespace RailwayRenaissance.Characters.EditorTools
             hairR.sharedMesh = lab ? hairLab : hairOrig;
         }
 
-        static void Use(Kind k, bool color, float gaze)
+        internal static void Use(Kind k, bool color, float gaze)
         {
-            UseHair(k.name.StartsWith("D"));
+            UseHair(k.lab || k.name.StartsWith("D"));
             body.sharedMesh = k.mesh; body.sharedMaterials = color ? k.color : k.mats;
             for (int i = 0; i < body.sharedMaterials.Length; i++) body.SetPropertyBlock(null, i);
             if (color) return;
@@ -191,7 +191,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         // yaw > 0 looks from the outer side of the LEFT eye (camera towards world -x); pitch > 0 looks from above
-        static void View(string name)
+        internal static void View(string name)
         {
             var cam = SuiyueEyeLabAnatomy.cam; var t = new Vector3(-0.050f, 1.546f, 0.085f); float d = 0.5f, fov = 8f, yaw = 0, pitch = 0;
             switch (name)
@@ -294,7 +294,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         // what changed in D relative to C / official on the shared (original) vertices
-        static void Protection(Mesh D)
+        internal static void Protection(Mesh D)
         {
             var A = V.A; var C = V.C; int N = C.vertexCount; var vD = D.vertices; var vA = A.vertices; var nD = D.normals; var nA = A.normals;
             bool same = true; for (int u = 0; u < N; u++) if (vD[u] != vA[u] || nD[u] != nA[u]) { same = false; break; }
@@ -317,7 +317,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         // posed world positions around the left eye, for the intersection analysis
-        static void Dump(string name, Mesh mesh)
+        internal static void Dump(string name, Mesh mesh)
         {
             var sk = new SuiyueEyeLabE11Diag.Skin(body, mesh); var all = Enumerable.Range(0, mesh.vertexCount).ToArray(); sk.Pose(all, new (string, float)[0], out var w0, out _);
             var ec = new Vector3(-0.0481f, 1.5451f, 0.0595f);
