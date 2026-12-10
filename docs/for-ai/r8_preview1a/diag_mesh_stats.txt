@@ -1,0 +1,37 @@
+diag shader found: True
+[R7.2] verts 232125 normals 232125 tangents 232125 uv 232125 colors 232125 submeshes 2 indexFormat UInt32
+mouth centre candidates (n=7495): TransformPoint (0.00, 147.36, 6.52)  raw (0.00, 1.47, 0.07)
+[R7.2] verts within 0.045 m of mouth centre: 13947; moved by Mouth_A: 10723
+[R7.2] region vertex colour histogram: (1.0,1.0,1.0,1.0)x9  (0.0,0.0,0.0,0.0)x6029  (0.0,0.0,0.0,1.0)x7909
+[R7.2] whole-mesh vertex colour top: (0.0,0.0,0.0,1.0)x225374  (0.0,0.0,0.0,0.0)x6029  (1.0,0.0,1.0,1.0)x713  (1.0,1.0,1.0,1.0)x9
+[R7.2] region tris 24960: UV area>0 4182, <0 15532, ~0 5246; vertex normals disagreeing with face normal (dot<0.1) 74880; tangent.w>0 5374, <0 8573; bad tangents 0
+[R7.2] region UV bounds (0.00, 0.00) .. (1.00, 0.96)
+[R7.2] Toon albedo Suiyue_Meshy_Body_Albedo 2048x2048; bump Suiyue_Meshy_Body_Normal
+[R7.2] submesh 0: region index refs 74433 / 1111983
+[R7.2] submesh 1: region index refs 0 / 4092
+[Preview1] verts 229749 normals 229749 tangents 229749 uv 229749 colors 229749 submeshes 2 indexFormat UInt32
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+[Preview1] verts within 0.045 m of mouth centre: 11594; moved by Mouth_A: 8920
+[Preview1] region vertex colour histogram: (1.0,1.0,1.0,1.0)x2330  (0.0,0.0,0.0,1.0)x4197  (0.0,0.0,0.0,0.0)x5067
+[Preview1] whole-mesh vertex colour top: (0.0,0.0,0.0,1.0)x221638  (0.0,0.0,0.0,0.0)x5067  (1.0,1.0,1.0,1.0)x2331  (1.0,0.0,1.0,1.0)x713
+[Preview1] region tris 18854: UV area>0 3288, <0 11005, ~0 4561; vertex normals disagreeing with face normal (dot<0.1) 56562; tangent.w>0 5283, <0 6311; bad tangents 0
+[Preview1] region UV bounds (0.00, 0.00) .. (1.00, 0.96)
+[Preview1] Toon albedo Suiyue_Meshy_Body_Albedo 2048x2048; bump Suiyue_Meshy_Body_Normal
+[Preview1] submesh 0: region index refs 56043 / 1093440
+[Preview1] submesh 1: region index refs 0 / 4092
+mouth centre candidates (n=7495): TransformPoint (0.00, 147.36, 6.52)  raw (0.00, 1.47, 0.07)
+mouth centre candidates (n=7495): TransformPoint (0.00, 147.36, 6.52)  raw (0.00, 1.47, 0.07)
+mouth centre candidates (n=7495): TransformPoint (0.00, 147.36, 6.52)  raw (0.00, 1.47, 0.07)
+mouth centre candidates (n=7495): TransformPoint (0.00, 147.36, 6.52)  raw (0.00, 1.47, 0.07)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
+mouth centre candidates (n=6863): TransformPoint (0.05, 147.28, 6.08)  raw (0.00, 1.47, 0.06)
