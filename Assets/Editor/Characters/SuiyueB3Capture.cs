@@ -125,6 +125,16 @@ namespace RailwayRenaissance.Characters.EditorTools
             // overlay: depth-tested (what the Unity render really shows) and all-flagged, classes from Blender (v252_classify.py)
                 foreach (var v in Ver) { Use(v); foreach (var wp in new[] { 90, 95, 100 }) { W("Blink", wp); var ov = BuildOverlay(v, wp); if (v == "C" && wp == 100) { var bb = ov.bounds; Debug.Log($"[B3] overlay local bounds center {bb.center:F4} size {bb.size:F4}; smr pos {body.transform.position:F3} scale {body.transform.lossyScale}; world center {body.transform.TransformPoint(bb.center):F3}; cam target {Dist["eye"].t}; verts {ov.vertexCount}; shader supported {matZ?.shader.isSupported}"); } foreach (var (vn, y) in new[] { ("F", 0f), ("L45", 45f), ("L80", 80f) }) { View("eye", y); OverlayShot($"{o}/overlay/{v}_{wp}_{vn}_depth.png", ov, true); OverlayShot($"{o}/overlay/{v}_{wp}_{vn}_all.png", ov, false); Shot($"{o}/overlay/{v}_{wp}_{vn}_plain.png"); } UnityEngine.Object.DestroyImmediate(ov); } }
         }
+        /// <summary>Correction run (E1.0): the original "eye" preset framed the UNMODIFIED right eye (world +x). This frames the modified LEFT eye (world -x).</summary>
+        public static void RunLeftEye()
+        {
+            string o = SuiyueB3Verify.Out + "/shotsL"; Directory.CreateDirectory(o); V = SuiyueB3Verify.Build(); Setup();
+            var t = new Vector3(-0.050f, 1.546f, 0.085f);
+            foreach (var v in Ver) { Use(v); foreach (var (yaw, n) in new[] { (0f, "F"), (-45f, "L45"), (-80f, "L80") }) foreach (var wb in new[] { 0f, 25f, 50f, 75f, 85f, 90f, 95f, 100f })
+            { cam.transform.position = t + new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad) * 0.5f, 0, Mathf.Cos(yaw * Mathf.Deg2Rad) * 0.5f); cam.transform.LookAt(t); cam.fieldOfView = 8f; Pose(new Dictionary<string, float> { { "Blink", wb } }); Shot($"{o}/{v}_{n}_{(int)wb}.png", 480, 480); } }
+            Debug.Log("[B3] left eye shots done"); EditorApplication.Exit(0);
+        }
+
         public static void RunOverlay() { Directory.CreateDirectory(SuiyueB3Verify.Out + "/overlay"); V = SuiyueB3Verify.Build(); Setup(); DoOverlay(); Debug.Log("[B3] overlay only done"); EditorApplication.Exit(0); }
         public static void RunOvTest()
         {
