@@ -1,0 +1,30 @@
+Suiyue_Teeth_Upper: within 3mm of Body surface 7776, closest 0.000 mm;
+Suiyue_Teeth_Upper: verts behind Body shell 482/7776; max depth 1.271 mm; worst at (20.5, -52.9, 1488.7)
+Suiyue_Teeth_Lower: within 3mm of Body surface 7776, closest 0.000 mm;
+Suiyue_Teeth_Lower: verts behind Body shell 1215/7776; max depth 2.830 mm; worst at (16.7, -49.4, 1482.9)
+Suiyue_Gum_Upper: within 3mm of Body surface 2318, closest 0.001 mm;
+Suiyue_Gum_Upper: verts behind Body shell 603/2318; max depth 4.870 mm; worst at (-20.2, -49.9, 1494.6)
+Suiyue_Gum_Lower: within 3mm of Body surface 2342, closest 0.002 mm;
+Suiyue_Gum_Lower: verts behind Body shell 1312/2342; max depth 2.780 mm; worst at (-17.8, -47.4, 1476.1)
+Suiyue_Teeth_Upper: POKE (in front of first skin surface) 0; max 0.000 mm at 
+Suiyue_Teeth_Lower: POKE (in front of first skin surface) 0; max 0.000 mm at 
+Suiyue_Gum_Upper: POKE (in front of first skin surface) 0; max 0.000 mm at 
+Suiyue_Gum_Lower: POKE (in front of first skin surface) 0; max 0.000 mm at 
+Suiyue_Teeth_Lower verts inside Suiyue_Teeth_Upper: 0, max depth 0.000 mm
+Suiyue_Teeth_Lower verts inside Suiyue_Gum_Upper: 0, max depth 0.000 mm
+Suiyue_Gum_Lower verts inside Suiyue_Teeth_Upper: 0, max depth 0.000 mm
+Suiyue_Teeth_Upper: within 3mm of Body surface 7776, closest 0.000 mm;
+Suiyue_Teeth_Upper: verts behind Body shell 672/7776; max depth 7.108 mm; worst at (-11.7, -66.8, 1485.7)
+Suiyue_Teeth_Lower: within 3mm of Body surface 7776, closest 0.000 mm;
+Suiyue_Teeth_Lower: verts behind Body shell 1173/7776; max depth 1.954 mm; worst at (-20.0, -48.7, 1474.6)
+Suiyue_Gum_Upper: within 3mm of Body surface 2318, closest 0.000 mm;
+Suiyue_Gum_Upper: verts behind Body shell 583/2318; max depth 4.870 mm; worst at (-20.2, -49.9, 1494.6)
+Suiyue_Gum_Lower: within 3mm of Body surface 2342, closest 0.000 mm;
+Suiyue_Gum_Lower: verts behind Body shell 1286/2342; max depth 2.780 mm; worst at (-17.8, -45.1, 1472.1)
+Suiyue_Teeth_Upper: POKE (in front of first skin surface) 5927; max 47.323 mm at (-0.5, -77.1, 1483.9)
+Suiyue_Teeth_Lower: POKE (in front of first skin surface) 0; max 0.000 mm at 
+Suiyue_Gum_Upper: POKE (in front of first skin surface) 532; max 44.576 mm at (0.7, -77.9, 1487.4)
+Suiyue_Gum_Lower: POKE (in front of first skin surface) 0; max 0.000 mm at 
+Suiyue_Teeth_Lower verts inside Suiyue_Teeth_Upper: 0, max depth 0.000 mm
+Suiyue_Teeth_Lower verts inside Suiyue_Gum_Upper: 0, max depth 0.000 mm
+Suiyue_Gum_Lower verts inside Suiyue_Teeth_Upper: 0, max depth 0.000 mm

@@ -52,6 +52,35 @@ namespace RailwayRenaissance.Characters.EditorTools
             if (vs.Length > 0 && vs.Max(v => Mathf.Abs(v.y)) > 10f) vs = vs.Select(v => v * 0.01f).ToArray();
             return vs;
         }
+        // structural checks on the assets actually imported into Unity (T2.2 section 5/6)
+        static void Check()
+        {
+            Pose(0f);
+            var all = Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Where(r => r.name.Contains("Teeth") || r.name.Contains("Gum")).OrderBy(r => r.name).ToArray();
+            foreach (var r in all)
+            {
+                var m = r.sharedMesh; var col = m.colors32.Select(c => (c.r, c.g, c.b, c.a)).Distinct().ToArray();
+                var bw = m.boneWeights; int badW = bw.Count(w => w.weight0 < 0.999f || r.bones[w.boneIndex0].name.IndexOf("Head") < 0);
+                var keys = string.Join(",", Enumerable.Range(0, m.blendShapeCount).Select(i => i + ":" + m.GetBlendShapeName(i)));
+                var sh = r.sharedMaterial.shader;
+                Debug.Log($"[T22C] {r.name} verts {m.vertexCount} tris {m.triangles.Length / 3} submeshes {m.subMeshCount} materials {r.sharedMaterials.Length} normals {m.normals.Length} tangents {m.tangents.Length} uv {m.uv.Length} colours {string.Join("/", col)} nonHeadWeights {badW} keys [{keys}] shader {sh.name} supported {sh.isSupported} shaderMessages {ShaderUtil.GetShaderMessageCount(sh)} shadows {r.shadowCastingMode}/{r.receiveShadows}");
+            }
+            var anim = Object.FindObjectsByType<Animator>(FindObjectsSortMode.None).FirstOrDefault(a => a.GetComponentsInChildren<SkinnedMeshRenderer>().Any(x => x.name.Contains("Teeth")));
+            Debug.Log($"[T22C] animator {(anim ? anim.name : "none")} avatar {(anim && anim.avatar ? anim.avatar.name + " valid=" + anim.avatar.isValid + " human=" + anim.avatar.isHuman : "none")}");
+            Vector3[] rest = null; int[] sample = null;
+            foreach (var nm in all.Select(x => x.name).ToArray())
+            {
+                Pose(0f); var base0 = Verts(nm);
+                foreach (float a in new[] { .25f, .5f, .75f, 1f })
+                {
+                    Pose(a); var v = Verts(nm); float max = 0; for (int i = 0; i < v.Length; i++) max = Mathf.Max(max, (v[i] - base0[i]).magnitude);
+                    int step = Mathf.Max(1, v.Length / 90); float spread = 0; for (int i = 0; i < v.Length; i += step) for (int j = i + step; j < v.Length; j += step) spread = Mathf.Max(spread, Mathf.Abs((v[i] - v[j]).magnitude - (base0[i] - base0[j]).magnitude));
+                    Debug.Log($"[T22C] {nm} A={a:0.00} max displacement {max * 1000:0.000} mm, internal distance change {spread * 1000:0.0000} mm");
+                }
+            }
+            Pose(0f);
+        }
+
         public static void Run()
         {
             Directory.CreateDirectory(Out);
@@ -119,6 +148,18 @@ namespace RailwayRenaissance.Characters.EditorTools
                 k++;
             }
             sun.transform.rotation = sunRot0;
+            // 11 interdental papillae (same camera before/after), 12 matte / gloss / recommended under identical conditions
+            Pose(0f, "Final", Body.Concat(new[] { "Suiyue_Teeth_Lower", "Suiyue_Gum_Lower" }).ToArray());
+            SuiyuePreview1aDiag.MouthCam(cam, new Vector3(0, upEdgeY + 0.0050f, upFrontZ - 0.001f), 0, 2.1f, .35f, 0f); Snap("11_papilla_upper_front");
+            SuiyuePreview1aDiag.MouthCam(cam, new Vector3(0.004f, upEdgeY + 0.0050f, upFrontZ - 0.002f), 28, 2.1f, .35f); Snap("11b_papilla_upper_angle");
+            Pose(0f, "Final", Body.Concat(new[] { "Suiyue_Teeth_Upper", "Suiyue_Gum_Upper" }).ToArray());
+            SuiyuePreview1aDiag.MouthCam(cam, new Vector3(0, loEdgeY - 0.0035f, loFrontZ - 0.001f), 0, 2.1f, .35f, 0f); Snap("11c_papilla_lower_front");
+            foreach (var v in new[] { "Matte", "Gloss", "Final" })
+            {
+                Pose(0f, v, Body.Concat(new[] { "Suiyue_Teeth_Lower", "Suiyue_Gum_Lower" }).ToArray());
+                SuiyuePreview1aDiag.MouthCam(cam, new Vector3(0.0045f, upEdgeY + 0.0045f, upFrontZ - 0.002f), 22, 3.2f, .35f); Snap($"12_material_close_{v}", 1280, 800);
+                Pose(.5f, v); SuiyuePreview1aDiag.MouthCam(cam, mc, 0, 6f, .4f); Snap($"12_material_face_{v}", 1280, 800);
+            }
             // channel isolation on a tooth/gum close-up (formal geometry)
             foreach (var v in new[] { "Albedo", "Geo", "NormalMap", "Blinn", "Wide", "Final", "LegacyA", "LegacyC" })
             {
@@ -126,6 +167,8 @@ namespace RailwayRenaissance.Characters.EditorTools
                 SuiyuePreview1aDiag.MouthCam(cam, new Vector3(0.0045f, upEdgeY + 0.0035f, upFrontZ - 0.002f), 22, 3.0f, .35f); Snap($"10_channel_{v}", 1280, 800);
             }
             if (cur != null) Object.DestroyImmediate(cur);
+            Check();
+            foreach (var kind in new[] { "Teeth", "Gum" }) SuiyueT1Setup.Apply(AssetDatabase.LoadAssetAtPath<Material>($"Assets/Models/Characters/Suiyue/T1/Materials/Suiyue_{kind}_T1.mat"), kind, "Final");
             Debug.Log("[T21] done");
             EditorApplication.Exit(0);
         }

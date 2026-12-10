@@ -98,6 +98,10 @@ def world_mesh(objs, name, tile_fn, fitm=None, post=None):
     uv = m.uv_layers.new(name=uvname); li = 0
     for f, fu in zip(F, UV):
         for q in range(len(f)): uv.data[li].uv = fu[q]; li += 1
+    # T2.2: fix the triangulation of the runtime mesh (non-planar quads were split differently by the checks, the renderer and the engine -> needle specks). The master stays quad.
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY'); bm.to_mesh(m); bm.free()
+    F[:] = [tuple(p.vertices) for p in m.polygons]
     for p in m.polygons: p.use_smooth = True
     ca = m.color_attributes.new(cname, "BYTE_COLOR", "CORNER")
     for d in ca.data: d.color = (0.0, 1.0, 0.0, 1.0)      # explicit teeth/gum mask (R=faceMask 0, G=hairMask 1); material neutralises the hair features
@@ -136,6 +140,8 @@ for jaw, jn in (("U", "Upper"), ("L", "Lower")):
     ROOT_T = list(ROOT); Ft = [tuple(p.vertices) for p in mt.polygons]
     Vg = t2_conform.gum_cover(Vg0, Fg, Vt, Ft, label=jn)                 # gum margin follows each real crown section
     Vt = t2_conform.conform(Vt, Ft, Vg, Fg, np.concatenate(ROOT_T), label=jn)   # hidden neck / root stub kept inside the gum
+    Vg = t2_conform.cover_spurs(Vt, Ft, Vg, Fg, label=jn)                 # T2.2: crown spurs at the gum edge (labial and tongue side)
+    Vt = t2_conform.despeckle(Vt, Ft, Vg, Fg, label=jn)                   # T2.2: last needle-point specks (view based)
     ROOT_T = None
     for m_, V_ in ((mt, Vt), (mg0, Vg)):
         for v, p in zip(m_.vertices, to_local(V_)): v.co = tuple(p)

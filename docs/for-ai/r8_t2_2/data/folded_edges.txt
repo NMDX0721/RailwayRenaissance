@@ -1,0 +1,6 @@
+== t22_base
+FOLD Suiyue_Gum_Upper 75 visible-from-front-views 32 loop-level pairs [((10, 10), 38), ((0, 0), 37)]
+FOLD Suiyue_Gum_Lower 67 visible-from-front-views 32 loop-level pairs [((0, 0), 22), ((4, 4), 19), ((10, 10), 13), ((6, 6), 9), ((0, 3), 1), ((1, 3), 1)]
+== t1
+FOLD Suiyue_Gum_Upper 76 visible-from-front-views 34 loop-level pairs [((10, 10), 44), ((0, 0), 32)]
+FOLD Suiyue_Gum_Lower 93 visible-from-front-views 39 loop-level pairs [((10, 10), 32), ((0, 0), 30), ((4, 4), 17), ((6, 6), 7), ((3, 3), 2), ((0, 3), 1)]

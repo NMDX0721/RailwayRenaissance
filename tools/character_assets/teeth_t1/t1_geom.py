@@ -19,6 +19,11 @@ def ss(a, b, x):
 def kind(name):
     return {'1': 'I', '2': 'I', '3': 'C', '4': 'P', '5': 'P', '6': 'M', '7': 'M'}[name]
 
+NECK = {'I': 0.13, 'C': 0.06}
+# papilla tip height above the cervix (mm) at contacts 1/1, 1/2, 2/3, 3/4, 4/5, 5/6, 6/7, distal end; and its depth as a fraction of the thinner neighbour's half depth
+PAPH = {'U': [2.8, 2.4, 1.7, 1.6, 1.3, 1.2, 1.1, 0.5], 'L': [2.3, 2.2, 1.7, 1.5, 1.3, 1.2, 1.1, 0.6]}
+PAPK_LAB, PAPK_LIN = 0.62, 0.50
+
 def prof(k, t, jaw):
     """width / labial / lingual half-extent multipliers along crown height t in [0,1] (0 cervix, 1 tip)"""
     t = np.asarray(t, float)
@@ -39,6 +44,8 @@ def prof(k, t, jaw):
         fa = (0.80 + 0.20 * ss(0, 0.6, t)) * (1 - 0.08 * ss(0.8, 1, t))
         base = 0.85 + 0.15 * ss(0, 0.3, t)
         fl = base * (1 - 0.10 * ss(0.6, 1, t)); fp = base * (1 - 0.12 * ss(0.6, 1, t))
+    # T2.2: slightly fuller mesio-distal neck on the anterior teeth (dark interdental triangles). Zero above t=0.5, so contacts, arch layout and crown bodies are unchanged.
+    fa = fa + NECK.get(k, 0.0) * (1 - ss(0.08, 0.5, t))
     return fa, fl, fp
 
 def gau(u, v, cu, cv, su, sv):
@@ -266,12 +273,15 @@ def build_gum(jaw, lay, step=0.5, g_lab=None, g_lin=3.5):
     for ii, s in enumerate(ss_):
         sa = abs(s)
         dd = float(np.min(np.abs(bounds - sa)))
-        hp = 1.0 - 0.4 * float(ss(10, 30, sa))
-        mb = 0.2 if jaw == 'U' else 0.45; hm = mb + (hp + 0.2 - mb) * math.exp(-(dd / 1.25) ** 2); hmv[ii] = hm   # upper margin lower so less gum shows when open
+        ic = int(np.argmin(np.abs(bounds - sa)))
+        mb = 0.2 if jaw == 'U' else 0.45; hm = mb + (PAPH[jaw][ic] - mb) * math.exp(-(dd / 1.05) ** 2); hmv[ii] = hm   # upper margin lower so less gum shows when open
+        dn = min(teeth[max(ic - 1, 0)]['D'], teeth[min(ic, len(teeth) - 1)]['D']) / 2
         for li, (lab, hs, gs) in enumerate(((True, lab_h, lab_g), (False, lin_h, lin_g))):
             for q in range(5):
                 h = hm if q == 0 else (hm - 0.5 if q == 1 else hs[q])
                 raw[ii, li, q] = _env(teeth, jaw, sa, max(h, 0.0), lab) + gs[q] + (0.6 * math.exp(-(dd / 1.1) ** 2) if q <= 2 else 0.0); hs_[ii, li, q] = h
+                if q <= 2 and ic < len(teeth):          # papilla body sits forward between the necks instead of deep on the arch midline
+                    raw[ii, li, q] = max(raw[ii, li, q], dn * (PAPK_LAB if lab else PAPK_LIN) * (1.0 - 0.08 * q) * math.exp(-(dd / 0.85) ** 2))
     sig = [0.12, 0.2, 0.7, 1.8, 2.8]
     for q in range(0, 5):                      # margin levels lightly, deeper levels follow the arch smoothly, not each crown bulge
         for li in range(2):

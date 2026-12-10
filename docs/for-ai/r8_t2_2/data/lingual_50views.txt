@@ -1,0 +1,6 @@
+t22_base
+L50 Upper views 50 speck islands 81 views with specks 41
+L50 Lower views 50 speck islands 33 views with specks 23
+t1
+L50 Upper views 50 speck islands 14 views with specks 13
+L50 Lower views 50 speck islands 7 views with specks 6

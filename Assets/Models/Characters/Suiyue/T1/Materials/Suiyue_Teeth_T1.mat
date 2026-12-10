@@ -42,7 +42,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AmbientFloor: 0.28
+    - _AmbientFloor: 0.24
     - _Cutoff: 0
     - _DebugMode: 0
     - _FaceNormalScale: 0.12
@@ -61,18 +61,18 @@ Material:
     - _RimPower: 4.2
     - _ScalpCap: 0
     - _ScalpDebug: 0
-    - _ShadowSmooth: 0.22
+    - _ShadowSmooth: 0.34
     - _ShadowThreshold: 0.36
     - _SkinForm: 0
     - _SmoothnessScale: 1
-    - _SpecIntensity: 0.08
+    - _SpecIntensity: 0.13
     - _SpecSmoothness: 90
-    - _SpecTight: 28
-    - _SpecWide: 0.015
+    - _SpecTight: 34
+    - _SpecWide: 0.024
     - _SssIntensity: 0.03
     - _UseIris: 0
     m_Colors:
-    - _BaseColor: {r: 0.91, g: 0.895, b: 0.865, a: 1}
+    - _BaseColor: {r: 0.925, g: 0.908, b: 0.872, a: 1}
     - _GazeL: {r: 0, g: 0, b: 0, a: 0}
     - _GazeR: {r: 0, g: 0, b: 0, a: 0}
     - _HairRingTint: {r: 1, g: 1, b: 1, a: 1}

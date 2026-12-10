@@ -88,9 +88,15 @@ namespace RailwayRenaissance.Characters.EditorTools
             m.shader = Shader.Find("RailwayRenaissance/AnimeTeethGum");
             m.SetFloat("_NormalScale", teeth ? 0.30f : 0.25f);
             m.SetColor("_ShadowColor", teeth ? new Color(0.84f, 0.79f, 0.80f) : new Color(0.80f, 0.55f, 0.56f));
-            m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", 0.22f); m.SetFloat("_AmbientFloor", 0.28f);
+            // R8-T2.2 final = the middle between the T2.1 matte and the earlier gloss attempt. "Matte"/"Gloss" are kept only for the same-condition comparison.
+            int look = variant == "Matte" ? 0 : variant == "Gloss" ? 2 : 1;
+            m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", look == 1 ? 0.34f : 0.22f); m.SetFloat("_AmbientFloor", look == 1 ? 0.24f : 0.28f);
             m.SetColor("_SpecColor", new Color(1f, 0.97f, 0.93f));
-            m.SetFloat("_SpecTight", teeth ? 28f : 20f); m.SetFloat("_SpecIntensity", teeth ? 0.08f : 0.03f); m.SetFloat("_SpecWide", teeth ? 0.015f : 0.008f);
+            m.SetColor("_BaseColor", teeth ? (look == 0 ? new Color(0.91f, 0.895f, 0.865f) : look == 2 ? Color.white : new Color(0.925f, 0.908f, 0.872f))
+                                           : (look == 1 ? new Color(0.955f, 0.975f, 0.985f) : Color.white));
+            m.SetFloat("_SpecTight", teeth ? (look == 1 ? 34f : 28f) : (look == 1 ? 22f : 20f));
+            m.SetFloat("_SpecIntensity", teeth ? (look == 0 ? 0.08f : look == 2 ? 0.20f : 0.13f) : (look == 0 ? 0.03f : look == 2 ? 0.04f : 0.035f));
+            m.SetFloat("_SpecWide", teeth ? (look == 0 ? 0.015f : look == 2 ? 0.05f : 0.024f) : (look == 2 ? 0.01f : 0.009f));
             m.SetFloat("_RimIntensity", 0f);
             string[] names = { "FINAL", "ALBEDOONLY", "GEONORMAL", "NORMALMAP", "BLINNONLY", "WIDEONLY" };
             string[] keys = { "Final", "Albedo", "Geo", "NormalMap", "Blinn", "Wide" };
@@ -107,7 +113,6 @@ namespace RailwayRenaissance.Characters.EditorTools
             m.shader = sh;
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/Suiyue_{kind}_T1_Albedo.png"));
             m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/Suiyue_{kind}_T1_Normal.png"));
-            m.SetColor("_BaseColor", kind == "Teeth" ? new Color(0.91f, 0.895f, 0.865f) : Color.white);
             Apply(m, kind, "Final");
             EditorUtility.SetDirty(m);
             return m;
