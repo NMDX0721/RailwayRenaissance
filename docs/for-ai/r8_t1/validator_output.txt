@@ -1,0 +1,7 @@
+reference Suiyue_Body: UV 'UVMap', colour 'Color' CORNER/BYTE_COLOR
+Suiyue_Teeth_Upper: verts 7776 tris 15496 non-manifold 0 winding 0 vol 1555.9 mm3 uv 0.000..1.000 keys None
+Suiyue_Teeth_Lower: verts 7776 tris 15496 non-manifold 0 winding 0 vol 1086.6 mm3 uv 0.000..1.000 keys ['Basis', 'Mouth_Smile', 'Mouth_Sad', 'Mouth_Pout', 'Mouth_A', 'Mouth_I', 'Mouth_U', 'Mouth_E', 'Mouth_O']
+Suiyue_Gum_Upper: verts 1310 tris 2616 non-manifold 0 winding 0 vol 1297.0 mm3 uv 0.000..1.000 keys None
+Suiyue_Gum_Lower: verts 1214 tris 2424 non-manifold 0 winding 0 vol 498.0 mm3 uv 0.000..1.000 keys ['Basis', 'Mouth_Smile', 'Mouth_Sad', 'Mouth_Pout', 'Mouth_A', 'Mouth_I', 'Mouth_U', 'Mouth_E', 'Mouth_O']
+reference white corners remaining (whole body, informational; hair/eye areas may legitimately use white): 0
+VALIDATION PASSED 0
