@@ -246,8 +246,9 @@ for _ in range(2): zline[1:-1] = np.maximum(zline[1:-1], 0.25 * zline[:-2] + 0.5
 if LASH2:
     # closing: the outer end is drawn in along the lid edge (it used to run far back round the side of the face), thickest in the outer third,
     # fine at both ends
-    XO = -13.6
-    rx = np.where(frac < 0.3, np.maximum(rx, XO + (rx - rx.min()) * (rx[int(0.3 * (M - 1))] - XO) / (rx[int(0.3 * (M - 1))] - rx.min())), rx)
+    if OUT == "E12":                                                    # E1.2-A only; cancelled from E1.2-B on (it exposed eyeball slivers)
+        XO = -13.6
+        rx = np.where(frac < 0.3, np.maximum(rx, XO + (rx - rx.min()) * (rx[int(0.3 * (M - 1))] - XO) / (rx[int(0.3 * (M - 1))] - rx.min())), rx)
     ry = arc(rx)
     wmax = 1.45
     w1 = wmax * np.clip(frac / 0.26, 0, 1) ** 0.75 * (1 - 0.5 * sm(0.34, 0.85, frac)) * np.clip((1 - frac) / 0.16, 0, 1) ** 0.8 + 0.04
@@ -300,6 +301,13 @@ for r in range(CR - 1):
     for i in range(CM - 1):
         a, b_, c, d_ = r * CM + i, r * CM + i + 1, (r + 1) * CM + i, (r + 1) * CM + i + 1
         ctris += [(a, c, b_), (b_, c, d_), (a, b_, c), (b_, d_, c)]
+
+if OUT == "E12B":      # outer tip: take E1.1's outline back (the sharper E1.2-A tip left extra eyeball slivers), blending into the new wing
+    base_ = open(ROOT + "Library/E11/D.bin", "rb").read(); o_ = 4 + struct.unpack_from("<i", base_, 0)[0] * 28 + 4
+    rec = np.array([struct.unpack_from("<6f", base_, o_ + 36 * k) for k in range(3 * M)])
+    P0_, P1_ = (rec[:, :3] - ec) * 1000, (rec[:, 3:] - ec) * 1000
+    keep_ = np.tile(1 - sm(0.07, 0.2, frac), 3)[:, None]
+    V0 = V0 * (1 - keep_) + P0_ * keep_; V1 = V1 * (1 - keep_) + P1_ * keep_
 
 # ---------------- export -------------------------------------------------------------------------------------------------
 changed = np.where(upper & ((np.linalg.norm(Pn - P1, axis=1) > 1e-3) | (np.linalg.norm(NrmS - N0, axis=1) > 1e-3)))[0]
@@ -376,7 +384,7 @@ if OUT == "D":
         Image.fromarray(np.clip(img[::-1], 0, 255).astype(np.uint8)).save(ROOT + f"Library/E11/{nm}.png")
 
 # ---------------- E1.2-A candidate B: short tapered line as a MULTIPLY tint (linear values), faded by a material property -----------------
-if OUT == "E12":
+if OUT == "E12":                                                          # (texture shared by E1.2-A and -B)
     A = Image.open(ROOT + "Assets/Models/Characters/Suiyue/Textures/Suiyue_Meshy_Body_Albedo.png").convert("RGB")
     Ds_ = np.asarray(Image.open(ROOT + "Library/E11/crease_Ds.png").convert("RGB")).astype(float)[::-1] / 255   # row 0 = v -1
     lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)

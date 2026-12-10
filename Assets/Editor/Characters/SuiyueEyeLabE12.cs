@@ -21,7 +21,7 @@ namespace RailwayRenaissance.Characters.EditorTools
 
         static float Fade(float blink) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 90f, blink));
 
-        static List<E11.Kind> Kinds()
+        internal static List<E11.Kind> Kinds(string bin = "E12")
         {
             var info = new StringBuilder();
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true, true) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
@@ -31,7 +31,7 @@ namespace RailwayRenaissance.Characters.EditorTools
 
             var baseline = E11.Kinds("Ds")[0]; baseline.name = "E11"; baseline.lab = true;
             var a = baseline;                                          // materials of Ds
-            var mesh = E11.BuildD("E12", info);
+            var mesh = E11.BuildD(bin, info);
             E11.Kind Make(string n, Mesh m, Material crease) { var mats = (Material[])a.mats.Clone(); if (crease != null) mats[5] = crease; return new E11.Kind { name = n, mesh = m, mats = mats, color = a.color, gazeSlots = a.gazeSlots, lab = true }; }
             // B draws one winding only (a multiply strip drawn twice would darken twice); C draws no strip at all
             var mb = UnityEngine.Object.Instantiate(mesh); mb.hideFlags = HideFlags.HideAndDontSave; var t = mesh.GetTriangles(5); mb.SetTriangles(t.Where((_, i) => i / 3 % 4 < 2).ToArray(), 5);
@@ -39,7 +39,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             return new List<E11.Kind> { baseline, Make("A", mesh, null), Make("B", mb, matTint), Make("C", mc, null) };
         }
 
-        static void Pose(params (string n, float w)[] p)
+        internal static void Pose(params (string n, float w)[] p)
         {
             SuiyueEyeLabAnatomy.Pose(p);
             matTint.SetFloat("_Fade", Fade(p.Where(x => x.n == "Blink" || x.n == "Blink_L").Select(x => x.w).DefaultIfEmpty(0f).Max()));
