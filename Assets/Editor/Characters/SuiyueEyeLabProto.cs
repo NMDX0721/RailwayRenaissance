@@ -179,6 +179,27 @@ namespace RailwayRenaissance.Characters.EditorTools
             }
             m2.RecalculateBounds(); return m2;
         }
+        /// <summary>E1.1 reuses the unchanged B1 prototype as a comparison baseline.</summary>
+        internal static void Init(SuiyueB3Verify.Variants variants) { Directory.CreateDirectory(Out); V = variants; C = V.C; MakeTextures(); }
+        internal static Material EyeballMat => matBall1;
+        /// <summary>E1.1: B1 eyeball whose erased area also swallows the soft grey edge of the painted lash band (grown by <paramref name="grow"/> px).</summary>
+        internal static Material EyeballMatGrown(int grow)
+        {
+            var px = texBall.GetPixels(); var o = (Color[])px.Clone(); var fill = new Color(0, 0, 0, 0); int n = 0; foreach (var c in px) if (Lum(c) > 0.82f) { fill += c; n++; } fill /= n;
+            for (int y = 0; y < TH; y++) for (int x = 0; x < TW; x++)
+            {
+                int i = y * TW + x; if (bandA[i] <= 0.5f) continue;
+                for (int dy = -grow; dy <= grow; dy++) for (int dx = -grow; dx <= grow; dx++)
+                {
+                    int xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= TW || yy >= TH || dx * dx + dy * dy > grow * grow) continue;
+                    int j = yy * TW + xx; float sat = Mathf.Max(px[j].r, px[j].g, px[j].b) - Mathf.Min(px[j].r, px[j].g, px[j].b);
+                    if (px[j].a >= 0.5f && sat < 0.07f && Lum(px[j]) < Lum(fill) - 0.015f) o[j] = new Color(fill.r, fill.g, fill.b, px[j].a);   // only the grey soft edge, never skin tones
+                }
+            }
+            var t = new Texture2D(TW, TH, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp }; t.SetPixels(o); t.Apply();
+            var m = new Material(matBall1) { name = "lab_ball_E11" }; m.SetTexture("_BaseMap", t); return m;
+        }
+        internal static Material[] B1Mats(bool color) => Mats("B1", color);
         static float Samp2(float[] a, int w, int h, Vector2 uv) { int x = Mathf.Clamp((int)(uv.x * w), 0, w - 1), y = Mathf.Clamp((int)(uv.y * h), 0, h - 1); return a[y * w + x]; }
 
         static Material[] Mats(string kind, bool color)

@@ -1,0 +1,38 @@
+{
+ "k_width": 0.65,
+ "bulge_mm": 0.8,
+ "skin_verts_changed": 845,
+ "band_verts": 384,
+ "band_tris": 508,
+ "max_extra_move_mm": 3.77,
+ "mean_extra_move_mm": 0.71,
+ "lid_edge_shift_mm_max": 1.42,
+ "crease_line_motion_jitter_rms_max_mm": {
+  "C": [
+   0.504,
+   1.081
+  ],
+  "D": [
+   0.07,
+   0.516
+  ]
+ },
+ "closed_groove_mm_x_m12_to_12": {
+  "C": [
+   0.84,
+   1.11,
+   1.26,
+   1.26,
+   0.7
+  ],
+  "D": [
+   0.3,
+   0.26,
+   0.24,
+   0.21,
+   0.18
+  ]
+ },
+ "band_open_width_mm": 2.03,
+ "band_closed_width_mm": 1.43
+}
