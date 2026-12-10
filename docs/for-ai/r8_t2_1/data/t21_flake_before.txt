@@ -1,0 +1,7 @@
+FLAKE Upper: outside-gum vertices 6559 / 7776, components 14 sizes [635, 632, 628, 627, 488, 488, 479, 478, 425, 424, 323, 323]
+FLAKE Lower: outside-gum vertices 6591 / 7776, components 19 sizes [634, 630, 629, 629, 488, 487, 477, 476, 455, 445, 320, 310]
+   small component: 5 verts at (-16.3,-48.8,1479.0) mm
+   small component: 3 verts at (0.7,-73.8,1479.7) mm
+   small component: 1 verts at (-18.6,-48.9,1478.9) mm
+   small component: 1 verts at (16.5,-60.1,1478.7) mm
+   small component: 1 verts at (15.8,-53.2,1479.1) mm

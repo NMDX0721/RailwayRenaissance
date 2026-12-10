@@ -65,40 +65,50 @@ namespace RailwayRenaissance.Characters.EditorTools
             ti.SaveAndReimport();
         }
 
-        /// <summary>Teeth/gum shading variants (RRAnimeToon): A = first T1 look (strong porcelain highlight), B = soft low-spec, C = slight enamel gloss anime (chosen).
-        /// Vertex colour (0,1,0,1): R=faceMask 0 -> face normal/skin-soft paths off; G=hairMask 1 -> enables material normal strength, the Blinn spec term (_HairSpecIntensity*0.45) AND the
-        /// anisotropic 'angel ring' term (glint^_HairAnisoTightness * _HairSpecIntensity*0.65): with a low tightness that term is a broad wash over every lit face, so C pushes tightness high.
-        /// G also selects _HairShadowColor (set = _ShadowColor), the 0.14 ambient floor, hair-only features (all zeroed) and disables _SssColor / skin-soft (R=0,G=1).</summary>
+        /// <summary>Teeth/gum material (R8-T2.1): dedicated shader RailwayRenaissance/AnimeTeethGum - no hair/face/skin logic, no vertex-colour dependence.
+        /// variants: "Final" | "Albedo" | "Geo" | "NormalMap" | "Blinn" | "Wide" (debug isolation of every term) | "LegacyA" / "LegacyC" (previous RRAnimeToon look, before/after only).
+        /// Why legacy was wrong: with vertex colour (0,1,0,1) RRAnimeToon enabled hair specular (_HairSpecIntensity*0.45), the hair angel-ring (pow(sinTH,_HairAnisoTightness): ~1 everywhere at 40 = broad plastic wash),
+        /// the hair shadow tint and a 0.14 hair ambient floor; raising _HairAnisoTightness only hid the ring but left the other hair paths.</summary>
         public static void Apply(Material m, string kind, string variant)
         {
             bool teeth = kind == "Teeth";
-            m.SetFloat("_NormalScale", teeth ? 0.32f : 0.30f);
-            m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", 0.2f);
-            m.SetColor("_SpecColor", Color.white); m.SetFloat("_SmoothnessScale", 1f);
-            m.SetFloat("_RimIntensity", 0.04f); m.SetFloat("_AmbientFloor", 0.28f);
-            switch (variant)
+            if (variant.StartsWith("Legacy"))
             {
-                case "A": m.SetFloat("_HairSpecIntensity", teeth ? 0.55f : 0.30f); m.SetFloat("_SpecSmoothness", teeth ? 56f : 24f); m.SetFloat("_HairAnisoTightness", 40f); m.SetFloat("_RimIntensity", 0.06f); break;
-                case "B": m.SetFloat("_HairSpecIntensity", teeth ? 0.10f : 0.06f); m.SetFloat("_SpecSmoothness", 24f); m.SetFloat("_HairAnisoTightness", 900f); break;
-                default:  m.SetFloat("_HairSpecIntensity", teeth ? 0.34f : 0.12f); m.SetFloat("_SpecSmoothness", teeth ? 90f : 30f); m.SetFloat("_HairAnisoTightness", 900f); break;
+                m.shader = Shader.Find("RailwayRenaissance/AnimeToon");
+                var shadow = teeth ? new Color(0.84f, 0.79f, 0.80f) : new Color(0.80f, 0.55f, 0.56f);
+                m.SetColor("_ShadowColor", shadow); m.SetColor("_HairShadowColor", shadow);
+                m.SetFloat("_HairSatin", 0f); m.SetFloat("_HairDepth", 0f); m.SetFloat("_HairHemi", 0f); m.SetFloat("_HairSoft", 0f); m.SetFloat("_HairRootDark", 0f);
+                m.SetFloat("_ScalpCap", 0f); m.SetFloat("_SkinForm", 0f); m.SetFloat("_UseIris", 0f); m.SetFloat("_Cutoff", 0f);
+                m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", 0.2f); m.SetColor("_SpecColor", Color.white); m.SetFloat("_SmoothnessScale", 1f); m.SetFloat("_AmbientFloor", 0.28f);
+                m.SetFloat("_NormalScale", teeth ? 0.32f : 0.30f);
+                if (variant == "LegacyA") { m.SetFloat("_HairSpecIntensity", teeth ? 0.55f : 0.30f); m.SetFloat("_SpecSmoothness", teeth ? 56f : 24f); m.SetFloat("_HairAnisoTightness", 40f); m.SetFloat("_RimIntensity", 0.06f); }
+                else { m.SetFloat("_HairSpecIntensity", teeth ? 0.34f : 0.12f); m.SetFloat("_SpecSmoothness", teeth ? 90f : 30f); m.SetFloat("_HairAnisoTightness", 900f); m.SetFloat("_RimIntensity", 0.04f); }
+                return;
             }
-        }
+            m.shader = Shader.Find("RailwayRenaissance/AnimeTeethGum");
+            m.SetFloat("_NormalScale", teeth ? 0.30f : 0.25f);
+            m.SetColor("_ShadowColor", teeth ? new Color(0.84f, 0.79f, 0.80f) : new Color(0.80f, 0.55f, 0.56f));
+            m.SetFloat("_ShadowThreshold", 0.36f); m.SetFloat("_ShadowSmooth", 0.22f); m.SetFloat("_AmbientFloor", 0.28f);
+            m.SetColor("_SpecColor", new Color(1f, 0.97f, 0.93f));
+            m.SetFloat("_SpecTight", teeth ? 28f : 20f); m.SetFloat("_SpecIntensity", teeth ? 0.08f : 0.03f); m.SetFloat("_SpecWide", teeth ? 0.015f : 0.008f);
+            m.SetFloat("_RimIntensity", 0f);
+            string[] names = { "FINAL", "ALBEDOONLY", "GEONORMAL", "NORMALMAP", "BLINNONLY", "WIDEONLY" };
+            string[] keys = { "Final", "Albedo", "Geo", "NormalMap", "Blinn", "Wide" };
+            int mode = System.Array.IndexOf(keys, variant); if (mode < 0) mode = 0;
+            m.SetFloat("_DebugMode", mode);
+            for (int i = 0; i < names.Length; i++) { if (i == mode) m.EnableKeyword("_DEBUGMODE_" + names[i]); else m.DisableKeyword("_DEBUGMODE_" + names[i]); }
+                    }
 
         static Material Mat(string path, Shader toon, string kind)
         {
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null) { m = new Material(toon); AssetDatabase.CreateAsset(m, path); }
-            m.shader = toon;
+            var sh = Shader.Find("RailwayRenaissance/AnimeTeethGum");
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh;
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/Suiyue_{kind}_T1_Albedo.png"));
             m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/Suiyue_{kind}_T1_Normal.png"));
-            m.SetColor("_BaseColor", Color.white);
-            // Vertex colour of teeth/gum = (R 0, G 1): hairMask 1 -> enables specular + the material normal strength; the hair-only features are neutralised here
-            var shadow = kind == "Teeth" ? new Color(0.84f, 0.79f, 0.80f) : new Color(0.80f, 0.55f, 0.56f);
-            m.SetColor("_ShadowColor", shadow); m.SetColor("_HairShadowColor", shadow);
-            m.SetFloat("_HairSatin", 0f); m.SetFloat("_HairDepth", 0f); m.SetFloat("_HairHemi", 0f); m.SetFloat("_HairSoft", 0f); m.SetFloat("_HairRootDark", 0f);
-            m.SetFloat("_ScalpCap", 0f); m.SetFloat("_ScalpDebug", 0f); m.SetColor("_HairRingTint", Color.white);
-            m.SetFloat("_SkinForm", 0f); m.SetFloat("_UseIris", 0f); m.SetFloat("_Cutoff", 0f); m.SetFloat("_OutlineWidth", 0f);
-            Apply(m, kind, "C");
+            m.SetColor("_BaseColor", kind == "Teeth" ? new Color(0.91f, 0.895f, 0.865f) : Color.white);
+            Apply(m, kind, "Final");
             EditorUtility.SetDirty(m);
             return m;
         }

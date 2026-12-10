@@ -9,9 +9,9 @@ OVERJET = 3.1 * MM      # lower arch sits behind the upper one; also keeps the l
 ARCH_C = {'U': 0.100, 'L': 0.108}   # parabola y = yc0 + c*x^2  (x,y in mm -> c in 1/mm)
 # name, W, D, H(wall), A(cusp amplitude), n(superellipse), tip z offset vs occlusal plane (mm), tilt deg (crown towards labial)
 SPEC = {
- 'U': [('1', 5.4, 4.2, 6.4, 0.0, 3.6, -0.9, 8), ('2', 4.3, 3.8, 5.6, 0.0, 3.4, -0.8, 10), ('3', 4.8, 4.8, 5.4, 1.6, 2.6, -0.5, 4),
+ 'U': [('1', 5.4, 4.2, 6.4, 0.0, 3.6, -0.9, 8), ('2', 4.3, 3.8, 5.6, 0.0, 3.4, -0.8, 10), ('3', 4.6, 4.4, 5.2, 1.4, 2.6, -0.5, 4),
        ('4', 4.4, 6.0, 4.4, 1.4, 2.8, 0.15, 0), ('5', 4.3, 5.8, 4.2, 1.2, 2.8, 0.15, 0), ('6', 6.2, 6.8, 3.4, 1.5, 3.0, 0.2, 0), ('7', 5.8, 6.4, 3.2, 1.3, 3.0, 0.2, 0)],
- 'L': [('1', 3.9, 3.3, 4.8, 0.0, 3.5, 0.0, 2), ('2', 4.1, 3.5, 5.2, 0.0, 3.4, 0.0, 3), ('3', 4.5, 4.4, 4.9, 1.5, 2.6, -0.05, 2),
+ 'L': [('1', 3.9, 3.3, 4.8, 0.0, 3.5, 0.0, 2), ('2', 4.1, 3.5, 5.2, 0.0, 3.4, 0.0, 3), ('3', 4.4, 4.1, 4.8, 1.3, 2.6, -0.05, 2),
        ('4', 4.3, 4.8, 4.4, 1.3, 2.8, -0.15, 0), ('5', 4.4, 5.0, 4.2, 1.1, 2.8, -0.15, 0), ('6', 6.4, 6.2, 3.4, 1.4, 3.0, -0.15, 0), ('7', 6.0, 5.8, 3.2, 1.3, 3.0, -0.15, 0)],
 }
 def ss(a, b, x):
@@ -246,8 +246,17 @@ def build_gum(jaw, lay, step=0.5, g_lab=None, g_lin=3.5):
     bounds = np.array([0.0] + [t['s_center'] + t['W'] / 2 for t in teeth])      # contact points between neighbours (+ distal end)
     bounds[1:-1] = [(teeth[i]['s_center'] + teeth[i]['W'] / 2 + teeth[i + 1]['s_center'] - teeth[i + 1]['W'] / 2) / 2 for i in range(len(teeth) - 1)]
     send = bounds[-1] + 0.9
-    ns = 2 * int(math.ceil(send / step)) + 1
-    ss_ = np.linspace(-send, send, ns)
+    # non-uniform rows: coarse (0.9 mm) along the crowns, dense (0.2 mm) within 0.9 mm of every interdental contact (papillae) -> local topology only where it is needed
+    half = set(np.round(np.arange(0.0, send + 1e-9, 0.5), 4)) | {round(send, 4)}
+    for b in bounds[1:-1]:
+        for dsx in np.arange(-0.75, 0.76, 0.25): half.add(round(float(b + dsx), 4))
+    half = sorted(h for h in half if 0 <= h <= send)
+    # thin out rows closer than 0.12 mm
+    keep = [half[0]]
+    for h in half[1:]:
+        if h - keep[-1] > 0.12: keep.append(h)
+    half = np.array(keep)
+    ss_ = np.concatenate([-half[:0:-1], half]); ns = len(ss_)
     cs = np.array([t['s_center'] for t in teeth]); czs = np.array([t['zc'] for t in teeth])
     lab_h = [None, -0.5, -1.3, -2.6, -g_lab]; lab_g = [0.06, 0.22, 0.45, 0.75, 1.2]
     if jaw == 'L': lab_h = [None, -0.4, -0.9, -1.6, -g_lab]; lab_g = [0.04, 0.14, 0.0, -0.9, -2.8]   # lower labial gum tucks back under the recessed lip/chin of the A3 face
@@ -258,16 +267,17 @@ def build_gum(jaw, lay, step=0.5, g_lab=None, g_lin=3.5):
         sa = abs(s)
         dd = float(np.min(np.abs(bounds - sa)))
         hp = 1.0 - 0.4 * float(ss(10, 30, sa))
-        hm = 0.15 + hp * math.exp(-(dd / 1.25) ** 2); hmv[ii] = hm
+        mb = 0.2 if jaw == 'U' else 0.45; hm = mb + (hp + 0.2 - mb) * math.exp(-(dd / 1.25) ** 2); hmv[ii] = hm   # upper margin lower so less gum shows when open
         for li, (lab, hs, gs) in enumerate(((True, lab_h, lab_g), (False, lin_h, lin_g))):
             for q in range(5):
                 h = hm if q == 0 else (hm - 0.5 if q == 1 else hs[q])
                 raw[ii, li, q] = _env(teeth, jaw, sa, max(h, 0.0), lab) + gs[q] + (0.6 * math.exp(-(dd / 1.1) ** 2) if q <= 2 else 0.0); hs_[ii, li, q] = h
-    sig = [0.0, 0.0, 0.7, 1.8, 2.8]
-    for q in range(2, 5):                      # deeper levels follow the arch smoothly, not each crown bulge
-        k = int(sig[q] / step * 3) + 1; xs = np.arange(-k, k + 1) * step; w = np.exp(-(xs / sig[q]) ** 2 / 2); w /= w.sum()
+    sig = [0.12, 0.2, 0.7, 1.8, 2.8]
+    for q in range(0, 5):                      # margin levels lightly, deeper levels follow the arch smoothly, not each crown bulge
         for li in range(2):
-            pad = np.pad(raw[:, li, q], k, mode='edge'); raw[:, li, q] = np.convolve(pad, w, mode='valid')
+            src = raw[:, li, q].copy()
+            for ii in range(ns):
+                w = np.exp(-((ss_ - ss_[ii]) / sig[q]) ** 2 / 2); raw[ii, li, q] = float((w * src).sum() / w.sum())
     verts = []; vrow = []
     for ii, s in enumerate(ss_):
         side = 1 if s >= 0 else -1; sa = abs(s)

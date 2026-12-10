@@ -81,16 +81,19 @@ uvname = me.uv_layers.active.name; cname = me.color_attributes.active_color.name
 masters = [o for o in dst.objects if o]
 for o in masters: bpy.context.scene.collection.objects.link(o)
 bpy.context.view_layer.update()
-def world_mesh(objs, name, tile_fn, fitm=None):
-    V = []; F = []; UV = []; base = 0
+import t2_conform
+def world_mesh(objs, name, tile_fn, fitm=None, post=None):
+    V = []; F = []; UV = []; base = 0; global ROOT; ROOT = []
     for i, o in enumerate(objs):
         mw = np.array(o.matrix_world); vs = np.array([v.co[:] for v in o.data.vertices]); vs = (vs @ mw[:3, :3].T) + mw[:3, 3]
         uvl_ = o.data.uv_layers["UVMap"].data
         for p in o.data.polygons:
             F.append([base + vi for vi in p.vertices]); UV.append([tile_fn(i, uvl_[li].uv) for li in p.loop_indices])
+        ROOT.append(np.array([v.co.z < ROOTZ for v in o.data.vertices]))   # root stub + neck below the gum margin (tooth-local z<0.45 mm; margin is >=0.45 mm)
         V.append(vs); base += len(vs)
     V = np.concatenate(V)
     if fitm is not None: V = skinfit(V, fitm, F)
+    if post is not None: V = post(V, F)
     m = bpy.data.meshes.new(name); m.from_pydata([tuple(v) for v in to_local(V)], [], [tuple(f) for f in F]); m.update()
     uv = m.uv_layers.new(name=uvname); li = 0
     for f, fu in zip(F, UV):
@@ -124,10 +127,20 @@ res = {}
 for jaw, jn in (("U", "Upper"), ("L", "Lower")):
     teeth = sorted([o for o in masters if o.name.startswith("Tooth_") and ((o.name[6] in "12") == (jaw == "U"))], key=lambda o: (o.name[6:7], o.name[7:]))
     order = sorted(teeth, key=lambda o: (int(o.name[6]), int(o.name[7:])))
-    mt, Vt = world_mesh(order, f"Suiyue_Teeth_{jn}", tile_teeth if jaw == "U" else (lambda i, uv: tile_teeth(i + 14, uv)), 0.00015 if jaw == "L" else None)
-    ot = mk_obj(f"Suiyue_Teeth_{jn}", mt, "Suiyue_Teeth_T1")
     gm = [o for o in masters if o.name == f"Gum_{jn}"][0]
-    mg, Vg = world_mesh([gm], f"Suiyue_Gum_{jn}", tile_gum_u if jaw == "U" else tile_gum_l, 0.0004 if jaw == "L" else None)   # one 2048 gum atlas: upper gum v 0..0.5, lower gum v 0.5..1
+    FITM = 0.00015 if jaw == "L" else None
+    ROOTZ = 0.0002 if jaw == "U" else 0.00045
+    mg0, Vg0 = world_mesh([gm], f"Suiyue_Gum_{jn}_pre", tile_gum_u if jaw == "U" else tile_gum_l, FITM)
+    Fg = [tuple(p.vertices) for p in mg0.polygons]
+    mt, Vt = world_mesh(order, f"Suiyue_Teeth_{jn}", tile_teeth if jaw == "U" else (lambda i, uv: tile_teeth(i + 14, uv)), FITM)
+    ROOT_T = list(ROOT); Ft = [tuple(p.vertices) for p in mt.polygons]
+    Vg = t2_conform.gum_cover(Vg0, Fg, Vt, Ft, label=jn)                 # gum margin follows each real crown section
+    Vt = t2_conform.conform(Vt, Ft, Vg, Fg, np.concatenate(ROOT_T), label=jn)   # hidden neck / root stub kept inside the gum
+    ROOT_T = None
+    for m_, V_ in ((mt, Vt), (mg0, Vg)):
+        for v, p in zip(m_.vertices, to_local(V_)): v.co = tuple(p)
+    mg = mg0; mg.name = f"Suiyue_Gum_{jn}"; mt.update(); mg.update()
+    ot = mk_obj(f"Suiyue_Teeth_{jn}", mt, "Suiyue_Teeth_T1")   # one 2048 gum atlas: upper gum v 0..0.5, lower gum v 0.5..1
     og = mk_obj(f"Suiyue_Gum_{jn}", mg, "Suiyue_Gum_T1")
     if jaw == "L":
         add_keys(ot, Vt, "L"); add_keys(og, Vg, "L")

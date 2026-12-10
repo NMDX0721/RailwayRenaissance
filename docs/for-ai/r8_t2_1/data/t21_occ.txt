@@ -1,0 +1,26 @@
+OCC ---- incisors
+OCC central -x: upper edge z 1483.45, lower edge z 1484.30 -> overbite 0.85 mm ; upper edge labial y -77.17, lower edge labial y -73.27 -> overjet 3.90 mm
+OCC central +x: upper edge z 1483.45, lower edge z 1484.30 -> overbite 0.85 mm ; upper edge labial y -77.17, lower edge labial y -73.27 -> overjet 3.90 mm
+OCC ---- canine / first molar correspondence (x mm of tooth centre, + = distal along arch is outward)
+OCC lateral -x: upper centre (-7.52,-75.83) lower centre (-5.90,-72.46)  dx -1.62  dy -3.37
+OCC lateral +x: upper centre (7.52,-75.83) lower centre (5.90,-72.45)  dx 1.63  dy -3.38
+OCC canine  -x: upper centre (-11.31,-72.99) lower centre (-9.75,-70.43)  dx -1.56  dy -2.56
+OCC canine  +x: upper centre (11.31,-72.99) lower centre (9.75,-70.42)  dx 1.56  dy -2.57
+OCC P1      -x: upper centre (-13.16,-68.67) lower centre (-12.35,-66.74)  dx -0.81  dy -1.93
+OCC P1      +x: upper centre (13.16,-68.67) lower centre (12.35,-66.74)  dx 0.81  dy -1.93
+OCC P2      -x: upper centre (-14.57,-64.44) lower centre (-14.36,-62.73)  dx -0.21  dy -1.70
+OCC P2      +x: upper centre (14.57,-64.43) lower centre (14.36,-62.73)  dx 0.21  dy -1.70
+OCC M1      -x: upper centre (-15.99,-59.26) lower centre (-16.21,-57.51)  dx 0.22  dy -1.75
+OCC M1      +x: upper centre (15.99,-59.26) lower centre (16.21,-57.51)  dx -0.22  dy -1.75
+OCC M2      -x: upper centre (-17.28,-53.28) lower centre (-17.47,-51.27)  dx 0.19  dy -2.01
+OCC M2      +x: upper centre (17.28,-53.28) lower centre (17.47,-51.27)  dx -0.19  dy -2.01
+OCC canine tip -x: upper tip x -11.48; lower canine tip x -9.81; lower P1 tip x -13.18 (upper tip should sit distal to lower canine, in the embrasure to P1)
+OCC canine tip +x: upper tip x 11.48; lower canine tip x 9.81; lower P1 tip x 13.18 (upper tip should sit distal to lower canine, in the embrasure to P1)
+OCC ---- clearance at rest
+OCC lower tooth idx 6 (31) nearest upper-tooth surface 2.52 mm
+OCC lower tooth idx 7 (41) nearest upper-tooth surface 2.52 mm
+OCC lower tooth idx 4 (33) nearest upper-tooth surface 1.49 mm
+OCC lower tooth idx 9 (43) nearest upper-tooth surface 1.49 mm
+OCC lower tooth idx 2 (35/45) nearest upper-tooth surface 0.90 mm
+OCC lower tooth idx 1 (36) nearest upper-tooth surface 0.46 mm
+OCC lower tooth idx 12 (46) nearest upper-tooth surface 0.46 mm

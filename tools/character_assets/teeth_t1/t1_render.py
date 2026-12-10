@@ -1,7 +1,7 @@
 # usage: blender -b -P t1_render.py -- file.blend outprefix [views comma list] [mode clay|color]
 # Cycles CPU renders of the actual Blender assets. Views: name:camX,camY,camZ,tgtX,tgtY,tgtZ,lensmm  (metres) or preset names.
 import bpy, sys, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index("--") + 1:]; f = a[0]; pre = a[1]
 views = a[2] if len(a) > 2 else "front"; mode = a[3] if len(a) > 3 else "color"
 hide = os.environ.get("HIDE", "").split(",")
@@ -19,7 +19,10 @@ def mat(name, col, rough, spec=0.5):
     for k in ("Specular IOR Level", "Specular"):
         if k in b.inputs: b.inputs[k].default_value = spec
     return m
-mt = mat("tm", (0.95, 0.92, 0.84, 1), 0.28); mg = mat("gm", (0.86, 0.40, 0.42, 1), 0.45); mc = mat("cl", (.7, .68, .66, 1), .5)
+if os.environ.get("DIAG"):
+    mt = mat("tm", (0.9, 0.1, 0.1, 1), 0.6); mg = mat("gm", (0.1, 0.5, 0.9, 1), 0.6); mc = mt
+else: mt = None
+if mt is None: mt = mat("tm", (0.95, 0.92, 0.84, 1), 0.28); mg = mat("gm", (0.86, 0.40, 0.42, 1), 0.45); mc = mat("cl", (.7, .68, .66, 1), .5)
 for o in bpy.data.objects:
     if o.type != "MESH": continue
     if o.name.startswith("Suiyue_Body") or o.name.startswith("Suiyue_Hair"):
@@ -31,6 +34,50 @@ for o in bpy.data.objects:
     elif "Gum" in o.name: mats = [mg]
     else: mats = [mt]
     o.data.materials.clear(); o.data.materials.append(mats[0])
+DM = os.environ.get("DMODE", "")
+if DM:
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    def emis(name, col):
+        m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+        for n in list(nt.nodes): nt.nodes.remove(n)
+        e = nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = col; o = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(e.outputs[0], o.inputs[0]); return m
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render and ("Teeth" in o.name or "Gum" in o.name)]
+    if DM == "wire":
+        for o in meshes:
+            w = o.modifiers.new("w", "WIREFRAME"); w.thickness = 0.00004; w.use_replace = False; w.material_offset = 1
+            o.data.materials.append(emis("wl", (0.02, 0.02, 0.02, 1)))
+    elif DM == "inter":
+        up = {j: [o for o in meshes if j in o.name and "Teeth" in o.name] for j in ("Upper", "Lower")}
+        pts = []
+        for j in ("Upper", "Lower"):
+            T = next(o for o in meshes if j in o.name and "Teeth" in o.name); G = next(o for o in meshes if j in o.name and "Gum" in o.name)
+            gb = BVHTree.FromPolygons([G.matrix_world @ v.co for v in G.data.vertices], [tuple(p.vertices) for p in G.data.polygons])
+            tv = [T.matrix_world @ v.co for v in T.data.vertices]
+            for e in T.data.edges:
+                a, b = tv[e.vertices[0]], tv[e.vertices[1]]; d = b - a; L = d.length
+                if L < 1e-9: continue
+                h = gb.ray_cast(a, d.normalized(), L)
+                if h[0] is not None: pts.append(h[0].copy())
+        print("INTER points", len(pts))
+        bm = bmesh.new()
+        for p in pts: bmesh.ops.create_cube(bm, size=0.00018, matrix=Matrix.Translation(p))
+        me = bpy.data.meshes.new("ip"); bm.to_mesh(me); ob = bpy.data.objects.new("ip", me); sc.collection.objects.link(ob); me.materials.append(emis("ig", (0.1, 1.0, 0.1, 1)))
+    elif DM == "section":
+        px = float(os.environ.get("SECX", "0.0019"))
+        def secmat(col):
+            m = bpy.data.materials.new("sec"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+            pr = nt.nodes.new("ShaderNodeBsdfPrincipled"); pr.inputs["Base Color"].default_value = col; pr.inputs["Roughness"].default_value = 0.4
+            em = nt.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = (0.95, 0.45, 0.15, 1); em.inputs[1].default_value = 1.0
+            g = nt.nodes.new("ShaderNodeNewGeometry"); mx = nt.nodes.new("ShaderNodeMixShader"); out = nt.nodes.new("ShaderNodeOutputMaterial")
+            nt.links.new(g.outputs["Backfacing"], mx.inputs[0]); nt.links.new(pr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0]); return m
+        for o in meshes:
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(px, 0, 0), plane_no=(1, 0, 0), clear_outer=True)
+            me = bpy.data.meshes.new(o.name + "_s"); bm.to_mesh(me); bm.free()
+            for p in me.polygons: p.use_smooth = True
+            me.materials.append(secmat((0.86, 0.40, 0.42, 1) if "Gum" in o.name else (0.95, 0.92, 0.84, 1)))
+            ob = bpy.data.objects.new(o.name + "_s", me); sc.collection.objects.link(ob); o.hide_render = True
 sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("SAMPLES", "32")); sc.cycles.use_denoising = False; sc.cycles.device = "CPU"
 sc.render.resolution_x = int(os.environ.get("RW", "900")); sc.render.resolution_y = int(os.environ.get("RH", "700"))
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.85, .86, .88, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .6; sc.world = w

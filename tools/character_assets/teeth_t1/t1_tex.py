@@ -19,11 +19,11 @@ KIND = ['I', 'I', 'C', 'P', 'P', 'M', 'M'] * 4
 def tooth_tile(idx):
     k = KIND[idx]
     v = np.linspace(0, 1, TH)[:, None] * np.ones((1, TW)); u = np.ones((TH, 1)) * np.linspace(0, 1, TW, endpoint=False)[None, :]
-    ivory = np.array([0.975, 0.950, 0.870]); warm = np.array([0.955, 0.870, 0.690]); root = np.array([0.900, 0.790, 0.570]); cool = np.array([0.905, 0.930, 0.950])
+    ivory = np.array([0.970, 0.955, 0.915]); warm = np.array([0.960, 0.925, 0.845]); root = np.array([0.940, 0.890, 0.790]); cool = np.array([0.905, 0.930, 0.950])
     col = np.zeros((TH, TW, 3))
     def mix(a, b, t): return a * (1 - t[..., None]) + b * t[..., None]
-    t_root = np.clip((0.20 - v) / 0.12, 0, 1); t_cerv = np.clip((0.44 - v) / 0.20, 0, 1) * (v >= 0.2)
-    col = mix(np.broadcast_to(ivory, (TH, TW, 3)), warm, t_cerv * 0.85)
+    t_root = np.clip((0.20 - v) / 0.12, 0, 1); t_cerv = np.clip((0.44 - v) / 0.20, 0, 1)
+    col = mix(np.broadcast_to(ivory, (TH, TW, 3)), warm, t_cerv * 0.7)
     col = mix(col, np.broadcast_to(root, (TH, TW, 3)), t_root)
     if k in 'IC':
         t_inc = np.clip((v - 0.62) / 0.18, 0, 1) * (v < 0.99)
@@ -35,7 +35,7 @@ def tooth_tile(idx):
     col = col * (1 - 0.035 * lingual)[..., None]
     n1 = vnoise(TH, TW, 24, 12, 200 + idx) - 0.5; col = col * (1 + 0.018 * n1[..., None])   # faint enamel mottling
     col = col * (1 + (rng.random() - 0.5) * 0.02)
-    return np.clip(col, 0, 1), (vnoise(TH, TW, 90, 24, 300 + idx) - 0.5) * 0.6 + 0.12 * np.sin(v * np.pi * 2 * 14)  # height: perikymata + noise
+    return np.clip(col, 0, 1), (vnoise(TH, TW, 24, 16, 300 + idx) - 0.5) * 0.12  # height: very faint low-frequency unevenness only (no horizontal perikymata streaks)
 alb = np.zeros((2048, 2048, 3)); hgt = np.zeros((2048, 2048))
 for i in range(28):
     c, r = i % 8, i // 8

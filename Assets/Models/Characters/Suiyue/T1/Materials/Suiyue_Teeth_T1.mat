@@ -8,10 +8,11 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Suiyue_Teeth_T1
-  m_Shader: {fileID: 4800000, guid: 4cea85873e85aa248891796959f17077, type: 3}
+  m_Shader: {fileID: 4800000, guid: 19ce7c23f50e15641800570c620aa139, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _DEBUGMODE_FINAL
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -43,6 +44,7 @@ Material:
     m_Floats:
     - _AmbientFloor: 0.28
     - _Cutoff: 0
+    - _DebugMode: 0
     - _FaceNormalScale: 0.12
     - _FaceShadowFloor: 0.55
     - _FaceShadowSoft: 0.65
@@ -54,21 +56,23 @@ Material:
     - _HairSatin: 0
     - _HairSoft: 0
     - _HairSpecIntensity: 0.34
-    - _NormalScale: 0.32
-    - _RimIntensity: 0.04
+    - _NormalScale: 0.3
+    - _RimIntensity: 0
     - _RimPower: 4.2
     - _ScalpCap: 0
     - _ScalpDebug: 0
-    - _ShadowSmooth: 0.2
+    - _ShadowSmooth: 0.22
     - _ShadowThreshold: 0.36
     - _SkinForm: 0
     - _SmoothnessScale: 1
-    - _SpecIntensity: 0.2
+    - _SpecIntensity: 0.08
     - _SpecSmoothness: 90
+    - _SpecTight: 28
+    - _SpecWide: 0.015
     - _SssIntensity: 0.03
     - _UseIris: 0
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 0.91, g: 0.895, b: 0.865, a: 1}
     - _GazeL: {r: 0, g: 0, b: 0, a: 0}
     - _GazeR: {r: 0, g: 0, b: 0, a: 0}
     - _HairRingTint: {r: 1, g: 1, b: 1, a: 1}
@@ -76,7 +80,7 @@ Material:
     - _RimColor: {r: 1, g: 0.92, b: 0.88, a: 1}
     - _ScalpColor: {r: 0.17, g: 0.12, b: 0.19, a: 1}
     - _ShadowColor: {r: 0.84, g: 0.79, b: 0.8, a: 1}
-    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SpecColor: {r: 1, g: 0.97, b: 0.93, a: 1}
     - _SssColor: {r: 1, g: 0.86, b: 0.78, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
