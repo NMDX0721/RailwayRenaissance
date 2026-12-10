@@ -1,0 +1,336 @@
+{
+ "per_state": {
+  "A_0.0": {
+   "counts": {
+    "contact": 142,
+    "hidden_overlap": 475,
+    "visible_skin": 61,
+    "eye_disc_exposed": 2,
+    "fold_flip": 0
+   },
+   "pairs_total": 680,
+   "flips": 0,
+   "flips_visible_front": 0,
+   "flips_visible_any": 0,
+   "tri_visible_any_flagged": 53,
+   "eye_disc_visible_front_tris": 690,
+   "eye_disc_visible_front_area_mm2": 1191.94,
+   "visible_front_flagged": 25,
+   "pairs_by_pen_mm": {
+    "<0.15": 142,
+    "0.15-0.5": 222,
+    ">0.5": 316
+   }
+  },
+  "A_0.9": {
+   "counts": {
+    "contact": 183,
+    "hidden_overlap": 568,
+    "visible_skin": 87,
+    "eye_disc_exposed": 0,
+    "fold_flip": 80
+   },
+   "pairs_total": 838,
+   "flips": 80,
+   "flips_visible_front": 15,
+   "flips_visible_any": 24,
+   "tri_visible_any_flagged": 106,
+   "eye_disc_visible_front_tris": 433,
+   "eye_disc_visible_front_area_mm2": 206.34,
+   "visible_front_flagged": 59,
+   "pairs_by_pen_mm": {
+    "<0.15": 183,
+    "0.15-0.5": 278,
+    ">0.5": 377
+   }
+  },
+  "A_0.95": {
+   "counts": {
+    "contact": 191,
+    "hidden_overlap": 613,
+    "visible_skin": 102,
+    "eye_disc_exposed": 3,
+    "fold_flip": 104
+   },
+   "pairs_total": 909,
+   "flips": 104,
+   "flips_visible_front": 24,
+   "flips_visible_any": 33,
+   "tri_visible_any_flagged": 119,
+   "eye_disc_visible_front_tris": 364,
+   "eye_disc_visible_front_area_mm2": 156.3,
+   "visible_front_flagged": 72,
+   "pairs_by_pen_mm": {
+    "<0.15": 191,
+    "0.15-0.5": 306,
+    ">0.5": 412
+   }
+  },
+  "A_1.0": {
+   "counts": {
+    "contact": 862,
+    "hidden_overlap": 727,
+    "visible_skin": 115,
+    "eye_disc_exposed": 0,
+    "fold_flip": 194
+   },
+   "pairs_total": 1704,
+   "flips": 194,
+   "flips_visible_front": 32,
+   "flips_visible_any": 50,
+   "tri_visible_any_flagged": 147,
+   "eye_disc_visible_front_tris": 0,
+   "eye_disc_visible_front_area_mm2": 0.0,
+   "visible_front_flagged": 81,
+   "pairs_by_pen_mm": {
+    "<0.15": 862,
+    "0.15-0.5": 350,
+    ">0.5": 492
+   }
+  },
+  "B_0.0": {
+   "counts": {
+    "contact": 142,
+    "hidden_overlap": 475,
+    "visible_skin": 61,
+    "eye_disc_exposed": 2,
+    "fold_flip": 0
+   },
+   "pairs_total": 680,
+   "flips": 0,
+   "flips_visible_front": 0,
+   "flips_visible_any": 0,
+   "tri_visible_any_flagged": 53,
+   "eye_disc_visible_front_tris": 690,
+   "eye_disc_visible_front_area_mm2": 1191.94,
+   "visible_front_flagged": 25,
+   "pairs_by_pen_mm": {
+    "<0.15": 142,
+    "0.15-0.5": 222,
+    ">0.5": 316
+   }
+  },
+  "B_0.9": {
+   "counts": {
+    "contact": 177,
+    "hidden_overlap": 584,
+    "visible_skin": 71,
+    "eye_disc_exposed": 0,
+    "fold_flip": 78
+   },
+   "pairs_total": 832,
+   "flips": 78,
+   "flips_visible_front": 13,
+   "flips_visible_any": 22,
+   "tri_visible_any_flagged": 98,
+   "eye_disc_visible_front_tris": 433,
+   "eye_disc_visible_front_area_mm2": 206.34,
+   "visible_front_flagged": 58,
+   "pairs_by_pen_mm": {
+    "<0.15": 177,
+    "0.15-0.5": 268,
+    ">0.5": 387
+   }
+  },
+  "B_0.95": {
+   "counts": {
+    "contact": 184,
+    "hidden_overlap": 630,
+    "visible_skin": 86,
+    "eye_disc_exposed": 3,
+    "fold_flip": 102
+   },
+   "pairs_total": 903,
+   "flips": 102,
+   "flips_visible_front": 22,
+   "flips_visible_any": 31,
+   "tri_visible_any_flagged": 111,
+   "eye_disc_visible_front_tris": 364,
+   "eye_disc_visible_front_area_mm2": 156.3,
+   "visible_front_flagged": 71,
+   "pairs_by_pen_mm": {
+    "<0.15": 184,
+    "0.15-0.5": 299,
+    ">0.5": 420
+   }
+  },
+  "B_1.0": {
+   "counts": {
+    "contact": 852,
+    "hidden_overlap": 747,
+    "visible_skin": 99,
+    "eye_disc_exposed": 0,
+    "fold_flip": 191
+   },
+   "pairs_total": 1698,
+   "flips": 191,
+   "flips_visible_front": 29,
+   "flips_visible_any": 47,
+   "tri_visible_any_flagged": 138,
+   "eye_disc_visible_front_tris": 0,
+   "eye_disc_visible_front_area_mm2": 0.0,
+   "visible_front_flagged": 79,
+   "pairs_by_pen_mm": {
+    "<0.15": 852,
+    "0.15-0.5": 350,
+    ">0.5": 496
+   }
+  },
+  "C_0.0": {
+   "counts": {
+    "contact": 142,
+    "hidden_overlap": 475,
+    "visible_skin": 61,
+    "eye_disc_exposed": 2,
+    "fold_flip": 0
+   },
+   "pairs_total": 680,
+   "flips": 0,
+   "flips_visible_front": 0,
+   "flips_visible_any": 0,
+   "tri_visible_any_flagged": 53,
+   "eye_disc_visible_front_tris": 690,
+   "eye_disc_visible_front_area_mm2": 1191.94,
+   "visible_front_flagged": 25,
+   "pairs_by_pen_mm": {
+    "<0.15": 142,
+    "0.15-0.5": 222,
+    ">0.5": 316
+   }
+  },
+  "C_0.9": {
+   "counts": {
+    "contact": 193,
+    "hidden_overlap": 566,
+    "visible_skin": 92,
+    "eye_disc_exposed": 21,
+    "fold_flip": 90
+   },
+   "pairs_total": 872,
+   "flips": 90,
+   "flips_visible_front": 14,
+   "flips_visible_any": 24,
+   "tri_visible_any_flagged": 121,
+   "eye_disc_visible_front_tris": 145,
+   "eye_disc_visible_front_area_mm2": 60.48,
+   "visible_front_flagged": 70,
+   "pairs_by_pen_mm": {
+    "<0.15": 193,
+    "0.15-0.5": 311,
+    ">0.5": 368
+   }
+  },
+  "C_0.95": {
+   "counts": {
+    "contact": 250,
+    "hidden_overlap": 622,
+    "visible_skin": 141,
+    "eye_disc_exposed": 9,
+    "fold_flip": 110
+   },
+   "pairs_total": 1022,
+   "flips": 110,
+   "flips_visible_front": 14,
+   "flips_visible_any": 28,
+   "tri_visible_any_flagged": 134,
+   "eye_disc_visible_front_tris": 44,
+   "eye_disc_visible_front_area_mm2": 16.75,
+   "visible_front_flagged": 84,
+   "pairs_by_pen_mm": {
+    "<0.15": 250,
+    "0.15-0.5": 389,
+    ">0.5": 383
+   }
+  },
+  "C_1.0": {
+   "counts": {
+    "contact": 405,
+    "hidden_overlap": 719,
+    "visible_skin": 259,
+    "eye_disc_exposed": 7,
+    "fold_flip": 153
+   },
+   "pairs_total": 1390,
+   "flips": 153,
+   "flips_visible_front": 3,
+   "flips_visible_any": 25,
+   "tri_visible_any_flagged": 171,
+   "eye_disc_visible_front_tris": 1,
+   "eye_disc_visible_front_area_mm2": 0.02,
+   "visible_front_flagged": 105,
+   "pairs_by_pen_mm": {
+    "<0.15": 405,
+    "0.15-0.5": 533,
+    ">0.5": 452
+   }
+  }
+ },
+ "vs_A": {
+  "B_0.9": {
+   "flagged_A": 857,
+   "flagged_var": 856,
+   "new": 65,
+   "resolved": 66,
+   "persistent": 791,
+   "new_visible": 3,
+   "visible_A": 106,
+   "visible_var": 98
+  },
+  "B_0.95": {
+   "flagged_A": 900,
+   "flagged_var": 899,
+   "new": 65,
+   "resolved": 66,
+   "persistent": 834,
+   "new_visible": 3,
+   "visible_A": 119,
+   "visible_var": 111
+  },
+  "B_1.0": {
+   "flagged_A": 1316,
+   "flagged_var": 1314,
+   "new": 67,
+   "resolved": 69,
+   "persistent": 1247,
+   "new_visible": 3,
+   "visible_A": 147,
+   "visible_var": 138
+  },
+  "C_0.9": {
+   "flagged_A": 857,
+   "flagged_var": 916,
+   "new": 251,
+   "resolved": 192,
+   "persistent": 665,
+   "new_visible": 59,
+   "visible_A": 106,
+   "visible_var": 121
+  },
+  "C_0.95": {
+   "flagged_A": 900,
+   "flagged_var": 1020,
+   "new": 319,
+   "resolved": 199,
+   "persistent": 701,
+   "new_visible": 76,
+   "visible_A": 119,
+   "visible_var": 134
+  },
+  "C_1.0": {
+   "flagged_A": 1316,
+   "flagged_var": 1174,
+   "new": 388,
+   "resolved": 530,
+   "persistent": 786,
+   "new_visible": 108,
+   "visible_A": 147,
+   "visible_var": 171
+  }
+ },
+ "dirs": [
+  "front",
+  "left45",
+  "right45",
+  "left80"
+ ]
+}

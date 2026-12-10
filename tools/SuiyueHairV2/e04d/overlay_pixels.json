@@ -1,0 +1,596 @@
+{
+ "A_90_F": {
+  "contact": [
+   473,
+   700
+  ],
+  "hidden_overlap": [
+   0,
+   2351
+  ],
+  "visible_skin": [
+   4,
+   801
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   683,
+   4020
+  ]
+ },
+ "A_90_L45": {
+  "contact": [
+   0,
+   569
+  ],
+  "hidden_overlap": [
+   0,
+   3454
+  ],
+  "visible_skin": [
+   0,
+   654
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   487,
+   4305
+  ]
+ },
+ "A_90_L80": {
+  "contact": [
+   0,
+   361
+  ],
+  "hidden_overlap": [
+   0,
+   746
+  ],
+  "visible_skin": [
+   0,
+   417
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   106,
+   2990
+  ]
+ },
+ "A_95_F": {
+  "contact": [
+   545,
+   972
+  ],
+  "hidden_overlap": [
+   0,
+   2579
+  ],
+  "visible_skin": [
+   1332,
+   3540
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   655,
+   4342
+  ]
+ },
+ "A_95_L45": {
+  "contact": [
+   0,
+   1061
+  ],
+  "hidden_overlap": [
+   0,
+   3676
+  ],
+  "visible_skin": [
+   1732,
+   3396
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   516,
+   4823
+  ]
+ },
+ "A_95_L80": {
+  "contact": [
+   17,
+   831
+  ],
+  "hidden_overlap": [
+   0,
+   853
+  ],
+  "visible_skin": [
+   52,
+   2294
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   143,
+   3331
+  ]
+ },
+ "A_100_F": {
+  "contact": [
+   554,
+   1100
+  ],
+  "hidden_overlap": [
+   107,
+   18923
+  ],
+  "visible_skin": [
+   2831,
+   7510
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   233,
+   3023
+  ]
+ },
+ "A_100_L45": {
+  "contact": [
+   0,
+   994
+  ],
+  "hidden_overlap": [
+   172,
+   20758
+  ],
+  "visible_skin": [
+   3830,
+   8058
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   140,
+   3281
+  ]
+ },
+ "A_100_L80": {
+  "contact": [
+   20,
+   827
+  ],
+  "hidden_overlap": [
+   3,
+   11220
+  ],
+  "visible_skin": [
+   142,
+   5967
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   124,
+   2132
+  ]
+ },
+ "B_90_F": {
+  "contact": [
+   473,
+   700
+  ],
+  "hidden_overlap": [
+   0,
+   2351
+  ],
+  "visible_skin": [
+   4,
+   801
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   683,
+   4020
+  ]
+ },
+ "B_90_L45": {
+  "contact": [
+   0,
+   569
+  ],
+  "hidden_overlap": [
+   0,
+   3454
+  ],
+  "visible_skin": [
+   0,
+   654
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   487,
+   4305
+  ]
+ },
+ "B_90_L80": {
+  "contact": [
+   0,
+   361
+  ],
+  "hidden_overlap": [
+   0,
+   746
+  ],
+  "visible_skin": [
+   0,
+   417
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   106,
+   2990
+  ]
+ },
+ "B_95_F": {
+  "contact": [
+   545,
+   972
+  ],
+  "hidden_overlap": [
+   0,
+   2579
+  ],
+  "visible_skin": [
+   1332,
+   3540
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   655,
+   4342
+  ]
+ },
+ "B_95_L45": {
+  "contact": [
+   0,
+   1061
+  ],
+  "hidden_overlap": [
+   0,
+   3676
+  ],
+  "visible_skin": [
+   1732,
+   3396
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   516,
+   4823
+  ]
+ },
+ "B_95_L80": {
+  "contact": [
+   17,
+   831
+  ],
+  "hidden_overlap": [
+   0,
+   853
+  ],
+  "visible_skin": [
+   52,
+   2294
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   143,
+   3331
+  ]
+ },
+ "B_100_F": {
+  "contact": [
+   554,
+   1100
+  ],
+  "hidden_overlap": [
+   107,
+   18923
+  ],
+  "visible_skin": [
+   2831,
+   7510
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   233,
+   3023
+  ]
+ },
+ "B_100_L45": {
+  "contact": [
+   0,
+   994
+  ],
+  "hidden_overlap": [
+   172,
+   20758
+  ],
+  "visible_skin": [
+   3830,
+   8058
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   140,
+   3281
+  ]
+ },
+ "B_100_L80": {
+  "contact": [
+   20,
+   827
+  ],
+  "hidden_overlap": [
+   3,
+   11220
+  ],
+  "visible_skin": [
+   142,
+   5967
+  ],
+  "eye_disc_exposed": [
+   0,
+   0
+  ],
+  "fold_flip": [
+   124,
+   2132
+  ]
+ },
+ "C_90_F": {
+  "contact": [
+   0,
+   398
+  ],
+  "hidden_overlap": [
+   0,
+   560
+  ],
+  "visible_skin": [
+   23,
+   390
+  ],
+  "eye_disc_exposed": [
+   0,
+   94
+  ],
+  "fold_flip": [
+   1464,
+   5843
+  ]
+ },
+ "C_90_L45": {
+  "contact": [
+   0,
+   516
+  ],
+  "hidden_overlap": [
+   0,
+   860
+  ],
+  "visible_skin": [
+   20,
+   384
+  ],
+  "eye_disc_exposed": [
+   0,
+   137
+  ],
+  "fold_flip": [
+   1442,
+   6021
+  ]
+ },
+ "C_90_L80": {
+  "contact": [
+   0,
+   417
+  ],
+  "hidden_overlap": [
+   0,
+   754
+  ],
+  "visible_skin": [
+   10,
+   238
+  ],
+  "eye_disc_exposed": [
+   0,
+   114
+  ],
+  "fold_flip": [
+   478,
+   4015
+  ]
+ },
+ "C_95_F": {
+  "contact": [
+   0,
+   168
+  ],
+  "hidden_overlap": [
+   61,
+   1018
+  ],
+  "visible_skin": [
+   453,
+   1428
+  ],
+  "eye_disc_exposed": [
+   0,
+   109
+  ],
+  "fold_flip": [
+   1247,
+   5882
+  ]
+ },
+ "C_95_L45": {
+  "contact": [
+   0,
+   207
+  ],
+  "hidden_overlap": [
+   3,
+   1250
+  ],
+  "visible_skin": [
+   19,
+   1833
+  ],
+  "eye_disc_exposed": [
+   0,
+   206
+  ],
+  "fold_flip": [
+   1318,
+   6253
+  ]
+ },
+ "C_95_L80": {
+  "contact": [
+   0,
+   204
+  ],
+  "hidden_overlap": [
+   3,
+   1002
+  ],
+  "visible_skin": [
+   82,
+   980
+  ],
+  "eye_disc_exposed": [
+   0,
+   191
+  ],
+  "fold_flip": [
+   340,
+   4278
+  ]
+ },
+ "C_100_F": {
+  "contact": [
+   446,
+   882
+  ],
+  "hidden_overlap": [
+   2348,
+   4379
+  ],
+  "visible_skin": [
+   11067,
+   14592
+  ],
+  "eye_disc_exposed": [
+   0,
+   521
+  ],
+  "fold_flip": [
+   1109,
+   4399
+  ]
+ },
+ "C_100_L45": {
+  "contact": [
+   469,
+   1075
+  ],
+  "hidden_overlap": [
+   1514,
+   3861
+  ],
+  "visible_skin": [
+   7070,
+   13165
+  ],
+  "eye_disc_exposed": [
+   0,
+   845
+  ],
+  "fold_flip": [
+   1304,
+   5093
+  ]
+ },
+ "C_100_L80": {
+  "contact": [
+   291,
+   795
+  ],
+  "hidden_overlap": [
+   861,
+   2213
+  ],
+  "visible_skin": [
+   3107,
+   6395
+  ],
+  "eye_disc_exposed": [
+   0,
+   450
+  ],
+  "fold_flip": [
+   149,
+   3826
+  ]
+ }
+}
