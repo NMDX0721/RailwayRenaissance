@@ -1,0 +1,68 @@
+character forward (0.00, 0.00, 1.00), right (1.00, 0.00, 0.00) (so the character's LEFT is world -x)
+  bone mixamorig:LeftShoulder: world x -0.029
+  bone mixamorig:LeftHand: world x -0.275
+  bone mixamorig:LeftHandThumb1: world x -0.299
+  bone mixamorig:LeftHandThumb2: world x -0.312
+  bone mixamorig:LeftHandThumb3: world x -0.321
+  bone mixamorig:LeftHandIndex1: world x -0.316
+  bone mixamorig:LeftHandIndex2: world x -0.325
+  bone mixamorig:LeftHandIndex3: world x -0.326
+  bone mixamorig:LeftHandMiddle1: world x -0.318
+  bone mixamorig:LeftHandMiddle2: world x -0.322
+  bone mixamorig:LeftHandMiddle3: world x -0.317
+  bone mixamorig:LeftHandRing1: world x -0.311
+  bone mixamorig:LeftHandRing2: world x -0.313
+  bone mixamorig:LeftHandRing3: world x -0.309
+  bone mixamorig:LeftHandPinky1: world x -0.296
+  bone mixamorig:LeftHandPinky2: world x -0.294
+  bone mixamorig:LeftHandPinky3: world x -0.293
+  bone mixamorig:RightShoulder: world x 0.023
+  bone mixamorig:RightHand: world x 0.275
+  bone mixamorig:RightHandThumb1: world x 0.299
+  bone mixamorig:RightHandThumb2: world x 0.312
+  bone mixamorig:RightHandThumb3: world x 0.321
+  bone mixamorig:RightHandIndex1: world x 0.316
+  bone mixamorig:RightHandIndex2: world x 0.325
+  bone mixamorig:RightHandIndex3: world x 0.326
+  bone mixamorig:RightHandMiddle1: world x 0.318
+  bone mixamorig:RightHandMiddle2: world x 0.322
+  bone mixamorig:RightHandMiddle3: world x 0.317
+  bone mixamorig:RightHandRing1: world x 0.311
+  bone mixamorig:RightHandRing2: world x 0.313
+  bone mixamorig:RightHandRing3: world x 0.309
+  bone mixamorig:RightHandPinky1: world x 0.296
+  bone mixamorig:RightHandPinky2: world x 0.294
+  bone mixamorig:RightHandPinky3: world x 0.293
+D0: renderer mesh 'Suiyue_Body_E11_E12B(Clone)', 234051 verts; Blink 100 moves 4348 verts (both eyes), re-skinned vertices differing from D0 by > 0.05 mm: 0
+D1: renderer mesh 'Suiyue_Body_E11_E12D1(Clone)', 234051 verts; Blink 100 moves 4348 verts (both eyes), re-skinned vertices differing from D0 by > 0.05 mm: 1715
+D2: renderer mesh 'Suiyue_Body_E11_E12D2(Clone)', 234051 verts; Blink 100 moves 4348 verts (both eyes), re-skinned vertices differing from D0 by > 0.05 mm: 1721
+L7: renderer mesh 'Suiyue_Body_E11_E12L7(Clone)', 234051 verts; Blink 100 moves 4348 verts (both eyes), re-skinned vertices differing from D0 by > 0.05 mm: 1739
+[D] upper-lid vertices retargeted 845 (max change vs C 3.77 mm), with Blink normal deltas 521
+[D] backing patch 611 verts, 652 tris
+
+[D] upper-lid vertices retargeted 845 (max change vs C 3.77 mm), with Blink normal deltas 521
+[D] backing patch 611 verts, 652 tris
+
+[D] upper-lid vertices retargeted 845 (max change vs C 3.77 mm), with Blink normal deltas 521
+[D] backing patch 611 verts, 652 tris
+
+[D] upper-lid vertices retargeted 845 (max change vs C 3.77 mm), with Blink normal deltas 521
+[D] backing patch 611 verts, 652 tris
+
+lab hair copy: removed 7 sliver triangle(s) around hair triangle 283222
+protection: rest positions and normals of all 232125 original vertices identical to official: True; skin triangles identical: True
+  key Blink: 845 original vertices differ from C; world x -0.074..-0.006, y 1.546..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 0
+  key Blink_L: 845 original vertices differ from C; world x -0.074..-0.006, y 1.546..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 0
+  max |Blink - (Blink_L + Blink_R)|: D 0.0000 mm, C 0.0000 mm
+protection: rest positions and normals of all 232125 original vertices identical to official: True; skin triangles identical: True
+  key Blink: 1197 original vertices differ from C; world x -0.074..-0.006, y 1.507..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 67
+  key Blink_L: 1197 original vertices differ from C; world x -0.074..-0.006, y 1.507..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 67
+  max |Blink - (Blink_L + Blink_R)|: D 0.0000 mm, C 0.0000 mm
+protection: rest positions and normals of all 232125 original vertices identical to official: True; skin triangles identical: True
+  key Blink: 1197 original vertices differ from C; world x -0.074..-0.006, y 1.507..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 67
+  key Blink_L: 1197 original vertices differ from C; world x -0.074..-0.006, y 1.507..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 67
+  max |Blink - (Blink_L + Blink_R)|: D 0.0000 mm, C 0.0000 mm
+protection: rest positions and normals of all 232125 original vertices identical to official: True; skin triangles identical: True
+  key Blink: 1197 original vertices differ from C; world x -0.074..-0.006, y 1.507..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 67
+  key Blink_L: 1197 original vertices differ from C; world x -0.074..-0.006, y 1.507..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 67
+  max |Blink - (Blink_L + Blink_R)|: D 0.0000 mm, C 0.0000 mm

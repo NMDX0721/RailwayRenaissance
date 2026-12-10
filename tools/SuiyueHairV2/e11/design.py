@@ -302,15 +302,46 @@ for r in range(CR - 1):
         a, b_, c, d_ = r * CM + i, r * CM + i + 1, (r + 1) * CM + i, (r + 1) * CM + i + 1
         ctris += [(a, c, b_), (b_, c, d_), (a, b_, c), (b_, d_, c)]
 
-if OUT == "E12B":      # outer tip: take E1.1's outline back (the sharper E1.2-A tip left extra eyeball slivers), blending into the new wing
+if LASH2 and OUT != "E12":      # outer tip: take E1.1's outline back (the sharper E1.2-A tip left extra eyeball slivers), blending into the new wing
     base_ = open(ROOT + "Library/E11/D.bin", "rb").read(); o_ = 4 + struct.unpack_from("<i", base_, 0)[0] * 28 + 4
     rec = np.array([struct.unpack_from("<6f", base_, o_ + 36 * k) for k in range(3 * M)])
     P0_, P1_ = (rec[:, :3] - ec) * 1000, (rec[:, 3:] - ec) * 1000
     keep_ = np.tile(1 - sm(0.07, 0.2, frac), 3)[:, None]
     V0 = V0 * (1 - keep_) + P0_ * keep_; V1 = V1 * (1 - keep_) + P1_ * keep_
 
+# ---------------- E1.2-D: one variable = how far the LOWER lid rises. The upper lid's closed target moves by the same amount, so they still meet ----
+# lower lid of C already rises; its whole displacement is scaled by s (direction and falloff kept, corners stay), upper lid / lash / crease follow
+LOWER = {"E12D1": ("add", 0.04), "E12D2": ("add", 0.07), "E12L7": ("total", 0.07)}
+OPEN_MM = 25.8                                                           # measured open height at the eye centre (e12c/aperture.csv)
+lower = skinv & ~sheetv & (D[:, 1] > 0.3) & (P0[:, 1] < 4)
+lx = np.arange(-24, 31.01, 1.0)
+rim = np.full(len(lx), np.nan); rimz = np.full(len(lx), np.nan)
+for i_, x in enumerate(lx):
+    m_ = np.where(lower & (np.abs(P0[:, 0] - x) < 1.5) & (P0[:, 2] > -9))[0]
+    if len(m_) > 4:
+        top_ = m_[P0[m_, 1] >= np.percentile(P0[m_, 1], 90)]; rim[i_] = np.median(D[top_, 1]); rimz[i_] = np.median(D[top_, 2])
+okr = ~np.isnan(rim); rim = np.interp(lx, lx[okr], rim[okr], left=0, right=0); rimz = np.interp(lx, lx[okr], rimz[okr], left=0, right=0)
+for _ in range(6):
+    for a_ in (rim, rimz): a_[1:-1] = 0.25 * a_[:-2] + 0.5 * a_[1:-1] + 0.25 * a_[2:]
+CUR = float(np.interp(0.0, lx, rim))
+s_low = 1.0
+if OUT in LOWER:
+    mode, pct = LOWER[OUT]; s_low = 1 + pct * OPEN_MM / CUR if mode == "add" else pct * OPEN_MM / CUR
+print(f"lower lid: rim rise at the centre {CUR:.2f} mm = {100 * CUR / OPEN_MM:.1f}% of the open height; scale {s_low:.3f} -> {CUR * s_low:.2f} mm")
+Pl = P1.copy()
+if s_low != 1.0:
+    li = np.where(lower)[0]; Pl[li] = P0[li] + D[li] * s_low
+    shift = lambda x: np.c_[(s_low - 1) * np.interp(x, lx, rim), (s_low - 1) * np.interp(x, lx, rimz)]    # (y, z)
+    ui_ = np.where(upper & (P0[:, 2] > -9))[0]
+    h_ = Pn[ui_, 1] - np.interp(Pn[ui_, 0], ex, arc(ex))
+    Pn[ui_, 1:] += shift(Pn[ui_, 0]) * (1 - sm(3.0, 16.0, h_))[:, None]
+    Pn[li] = Pl[li]
+    for row_ in range(3): V1[row_ * M:(row_ + 1) * M, 1:] += shift(V1[row_ * M:(row_ + 1) * M, 0])
+    C1[:, 1:] += CREASE * shift(C1[:, 0])
+np.savez(ROOT + f"Library/E11/lids_{OUT}.npz", P0=P0, P1=np.where(upper[:, None] | lower[:, None], np.where(lower[:, None] & ~upper[:, None], Pl, Pn), P1), upper=upper, lower=lower, V0=V0, V1=V1, rim_x=lx, rim=rim * s_low, scale=s_low)
+
 # ---------------- export -------------------------------------------------------------------------------------------------
-changed = np.where(upper & ((np.linalg.norm(Pn - P1, axis=1) > 1e-3) | (np.linalg.norm(NrmS - N0, axis=1) > 1e-3)))[0]
+changed = np.where((upper & ((np.linalg.norm(Pn - P1, axis=1) > 1e-3) | (np.linalg.norm(NrmS - N0, axis=1) > 1e-3))) | (lower & (np.linalg.norm(Pn - P1, axis=1) > 1e-3)))[0]
 w = lambda v: (v / 1000.0 + ec).astype("<f4")
 with open(ROOT + f"Library/E11/{OUT}.bin", "wb") as f:
     f.write(struct.pack("<i", len(changed)))

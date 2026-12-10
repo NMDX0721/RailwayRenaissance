@@ -1,0 +1,1293 @@
+{
+ "D0": {
+  "B0": {
+   "pairs": 53,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    990.3,
+    1
+   ],
+   "outer45": [
+    925.4,
+    3
+   ],
+   "inner45": [
+    431.3,
+    26
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B25": {
+   "pairs": 65,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    717.4,
+    2
+   ],
+   "outer45": [
+    673.6,
+    2
+   ],
+   "inner45": [
+    310.1,
+    11
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B50": {
+   "pairs": 55,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    445.1,
+    2
+   ],
+   "outer45": [
+    422.6,
+    3
+   ],
+   "inner45": [
+    189.3,
+    5
+   ],
+   "flip_upper_lower": [
+    3,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B75": {
+   "pairs": 129,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    173.8,
+    3
+   ],
+   "outer45": [
+    171.1,
+    4
+   ],
+   "inner45": [
+    71.0,
+    5
+   ],
+   "flip_upper_lower": [
+    5,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B85": {
+   "pairs": 161,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    65.3,
+    8
+   ],
+   "outer45": [
+    71.0,
+    10
+   ],
+   "inner45": [
+    24.6,
+    4
+   ],
+   "flip_upper_lower": [
+    7,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B90": {
+   "pairs": 174,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    13.7,
+    8
+   ],
+   "outer45": [
+    26.7,
+    12
+   ],
+   "inner45": [
+    5.1,
+    4
+   ],
+   "flip_upper_lower": [
+    6,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B95": {
+   "pairs": 220,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    0.4,
+    9
+   ],
+   "outer45": [
+    3.6,
+    12
+   ],
+   "inner45": [
+    0.0,
+    1
+   ],
+   "flip_upper_lower": [
+    6,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    4,
+    0
+   ]
+  },
+  "B100": {
+   "pairs": 293,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    1
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    4,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    4,
+    0
+   ]
+  },
+  "Wide85_B100": {
+   "pairs": 163,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    3.4,
+    15
+   ],
+   "outer45": [
+    4.8,
+    12
+   ],
+   "inner45": [
+    0.6,
+    2
+   ],
+   "flip_upper_lower": [
+    6,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "Smile44_B100": {
+   "pairs": 343,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    0
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    7,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    4,
+    0
+   ]
+  },
+  "MouthA80_B100": {
+   "pairs": 293,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    1
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    4,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    4,
+    0
+   ]
+  }
+ },
+ "D1": {
+  "B0": {
+   "pairs": 53,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    990.3,
+    1
+   ],
+   "outer45": [
+    925.4,
+    3
+   ],
+   "inner45": [
+    431.3,
+    26
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B25": {
+   "pairs": 61,
+   "new_vs_D0": 9,
+   "new_visible": 1,
+   "gone_vs_D0": 13,
+   "new_visible_by_kind": {
+    "backing-skin": 1
+   },
+   "front": [
+    717.2,
+    2
+   ],
+   "outer45": [
+    673.4,
+    1
+   ],
+   "inner45": [
+    310.1,
+    12
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B50": {
+   "pairs": 53,
+   "new_vs_D0": 8,
+   "new_visible": 1,
+   "gone_vs_D0": 10,
+   "new_visible_by_kind": {
+    "eye-skin": 1
+   },
+   "front": [
+    444.9,
+    2
+   ],
+   "outer45": [
+    422.8,
+    2
+   ],
+   "inner45": [
+    189.3,
+    9
+   ],
+   "flip_upper_lower": [
+    3,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B75": {
+   "pairs": 67,
+   "new_vs_D0": 8,
+   "new_visible": 2,
+   "gone_vs_D0": 70,
+   "new_visible_by_kind": {
+    "skin-skin": 1,
+    "backing-skin": 1
+   },
+   "front": [
+    173.2,
+    3
+   ],
+   "outer45": [
+    171.3,
+    5
+   ],
+   "inner45": [
+    70.5,
+    4
+   ],
+   "flip_upper_lower": [
+    6,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B85": {
+   "pairs": 100,
+   "new_vs_D0": 22,
+   "new_visible": 4,
+   "gone_vs_D0": 83,
+   "new_visible_by_kind": {
+    "backing-skin": 4
+   },
+   "front": [
+    64.7,
+    5
+   ],
+   "outer45": [
+    70.5,
+    10
+   ],
+   "inner45": [
+    24.1,
+    8
+   ],
+   "flip_upper_lower": [
+    6,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B90": {
+   "pairs": 124,
+   "new_vs_D0": 23,
+   "new_visible": 17,
+   "gone_vs_D0": 73,
+   "new_visible_by_kind": {
+    "skin-skin": 13,
+    "backing-skin": 4
+   },
+   "front": [
+    12.8,
+    5
+   ],
+   "outer45": [
+    24.8,
+    9
+   ],
+   "inner45": [
+    4.7,
+    5
+   ],
+   "flip_upper_lower": [
+    7,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B95": {
+   "pairs": 201,
+   "new_vs_D0": 46,
+   "new_visible": 41,
+   "gone_vs_D0": 65,
+   "new_visible_by_kind": {
+    "skin-skin": 35,
+    "backing-skin": 4,
+    "eye-skin": 2
+   },
+   "front": [
+    0.5,
+    7
+   ],
+   "outer45": [
+    2.5,
+    14
+   ],
+   "inner45": [
+    0.0,
+    1
+   ],
+   "flip_upper_lower": [
+    5,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B100": {
+   "pairs": 263,
+   "new_vs_D0": 72,
+   "new_visible": 48,
+   "gone_vs_D0": 102,
+   "new_visible_by_kind": {
+    "skin-skin": 46,
+    "backing-skin": 2
+   },
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    1
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    4,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "Wide85_B100": {
+   "pairs": 161,
+   "new_vs_D0": 27,
+   "new_visible": 6,
+   "gone_vs_D0": 29,
+   "new_visible_by_kind": {
+    "skin-skin": 4,
+    "backing-skin": 2
+   },
+   "front": [
+    4.3,
+    9
+   ],
+   "outer45": [
+    5.2,
+    12
+   ],
+   "inner45": [
+    0.6,
+    2
+   ],
+   "flip_upper_lower": [
+    8,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "Smile44_B100": {
+   "pairs": 309,
+   "new_vs_D0": 85,
+   "new_visible": 51,
+   "gone_vs_D0": 119,
+   "new_visible_by_kind": {
+    "skin-skin": 44,
+    "backing-skin": 7
+   },
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    0
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    9,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "MouthA80_B100": {
+   "pairs": 263,
+   "new_vs_D0": 72,
+   "new_visible": 48,
+   "gone_vs_D0": 102,
+   "new_visible_by_kind": {
+    "skin-skin": 46,
+    "backing-skin": 2
+   },
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    1
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    4,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  }
+ },
+ "D2": {
+  "B0": {
+   "pairs": 53,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    990.3,
+    1
+   ],
+   "outer45": [
+    925.4,
+    3
+   ],
+   "inner45": [
+    431.3,
+    26
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B25": {
+   "pairs": 62,
+   "new_vs_D0": 12,
+   "new_visible": 1,
+   "gone_vs_D0": 15,
+   "new_visible_by_kind": {
+    "backing-skin": 1
+   },
+   "front": [
+    717.4,
+    3
+   ],
+   "outer45": [
+    673.7,
+    2
+   ],
+   "inner45": [
+    310.0,
+    13
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B50": {
+   "pairs": 59,
+   "new_vs_D0": 18,
+   "new_visible": 4,
+   "gone_vs_D0": 14,
+   "new_visible_by_kind": {
+    "backing-skin": 3,
+    "eye-skin": 1
+   },
+   "front": [
+    445.1,
+    3
+   ],
+   "outer45": [
+    423.0,
+    3
+   ],
+   "inner45": [
+    189.3,
+    7
+   ],
+   "flip_upper_lower": [
+    4,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B75": {
+   "pairs": 70,
+   "new_vs_D0": 16,
+   "new_visible": 9,
+   "gone_vs_D0": 75,
+   "new_visible_by_kind": {
+    "skin-skin": 1,
+    "backing-skin": 7,
+    "eye-skin": 1
+   },
+   "front": [
+    172.6,
+    3
+   ],
+   "outer45": [
+    171.0,
+    5
+   ],
+   "inner45": [
+    70.0,
+    7
+   ],
+   "flip_upper_lower": [
+    5,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B85": {
+   "pairs": 110,
+   "new_vs_D0": 40,
+   "new_visible": 15,
+   "gone_vs_D0": 91,
+   "new_visible_by_kind": {
+    "skin-skin": 6,
+    "backing-skin": 9
+   },
+   "front": [
+    63.9,
+    6
+   ],
+   "outer45": [
+    69.9,
+    8
+   ],
+   "inner45": [
+    23.5,
+    6
+   ],
+   "flip_upper_lower": [
+    7,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B90": {
+   "pairs": 127,
+   "new_vs_D0": 33,
+   "new_visible": 17,
+   "gone_vs_D0": 80,
+   "new_visible_by_kind": {
+    "skin-skin": 10,
+    "backing-skin": 7
+   },
+   "front": [
+    12.2,
+    6
+   ],
+   "outer45": [
+    23.5,
+    8
+   ],
+   "inner45": [
+    4.3,
+    7
+   ],
+   "flip_upper_lower": [
+    7,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B95": {
+   "pairs": 178,
+   "new_vs_D0": 38,
+   "new_visible": 20,
+   "gone_vs_D0": 80,
+   "new_visible_by_kind": {
+    "skin-skin": 12,
+    "backing-skin": 6,
+    "eye-skin": 2
+   },
+   "front": [
+    0.6,
+    4
+   ],
+   "outer45": [
+    1.8,
+    14
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    8,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B100": {
+   "pairs": 268,
+   "new_vs_D0": 90,
+   "new_visible": 39,
+   "gone_vs_D0": 115,
+   "new_visible_by_kind": {
+    "skin-skin": 19,
+    "backing-skin": 10,
+    "lash-skin": 10
+   },
+   "front": [
+    0.0,
+    2
+   ],
+   "outer45": [
+    0.0,
+    3
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    5,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "Wide85_B100": {
+   "pairs": 216,
+   "new_vs_D0": 94,
+   "new_visible": 50,
+   "gone_vs_D0": 41,
+   "new_visible_by_kind": {
+    "skin-skin": 14,
+    "backing-skin": 10,
+    "lash-skin": 26
+   },
+   "front": [
+    4.7,
+    12
+   ],
+   "outer45": [
+    5.5,
+    7
+   ],
+   "inner45": [
+    0.5,
+    2
+   ],
+   "flip_upper_lower": [
+    7,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "Smile44_B100": {
+   "pairs": 311,
+   "new_vs_D0": 110,
+   "new_visible": 45,
+   "gone_vs_D0": 142,
+   "new_visible_by_kind": {
+    "skin-skin": 25,
+    "backing-skin": 10,
+    "lash-skin": 10
+   },
+   "front": [
+    0.0,
+    0
+   ],
+   "outer45": [
+    0.0,
+    0
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    10,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "MouthA80_B100": {
+   "pairs": 268,
+   "new_vs_D0": 90,
+   "new_visible": 39,
+   "gone_vs_D0": 115,
+   "new_visible_by_kind": {
+    "skin-skin": 19,
+    "backing-skin": 10,
+    "lash-skin": 10
+   },
+   "front": [
+    0.0,
+    2
+   ],
+   "outer45": [
+    0.0,
+    3
+   ],
+   "inner45": [
+    0.0,
+    0
+   ],
+   "flip_upper_lower": [
+    5,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  }
+ },
+ "L7": {
+  "B0": {
+   "pairs": 53,
+   "new_vs_D0": 0,
+   "new_visible": 0,
+   "gone_vs_D0": 0,
+   "new_visible_by_kind": {},
+   "front": [
+    990.3,
+    1
+   ],
+   "outer45": [
+    925.4,
+    3
+   ],
+   "inner45": [
+    431.3,
+    26
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B25": {
+   "pairs": 111,
+   "new_vs_D0": 88,
+   "new_visible": 75,
+   "gone_vs_D0": 42,
+   "new_visible_by_kind": {
+    "skin-skin": 62,
+    "backing-skin": 11,
+    "eye-skin": 2
+   },
+   "front": [
+    717.6,
+    3
+   ],
+   "outer45": [
+    671.9,
+    2
+   ],
+   "inner45": [
+    310.2,
+    7
+   ],
+   "flip_upper_lower": [
+    0,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    0,
+    0
+   ]
+  },
+  "B50": {
+   "pairs": 36,
+   "new_vs_D0": 19,
+   "new_visible": 10,
+   "gone_vs_D0": 38,
+   "new_visible_by_kind": {
+    "skin-skin": 1,
+    "backing-skin": 7,
+    "crease-skin": 2
+   },
+   "front": [
+    446.0,
+    1
+   ],
+   "outer45": [
+    419.2,
+    12
+   ],
+   "inner45": [
+    192.1,
+    1
+   ],
+   "flip_upper_lower": [
+    3,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    8,
+    0
+   ]
+  },
+  "B75": {
+   "pairs": 66,
+   "new_vs_D0": 45,
+   "new_visible": 21,
+   "gone_vs_D0": 108,
+   "new_visible_by_kind": {
+    "skin-skin": 14,
+    "backing-skin": 7
+   },
+   "front": [
+    175.7,
+    7
+   ],
+   "outer45": [
+    168.7,
+    18
+   ],
+   "inner45": [
+    73.7,
+    2
+   ],
+   "flip_upper_lower": [
+    5,
+    3
+   ],
+   "stretch3x_upper_lower": [
+    26,
+    0
+   ]
+  },
+  "B85": {
+   "pairs": 96,
+   "new_vs_D0": 60,
+   "new_visible": 25,
+   "gone_vs_D0": 125,
+   "new_visible_by_kind": {
+    "skin-skin": 23,
+    "backing-skin": 2
+   },
+   "front": [
+    68.4,
+    2
+   ],
+   "outer45": [
+    76.1,
+    13
+   ],
+   "inner45": [
+    28.0,
+    2
+   ],
+   "flip_upper_lower": [
+    6,
+    2
+   ],
+   "stretch3x_upper_lower": [
+    34,
+    0
+   ]
+  },
+  "B90": {
+   "pairs": 122,
+   "new_vs_D0": 78,
+   "new_visible": 28,
+   "gone_vs_D0": 130,
+   "new_visible_by_kind": {
+    "skin-skin": 27,
+    "backing-skin": 1
+   },
+   "front": [
+    17.6,
+    14
+   ],
+   "outer45": [
+    34.5,
+    9
+   ],
+   "inner45": [
+    8.1,
+    8
+   ],
+   "flip_upper_lower": [
+    7,
+    0
+   ],
+   "stretch3x_upper_lower": [
+    36,
+    0
+   ]
+  },
+  "B95": {
+   "pairs": 163,
+   "new_vs_D0": 83,
+   "new_visible": 17,
+   "gone_vs_D0": 140,
+   "new_visible_by_kind": {
+    "skin-skin": 16,
+    "backing-skin": 1
+   },
+   "front": [
+    1.9,
+    8
+   ],
+   "outer45": [
+    11.1,
+    17
+   ],
+   "inner45": [
+    1.0,
+    7
+   ],
+   "flip_upper_lower": [
+    5,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    40,
+    0
+   ]
+  },
+  "B100": {
+   "pairs": 265,
+   "new_vs_D0": 143,
+   "new_visible": 35,
+   "gone_vs_D0": 171,
+   "new_visible_by_kind": {
+    "skin-skin": 33,
+    "backing-skin": 2
+   },
+   "front": [
+    0.1,
+    7
+   ],
+   "outer45": [
+    3.4,
+    11
+   ],
+   "inner45": [
+    0.5,
+    5
+   ],
+   "flip_upper_lower": [
+    3,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    42,
+    0
+   ]
+  },
+  "Wide85_B100": {
+   "pairs": 200,
+   "new_vs_D0": 115,
+   "new_visible": 29,
+   "gone_vs_D0": 78,
+   "new_visible_by_kind": {
+    "skin-skin": 25,
+    "backing-skin": 4
+   },
+   "front": [
+    1.0,
+    33
+   ],
+   "outer45": [
+    7.2,
+    16
+   ],
+   "inner45": [
+    0.6,
+    7
+   ],
+   "flip_upper_lower": [
+    7,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    40,
+    0
+   ]
+  },
+  "Smile44_B100": {
+   "pairs": 276,
+   "new_vs_D0": 130,
+   "new_visible": 31,
+   "gone_vs_D0": 197,
+   "new_visible_by_kind": {
+    "skin-skin": 29,
+    "backing-skin": 2
+   },
+   "front": [
+    0.1,
+    7
+   ],
+   "outer45": [
+    3.6,
+    4
+   ],
+   "inner45": [
+    0.4,
+    3
+   ],
+   "flip_upper_lower": [
+    5,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    42,
+    0
+   ]
+  },
+  "MouthA80_B100": {
+   "pairs": 265,
+   "new_vs_D0": 143,
+   "new_visible": 35,
+   "gone_vs_D0": 171,
+   "new_visible_by_kind": {
+    "skin-skin": 33,
+    "backing-skin": 2
+   },
+   "front": [
+    0.1,
+    7
+   ],
+   "outer45": [
+    3.4,
+    11
+   ],
+   "inner45": [
+    0.5,
+    5
+   ],
+   "flip_upper_lower": [
+    3,
+    1
+   ],
+   "stretch3x_upper_lower": [
+    42,
+    0
+   ]
+  }
+ }
+}
