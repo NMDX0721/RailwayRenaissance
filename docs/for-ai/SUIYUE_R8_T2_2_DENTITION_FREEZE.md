@@ -1,6 +1,6 @@
 # Suiyue R8-T2.2 牙列最终收尾 · 冻结候选
 
-状态：**冻结候选，等待最终评审**。建议编号 `suiyue_dentition_frozen_v1`，评审通过后才打 tag。基线 c63c8ec0c / 6caa1ccab。
+状态：**美术验收通过（2026-12-10 终审）**，接受 6388f9ede、f2705bfa3 和 40,304 三角面 LOD0 预算。不再做 T2.3。tag `suiyue_dentition_frozen_v1` **尚未打**，等工作区完整性确认后批准。基线 c63c8ec0c / 6caa1ccab。
 本轮未进入任务 03，未改 A3、Mouth_A、R7.2 正式资产、R8-Preview.1a。图和数据在 `r8_t2_2/`。
 
 ## 1. 黑三角与龈乳头
@@ -100,11 +100,45 @@
 - Blender Cycles 渲染中乳头中线有细的明暗折线；Unity 内看不到。
 - 乳头高于 T2.1，正面能看到牙间的粉色小三角，是否接受请评审判断。
 
+### 终审移交清单（记录，不作为继续牙列迭代的理由）
+- 舌腭侧 50 视角残余露点（上 14 / 下 7）、牙龈远端开放边界、龈内侧：任务 03，结合完整口腔软组织处理。
+- 局部约 0.1 mm 龈缘台阶；部分牙间乳头略显突出。
+- 露龈与露齿比例；下牙不可见。
+- 下颌中间权重的刚性与轨迹误差（内部距离变化 0.023 mm、轨迹 0.072 mm）。
+
+### 嘴角专项（终审：Unity 特写中嘴角异常线条非常明显；本轮未改）
+| 问题 | 归属 |
+|---|---|
+| 嘴角 UV 弯钩与红褐色线头 | 任务 04 |
+| 左右嘴角局部褶皱 | 任务 04（外部美术） |
+| A3 残余短边拉伸 | 任务 04 / 后续口型任务 |
+| 上下唇及内衬的自然收束 | 任务 03（内衬）+ 任务 04（唇） |
+| 嘴角与颊侧内壁、口腔前庭的连接 | 任务 03 |
+| A/I/U/E/O 及情绪表情下的动态连续性 | 后续口型任务 |
+
 ## 8. 冻结候选清单
 - 母版：`tools/character_assets/teeth_t1/master/Suiyue_Teeth_Master_T2_2.blend`（四边面、牙与龈独立可编辑）。参数源是 `t1_geom.py`。
 - 生成脚本（同目录）：t1_build_master → t1_runtime（含 t2_conform）→ t1_tex → t1_bake → t1_finalize_tex → t1_validate → t1_export。运行时输入还需要 A3 角色 blend（`Library/SuiyueWork/r8A3.blend`，未入库）。
 - 运行时 blend：`Library/SuiyueWork/t1/runtime.blend`（77 MB，未入库，可由脚本重建）。
 - FBX：`Assets/Models/Characters/Suiyue/T1/Suiyue_R8_T1.fbx`；贴图与材质在同目录 `Textures/`、`Materials/`。
+- 材质：`Suiyue_Teeth_T1.mat`、`Suiyue_Gum_T1.mat`（Final 参数见第 3 节，着色器 `Assets/Shaders/Character/RRAnimeTeethGum.shader`）。
+- 预制体与测试场景：`Assets/Prefabs/Characters/Experimental/Suiyue_R8_T1.prefab`、`Assets/Scenes/Experimental/Suiyue_R8_T1_Test.unity`。
+- 关键参数（`t1_geom.py`）：`NECK={'I':0.13,'C':0.06}`；`PAPH` 上 [2.8,2.4,1.7,1.6,1.3,1.2,1.1,0.5]、下 [2.3,2.2,1.7,1.5,1.3,1.2,1.1,0.6]；`PAPK_LAB,PAPK_LIN=0.62,0.50`。
+- 依赖完整性（2026-12-10）：从场景、FBX、两个材质递归解析 GUID，工程内 35 个依赖全部已跟踪且与 HEAD 一致，另 3 个来自 Unity 包，未解析 GUID 0。
+- 生成链路（Blender 5.2；T=脚本目录，W=`Library/SuiyueWork/t1`，路径含空格需加引号）：
+  1. `blender -b --factory-startup -P T/t1_build_master.py -- W/teeth_master.blend`
+  2. `blender -b --factory-startup -P T/t1_runtime.py -- Library/SuiyueWork/r8A3.blend W/teeth_master.blend W/runtime.blend`
+  3. `python T/t1_tex.py tex`（在 W 下执行）
+  4. `blender -b --factory-startup -P T/t1_bake.py -- W/runtime.blend W/tex`
+  5. `python T/t1_finalize_tex.py tex`
+  6. `blender -b --factory-startup -P T/t1_validate.py -- W/runtime.blend`
+  7. `blender -b --factory-startup -P T/t1_export.py -- W/runtime.blend W/Suiyue_R8_T1.fbx`，再把 FBX 与同名贴图拷入 `Assets/Models/Characters/Suiyue/T1/`
+- SHA-256：
+  - FBX `d17b1e6d727feb18ce46bb60f94acb25b7ca3d52d9468828958d7a495b95329c`
+  - 母版 `e230db0bdc7efc7fcc5a2475b4a314bc10a799195aac4026ec9e6a0dec22b38c`
+  - r8A3.blend `a10a20f319f3d53fbb96c684063628b7dcc13b745f71af346661ea5a07ff425d`
+- **缺口**：生成输入 `r8A3.blend`（78 MB）和 `runtime.blend` 只在 `Library/` 里，没有版本管理；`Library` 被清掉后资产本身（FBX/贴图/母版）不受影响，但无法按原链路重建带身体的运行网格。
+- 提交：6388f9ede（资产与记录）、f2705bfa3（总览图与数字更正），均未推送。
 - 检查脚本：t22_gaps、t22_mesh、t22_interface、t21_verify、t21_occ、t21_exposure、t21_fbx_roundtrip、t1_pen、t1_rigid_error、t3_flake、t2_report。
 - 回退：本轮前 `git checkout 6caa1ccab -- <本轮改过的文件>`；更早版本 T2 = 6f02a25c2，A3 基线资产未被覆盖。
 
@@ -120,5 +154,5 @@
 被权限拒绝、未执行：12-09 03:52 Closeup rm，12-10 01:54 Remove-Item 锁文件，12-10 07:17 rm 4 张剖面图。本轮（T2.2）没有执行删除。
 
 - 本任务提交里没有任何删除记录。
-- 工作区现有 64 条 ` D`（Assets/Editor 24、Assets/Models 2、tools/character_assets 38），其中包括 `Suiyue_Base.fbx/.blend` 等岁月旧资产。它们在本任务开始前就已如此，不在上表内；未恢复、未提交，建议单独确认。
-- 误产生的未跟踪文件：`Assets/Models/Characters/Suiyue/T1/Unity`（及 `.meta`）。原因是一次未加引号的 `cp` 把盘根的日志文件 `D:\Unity` 复制了进来。按规则未自行删除，待确认后移入回收站。
+- 误拷文件 `Assets/Models/Characters/Suiyue/T1/Unity`、`Unity.meta`：核实为盘根 `D:/Unity`（12-01 的启动日志）的字节级副本、未跟踪、GUID 无引用；经批准于 2026-12-10 移入回收站，已在回收站中核对到两项。
+- 工作区 64 条已跟踪文件缺失：只读检查见 `SUIYUE_WORKTREE_MISSING_FILES.md`。未恢复、未删除、未暂存。牙列候选的依赖不包含其中任何文件。
