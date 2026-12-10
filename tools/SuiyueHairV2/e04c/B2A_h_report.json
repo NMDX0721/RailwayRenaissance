@@ -1,0 +1,70 @@
+{
+ "params": {
+  "F": 0.35,
+  "RG": 24.0,
+  "SHEET": "fixed",
+  "UPY": -0.4,
+  "BIH": 0
+ },
+ "curve": {
+  "stations_x_mm": [
+   18.3,
+   26.1,
+   33.8,
+   41.6,
+   49.4,
+   57.1,
+   64.9
+  ],
+  "upper_margin_z": [
+   1546.7,
+   1552.3,
+   1556.4,
+   1558.8,
+   1559.0,
+   1556.7,
+   1551.6
+  ],
+  "lower_margin_z": [
+   1541.9,
+   1535.5,
+   1530.9,
+   1528.7,
+   1529.8,
+   1535.0,
+   1544.9
+  ],
+  "closure_z": [
+   1541.9,
+   1541.4,
+   1539.8,
+   1539.2,
+   1540.0,
+   1542.6,
+   1544.9
+  ],
+  "closure_fraction": 0.35
+ },
+ "margin_verts": 139,
+ "upper": 92,
+ "lower": 47,
+ "patch_verts": 614,
+ "sheet_verts": 360,
+ "free_groups": 461,
+ "cg_iters": [
+  0,
+  144,
+  145
+ ],
+ "target_dz_upper_mm": [
+  -19.3,
+  -2.5
+ ],
+ "target_dz_lower_mm": [
+  -3.0,
+  10.4
+ ],
+ "max_new_move_mm": 19.33,
+ "moved_gt0p1": 723,
+ "old_moved_gt0p1_left": 1640
+}

@@ -1,0 +1,292 @@
+{
+ "integrity": {
+  "fbx_sha256": "a2a0fcefb6a5e9051ee27291081dcb82bbbd0a7148cfccfce3be7ac0293554b1",
+  "variant": "B2A_t2",
+  "keys_changed_vertex_counts": {
+   "Blink": 2246,
+   "Blink_L": 2246
+  },
+  "basis_identical": true,
+  "Blink_L_changed_verts": 2246,
+  "Blink_L_changed_x_range_mm": [
+   0.0,
+   82.2
+  ],
+  "Blink_L_changed_z_range_mm": [
+   1501.9,
+   1587.0
+  ],
+  "right_eye_Blink_R_identical": true,
+  "Blink_on_right_side_identical": true,
+  "Blink_minus_L_minus_R_max_mm_before": 0.000194,
+  "after": 0.000194,
+  "float_max_abs_local_units": 1.9371509552001953e-07,
+  "lip_band_verts": 11726,
+  "lip_band_any_key_changed": false,
+  "mouth_keys_identical": true,
+  "other_keys_identical": true,
+  "E02B_shared_offset_fix_still_valid": "Blink_R and Mouth/Eye/Brow keys bit-identical to E0.2-B, Blink_L/Blink changed only inside the left eye window; lip band unchanged",
+  "topology_baseline": {
+   "polys": 372060,
+   "verts": 232351,
+   "uv_layers": 1,
+   "vertex_groups": 57
+  },
+  "topology_variant": {
+   "polys": 372060,
+   "verts": 232351,
+   "uv_layers": 1,
+   "vertex_groups": 57
+  },
+  "topology_equal": true,
+  "eye_patch_changed_verts_gt0p5mm": 613
+ },
+ "combos": {
+  "Blink+Eye_Smile@Blink0.5": {
+   "flip": {
+    "old": 40,
+    "new_state": 22,
+    "new": 22,
+    "resolved": 40,
+    "new_and_not_in_other_alone": 22,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "area3": {
+    "old": 301,
+    "new_state": 2,
+    "new": 0,
+    "resolved": 299,
+    "new_and_not_in_other_alone": 0,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "edge3": {
+    "old": 217,
+    "new_state": 0,
+    "new": 0,
+    "resolved": 217,
+    "new_and_not_in_other_alone": 0,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "ix": {
+    "old": 87,
+    "new_state": 31,
+    "new": 31,
+    "resolved": 87,
+    "new_and_not_in_other_alone": 21,
+    "new_and_not_in_blink_alone": 22,
+    "other_alone": 31
+   },
+   "visible_flip_new_state": 2,
+   "visible_flip_old_state": 7,
+   "lip_band_posed_max_diff_mm": 0.0
+  },
+  "Blink+Eye_Smile@Blink1.0": {
+   "flip": {
+    "old": 172,
+    "new_state": 132,
+    "new": 115,
+    "resolved": 155,
+    "new_and_not_in_other_alone": 115,
+    "new_and_not_in_blink_alone": 3,
+    "other_alone": 0
+   },
+   "area3": {
+    "old": 732,
+    "new_state": 9,
+    "new": 6,
+    "resolved": 729,
+    "new_and_not_in_other_alone": 6,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "edge3": {
+    "old": 432,
+    "new_state": 4,
+    "new": 3,
+    "resolved": 431,
+    "new_and_not_in_other_alone": 3,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "ix": {
+    "old": 1400,
+    "new_state": 744,
+    "new": 714,
+    "resolved": 1370,
+    "new_and_not_in_other_alone": 714,
+    "new_and_not_in_blink_alone": 310,
+    "other_alone": 31
+   },
+   "visible_flip_new_state": 4,
+   "visible_flip_old_state": 8,
+   "lip_band_posed_max_diff_mm": 0.0
+  },
+  "Blink+Eye_Wide@Blink0.5": {
+   "flip": {
+    "old": 38,
+    "new_state": 22,
+    "new": 22,
+    "resolved": 38,
+    "new_and_not_in_other_alone": 22,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "area3": {
+    "old": 295,
+    "new_state": 2,
+    "new": 0,
+    "resolved": 293,
+    "new_and_not_in_other_alone": 0,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "edge3": {
+    "old": 216,
+    "new_state": 0,
+    "new": 0,
+    "resolved": 216,
+    "new_and_not_in_other_alone": 0,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "ix": {
+    "old": 112,
+    "new_state": 9,
+    "new": 9,
+    "resolved": 112,
+    "new_and_not_in_other_alone": 9,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 2
+   },
+   "visible_flip_new_state": 4,
+   "visible_flip_old_state": 5,
+   "lip_band_posed_max_diff_mm": 0.0
+  },
+  "Blink+Eye_Wide@Blink1.0": {
+   "flip": {
+    "old": 177,
+    "new_state": 120,
+    "new": 104,
+    "resolved": 161,
+    "new_and_not_in_other_alone": 104,
+    "new_and_not_in_blink_alone": 1,
+    "other_alone": 0
+   },
+   "area3": {
+    "old": 728,
+    "new_state": 9,
+    "new": 6,
+    "resolved": 725,
+    "new_and_not_in_other_alone": 6,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "edge3": {
+    "old": 429,
+    "new_state": 4,
+    "new": 3,
+    "resolved": 428,
+    "new_and_not_in_other_alone": 3,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "ix": {
+    "old": 1181,
+    "new_state": 453,
+    "new": 431,
+    "resolved": 1159,
+    "new_and_not_in_other_alone": 431,
+    "new_and_not_in_blink_alone": 63,
+    "other_alone": 2
+   },
+   "visible_flip_new_state": 13,
+   "visible_flip_old_state": 15,
+   "lip_band_posed_max_diff_mm": 0.0
+  },
+  "Blink+Mouth_A@Blink0.5": {
+   "flip": {
+    "old": 39,
+    "new_state": 22,
+    "new": 22,
+    "resolved": 39,
+    "new_and_not_in_other_alone": 22,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "area3": {
+    "old": 299,
+    "new_state": 2,
+    "new": 0,
+    "resolved": 297,
+    "new_and_not_in_other_alone": 0,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "edge3": {
+    "old": 217,
+    "new_state": 0,
+    "new": 0,
+    "resolved": 217,
+    "new_and_not_in_other_alone": 0,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "ix": {
+    "old": 87,
+    "new_state": 9,
+    "new": 9,
+    "resolved": 87,
+    "new_and_not_in_other_alone": 9,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 2
+   },
+   "visible_flip_new_state": 3,
+   "visible_flip_old_state": 5,
+   "lip_band_posed_max_diff_mm": 0.0
+  },
+  "Blink+Mouth_A@Blink1.0": {
+   "flip": {
+    "old": 191,
+    "new_state": 129,
+    "new": 112,
+    "resolved": 174,
+    "new_and_not_in_other_alone": 112,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "area3": {
+    "old": 732,
+    "new_state": 9,
+    "new": 6,
+    "resolved": 729,
+    "new_and_not_in_other_alone": 6,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "edge3": {
+    "old": 430,
+    "new_state": 4,
+    "new": 3,
+    "resolved": 429,
+    "new_and_not_in_other_alone": 3,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 0
+   },
+   "ix": {
+    "old": 966,
+    "new_state": 688,
+    "new": 666,
+    "resolved": 944,
+    "new_and_not_in_other_alone": 666,
+    "new_and_not_in_blink_alone": 0,
+    "other_alone": 2
+   },
+   "visible_flip_new_state": 3,
+   "visible_flip_old_state": 31,
+   "lip_band_posed_max_diff_mm": 0.0
+  }
+ }
+}
