@@ -1,6 +1,6 @@
 # Suiyue R8-T2.2 牙列最终收尾 · 冻结候选
 
-状态：**美术验收通过（2026-12-10 终审）**，接受 6388f9ede、f2705bfa3 和 40,304 三角面 LOD0 预算。不再做 T2.3。tag `suiyue_dentition_frozen_v1` **尚未打**，等工作区完整性确认后批准。基线 c63c8ec0c / 6caa1ccab。
+状态：**正式冻结（2026-12-10 批准）**，tag `suiyue_dentition_frozen_v1`（本地附注标签，指向含本记录与归档输入的提交）。接受 40,304 三角面 LOD0 预算，不再做任何牙列美术修改。资产提交 6388f9ede、f2705bfa3；归档提交 603097f6e。基线 c63c8ec0c / 6caa1ccab。
 本轮未进入任务 03，未改 A3、Mouth_A、R7.2 正式资产、R8-Preview.1a。图和数据在 `r8_t2_2/`。
 
 ## 1. 黑三角与龈乳头
@@ -127,7 +127,7 @@
 - 依赖完整性（2026-12-10）：从场景、FBX、两个材质递归解析 GUID，工程内 35 个依赖全部已跟踪且与 HEAD 一致，另 3 个来自 Unity 包，未解析 GUID 0。
 - 生成链路（Blender 5.2；T=脚本目录，W=`Library/SuiyueWork/t1`，路径含空格需加引号）：
   1. `blender -b --factory-startup -P T/t1_build_master.py -- W/teeth_master.blend`
-  2. `blender -b --factory-startup -P T/t1_runtime.py -- Library/SuiyueWork/r8A3.blend W/teeth_master.blend W/runtime.blend`
+  2. `blender -b --factory-startup -P T/t1_runtime.py -- T/input/r8A3.blend W/teeth_master.blend W/runtime.blend`
   3. `python T/t1_tex.py tex`（在 W 下执行）
   4. `blender -b --factory-startup -P T/t1_bake.py -- W/runtime.blend W/tex`
   5. `python T/t1_finalize_tex.py tex`
@@ -137,7 +137,7 @@
   - FBX `d17b1e6d727feb18ce46bb60f94acb25b7ca3d52d9468828958d7a495b95329c`
   - 母版 `e230db0bdc7efc7fcc5a2475b4a314bc10a799195aac4026ec9e6a0dec22b38c`
   - r8A3.blend `a10a20f319f3d53fbb96c684063628b7dcc13b745f71af346661ea5a07ff425d`
-- **缺口**：生成输入 `r8A3.blend`（78 MB）和 `runtime.blend` 只在 `Library/` 里，没有版本管理；`Library` 被清掉后资产本身（FBX/贴图/母版）不受影响，但无法按原链路重建带身体的运行网格。
+- 生成输入已归档（见第 10 节），原先只在 `Library/` 的缺口已补上。一条命令重建：`bash tools/character_assets/teeth_t1/rebuild.sh <Assets 与 Library 之外的空目录>`。
 - 提交：6388f9ede（资产与记录）、f2705bfa3（总览图与数字更正），均未推送。
 - 检查脚本：t22_gaps、t22_mesh、t22_interface、t21_verify、t21_occ、t21_exposure、t21_fbx_roundtrip、t1_pen、t1_rigid_error、t3_flake、t2_report。
 - 回退：本轮前 `git checkout 6caa1ccab -- <本轮改过的文件>`；更早版本 T2 = 6f02a25c2，A3 基线资产未被覆盖。
@@ -156,3 +156,30 @@
 - 本任务提交里没有任何删除记录。
 - 误拷文件 `Assets/Models/Characters/Suiyue/T1/Unity`、`Unity.meta`：核实为盘根 `D:/Unity`（12-01 的启动日志）的字节级副本、未跟踪、GUID 无引用；经批准于 2026-12-10 移入回收站，已在回收站中核对到两项。
 - 工作区 64 条已跟踪文件缺失：只读检查见 `SUIYUE_WORKTREE_MISSING_FILES.md`。未恢复、未删除、未暂存。牙列候选的依赖不包含其中任何文件。
+
+## 10. 可复现性归档与备份（2026-12-10）
+### 生成输入
+| 项 | 值 |
+|---|---|
+| 路径 | `tools/character_assets/teeth_t1/input/r8A3.blend`（随仓库版本管理） |
+| 大小 | 78,139,834 字节 |
+| SHA-256 | `a10a20f319f3d53fbb96c684063628b7dcc13b745f71af346661ea5a07ff425d` |
+| 对应 A3 提交 | eca4f5781（R8-A3 嘴角） |
+| Blender | 5.2.2 LTS；Python 脚本另需 numpy 2.4.6、Pillow 12.2.0（本机 Python 3.14.3） |
+| 脚本 | `rebuild.sh` → t1_build_master（引用 t1_geom）→ t1_runtime（引用 t2_conform）→ t1_tex → t1_bake → t1_finalize_tex → t1_validate → t1_export |
+
+- 运行网格重建只读取这一个外部文件，母版由脚本参数生成；脚本中没有其他 `Library` 读取。
+- `r8A3.blend` 引用两张未打包的贴图（身体 Albedo、头发 Meshy 贴图），文件旁并不存在。它们不影响几何和导出结果，Unity 材质使用工程内贴图。
+- 更上游（重新生成 `r8A3` 本身，牙列重建不需要）：`perioral_retopology/r8_A.py`，参数 `r8A3_params.sh`，输入 `p1md.blend`、`r8B2f.blend`。两者原先只在 `Library/`，已备份到仓库外（下表），这条上游链路本次**未试跑**。
+
+### 重建验证
+从提交 603097f6e 导出到临时目录后执行 `rebuild.sh`，与验收 FBX 逐网格比对：对象、骨骼一致；6 个网格的拓扑、顶点位置、UV、顶点色、全部形态键、蒙皮权重偏差均为 0；4 张贴图像素差 0；`VALIDATION PASSED`。验收 FBX 未被覆盖（SHA-256 `d17b1e6d…95329c` 不变）。
+
+### 缺失资产备份
+- 位置：`E:\RR-AssetBackup\2026-12-10\`，不在项目和 Library 内。
+- `git-objects/`：缺失报告中“远端有=否”的 34 个文件，直接从本地 Git 对象导出，保留原相对路径；大小与 blob 哈希逐个核对一致。
+- `build-inputs/`：r8A3（第二份）、p1md、r8B2f。
+- 共 37 个文件、493,558,572 字节，不一致 0。清单（含 SHA-256）：`suiyue_asset_backup_manifest_20261210.csv`，备份目录内另有 `MANIFEST.csv`。
+- 打开验证：4 个 blend 与 1 个头发 FBX 用 Blender 打开，21 张 PNG、5 个 npz 可读，1 个脚本语法通过；其余为缓存和文本。
+- **限制**：本机只有一块物理硬盘，E: 与 D: 是同一块盘的不同分区，防不了硬盘损坏。需要时请另存一份到移动硬盘或其他设备。
+- 未向工作区恢复任何文件；未执行 gc、prune、restore、reset、clean。
