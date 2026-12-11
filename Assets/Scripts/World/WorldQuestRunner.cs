@@ -398,6 +398,8 @@ namespace RailwayRenaissance.World
         void UpdateSweep()
         {
             if (!Busy || sweepObjective == null) return;   // Busy also covers waiting on a bench
+            // the tablet (or another dialog) is in front: hold the sweep, so a key typed there neither scores it nor lets it run out behind the overlay
+            if (InteractPanel.ModalShown || ChoiceCard.Open || FlowChartView.Open) { sweepStartFrame = Time.frameCount; return; }
             sweepTime += Time.unscaledDeltaTime;
             sweepPanel?.Refresh();
             bool press = Time.frameCount != sweepStartFrame && Pressed();
