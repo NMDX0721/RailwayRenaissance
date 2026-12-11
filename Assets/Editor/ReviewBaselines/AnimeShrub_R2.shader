@@ -23,7 +23,7 @@ Shader "RailwayRenaissance/Review/AnimeShrub_R2"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        #include "WufengSoil.hlsl"
+        #include "Assets/Resources/Shaders/WufengSoil.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _Leaf, _LeafWarm, _LeafDeep, _Dry, _Bark, _BarkLight;
