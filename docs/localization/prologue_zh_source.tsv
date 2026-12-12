@@ -152,7 +152,7 @@ ch02.S1.003	prologue_02_day0	n			身后是并排的客舱铺位和一张折叠�
 ch02.S1.004	prologue_02_day0	n			径直走向前方的驾驶台，机械仪表与数码管错落交织。		
 ch02.S1.005	prologue_02_day0	n			仪表台最上方嵌着两位已故领袖的黄铜相框。		
 ch02.S1.006	prologue_02_day0	n			铜框边缘被擦得锃亮，映着舷窗外的天光。		
-ch02.S1.007	prologue_02_day0	n			一切都完好保持着二十三年前的模样。		
+ch02.S1.007	prologue_02_day0	n			一切都完好保持着二十多年前封存时的模样。		
 ch02.S1.008	prologue_02_day0	d	佯教授	normal	拉开仪表台右下侧的电木盖，把那个红色主断路器推上去。		
 ch02.S1.009	prologue_02_day0	n			我握住冰凉沉重的胶木手柄，用力推死。		
 ch02.S1.010	prologue_02_day0	n			轰的一声沉闷轰鸣在地板深处骤然爆发。		
@@ -359,8 +359,8 @@ ch02.S6.016	prologue_02_day0	n			桌上剩余的炸鸡飘散着踏实的温香�
 ch02.S6.017	prologue_02_day0	n			我伸手隔着衬衫触碰胸口冰凉的黑金卡。		
 ch02.S6.018	prologue_02_day0	n			群山如卧倒的黑色巨兽，在艇身下方无声倒退。		
 ch02.S6.019	prologue_02_day0	n			没有路灯，没有信标，只有零星山火闪烁。		
-ch02.S6.020	prologue_02_day0	d	林彪悍	gentle	黑漆漆一片……二十三年前的火车，也是这么开过来的。		
-ch02.S6.021	prologue_02_day0	d	岁月	gentle	那时候每一座扳道房都有灯，两根铁轨在车灯前反着光呢……		
+ch02.S6.020	prologue_02_day0	d	林彪悍	gentle	黑漆漆一片……二十多年前，爷爷也是开着这艘艇，这么飞过来的。		
+ch02.S6.021	prologue_02_day0	d	岁月	gentle	那时候山下每一座扳道房都亮着灯，从天上看，两根铁轨反着光呢……		
 ch02.S6.022	prologue_02_day0	d	岁月	smile	现在虽然冷清，但只要我们在飞，这片山谷就不算完全死寂。		
 ch02.S6.023	prologue_02_day0	d	岁月	gentle	已接入通往鸭绿江检查站的核准航路。先往东北，办完出境手续后再折向西南。		
 ch02.S6.024	prologue_02_day0	d	岁月	curious	绕行管制区后全程约两千五百公里。按时速八十估算，空中飞行约三十二小时，起降、补给和休息另算。		
@@ -377,7 +377,7 @@ ch02.S6.034	prologue_02_day0	n			我弯腰拉开储物格，里面躺着一只�
 ch02.S6.035	prologue_02_day0	n			暗格深处的通风软管夹层里，猛地传来一阵极轻微的沙沙声。		
 ch02.S6.036	prologue_02_day0	n			一道毛茸茸的暖黄细影一闪而过，细长如天线般的尾巴尖倏忽缩回了机壁深处。		
 ch02.S6.037	prologue_02_day0	d	林彪悍	curious	嗯？刚才里面是不是有什么东西蹿过去了？		
-ch02.S6.038	prologue_02_day0	d	岁月	smile	红外扫描一切正常哦！大概是二十三年没开舱，风道里的静电尘团随气流飘过去了吧？		
+ch02.S6.038	prologue_02_day0	d	岁月	smile	红外扫描一切正常哦！大概是二十年没开舱，风道里的静电尘团随气流飘过去了吧？		
 ch02.S6.039	prologue_02_day0	n			抹去灰尘，盒盖上一行褪色的烫金字露了出来：Xiaomi Pad 36 Ultra。		
 ch02.S6.040	prologue_02_day0	d	林彪悍	surprise	全新的……连封膜都没拆？这是二十三年前的东西？		
 ch02.S6.041	prologue_02_day0	d	岁月	smile	共享所有权已确认。这台平板属于您，也属于我。		
@@ -417,7 +417,7 @@ ch03.S0.017	prologue_03_journey	n			补给完成，车辆继续起飞。
 ch03.S0.018	prologue_03_journey	d	岁月		沙子补充满一千五百公斤！		
 ch03.S0.019	prologue_03_journey	d	岁月		已飞约四百公里。本车满载理论续航一千二百公里，这次按载重和绕行余量，只排一千公里的补给间隔。		
 ch03.S0.020	prologue_03_journey	d	岁月		下次计划明天下午在河北补给，距这里约八百公里；不等用尽才加。		
-ch03.S0.021	prologue_03_journey	n			继续飞行，林彪悍翻着平板。		
+ch03.S0.021	prologue_03_journey	n			继续飞行，我翻着平板。		
 ch03.S0.022	prologue_03_journey	d	林彪悍	curious	飞了这么久...看看新闻吧。		
 ch03.S1.000	prologue_03_journey	n			离开补给站，0721号仍在鸭绿江的朝鲜一侧，沿核准航路向出境检查站飞去。窗外是连绵的山，江水在远处露出一线银光。		
 ch03.S1.001	prologue_03_journey	d	岁月		江岸补给站在管制区外缘。再往前就是国境管制线，空域管理条例规定：越境前十公里必须主动压低高度、向地面站报备飞行计划，否则直接按未授权侵入处理。		
@@ -428,7 +428,7 @@ ch03.S1.005	prologue_03_journey	d	岁月		您是说后街买的那箱东西？�
 ch03.S1.006	prologue_03_journey	d	林彪悍		……你别提醒我。		
 ch03.S1.007	prologue_03_journey	n			车载警报忽然亮起琥珀色，仪表盘上浮起一行字：『检测到边境管制雷达，扫描频率上升』。		
 ch03.S1.008	prologue_03_journey	n			三秒后，一道刺耳的电子音撕裂了客舱的安静：『警告：本机已被相位锁定。管制空域拦截窗口：四十秒。』		
-ch03.S1.009	prologue_03_journey	n			林彪悍一下子挺直了背。		
+ch03.S1.009	prologue_03_journey	n			我一下子挺直了背。		
 ch03.S1.010	prologue_03_journey	d	林彪悍		四十秒？！我们不是刚飞过来吗？		
 ch03.S1.011	prologue_03_journey	d	岁月		他们在一千米的雷达相位上预先锁定了我们的编号。这不是例行扫描的节奏——他们知道我们要来！		
 ch03.S1.012	prologue_03_journey	d	林彪悍		知道我们要来？怎么可能……		
@@ -436,12 +436,12 @@ ch03.S1.013	prologue_03_journey	n			前方云层中，两辆深绿色的武装�
 ch03.S1.014	prologue_03_journey	n			其中一辆侧面的舱门打开，一名穿深绿色制服的人举起红色信号牌：『立即降落接受检查』。		
 ch03.S1.015	prologue_03_journey	d	岁月		交通运输安全监察局的拦截车，还有边防的协同警戒车。我们还在朝鲜一侧。		
 ch03.S1.016	prologue_03_journey	d	岁月		虽然对方改装雷达的扫描频率蠢得像上个世纪的铁皮罐，但本岁月还是建议您配合检查哦——免得您的老式骨头散架。		
-ch03.S1.017	prologue_03_journey	n			林彪悍低声，喉头滚动。		
+ch03.S1.017	prologue_03_journey	n			我压低声音，喉头滚动。		
 ch03.S1.018	prologue_03_journey	d	林彪悍		岁月——如果我让你加速冲过去——		
 ch03.S1.019	prologue_03_journey	d	岁月		不建议。他们最高一百一十，我们只有八十，直线飞行会被追上……		
 ch03.S1.020	prologue_03_journey	d	林彪悍	angry	我没问你的建议！加速！		
 ch03.S1.021	prologue_03_journey	n			话音未落，岁月猛地推满动力。0721号像被踹了一脚，引擎发出一声低沉的轰鸣，瞬间向前窜出。		
-ch03.S1.022	prologue_03_journey	n			林彪悍被惯性狠狠地按在座椅上，炸鸡盒从矮桌上滑落，辛拉面箱在储物格里哐当作响。		
+ch03.S1.022	prologue_03_journey	n			我被惯性狠狠地按在座椅上，炸鸡盒从矮桌上滑落，辛拉面箱在储物格里哐当作响。		
 ch03.S1.023	prologue_03_journey	d	岁月		当前速度八十！对方开始追了！		
 ch03.S1.024	prologue_03_journey	n			后视镜里，两辆武装载具迅速调整姿态，拉近距离——车身上的徽记不同：一辆是社会安全省交通运输安全监察局的蓝徽，另一辆是边防军总参谋部的红星。它们的速度更快。		
 ch03.S1.025	prologue_03_journey	d	岁月		对方速度一百一十！预计两分钟接触！		
@@ -449,10 +449,10 @@ ch03.S1.026	prologue_03_journey	d	林彪悍		……能甩掉吗？
 ch03.S1.027	prologue_03_journey	d	岁月		正在计算逃脱路线——前方两公里有峡谷！可以在里面低空机动！成功率：很低，但可以赌一把！		
 ch03.S1.028	prologue_03_journey	d	林彪悍		赌一把？你的系统什么时候学会赌了？		
 ch03.S1.029	prologue_03_journey	d	岁月	worried	您的指令优先级高于风险评估——这是您教我的第一课。系好安全带！		
-ch03.S1.030	prologue_03_journey	n			0721号猛地压低头部，直插向峡谷。两侧岩壁呼啸而过，林彪悍能感觉到机身在气流里震颤，像一枚贴地飞行的子弹。		
+ch03.S1.030	prologue_03_journey	n			0721号猛地压低头部，直插向峡谷。两侧岩壁呼啸而过，我能感觉到机身在气流里震颤，像一枚贴地飞行的子弹。		
 ch03.S1.031	prologue_03_journey	n			后方，两辆武装载具紧跟而下，车顶的电磁干扰设备嗡嗡作响——一道蓝色的扫描波扫过车身。		
 ch03.S1.032	prologue_03_journey	d	岁月		通讯压制开始！如果社长想向嘉颖姐哭诉，本推演机还能帮您抢出最后十秒的呼救频宽哦？		
-ch03.S1.033	prologue_03_journey	n			林彪悍飞快抄起平板，拨出导师的号码。		
+ch03.S1.033	prologue_03_journey	n			我飞快抄起平板，拨出导师的号码。		
 ch03.S1.034	prologue_03_journey	n			话筒里只有刺啦的电流声。信号断了。		
 ch03.S1.035	prologue_03_journey	d	林彪悍		靠！		
 ch03.S1.036	prologue_03_journey	d	岁月		峡谷出口三百米！前方开阔地——没有遮挡！		
@@ -462,17 +462,17 @@ ch03.S1.039	prologue_03_journey	d	岁月		百分之三的意思是——现在�
 ch03.S1.040	prologue_03_journey	n			前方云层中又闪出两辆武装载具——这次车身没有徽记，通体灰黑，是国家安全保卫机关的特勤车。左侧、右侧、前方——三面合围。		
 ch03.S1.041	prologue_03_journey	cg			cg_chase		
 ch03.S1.042	prologue_03_journey	d	岁月		三家单位！信号干扰全开！火控系统开始预热锁定——他们有开火权限……		
-ch03.S1.043	prologue_03_journey	n			林彪悍盯着前方灰黑色的特勤车，后槽牙咬紧。		
+ch03.S1.043	prologue_03_journey	n			我盯着前方灰黑色的特勤车，后槽牙咬紧。		
 ch03.S1.044	prologue_03_journey	d	林彪悍		……开火权限。		
 ch03.S1.045	prologue_03_journey	d	岁月		嗯。继续逃逸的话，对方有权击落。在它们眼里，您现在是『拒绝引导的不明载具』……		
 ch03.S1.046	prologue_03_journey	thought	林彪悍	worried	[逃。还是降。]		
 ch03.S1.047	prologue_03_journey	thought	林彪悍	serious	[爷爷守了一辈子的线还等着我。我不能死在这儿，也不能就这么进去。]		
 ch03.S1.048	prologue_03_journey	d	林彪悍		……降落吧。		
 ch03.S1.049	prologue_03_journey	n			岁月减速，缓缓降落在下方的公路上。四辆武装载具紧随其后，呈包围阵型落地，激起一圈尘土。		
-ch03.S1.050	prologue_03_journey	n			车门被人从外面一把拉开。刺眼的阳光照进来，林彪悍眯起眼，看到四五支黑洞洞的枪口指着自己。		
+ch03.S1.050	prologue_03_journey	n			车门被人从外面一把拉开。刺眼的阳光照进来，我眯起眼，看到四五支黑洞洞的枪口指着自己。		
 ch03.S1.051	prologue_03_journey	d	检查员		下车。双手抱头。		
 ch03.S1.052	prologue_03_journey	cg			cg_arrest		
-ch03.S2.000	prologue_03_journey	n			林彪悍被拽下车，按在晒热的引擎盖上。他忍着胳膊被反剪的疼，急忙说：「包里有学校公函和车辆资料，请先看一眼！」队员翻出证件，检查员接过学生证，又抽出了盖章的文件。		
+ch03.S2.000	prologue_03_journey	n			我被拽下车，按在晒热的引擎盖上。我忍着胳膊被反剪的疼，急忙说：「包里有学校公函和车辆资料，请先看一眼！」队员翻出证件，检查员接过学生证，又抽出了盖章的文件。		
 ch03.S2.001	prologue_03_journey	n			检查员看了看学生证，又看了看车里。		
 ch03.S2.002	prologue_03_journey	d	检查员		金日成综合大学的学生？		
 ch03.S2.003	prologue_03_journey	d	林彪悍		……是。		
@@ -482,8 +482,8 @@ ch03.S2.006	prologue_03_journey	d	检查员		第三，违反《贸易法》第23
 ch03.S2.007	prologue_03_journey	d	检查员		第五，在逃逸过程中冲闯三道边防警戒线，情节性质极其恶劣。		
 ch03.S2.008	prologue_03_journey	d	检查员		你别拿学生证当挡箭牌。这五项按最重条款，光第三条走私就是七年起步，第四项反国家宣传物——进矫正局待三年都是轻的。你算算，合起来是多少年？		
 ch03.S2.009	prologue_03_journey	d	林彪悍		……公函您可以向学校核实。东西是我在平壤后街买的，凭据在包里。		
-ch03.S2.010	prologue_03_journey	n			检查员勒了勒他的衣领，凑到他耳边，压低声音：『而且——小子，你刚冲了三家单位的三道警戒线。这事已经往上报了，国务院那边都要挂号。你以为你是谁？』		
-ch03.S2.011	prologue_03_journey	n			检查员松开他，退后半步，从口袋里摸出烟点上。烟雾顺着他的话头慢悠悠飘出来——他眯着眼，像打量一件能谈价钱的货。		
+ch03.S2.010	prologue_03_journey	n			检查员勒了勒我的衣领，凑到我耳边，压低声音：『而且——小子，你刚冲了三家单位的三道警戒线。这事已经往上报了，国务院那边都要挂号。你以为你是谁？』		
+ch03.S2.011	prologue_03_journey	n			检查员松开我，退后半步，从口袋里摸出烟点上。烟雾顺着他的话头慢悠悠飘出来——他眯着眼，像打量一件能谈价钱的货。		
 ch03.S2.012	prologue_03_journey	d	检查员		看你这年纪，第一次出远门吧？		
 ch03.S2.013	prologue_03_journey	d	检查员		按规矩，这五项罪名够你在大同江那边的矫正局关十年。十年啊，孩子——等你出来，连你爷爷的名字都记不全了。		
 ch03.S2.014	prologue_03_journey	d	检查员		不过，也不是没有别的路。		
@@ -491,13 +491,13 @@ ch03.S2.015	prologue_03_journey	d	检查员		你要是老实告诉我，这批�
 ch03.S2.016	prologue_03_journey	d	林彪悍		货是我自己买的，自己带的。没有别人。		
 ch03.S2.017	prologue_03_journey	d	检查员		硬气。像你这样硬气的大学生，我一年见三个，个个都这么说。		
 ch03.S2.018	prologue_03_journey	d	检查员		多少人到最后都招了。你还有念想——好好想想，再回答我一次。		
-ch03.S2.019	prologue_03_journey	n			林彪悍把脸贴在发烫的引擎盖上没动。汗水顺着鬓角往下淌，淌过他咬紧的下颌。他数着自己的心跳，数到第十二下，才从那声『十年』里缓过来。		
+ch03.S2.019	prologue_03_journey	n			我把脸贴在发烫的引擎盖上没动。汗水顺着鬓角往下淌，淌过我咬紧的下颌。我数着自己的心跳，数到第十二下，才从那声『十年』里缓过来。		
 ch03.S2.020	prologue_03_journey	thought	林彪悍	serious	[要是招了，就是把我爷爷的线也一起招出去了。]		
 ch03.S2.021	prologue_03_journey	thought	林彪悍	serious	[不招，还有机会打电话。公函能证明任务，抹不掉刚才那几分钟。]		
 ch03.S2.022	prologue_03_journey	thought	林彪悍	surprise	[国务院。]		
 ch03.S2.023	prologue_03_journey	thought	林彪悍	serious	[一个金日成综合大学的研究生，一天之内把名字送到了国务院。]		
 ch03.S2.024	prologue_03_journey	thought	林彪悍	sad	[爷爷，对不起。书本上的最优算法我倒背如流，可真一脚踩进现实里，我却像个愣头青一样差点把整条线都搭进去。我没能守住你的名声。]		
-ch03.S2.025	prologue_03_journey	n			引擎盖烫得他半边脸发麻，他动了动被反剪的胳膊，把脸从铁皮上抬起来一点——声音闷闷的，带着铁屑味。		
+ch03.S2.025	prologue_03_journey	n			引擎盖烫得我半边脸发麻，我动了动被反剪的胳膊，把脸从铁皮上抬起来一点——声音闷闷的，带着铁屑味。		
 ch03.S2.026	prologue_03_journey	d	林彪悍		……行。那我能打个电话吗？		
 ch03.S2.027	prologue_03_journey	n			检查员冷笑。		
 ch03.S2.028	prologue_03_journey	d	检查员		打给谁？你们校长？还是能救你的什么人？		
@@ -505,14 +505,14 @@ ch03.S2.029	prologue_03_journey	d	林彪悍		打给我的导师。还有……�
 ch03.S2.030	prologue_03_journey	d	检查员		嘉颖徐？东北亚那个铁路大亨？		
 ch03.S2.031	prologue_03_journey	d	检查员		小伙子，你认识她，她未必认识你。现在风头正紧，谁肯为一个边境上被扣的大学生出头？		
 ch03.S2.032	prologue_03_journey	d	林彪悍		……她认识我爷爷。		
-ch03.S2.033	prologue_03_journey	n			检查员的目光动了一下，第一次没有立刻接话。过了几秒，他让队员把林彪悍的平板拿来：「打给公函上这个号码。开免提，我要听他核实。」		
+ch03.S2.033	prologue_03_journey	n			检查员的目光动了一下，第一次没有立刻接话。过了几秒，他让队员把我的平板拿来：「打给公函上这个号码。开免提，我要听他核实。」		
 ch03.S2.034	prologue_03_journey	n			信号干扰还没有完全取消，电话响了好几遍，才终于接通。		
 ch03.S2.035	prologue_03_journey	n			电话那头的声音传了出来。		
 ch03.S2.036	prologue_03_journey	d	佯教授		彪悍？怎么了？		
 ch03.S2.037	prologue_03_journey	d	林彪悍		教授……我还在过江前的检查站。他们扣了我，五项罪名，说已经报国务院了。公函他们看了，但我刚才慌了，想开车躲检查——		
 ch03.S2.038	prologue_03_journey	n			导师沉默了几秒。		
 ch03.S2.039	prologue_03_journey	d	佯教授		平板开免提，我和检查员说。你先别再争，按项把情况讲清楚。		
-ch03.S2.040	prologue_03_journey	n			林彪悍把平板放到引擎盖上，打开免提。检查员低头，对着扬声器报出自己的单位。		
+ch03.S2.040	prologue_03_journey	n			我把平板放到引擎盖上，打开免提。检查员低头，对着扬声器报出自己的单位。		
 ch03.S2.041	prologue_03_journey	n			电话里，导师的声音响起——平静，却沉甸甸的。		
 ch03.S2.042	prologue_03_journey	d	佯教授		我是金日成综合大学的佯明远教授，负责他的智能调度课题。他在执行学院批准的线路调研任务，申请材料可以核验。		
 ch03.S2.043	prologue_03_journey	d	佯教授		车辆交接和调研任务由学院确认，我马上传真签章副本。随身商品不是科研样本，该查来源就查来源，不能用学校公函代替申报。		
@@ -525,9 +525,9 @@ ch03.S2.049	prologue_03_journey	n			检查员把手机背在身后，声音绷�
 ch03.S2.050	prologue_03_journey	d	检查员		局里的。都看什么，散开，警戒！		
 ch03.S2.051	prologue_03_journey	n			检查员压低声音，对身旁的人说。		
 ch03.S2.052	prologue_03_journey	d	检查员		是……局长内线。		
-ch03.S2.053	prologue_03_journey	n			检查员接起电话，冷笑僵在嘴角。听了几句，他抬眼看向林彪悍，神色惊疑；放下电话时，却先挤出了一点讨好的笑。		
+ch03.S2.053	prologue_03_journey	n			检查员接起电话，冷笑僵在嘴角。听了几句，他抬眼看向我，神色惊疑；放下电话时，却先挤出了一点讨好的笑。		
 ch03.S2.054	prologue_03_journey	d	检查员		……你认识嘉颖徐？		
-ch03.S2.055	prologue_03_journey	n			林彪悍愣了一下。		
+ch03.S2.055	prologue_03_journey	n			我愣了一下。		
 ch03.S2.056	prologue_03_journey	d	林彪悍		……认识。		
 ch03.S2.057	prologue_03_journey	n			检查员挂断电话，沉默了几秒，又接过复核员传来的资料，核对最后一栏。		
 ch03.S2.058	prologue_03_journey	d	检查员		她刚打电话到我们局长办公室，说你是她资助的铁路研究员。学院签章副本也收到了，资料号已经核上。		
@@ -539,13 +539,13 @@ ch03.S2.063	prologue_03_journey	n			检查员的表情在震惊和无奈之间�
 ch03.S2.064	prologue_03_journey	d	检查员		林……林研究员。误会，都是误会。申报单补一份，签个字就放行。		
 ch03.S2.065	prologue_03_journey	d	检查员		您看这事儿闹的——您要是早说是嘉颖徐女士的人，哪还用拦您车呢。		
 ch03.S2.066	prologue_03_journey	d	检查员		回去……麻烦您替我们向徐总问声好。就说，边境老朱，下回请她喝茶。		
-ch03.S2.067	prologue_03_journey	n			检查员把证件还给他，声音放低，带着一丝若有所思。		
+ch03.S2.067	prologue_03_journey	n			检查员把证件还给我，声音放低，带着一丝若有所思。		
 ch03.S2.068	prologue_03_journey	d	检查员		走吧。		
 ch03.S2.069	prologue_03_journey	d	检查员		下次——让你那位『朋友』提前打个招呼。别让我们难做。		
-ch03.S2.070	prologue_03_journey	n			林彪悍从引擎盖上撑起身子，正要转身，检查员忽然又叫住他。		
-ch03.S2.071	prologue_03_journey	n			检查员看着他，像是在确认什么。		
+ch03.S2.070	prologue_03_journey	n			我从引擎盖上撑起身子，正要转身，检查员忽然又叫住我。		
+ch03.S2.071	prologue_03_journey	n			检查员看着我，像是在确认什么。		
 ch03.S2.072	prologue_03_journey	d	检查员		……小子。你姓林？		
-ch03.S2.073	prologue_03_journey	n			林彪悍顿住。		
+ch03.S2.073	prologue_03_journey	n			我顿住。		
 ch03.S2.074	prologue_03_journey	d	林彪悍		……是。怎么？		
 ch03.S2.075	prologue_03_journey	n			检查员沉默片刻，摆摆手，声音里有种说不清的复杂。		
 ch03.S2.076	prologue_03_journey	d	检查员		没什么。走你的。		
@@ -554,10 +554,10 @@ ch03.S2.078	prologue_03_journey	d	检查员		二十多年前，有个人也是�
 ch03.S2.079	prologue_03_journey	d	检查员		也是开着这辆车，走这条线。他在边境救过一整个车队的人。我们欠他一条命。		
 ch03.S2.080	prologue_03_journey	d	年轻队员		那……刚才为什么不帮他？		
 ch03.S2.081	prologue_03_journey	d	检查员		我帮了。只是他不知道而已。		
-ch03.S2.082	prologue_03_journey	n			他没有解释。但林彪悍清楚看见，检查员在说出『林』这个字时，目光越过他，落在身后的 0721 号车身上——眼神里有种……像是旧识重逢的神情。		
+ch03.S2.082	prologue_03_journey	n			他没有解释。但我清楚看见，检查员在说出『林』这个字时，目光越过我，落在我身后的 0721 号车身上——眼神里有种……像是旧识重逢的神情。		
 ch03.S2.083	prologue_03_journey	thought	林彪悍	curious	[他的眼神，像是见过我爷爷。]		
-ch03.S2.084	prologue_03_journey	n			林彪悍坐回车里，关上车门。手还在抖。		
-ch03.S2.085	prologue_03_journey	n			林彪悍低声。		
+ch03.S2.084	prologue_03_journey	n			我坐回车里，关上车门。手还在抖。		
+ch03.S2.085	prologue_03_journey	n			我低声说。		
 ch03.S2.086	prologue_03_journey	d	林彪悍		岁月……他说，这事已经报上去了？		
 ch03.S2.087	prologue_03_journey	d	岁月	surprise	嗯！但——嘉颖徐女士的来电是从『国家保卫省』的内线转接的。对方接到那个号码后，选择了『暂时搁置上报』！		
 ch03.S2.088	prologue_03_journey	d	林彪悍		……意思是，这事被压下来了？		
@@ -569,36 +569,36 @@ ch03.S2.093	prologue_03_journey	d	岁月		您打电话的时候，手指抖了�
 ch03.S2.094	prologue_03_journey	d	林彪悍		……你能别念了吗？		
 ch03.S2.095	prologue_03_journey	d	岁月		我只是在记录事实嘛！		
 ch03.S2.096	prologue_03_journey	d	岁月		以及——嘉颖徐女士的电话记录已经存进您的通讯档案啦。建议您下次给她带份炸鸡！		
-ch03.S2.097	prologue_03_journey	n			林彪悍愣了一秒，然后笑出来，笑容里还带着劫后余生的虚脱。		
+ch03.S2.097	prologue_03_journey	n			我愣了一秒，然后笑出来，笑容里还带着劫后余生的虚脱。		
 ch03.S2.098	prologue_03_journey	d	林彪悍	wink	……你是在开玩笑吗？		
 ch03.S2.099	prologue_03_journey	d	岁月	wink	我是推演机！我不会开玩笑！		
 ch03.S2.100	prologue_03_journey	d	岁月		但根据我的情感模拟模块检索——刚才那句话，在人类社交语料库里完全算得上『幽默』哦！		
-ch03.S2.101	prologue_03_journey	n			林彪悍靠进座椅，长长呼出一口气。		
+ch03.S2.101	prologue_03_journey	n			我靠进座椅，长长呼出一口气。		
 ch03.S2.102	prologue_03_journey	d	林彪悍		……岁月。		
 ch03.S2.103	prologue_03_journey	d	岁月		在！		
 ch03.S2.104	prologue_03_journey	d	林彪悍		刚才那个检查员……他说我姓林。那眼神，像是见过我爷爷。		
 ch03.S2.105	prologue_03_journey	n			岁月停顿。		
 ch03.S2.106	prologue_03_journey	d	岁月		根据我的记录——本车 2053 年在这检查站通过过八次。驾驶员登记名：林悍。就是……您的爷爷。		
-ch03.S2.107	prologue_03_journey	n			林彪悍一下子挺直了背。		
+ch03.S2.107	prologue_03_journey	n			我一下子挺直了背。		
 ch03.S2.108	prologue_03_journey	d	林彪悍		爷爷？！他也走这条线？		
 ch03.S2.109	prologue_03_journey	d	岁月		嗯。最后一次是 2053 年 4 月 12 日，之后本车就被封存了。		
-ch03.S2.110	prologue_03_journey	n			林彪悍喃喃。		
+ch03.S2.110	prologue_03_journey	n			我喃喃道。		
 ch03.S2.111	prologue_03_journey	d	林彪悍		难怪那个检查员的眼神——他见过我爷爷。		
 ch03.S2.112	prologue_03_journey	d	岁月		我的情感模拟模块说：那位检查员，也许曾亲手为您爷爷放行过。		
 ch03.S2.113	prologue_03_journey	d	岁月		『林』这个姓，在这条边境线上，曾经以另一种方式被尊重过。		
-ch03.S2.114	prologue_03_journey	n			林彪悍沉默很久，声音有些发涩。		
+ch03.S2.114	prologue_03_journey	n			我沉默很久，声音有些发涩。		
 ch03.S2.115	prologue_03_journey	d	林彪悍	bored	……嗯。		
 ch03.S2.116	prologue_03_journey	n			窗外，四辆武装载具已经消失在云层中，仿佛什么都没有发生过。		
-ch03.S2.117	prologue_03_journey	n			林彪悍低头看了一眼副驾座上的黑兔子钥匙扣——它还在那晃荡，像是在嘲笑他刚才的狼狈。		
-ch03.S2.118	prologue_03_journey	n			林彪悍把钥匙扣扶正，对着它说。		
+ch03.S2.117	prologue_03_journey	n			我低头看了一眼副驾座上的黑兔子钥匙扣——它还在那晃荡，像是在嘲笑我刚才的狼狈。		
+ch03.S2.118	prologue_03_journey	n			我把钥匙扣扶正，对着它说。		
 ch03.S2.119	prologue_03_journey	d	林彪悍		笑什么。这趟我不仅活下来了，还多了一张『私人物品申报单』。		
 ch03.S2.120	prologue_03_journey	d	岁月		顺便一提——根据本车记录，那位检查员放行前，曾偷偷对本车行了一个极微小的、标准的铁路敬礼哦！		
-ch03.S2.121	prologue_03_journey	n			林彪悍愣住，声音很轻。		
+ch03.S2.121	prologue_03_journey	n			我愣住，声音很轻。		
 ch03.S2.122	prologue_03_journey	d	林彪悍		……致敬？		
 ch03.S2.123	prologue_03_journey	d	岁月		嗯嗯！方向偏离您的位置四点五度，准确指向——0721 号的车头徽记！		
 ch03.S2.124	prologue_03_journey	n			岁月停顿。		
 ch03.S2.125	prologue_03_journey	d	岁月		我的情感模拟模块认为——那是一个老兵，在向另一个老兵致意。		
-ch03.S2.126	prologue_03_journey	n			林彪悍慢慢低下头，声音又轻又重。		
+ch03.S2.126	prologue_03_journey	n			我慢慢低下头，声音又轻又重。		
 ch03.S2.127	prologue_03_journey	d	林彪悍		……爷爷，我们欠他们的。我自己闯的祸，也得自己记着。		
 ch03.S2.128	prologue_03_journey	n			检查站确认出境放行后，0721号才越过江面，按备案航路折向西南。窗外的光渐渐暗了，岁月在图上标出今晚落地休息的停靠点。		
 ch03.S3.000	prologue_03_journey	loc			过境空域 · 0721 号客舱内 · 午后		
@@ -626,7 +626,7 @@ ch03.S3.021	prologue_03_journey	d	林彪悍	gentle	刚过江，已经在往南�
 ch03.S3.022	prologue_03_journey	d	嘉颖徐	bored	别谢得这么顺口。真要谢，先搞清楚刚才那通电话值多少价钱。		
 ch03.S3.023	prologue_03_journey	d	嘉颖徐	serious	我跟社会安全省交通运输安全监察局的猴局长打交道，靠的不是什么『老交情』。他们局上个月申报的监控和巡检设备更新款一直卡着没批，我拿名下基金空着的信息化预算下周准时打过去——这才算把人保出来。		
 ch03.S3.024	prologue_03_journey	thought	林彪悍	serious	[原来不是一句话的面子，是真金白银换下来的放行窗口。]		
-ch03.S3.025	prologue_03_journey	d	嘉颖徐	smug	还有，车上那堆炸鸡、泡面，外加个黑兔子挂件——我给了你一张应急黑卡，你自己倒是攒着现钞去买这些？		
+ch03.S3.025	prologue_03_journey	d	嘉颖徐	smug	黑卡这两天一笔都没刷——你倒是自己掏现钞买了一车零食？		
 ch03.S3.026	prologue_03_journey	d	林彪悍	normal	……卡是您借给铁路垫急用的，我自己的吃喝花自己攒的钱，应该分清楚。		
 ch03.S3.027	prologue_03_journey	d	嘉颖徐	smile	倒还不算太糊涂。不过猴局长算盘打得死，退役教具的申报材料我已经让人替你把编号挂上科研通道了，可那条『拒检记录』他按死规矩留在系统里——没有销案，也不允许随便抹。		
 ch03.S3.028	prologue_03_journey	d	嘉颖徐	serious	听懂没有？你今天冲卡留下的『拒检记录』虽然没移送，但系统留痕会一直跟着专班的考核档案走。往后少给我惹这种官司。		
@@ -643,27 +643,27 @@ ch03.S3.038	prologue_03_journey	thought	林彪悍	calm	[刚才那几十秒电话
 ch03.S3.039	prologue_03_journey	d	岁月	normal	来电记录保存好了，通话时长47秒。也给教授再报个终安吧，刚才他还在等您进境消息。		
 ch03.S3.040	prologue_03_journey	d	岁月	smug	不过——您有没有注意到，她最后说'有事打电话'的时候，语气变温柔了呢！		
 ch03.S4.000	prologue_03_journey	n			天色以肉眼可见的速度暗了下来——从黄昏到夜幕，仿佛有人在天上拉上了一块巨大的幕布。		
-ch03.S4.001	prologue_03_journey	n			林彪悍看向窗外。刚才还亮着的天空，现在已经完全黑了。		
+ch03.S4.001	prologue_03_journey	n			我看向窗外。刚才还亮着的天空，现在已经完全黑了。		
 ch03.S4.002	prologue_03_journey	d	林彪悍	serious	天黑了。		
 ch03.S4.003	prologue_03_journey	d	岁月		嗯。前面没有路灯，我开启夜间导航模式啦！		
 ch03.S4.004	prologue_03_journey	d	林彪悍	serious	……天黑了。		
-ch03.S4.005	prologue_03_journey	n			他重复了一遍。这一次，听起来不像是在说天气。		
+ch03.S4.005	prologue_03_journey	n			我又说了一遍。这一次，连我自己都听得出，说的不是天气。		
 ch03.S4.006	prologue_03_journey	d	岁月		检测到您的语气和三十秒前不一样——句意分析完成！您是在用天气比喻现在的处境吧。		
 ch03.S4.007	prologue_03_journey	d	林彪悍	smile	……你连这个都能分析出来？		
 ch03.S4.008	prologue_03_journey	d	岁月		我的情感模拟模块虽然还不完美，但双关语的基础识别还是能做的！		
 ch03.S4.009	prologue_03_journey	d	岁月		不过——天黑了，总会亮的！		
-ch03.S4.010	prologue_03_journey	n			林彪悍愣了一下，然后笑了。		
+ch03.S4.010	prologue_03_journey	n			我愣了一下，然后笑了。		
 ch03.S4.011	prologue_03_journey	d	林彪悍	smile	……你这句话，也是双关？		
 ch03.S4.012	prologue_03_journey	d	岁月		我是推演机！我才不会用双关呢！		
 ch03.S4.013	prologue_03_journey	d	岁月		……但这句话，有百分之八十九的概率会被人类归类为『安慰』哦。		
-ch03.S4.014	prologue_03_journey	n			林彪悍笑出了声。窗外，星星一颗接一颗地亮了起来。		
-ch03.S4.015	prologue_03_journey	n			林彪悍刷着平板，一条旧新闻跳了出来。		
+ch03.S4.014	prologue_03_journey	n			我笑出了声。窗外，星星一颗接一颗地亮了起来。		
+ch03.S4.015	prologue_03_journey	n			我刷着平板，一条旧新闻跳了出来。		
 ch03.S4.016	prologue_03_journey	n			2056年，全球铁路客运量首次低于沙能载具。国际交通协会的数据显示，沙能飞行器的年客运量正式超越铁路，铁路时代面临终结的警钟首次敲响。		
-ch03.S4.017	prologue_03_journey	n			他看了一眼窗外——天空中的沙能飞行器越来越多，像一群迁徙的鸟。		
+ch03.S4.017	prologue_03_journey	n			我看了一眼窗外——天空中的沙能飞行器越来越多，像一群迁徙的鸟。		
 ch03.S4.018	prologue_03_journey	d	林彪悍	curious	岁月，以前这条航线，有这么多车吗？		
 ch03.S4.019	prologue_03_journey	n			又刷到一篇。		
 ch03.S4.020	prologue_03_journey	n			2062年，全球铁路支线废弃加速。据国际铁路联盟统计，过去十年间全球超过百分之六十的铁路支线已停止运营，铁轨被拆除或废弃。		
-ch03.S4.021	prologue_03_journey	n			林彪悍放下平板，看向窗外。远处的地面上，能看到一段废弃的铁路线，铁轨锈迹斑斑，淹没在荒草中。		
+ch03.S4.021	prologue_03_journey	n			我放下平板，看向窗外。远处的地面上，能看到一段废弃的铁路线，铁轨锈迹斑斑，淹没在荒草中。		
 ch03.S4.022	prologue_03_journey	d	岁月		那是京广线的一段支线，1968 年建成，2059 年停运。		
 ch03.S4.023	prologue_03_journey	d	林彪悍	surprise	你连这个都知道？		
 ch03.S4.024	prologue_03_journey	d	岁月	excited	我的数据库里存着全球铁路的完整历史哦！包括您爷爷守护的那条线！不过老图得对照眼前地形，今晚先到核准停靠点～		
@@ -724,7 +724,7 @@ ch03.S4.078	prologue_03_journey	d	岁月	excited	我的数据库里，没有给�
 ch03.S4.079	prologue_03_journey	d	岁月		比如……记忆。比如……文化。		
 ch03.S4.080	prologue_03_journey	d	岁月		比如……您爷爷守了一辈子的那条线。		
 ch03.S5.000	prologue_03_journey	loc			Day 3 白天		
-ch03.S5.001	prologue_03_journey	n			林彪悍又刷到一条旧新闻。		
+ch03.S5.001	prologue_03_journey	n			我又刷到一条旧新闻。		
 ch03.S5.002	prologue_03_journey	n			2063年，联合沙能科学技术会社宣布与朝鲜沙能科技研究院合作，新一代沙能载具的续航里程突破五千公里。沙能技术的进步速度远超所有人的预期。		
 ch03.S5.003	prologue_03_journey	d	林彪悍		岁月，你那个年代……沙能车能飞多远？		
 ch03.S5.004	prologue_03_journey	d	岁月		本车封存时的标准续航是一千二百公里。我们这趟按载重留余量，一千公里内安排补给；新闻里的五千公里是新型号，不是我们也升级啦。		
@@ -748,14 +748,14 @@ ch03.S5.019	prologue_03_journey	d	林彪悍	gentle	……他在家里从来不�
 ch03.S5.020	prologue_03_journey	d	岁月		还有一个词反复出现：『问轨』。每次下班前，他都要蹲在钢轨边听一会儿。		
 ch03.S5.021	prologue_03_journey	d	林彪悍	curious	问轨……听什么？		
 ch03.S5.022	prologue_03_journey	d	岁月		记录没写。到了雾峰，您可以问问老陈。		
-ch03.S5.023	prologue_03_journey	n			继续飞行，林彪悍又刷到一篇新闻。		
+ch03.S5.023	prologue_03_journey	n			继续飞行，我又刷到一篇新闻。		
 ch03.S5.024	prologue_03_journey	n			2066年，日本一家老牌民营铁路公司宣布终止定期客运，“铁路时代终结”的论调再次成为媒体头条。		
 ch03.S5.025	prologue_03_journey	d	岁月		日本的铁路文化……很深厚！他们的新干线曾经是全球铁路的骄傲！		
 ch03.S5.026	prologue_03_journey	d	林彪悍		连日本都放弃了……		
 ch03.S5.027	prologue_03_journey	d	岁月	excited	那条新闻说的是定期客运。当时有社区接手部分线路，改跑观光列车。规模小了，但没有立刻停下来。		
 ch03.S5.028	prologue_03_journey	d	林彪悍	curious	也就是说……换一种办法，铁路就有机会留下来？		
 ch03.S5.029	prologue_03_journey	d	岁月		嗯。那时有人试过。现在轮到您了，得先看看雾峰村还能做些什么。		
-ch03.S5.030	prologue_03_journey	n			林彪悍放下平板，看着窗外的云海。		
+ch03.S5.030	prologue_03_journey	n			我放下平板，看着窗外的云海。		
 ch03.S5.031	prologue_03_journey	d	林彪悍	serious	岁月，你觉得……我能做到吗？		
 ch03.S5.032	prologue_03_journey	d	岁月		您指什么呀？		
 ch03.S5.033	prologue_03_journey	d	林彪悍		让一条铁路重新跑起来。在一片所有人都说铁路已经死了的时代。		
@@ -958,7 +958,7 @@ ch04.S3.041	prologue_04_arrival	n			翻开的扉页上盖着鲜红的站长公�
 ch04.S3.042	prologue_04_arrival	n			摊开的行车日志，笔迹定格在二十六天前。		
 ch04.S3.043	prologue_04_arrival	d	老陈	sad	你爷爷守了这线三十七年。出门前拉着我的手，交代的就是你和这几里铁道。		
 ch04.S3.044	prologue_04_arrival	d	老陈	gentle	站长、检修队长、总工，三副担子他一个人挑。大伙当面叫他老站长，背地里都说，这条线是他一根钢轨一根钢轨焊起来的。		
-ch04.S3.045	prologue_04_arrival	d	林彪悍	gentle	陈叔，您辛苦了。这些年……全靠您一个人撑着。		
+ch04.S3.045	prologue_04_arrival	d	林彪悍	gentle	陈叔，您辛苦了。这些年……全靠您带着大伙撑着。		
 ch04.S3.046	prologue_04_arrival	d	老陈	worried	我也老了，腿脚不管用了。二十六天前，最后一台机车也趴了窝……		
 ch04.S3.047	prologue_04_arrival	d	老陈	normal	你先在这儿给你爷爷上一炷香，跟他说两句话。别嫌屋里冷，发条钟宁远上周刚拆洗过，走得比电表还准。我去车棚把马灯引着，拾掇拾掇工具，待会儿咱们去看车。		
 ch04.S3.048	prologue_04_arrival	n			老陈拉开门前，抬手扶了一下门框，受潮的膝关节发出微弱的脆响。他摘下老花镜在背心下摆擦了擦，提着马灯转身拉开木门，沉重的脚步声在穿堂风里渐渐远去。		
@@ -1042,13 +1042,13 @@ ch04.S5.013	prologue_04_arrival	n			全息通信的光斑微微一闪，断开�
 ch04.S5.014	prologue_04_arrival	n			月台背风处的石柱后亮起一团橘红色的炭火。		
 ch04.S5.015	prologue_04_arrival	n			老陈端着一口热气蒸腾的旧铝锅小心挪步出来。		
 ch04.S5.016	prologue_04_arrival	n			小煤炉在石柱旁呼呼燃烧，驱散了深山寒意。		
-ch04.S5.017	prologue_04_arrival	d	老陈	smile	来，娃子，趁热吃。热面条，卧了自家腌的酸芥菜。		
+ch04.S5.017	prologue_04_arrival	d	老陈	smile	来，孩子，趁热吃。热面条，卧了自家腌的酸芥菜。		
 ch04.S5.018	prologue_04_arrival	n			老陈深棕色的大手覆在粗瓷碗壁上先贴了半秒测温，才把滚烫的碗壁贴着我破皮肿胀的右手手背递过来。		
 ch04.S5.019	prologue_04_arrival	n			滚烫的碗壁贴着我破皮肿胀的右手手背。		
 ch04.S5.020	prologue_04_arrival	n			温热的汤气与麦香慢慢抚平了骨肉间的锐痛。		
 ch04.S5.021	prologue_04_arrival	n			老陈从怀里摸出一块浸透热水的旧棉布。		
 ch04.S5.022	prologue_04_arrival	n			那双深棕色、布满厚茧的大手，覆在我红肿发烫的手背伤口上时，动作却轻柔得像护着一片嫩茶。		
-ch04.S5.023	prologue_04_arrival	d	老陈	normal	娃子，趁热吃了。手背破了皮别沾生冷水。当年在加纳库马西修水泵，生铁柴油杀进肉里也这么钻心地疼。抹点热猪油，今晚先把伤口热敷好。		
+ch04.S5.023	prologue_04_arrival	d	老陈	normal	孩子，趁热吃了。手背破了皮别沾生冷水。当年在加纳库马西修水泵，生铁柴油杀进肉里也这么钻心地疼。抹点热猪油，今晚先把伤口热敷好。		
 ch04.S5.024	prologue_04_arrival	d	老陈	normal	车趴了窝，但路还在脚下。明天天一亮，陈叔带你顺着线走一遭——整整二十三公里，卡道尺、敲道钉、量轨距。路基有几处沉陷，枕木烂了多少根，咱们爷俩亲脚量一遍。心里有了底，才知道先啃哪块骨头。		
 ch04.S5.025	prologue_04_arrival	d	林彪悍	serious	听您的，陈叔。明天咱们就动身。		
 ch04.S5.026	prologue_04_arrival	d	岁月	proud	地理测绘模块已完全就绪！二十三公里的数据，一个道钉都不会漏掉！		
@@ -1449,16 +1449,16 @@ ch06.S0.043	prologue_06_team	d	赵师傅	calm	老站长在的时候，我一天�
 ch06.S0.044	prologue_06_team	d	赵师傅	serious	七月份钢轨暴晒爬行，十一月份冻害路基起拱，全靠人在冰天雪地里拿肩膀扛着起道机去顶。		
 ch06.S0.045	prologue_06_team	d	赵师傅	serious	出站那段千分之十二的大坡道，两百五十米曲线半径，钢轨侧磨早超过了八毫米限度。		
 ch06.S0.046	prologue_06_team	d	赵师傅	calm	老站长一走，这条线就咽气了。我这把老骨头黄土埋到脖子，犯不着陪一个没走过夜路的后生瞎折腾。		
-ch06.S0.047	prologue_06_team	n			王小弟站在最后头，浑身紧绷。		
-ch06.S0.048	prologue_06_team	n			大檐帽被他死死攥在手心里。		
-ch06.S0.049	prologue_06_team	n			指节泛白，脸上红一阵白一阵。		
-ch06.S0.050	prologue_06_team	d	王小弟	worried	站长……我、我四年前刚分来，定期客车就全停了。村里开沙能轻卡的同龄人，天天笑话我是给死人看大门的。		
-ch06.S0.051	prologue_06_team	d	王小弟	curious	可我不甘心！四年里我一个人在车库练习接风管、换风闸制动片，手皮磨破了又长出老茧。		
-ch06.S0.052	prologue_06_team	d	王小弟	excited	车底下的基础制动连杆我都摸熟了！只要这车真能再喷出一口黑烟，我扛钢轨、推道砟板车，哪怕累脱一层皮我都认！		
+ch06.S0.047	prologue_06_team	n			苏星柠站在最后头，肩上懒洋洋扛着一把刷了醒目红漆记号的大扳手，嘴角挂着一点挑衅又绷紧的坏笑。		
+ch06.S0.048	prologue_06_team	n			一顶明显大了一号的旧大檐帽歪挂在她腰侧，额前铜框护目镜的反光一闪一闪。		
+ch06.S0.049	prologue_06_team	n			鼻梁贴着小创可贴的脸颊憋得微红，手指却紧扣着扳手不放。		
+ch06.S0.050	prologue_06_team	d	苏星柠	worried	站长——不对，社长先生……十二岁那年定期客车停掉时，我就天天翻墙钻进车棚拆旧零件玩！村里那帮开沙能轻卡的家伙，天天笑话我一个十六岁丫头守着堆冷铁疙瘩发疯。		
+ch06.S0.051	prologue_06_team	d	苏星柠	curious	可我就是不服气！这四年我天天躲在车库拆风管、换风闸制动片，手皮磨破了又长出老茧，全车上下哪个螺丝脾气我还摸不透！		
+ch06.S0.052	prologue_06_team	d	苏星柠	excited	车底下的基础制动连杆早就被我盘熟啦！你要真能让它再喷出一口黑烟，别说扛钢轨推道砟，就算是把整座车棚拆了重装我也陪你干到底！		
 ch06.S0.053	prologue_06_team	n			调度室的木门吱呀一声推开。		
 ch06.S0.054	prologue_06_team	n			浅川灯里抱着两卷熨得平平整整的褪色手旗走出来，袖肘上还沾着擦拭时刻表木框时留下的粉灰。		
 ch06.S0.055	prologue_06_team	n			黄铜旗杆头被她擦得锃亮。		
-ch06.S0.056	prologue_06_team	d	浅川灯里	worried	那个……林站长、陈叔……站里的挂钟我每天按时上着弦，备品台账也核对过三遍——按、按行车规程，停运期间值班备品不得缺漏！		
+ch06.S0.056	prologue_06_team	d	浅川灯里	worried	那个……社、社长，陈叔……站里的挂钟我每天按时上着弦，备品台账也核对过三遍——按、按行车规程，停运期间值班备品不得缺漏！		
 ch06.S0.057	prologue_06_team	d	浅川灯里	sad	可调度台那部手摇磁石电话，自打上个月底停运，除了镇供电所催缴电费，没响过一次行车闭塞铃声。		
 ch06.S0.058	prologue_06_team	d	浅川灯里	sad	但我每天早中晚换班，都用棉布擦它三遍。老站长以前教过我，只要铁轨还在，行车闭塞的规矩就不能废。		
 ch06.S0.059	prologue_06_team	d	浅川灯里	sad	机房里那台电气路签机，二十四颗黄铜路签球我还锁在铸铁匣子里，每周上一回润滑油。		
@@ -1529,19 +1529,19 @@ ch06.S2.007	prologue_06_team	n			大家紧紧围拢在方桌四角。
 ch06.S2.008	prologue_06_team	n			老陈展开一张画满标记的纵断面图。		
 ch06.S2.009	prologue_06_team	n			图纸边缘被手指按得发黑。		
 ch06.S2.010	prologue_06_team	d	张工	serious	耕牛·改的核心是那台直列六缸柴油机。下午喷油泵螺栓锈死，是机舱顶盖渗漏进的雨水泡糟了丝牙。		
-ch06.S2.011	prologue_06_team	d	张工	serious	松动剂浸泡十二小时。明早六点整，我和王小弟搭手拆卸高压油泵总成。煤油清洗槽和黄铜丝刷连夜备齐。		
+ch06.S2.011	prologue_06_team	d	张工	serious	松动剂浸泡十二小时。明早六点整，我和星柠搭手拆卸高压油泵总成。煤油清洗槽和黄铜丝刷连夜备齐。		
 ch06.S2.012	prologue_06_team	d	张工	serious	要是针阀卡死在针阀体里，得用热甘油煮透了拔，绝对不能拿钳子硬夹，夹出毛刺五百块就打水漂！		
-ch06.S2.013	prologue_06_team	d	张工	serious	润滑油箱里的底油停运以后就没放过，早就氧化成了黑沥青般的胶质。明早我和小王用柴油冲洗油底壳三遍，再注入新机油。		
-ch06.S2.014	prologue_06_team	d	王小弟	serious	高压油管接头的紫铜垫圈全发黑氧化了。我今晚拿喷灯全部重新退火烧红，水淬软化！		
+ch06.S2.013	prologue_06_team	d	张工	serious	润滑油箱里的底油停运以后就没放过，早就氧化成了黑沥青般的胶质。明早我和阿柠用柴油冲洗油底壳三遍，再注入新机油。		
+ch06.S2.014	prologue_06_team	d	苏星柠	serious	高压油管接头的紫铜垫圈全发黑氧化啦！正好让我拿喷灯全部烧红水淬退火——滋啦炸水花那声我最爱听了！		
 ch06.S2.015	prologue_06_team	d	张工	smile	行，退火后用细砂纸打磨平整。紫铜垫圈密封不严，两百个大气压喷出来全是柴油雾，见火星就得爆燃。		
 ch06.S2.016	prologue_06_team	n			张工从帆布包倒出两盒抛光膏。		
 ch06.S2.017	prologue_06_team	n			暗绿色的膏体泛着刺鼻松节油味。		
 ch06.S2.018	prologue_06_team	d	张工	serious	库房角落还有半罐德国金刚砂和零点五微米的氧化铬抛光膏。针阀要是拉了毛刺，只能用羊毛毡手工细细研磨。		
 ch06.S2.019	prologue_06_team	d	张工	serious	库房老木箱底下还拿油布裹着一副当年封存备用的喷油嘴偶件，但放了四年，防锈油早结了硬壳，成色到底如何谁也说不准。明早拆了旧件先验，旧的能研磨就研磨，实在拉伤见底，再拆封那副旧存货。		
-ch06.S2.020	prologue_06_team	d	张工	serious	柴油粗滤清器那层四百目黄铜滤网，被劣质柴油胶质糊死了。小王，明早泡进热碱水里刷洗透亮！		
-ch06.S2.021	prologue_06_team	d	王小弟	serious	张师傅，连杆大头瓦和曲轴轴颈的间隙，明早用压铅丝法还是用厚薄规测？我把铅丝和游标千分尺都擦出来了！		
-ch06.S2.022	prologue_06_team	d	张工	smile	用压铅丝！厚度压到零点零八到零点一二毫米才算合格。臭小子，这几年没少偷翻我的机车检修笔记。		
-ch06.S2.023	prologue_06_team	d	王小弟	excited	我今晚就搬被褥住机车棚！煤油和干净棉纱我都码在台虎钳旁边了，明早五点半我就把油盆打满，绝不耽搁一分钟！		
+ch06.S2.020	prologue_06_team	d	张工	serious	柴油粗滤清器那层四百目黄铜滤网，被劣质柴油胶质糊死了。星柠，明早泡进热碱水里刷洗透亮！		
+ch06.S2.021	prologue_06_team	d	苏星柠	serious	张师傅，连杆大头瓦和曲轴轴颈的间隙，明早用压铅丝法还是厚薄规测？我早就把铅丝和千分尺从你抽屉里顺……啊不，擦亮备好啦！		
+ch06.S2.022	prologue_06_team	d	张工	smile	用压铅丝！厚度压到零点零八到零点一二毫米才算合格。你这死丫头，这四年没少偷扒我的机车检修笔记还往上头画红圈。		
+ch06.S2.023	prologue_06_team	d	苏星柠	excited	我今晚就把被褥卷搬进机车棚！顺便在驾驶室副驾铁凳上画好我的名字记号，明早五点半谁也不许跟我抢位置！		
 ch06.S2.024	prologue_06_team	n			赵师傅冷着脸，把长柄道钉锤横在双膝上，粗糙的手指一下一下扣着铁锤头。		
 ch06.S2.025	prologue_06_team	d	赵师傅	serious	别看我。大伙说得热闹，但我今晚不表态。明早我先去看三点五公里的淘空面。		
 ch06.S2.026	prologue_06_team	d	赵师傅	serious	要是道床没烂到底、你们在车棚里又能真把那头趴了窝的耕牛整出响动来，我赵大山再提锤子归队。整不响，趁早各回各家。		
@@ -1557,7 +1557,7 @@ ch06.S2.035	prologue_06_team	d	浅川灯里	excited	油墨印章和毛笔全在�
 ch06.S2.036	prologue_06_team	n			每个人的任务像铁枕木密密排开。		
 ch06.S2.037	prologue_06_team	n			四道工序咬合得严丝合缝没有空隙。		
 ch06.S2.038	prologue_06_team	d	李阿姨	calm	二十年前老站长立的规章，全在这铁皮夹子里。安全第一、预防为主，这八个大字，谁也不能砸了招牌。		
-ch06.S2.039	prologue_06_team	d	老陈	smile	当年雾峰线通车前的队伍，也是在这张桌子上排班的。人还在，铁道的章程就倒不了。		
+ch06.S2.039	prologue_06_team	d	老陈	smile	当年一期工程那会儿的队伍，也是在这张桌子上排班的。人还在，铁道的章程就倒不了。		
 ch06.S2.040	prologue_06_team	thought	林彪悍	serious	[七个人，一条命。散落四年的零件终于重新组装成了机器。]		
 ch06.S3.000	prologue_06_team	loc			雾峰村车站 · 机车棚前 · 0km		
 ch06.S3.001	prologue_06_team	n			小会开完时已是深夜十一点四十分。		
@@ -1604,7 +1604,7 @@ ch06.S3.041	prologue_06_team	n			我握着筷子的手微微一僵。
 ch06.S3.042	prologue_06_team	n			低头看向自己右手缠着的粗布。		
 ch06.S3.043	prologue_06_team	n			布条里层确实早被冷汗洇得湿透冰凉。		
 ch06.S3.044	prologue_06_team	d	林彪悍	calm	……您怎么一眼就看穿了？		
-ch06.S3.045	prologue_06_team	d	老陈	smile	因为他是我师傅，我是你亲师叔。换洗的工装和胶鞋在里屋条凳上，赶紧回去睡四个小时。		
+ch06.S3.045	prologue_06_team	d	老陈	smile	因为他是我师傅，论辈分我是你师叔。换洗的工装和胶鞋在里屋条凳上，赶紧回去睡四个小时。		
 ch06.S3.046	prologue_06_team	n			我端起大粗瓷碗呼噜呼噜吸完面汤。		
 ch06.S3.047	prologue_06_team	n			滚烫的油脂和面香直冲胃里。		
 ch06.S3.048	prologue_06_team	n			疲惫的四肢百骸终于泛起一阵暖意。		
@@ -1624,7 +1624,7 @@ ch07.S0.007	prologue_07_first_repair	n			焦结的积碳像黑沥青把法兰死
 ch07.S0.008	prologue_07_first_repair	n			高压油管接头早已被油泥糊成死疙瘩。		
 ch07.S0.009	prologue_07_first_repair	n			张工双手攥着一把三尺长的大力撬杠。		
 ch07.S0.010	prologue_07_first_repair	n			撬杠尖端狠狠顶在喷油嘴压板缝隙里。		
-ch07.S0.011	prologue_07_first_repair	d	张工	serious	小王，拿八磅大锤垫上紫铜棒！听我号子，我数一二三，你往死里砸！		
+ch07.S0.011	prologue_07_first_repair	d	张工	serious	星柠，拿八磅大锤垫上紫铜棒！听我号子，我数一二三，你往死里砸！		
 ch07.S0.012	prologue_07_first_repair	d	张工	serious	锈死了，不拿震劲把丝牙震松，拿神仙水泡三天它也纹丝不动！		
 ch07.S0.013	prologue_07_first_repair	n			老陈提着煤油壶从车梯上猛冲过来。		
 ch07.S0.014	prologue_07_first_repair	n			布满老茧的大手一把按住大锤锤柄。		
@@ -1636,9 +1636,9 @@ ch07.S0.019	prologue_07_first_repair	d	张工	serious	下河村的茶农天天�
 ch07.S0.020	prologue_07_first_repair	n			两个加起来一百二十岁的老人脸红脖子粗。		
 ch07.S0.021	prologue_07_first_repair	n			大力撬杠在铸铁机体上压得吱呀作响。		
 ch07.S0.022	prologue_07_first_repair	n			冰冷的火星在晨光中微微迸溅。		
-ch07.S0.023	prologue_07_first_repair	n			王小弟举着八磅铁锤僵在半空。		
-ch07.S0.024	prologue_07_first_repair	n			额头上渗出大颗大颗的冷汗。		
-ch07.S0.025	prologue_07_first_repair	d	王小弟	worried	张师傅……陈叔……这锤子我到底砸还是不砸啊？手心全是冷汗，快拿不住了！		
+ch07.S0.023	prologue_07_first_repair	n			苏星柠双手抡起八磅铁锤，虎牙咬着下唇反而兴奋得两眼发亮。		
+ch07.S0.024	prologue_07_first_repair	n			可真到了临头一寸，她盯着喷油器壳体到底还是把锤停在半空，手心渗出细汗。		
+ch07.S0.025	prologue_07_first_repair	d	苏星柠	worried	张师傅……陈叔……嘴上说想一锤敲爆听个响，可真要砸这宝贝喷油器我还是有点虚啊，到底敲不敲嘛！		
 ch07.S0.026	prologue_07_first_repair	d	岁月	serious	检测到高压共振与违规冲击风险！机体材质存在低温脆断可能！……再拿大锤硬砸，本推演机就要把林工的野蛮施工列入严重违规黑名单了！		
 ch07.S0.027	prologue_07_first_repair	d	岁月	normal	铭牌读到了。NF-5K，耕牛·改。旧档案里那台 NF-5027 是它的前任。		
 ch07.S0.028	prologue_07_first_repair	d	岁月	normal	它从 NF-5 改制而来，驾驶和客运空间合在一节头车里。档案上的标称轴功率是两千千瓦。		
@@ -1646,11 +1646,11 @@ ch07.S0.029	prologue_07_first_repair	d	岁月	excited	二〇五五年配属雾�
 ch07.S0.030	prologue_07_first_repair	d	林彪悍	serious	岁月，停下参数播报。现场不是历史课堂，现在的问题是三号缸喷油器法兰与座孔被热结焦咬死。		
 ch07.S0.031	prologue_07_first_repair	d	张工	serious	大学生，光嘴上知道结焦有什么用？喷油嘴座孔深度一百八十毫米，丝牙在最底下，拿什么夹？		
 ch07.S0.032	prologue_07_first_repair	d	林彪悍	serious	座孔铸铁与铜套的热膨胀系数相差三倍。张工，把撬杠卸下来，用煤油喷灯对缸盖外围座孔均匀烘烤五分钟。		
-ch07.S0.033	prologue_07_first_repair	d	林彪悍	serious	王小弟，把冰镇的柴油浸湿棉纱，包裹在喷油嘴芯轴上。内冷外热，温差一旦拉开四十度，收缩间隙就会出现！		
+ch07.S0.033	prologue_07_first_repair	d	林彪悍	serious	星柠，把冰镇的柴油浸湿棉纱，包裹在喷油嘴芯轴上。内冷外热，温差一旦拉开四十度，收缩间隙就会出现！		
 ch07.S0.034	prologue_07_first_repair	n			张工手里的撬杠猛地一滞。		
 ch07.S0.035	prologue_07_first_repair	n			他眯缝着眼睛上下打量着我。		
-ch07.S0.036	prologue_07_first_repair	d	张工	curious	热胀冷缩倒是个门道……小王，拿喷灯来！火头调蓝，别燎着橡胶密封圈！		
-ch07.S0.037	prologue_07_first_repair	n			王小弟麻利地搬来铜皮喷灯。		
+ch07.S0.036	prologue_07_first_repair	d	张工	curious	热胀冷缩倒是个门道……星柠，拿喷灯来！火头调蓝，别故意烧太旺燎着橡胶密封圈！		
+ch07.S0.037	prologue_07_first_repair	n			苏星柠一蹦三尺高，麻利地拖来铜皮喷灯。		
 ch07.S0.038	prologue_07_first_repair	n			泵动加压气筒发出滋滋的进气声。		
 ch07.S0.039	prologue_07_first_repair	n			蓝色的火焰沿着铸铁基座缓缓游走。		
 ch07.S0.040	prologue_07_first_repair	n			冰凉的柴油棉纱腾起刺鼻的白雾。		
@@ -1676,8 +1676,8 @@ ch07.S0.059	prologue_07_first_repair	d	张工	smile	哼，算你小子有两把�
 ch07.S0.060	prologue_07_first_repair	n			喷油嘴总成被小心翼翼平放在长凳上。		
 ch07.S0.061	prologue_07_first_repair	n			喷孔表面结着一层坚硬的深褐色油泥。		
 ch07.S0.062	prologue_07_first_repair	n			喷孔小得几乎肉眼难辨。		
-ch07.S0.063	prologue_07_first_repair	n			王小弟凑上前，眼睛瞪得滚圆。		
-ch07.S0.064	prologue_07_first_repair	d	王小弟	curious	张师傅，这上面总共有几个喷眼啊？我拿手电照着怎么一个孔都看不见？		
+ch07.S0.063	prologue_07_first_repair	n			苏星柠把鼻梁护目镜推到头顶，凑上前眼睛瞪得滚圆。		
+ch07.S0.064	prologue_07_first_repair	d	苏星柠	curious	张师傅，这上面到底藏了几个喷眼啊？我拿手电贴近照怎么一个洞都看不出来，能拿钢丝捅捅看吗？		
 ch07.S0.065	prologue_07_first_repair	d	张工	serious	看不见就对了！原厂六孔喷嘴，每个孔径才零点二五毫米，跟头发丝差不多粗细！		
 ch07.S0.066	prologue_07_first_repair	d	张工	serious	常年烧重柴油，劣质油里的沥青质全烤在喷孔上了，不彻底通透，发动机一打火就得呛死。		
 ch07.S0.067	prologue_07_first_repair	d	老陈	serious	高压油管里两百个大气压的油锤，每分钟一千两百次冲击，喷孔哪怕堵了半个，缸温瞬间就会冲上六百度！		
@@ -1694,7 +1694,7 @@ ch07.S0.077	prologue_07_first_repair	d	老陈	proud	瞧瞧！彪悍想的法子�
 ch07.S0.078	prologue_07_first_repair	d	赵师傅	serious	哼……老鸦峡我亲眼看了。那三块石头压得结实，淘空面被卡住了，红布条还系在枕木头上迎风晃荡。你小子不是只会纸上谈兵的生瓜蛋子。		
 ch07.S0.079	prologue_07_first_repair	d	赵师傅	serious	不过回填道砟时我发现了新毛病——排洪沟口底下被树根钻裂了缝，光压三块石头不够，我刚才顺手钉了四根红漆工务标桩，把危险区正式锁死。回头等车修好，得推两平板车大块石彻底把淘空面筑死！		
 ch07.S0.080	prologue_07_first_repair	n			赵师傅把长柄洋镐往地上一顿，粗糙的大手在工装上用力擦了擦。		
-ch07.S0.081	prologue_07_first_repair	d	赵师傅	smile	说话算话！既然车棚里的骨头你们啃下来了，工务段这摊子事，我赵大山今天就归队领着干！起道机和道钉锤，我带小王去拾掇！		
+ch07.S0.081	prologue_07_first_repair	d	赵师傅	smile	说话算话！既然车棚里的骨头你们啃下来了，工务段这摊子事，我赵大山今天就归队领着干！起道机和道钉锤，我带星柠去拾掇！		
 ch07.S0.082	prologue_07_first_repair	d	林彪悍	smile	谢谢赵师傅！工务有您掌舵，我们心里就有底了。		
 ch07.S0.083	prologue_07_first_repair	d	老陈	gentle	这是当年的好钢材，耐磨耐温。当年你爷爷为了挑这批机车，在厂里盯了整整三个月。		
 ch07.S0.084	prologue_07_first_repair	d	老陈	calm	走，进里屋检修台。那张木桌平稳，没风沙，咱们细细把脉。		
@@ -1726,12 +1726,12 @@ ch07.S1.023	prologue_07_first_repair	n			晨风吹拂着发黄的纸页。
 ch07.S1.024	prologue_07_first_repair	n			蓝色墨水字迹力透纸背。		
 ch07.S1.025	prologue_07_first_repair	n			每一笔都是当年老工匠的誓言。		
 ch07.S1.026	prologue_07_first_repair	n			银白千分尺在掌心沉甸甸发烫。		
-ch07.S1.027	prologue_07_first_repair	n			王小弟气喘吁吁地从站房跑过来。		
+ch07.S1.027	prologue_07_first_repair	n			苏星柠风风火火地从站房跑过来，差点一脚刹不住车。		
 ch07.S1.028	prologue_07_first_repair	n			手里捏着一张李阿姨盖章的蓝格账单。		
-ch07.S1.029	prologue_07_first_repair	d	王小弟	serious	站长，李阿姨让我把这张财务底单送来。她说站里的账本全记在上面，每一分钱都要见响动！		
+ch07.S1.029	prologue_07_first_repair	d	苏星柠	serious	站长——哎呀社长！李阿姨让我把这张财务底单送来。她说站里的账本全记在上面，一分钱都要听见响动！		
 ch07.S1.030	prologue_07_first_repair	d	林彪悍	serious	陈叔，做决定前，我们必须把人、钱、料、技的底子全盘清点一次。一步走错，全盘皆输。		
 ch07.S1.031	prologue_07_first_repair	d	老陈	serious	你说，我听着。机务的大主意你拿。		
-ch07.S1.032	prologue_07_first_repair	d	林彪悍	serious	第一是人。张工是退休机车检修技师，有二十八年维修经验，但他右腕有风湿老伤；小王手脚麻利，没做过精密偶件检查；我懂理论，实车经验却远不如张工。		
+ch07.S1.032	prologue_07_first_repair	d	林彪悍	serious	第一是人。张工是退休机车检修技师，有二十八年维修经验，但他右腕有风湿老伤；星柠手脚麻利可性子毛躁爱下手拆整件，没做过精密偶件检查；我懂理论，实车经验却远不如张工。		
 ch07.S1.033	prologue_07_first_repair	d	张工	serious	老陈，我虽然手抖，但老辈子的手感还在。只要有人在旁边看表对刻度，我张某人绝对不拖后腿。		
 ch07.S1.034	prologue_07_first_repair	d	林彪悍	serious	第二是钱。李阿姨昨晚核过账，站里可用现金总共两千零四十沙币。徐小姐那笔授信只批给考察和报销，不能垫车站的油和备件，所以这两千零四十就是我们全站唯一的活命钱。		
 ch07.S1.035	prologue_07_first_repair	d	老陈	serious	除去试运行必须预留的一千五百沙币柴油定金，我们最多只能动用五百沙币的机动费。多花一分，试车时连油都加不起！		
@@ -1744,7 +1744,7 @@ ch07.S1.041	prologue_07_first_repair	d	老陈	serious	下河村的春茶经不�
 ch07.S1.042	prologue_07_first_repair	d	老陈	gentle	当年老站长在冰天雪地里听机车心跳，半边耳朵冻起厚厚冻疮。今天咱们把这份基业重新立起来，绝不能砸在手里！		
 ch07.S1.043	prologue_07_first_repair	n			冰冷的指标像一副副沉重的钢轨夹板。		
 ch07.S1.044	prologue_07_first_repair	n			房间里的呼吸声渐渐变得清晰粗重。		
-ch07.S1.045	prologue_07_first_repair	n			王小弟紧张地攥着棉纱不敢出声。		
+ch07.S1.045	prologue_07_first_repair	n			平时吵翻天的苏星柠这会儿难得消了音，死死攥着棉纱大气不敢喘地盯着桌面。		
 ch07.S1.046	prologue_07_first_repair	n			老陈将那柄发亮的红木箱钥匙推进我手里。		
 ch07.S1.047	prologue_07_first_repair	d	老陈	gentle	彪悍，林站长当年常讲：当机务段长，不是坐在办公室里签派发车单，是要在死局里替所有人掌舵。		
 ch07.S1.048	prologue_07_first_repair	d	老陈	serious	这副喷油嘴到底怎么修，五百块钱怎么花，全车人的前途和耕牛的命，今天由你拍板！		
@@ -1765,9 +1765,9 @@ ch07.S2.006	prologue_07_first_repair	n			我点点头把主工位让给他，转
 ch07.S2.007	prologue_07_first_repair	d	林彪悍	serious	五百块得死扣给柴油储备。这副旧针阀，我亲自上研磨盘来磨。		
 ch07.S2.008	prologue_07_first_repair	d	张工	smile	成！老陈看火候，我替你压着角度表——手稳住，有老师傅替你盯着！		
 ch07.S2.009	prologue_07_first_repair	d	林彪悍	serious	不急着赌料，先把积碳彻底烫透，看清针阀座面到底伤到几分再拍板。		
-ch07.S2.010	prologue_07_first_repair	d	老陈	normal	对路！工科讲究先看实情再下锤。小王架火，煤油端上桌。		
-ch07.S2.011	prologue_07_first_repair	d	张工	serious	小王，把昨晚计划会上说的、库房老箱底封存的那副备用偶件取出来。防锈油封了四年，先用热煤油洗净，上试验台验验！		
-ch07.S2.012	prologue_07_first_repair	n			王小弟从木柜深处取出牛皮油纸包，小心揭开硬化的油封层。		
+ch07.S2.010	prologue_07_first_repair	d	老陈	normal	对路！工科讲究先看实情再下锤。星柠架火，煤油端上桌。		
+ch07.S2.011	prologue_07_first_repair	d	张工	serious	星柠，把昨晚计划会上说的、库房老箱底封存的那副备用偶件取出来。防锈油封了四年，先用热煤油洗净，上试验台验验！		
+ch07.S2.012	prologue_07_first_repair	n			苏星柠从木柜深处抱出牛皮油纸包，小心揭开硬化的油封层。		
 ch07.S2.013	prologue_07_first_repair	n			温热的煤油洗去硬结的防锈黄油，露出一副未启用的金属原件。		
 ch07.S2.014	prologue_07_first_repair	n			张工将备用偶件卡上手动试验泵，加压测试密封与回油。		
 ch07.S2.015	prologue_07_first_repair	d	张工	proud	压力保得住，雾化伞面周正！这副备用偶件成色完好，合格！		
@@ -1781,14 +1781,14 @@ ch07.S2.022	prologue_07_first_repair	d	张工	serious	停！转回来半毫米�
 ch07.S2.023	prologue_07_first_repair	n			放大镜强光下，针阀锥形密封座面上，赫然横着两道发丝粗细的暗灰划痕。		
 ch07.S2.024	prologue_07_first_repair	d	张工	serious	座面拉伤了！停运前这缸就在吃劣质重柴油，沥青和碳渣在座面上挤出了沟槽。不研磨修平，一上高压就会滴油，上坡绝对熄火烧顶！		
 ch07.S2.025	prologue_07_first_repair	d	林彪悍	serious	座面擦伤深度还在公差修复极限内。张工，我来研磨座面。按规程走八字研磨，每两百圈清洗一次复查接触带。		
-ch07.S2.026	prologue_07_first_repair	d	张工	serious	手腕端平，绝不能使横劲，全靠磨料自身的切削力！小王，把爷爷留下的半罐氧化铬抛光膏和羊毛毡拿来！		
+ch07.S2.026	prologue_07_first_repair	d	张工	serious	手腕端平，绝不能使横劲，全靠磨料自身的切削力！星柠，把爷爷留下的半罐氧化铬抛光膏和羊毛毡拿来！		
 ch07.S2.027	prologue_07_first_repair	n			我从老木工具箱里取出暗绿色的研磨膏，挑起米粒大的一点抹在研磨棒尖端。		
 ch07.S2.028	prologue_07_first_repair	n			研磨棒在掌心间匀速旋转，八字形的细微轨迹在极精密的座面上细细切削。		
 ch07.S2.029	prologue_07_first_repair	n			一道、两道……煤油洗净、显微镜复查接触环带、涂膏再次细磨。		
 ch07.S2.030	prologue_07_first_repair	n			手腕酸麻僵硬，指尖被冰凉的煤油浸泡得泛白脱皮。		
 ch07.S2.031	prologue_07_first_repair	n			车棚里热煤油烟气升腾，岁月嫌弃地将光影身形往上飘浮半寸。		
 ch07.S2.032	prologue_07_first_repair	d	岁月	worried	咳……虽然本推演机没有呼吸黏膜，但光学感应器被碳烟糊住百分之零点三了！林工，您那双泡烂的爪子要是再抖零点五微米，这副旧零件就要彻底报废啦，本岁月可不会自掏腰包借您钱哦！		
-ch07.S2.033	prologue_07_first_repair	d	林彪悍	serious	闭嘴，看你的光谱去。两百圈到了，小王，拿煤油冲！		
+ch07.S2.033	prologue_07_first_repair	d	林彪悍	serious	闭嘴，看你的光谱去。两百圈到了，星柠，拿煤油冲！		
 ch07.S2.034	prologue_07_first_repair	n			时间在单调、枯燥而极致专注的金属摩擦声中飞速流逝。		
 ch07.S2.035	prologue_07_first_repair	n			窗外的天色从正午的白亮，逐渐转为斜阳的暖黄，直至暮色沉沉笼罩整座机车棚。		
 ch07.S2.036	prologue_07_first_repair	n			在组装回油高压管路时，两只原装的紫铜密封垫圈由于多次拆装已彻底失圆，高压接口密封圈也硬化开裂。		
@@ -1800,7 +1800,7 @@ ch07.S2.041	prologue_07_first_repair	n			一百八十个大气压骤然建立！
 ch07.S2.042	prologue_07_first_repair	n			空气中爆发出清脆的高频蜂鸣声！		
 ch07.S2.043	prologue_07_first_repair	n			六道极度均匀的银白雾花对称喷散，在试验纸上留下完美的六芒星油印！		
 ch07.S2.044	prologue_07_first_repair	d	张工	excited	断油干脆如刀切，座面滴油为零！旧偶件研磨合格！备用件重新油封保存！		
-ch07.S2.045	prologue_07_first_repair	d	老陈	excited	修好了！真的给磨回来了！小王、彪悍，抬扳手，装车复位！		
+ch07.S2.045	prologue_07_first_repair	d	老陈	excited	修好了！真的给磨回来了！星柠、彪悍，抬扳手，装车复位！		
 ch07.S2.046	prologue_07_first_repair	n			六个人合力将检修合格的喷油总成吊装回三号气缸盖。		
 ch07.S2.047	prologue_07_first_repair	n			扭力扳手喀哒一声跳齿，四百牛米标准扭矩锁定！		
 ch07.S2.048	prologue_07_first_repair	n			暮色四合，车棚外已是一片墨黑。老煤炉的火星映照着每个人满是油污的笑脸。		
@@ -1849,7 +1849,7 @@ ch08.S0.031	prologue_08_first_run	thought	林彪悍	serious	[开弓没有回头�
 ch08.S0.032	prologue_08_first_run	d	林彪悍	serious	岁月，确认全车整备状态！		
 ch08.S0.033	prologue_08_first_run	d	岁月	proud	首班登记乘客十二人全员上车！主副油箱满载轻柴油四百五十升！三号缸喷油器复检密封优良，各轴箱润滑到位，全系统具备动车条件！		
 ch08.S0.034	prologue_08_first_run	d	张工	normal	六个缸排温表全在绿区，仪表正常！		
-ch08.S0.035	prologue_08_first_run	d	王小弟	excited	撒砂箱干河沙筛得干干净净，雨天爬坡绝不打滑！		
+ch08.S0.035	prologue_08_first_run	d	苏星柠	excited	撒砂箱干河沙筛得干干净净，雨天爬坡绝不打滑！		
 ch08.S0.036	prologue_08_first_run	n			老陈站在机车驾驶室踏板上。		
 ch08.S0.037	prologue_08_first_run	n			清晨的山风吹拂着他斑白的鬓角。		
 ch08.S0.038	prologue_08_first_run	n			他从洗得发白的深蓝工作服内袋里摸出一把铜钥匙。		
@@ -1873,7 +1873,7 @@ ch08.S1.002	prologue_08_first_run	n			双针双管压力表的红色指针稳稳
 ch08.S1.003	prologue_08_first_run	n			窗外的月台边。		
 ch08.S1.004	prologue_08_first_run	n			李阿姨还在挨个核对搭乘须知。		
 ch08.S1.005	prologue_08_first_run	n			赵师傅拎着沉重的八磅检查锤跨上登车铁梯。		
-ch08.S1.006	prologue_08_first_run	d	赵师傅	serious	站长，老陈，刚才我徒步复检了出站到三点五公里险点。昨晚补过的道床已经压实，排洪沟也通了。那一段按现场标记限速通过。十五公里以后到矿区那八公里，这两天我也一段一段走完了，龙牙峡的桥我亲手敲过。		
+ch08.S1.006	prologue_08_first_run	d	赵师傅	serious	社长，老陈，刚才我徒步复检了出站到三点五公里险点。昨晚补过的道床已经压实，排洪沟也通了。那一段按现场标记限速通过。十五公里以后到矿区那八公里，这两天我也一段一段走完了，龙牙峡的桥我亲手敲过。		
 ch08.S1.007	prologue_08_first_run	d	赵师傅	serious	二号弯道的外轨超高正常，道钉松动的枕木我都拿锤头狠砸敲实了。		
 ch08.S1.008	prologue_08_first_run	d	赵师傅	calm	全线四十公斤轻轨的轨缝均在六毫米安全膨胀限度内，线路条件满足首发要求！		
 ch08.S1.009	prologue_08_first_run	d	赵师傅	curious	不过下河村那边听说咱们今天开行，好几家挑着谷雨茶的农户也在往车站赶，托人捎信问下午还有没有车！		
@@ -1889,9 +1889,9 @@ ch08.S1.018	prologue_08_first_run	d	老陈	serious	老张，你说的机械规�
 ch08.S1.019	prologue_08_first_run	d	老陈	gentle	山里的高山毛茶搁一晚上就发酵泛红，明天的收购价直接得腰斩！那是人家全家一季的口粮钱！		
 ch08.S1.020	prologue_08_first_run	d	老陈	excited	以前全盛的时候，咱们这条线上午一趟小票客车，下午一趟混跑货车，刮风下雨哪天停过？		
 ch08.S1.021	prologue_08_first_run	d	老陈	serious	这台 NF-5K 我开了二十来年。可知道它的脾气，也得按检查结果说话。		
-ch08.S1.022	prologue_08_first_run	n			王小弟提着手摇储压输油泵，满头大汗地钻进驾驶室。		
-ch08.S1.023	prologue_08_first_run	d	王小弟	excited	张师傅！副油管的空气全排空了，输油泵手柄压下去硬邦邦的，阻力非常扎实！		
-ch08.S1.024	prologue_08_first_run	d	王小弟	curious	李阿姨在窗口招手呢，问回程的乘客和茶篓怎么登记。		
+ch08.S1.022	prologue_08_first_run	n			苏星柠提着手摇储压输油泵，满脸兴奋泛红地一头钻进驾驶室。		
+ch08.S1.023	prologue_08_first_run	d	苏星柠	excited	张师傅！副油管的空气全排空了，输油泵手柄压下去硬邦邦的，阻力非常扎实！		
+ch08.S1.024	prologue_08_first_run	d	苏星柠	curious	李阿姨在窗口招手呢，问回程的乘客和茶篓怎么登记。		
 ch08.S1.025	prologue_08_first_run	d	岁月	normal	热工动态模拟与运营负荷评估介入，测算模型已构建完毕——		
 ch08.S1.026	prologue_08_first_run	d	岁月	normal	今天按一个往返安排，全程四十六公里。预计耗油五十八升，首班客票实收四百二十沙币。		
 ch08.S1.027	prologue_08_first_run	d	岁月	calm	途中记录温度和油压，回站复检。下午新来的货先登记，下一班的安排等检查结果。		
@@ -1907,7 +1907,7 @@ ch08.S1.036	prologue_08_first_run	n			听筒里传来沙沙的电流声，紧接
 ch08.S1.037	prologue_08_first_run	d	浅川灯里	excited	松桥站确认区间空闲，同意闭塞！闭塞承认号码——零、七、二、一，复诵确认！		
 ch08.S1.038	prologue_08_first_run	n			灯里伏在木桌上，钢笔尖沙沙划过硬纸板，将时间与闭塞号连着核对三遍，以苍劲规整的笔迹在调度命令纸上签下发车字据。		
 ch08.S1.039	prologue_08_first_run	n			她快步跑出调度室，一手紧握着发车凭证，一手提着熨得平整的绿呢信号旗，挺拔地站立在驾驶室车窗前。		
-ch08.S1.040	prologue_08_first_run	d	浅川灯里	proud	报告站长、机长！前方十五公里区间闭塞已建立！行车凭证核验无误，客车车门全锁紧，回程待运的茶篓和乘客已在窗口登记完毕！		
+ch08.S1.040	prologue_08_first_run	d	浅川灯里	proud	报告社长、机长！前方十五公里区间闭塞已建立！行车凭证核验无误，客车车门全锁紧，回程待运的茶篓和乘客已在窗口登记完毕！		
 ch08.S1.041	prologue_08_first_run	n			老陈从脖子上勾起旧皮绳上的老花镜戴上，粗糙的大拇指稳稳按住确认栏，眼角笑纹深深舒展。		
 ch08.S1.042	prologue_08_first_run	d	老陈	smile	闭塞号码零七二一核对正确！字迹清爽。老站长带出来的新秀，这面发车旗举得漂亮！		
 ch08.S1.043	prologue_08_first_run	n			灯里退后一步，立正，手臂笔直前伸，将展开的翠绿信号旗朝峡谷方向高高扬起！站在晨光里的她，像一盏真正亮起来的信号灯。		
@@ -1971,7 +1971,7 @@ ch08.S2.055	prologue_08_first_run	n			满脸油泥的老司机在粗布围裙上
 ch08.S2.056	prologue_08_first_run	n			他蹲下身子。		
 ch08.S2.057	prologue_08_first_run	n			从口袋摸出一粒红玻璃纸水果硬糖。		
 ch08.S2.058	prologue_08_first_run	d	老陈	gentle	小丫头，火车不会飞，但火车的铁轮子能在地上画出通往大世界的路。		
-ch08.S2.059	prologue_08_first_run	d	老陈	smile	眼前这台是后来接替老车的耕牛·改。四十年前拉石头和钢筋进山的，是它的前辈。		
+ch08.S2.059	prologue_08_first_run	d	老陈	smile	眼前这台是后来接替老车的耕牛·改。四十年前干一期工程，拉石头和钢筋进山的，是它的前辈。		
 ch08.S2.060	prologue_08_first_run	d	老陈	gentle	拿着吃，甜的。以后长大了，坐着这趟车去省城读书，去看看外面的大天地！		
 ch08.S2.061	prologue_08_first_run	n			小女孩接过糖果，脸上绽放出灿烂的笑脸。		
 ch08.S2.062	prologue_08_first_run	n			车厢里爆发出善意而温暖的笑声。		
@@ -1980,7 +1980,7 @@ ch08.S2.064	prologue_08_first_run	n			张工斜靠在车厢连接处的钢板风
 ch08.S2.065	prologue_08_first_run	n			手里紧紧握着一根细长的紫铜听针。		
 ch08.S2.066	prologue_08_first_run	n			听针的一端抵在三号缸机体上。		
 ch08.S2.067	prologue_08_first_run	n			另一端紧紧贴着他的耳垂。		
-ch08.S2.068	prologue_08_first_run	d	王小弟	curious	张师傅，听出什么门道没有？三号缸没掉链子吧？		
+ch08.S2.068	prologue_08_first_run	d	苏星柠	curious	张师傅，听出什么门道没有？三号缸没掉链子吧？		
 ch08.S2.069	prologue_08_first_run	d	张工	calm	听音纯正，连杆小头衬套没有半点敲击杂音。喷油嘴的雾化比我想象的还要透。		
 ch08.S2.070	prologue_08_first_run	d	张工	smile	旧件、备件都验过，装复也复查了。今天这一趟还得看完整记录，不能只听发动机响得好不好。		
 ch08.S2.071	prologue_08_first_run	thought	林彪悍	smile	[这位老技师肯在检修记录上签字，比一句夸奖更让我踏实。]		
@@ -2055,7 +2055,7 @@ ch08.S3.062	prologue_08_first_run	d	张工	smile	微温，不超过四十度。�
 ch08.S3.063	prologue_08_first_run	n			赵师傅手里的检车锤敲击着最后一组车轮踏面。		
 ch08.S3.064	prologue_08_first_run	n			清脆悠长的金石声回荡在空旷的站场上。		
 ch08.S3.065	prologue_08_first_run	d	赵师傅	smile	轮对踏面无剥离，轮缘厚度标准！这副铁骨头，还能再跑二十年！		
-ch08.S3.066	prologue_08_first_run	d	王小弟	excited	站长！返程旅客已经开始在窗口排队买票了！		
+ch08.S3.066	prologue_08_first_run	d	苏星柠	excited	站长——社长大人！返程旅客已经在窗口排起队买票啦！副驾铁凳我可是先占好座位咯！		
 ch08.S3.067	prologue_08_first_run	n			老陈站在驾驶室门口。		
 ch08.S3.068	prologue_08_first_run	n			仔细擦拭挡风玻璃上的飞虫痕迹。		
 ch08.S3.069	prologue_08_first_run	n			赵师傅在车尾逐一悬挂好红色的列车尾部标志牌。		
@@ -2087,7 +2087,7 @@ ch08.S3.094	prologue_08_first_run	n			这几百枚硬币还远远不够发齐大
 ch08.S3.095	prologue_08_first_run	n			但沉寂了近一个月的铁轨，已经在车轮下重新发烫。		
 ch08.S3.096	prologue_08_first_run	n			返程驶出矿区，过松桥隧道时，天色刚好暗下来。		
 ch08.S3.097	prologue_08_first_run	n			三百多米的洞里，先是一阵翅膀拍打空气的簌簌声，接着头顶黑压压地掠过一大片。		
-ch08.S3.098	prologue_08_first_run	d	王小弟	excited	蝙蝠！真有蝙蝠！		
+ch08.S3.098	prologue_08_first_run	d	苏星柠	excited	哇哈！蝙蝠！真有蝙蝠呀——别全飞跑掉啊喂！		
 ch08.S3.099	prologue_08_first_run	n			我在本子上把『蝙蝠，待查』划掉，改写：『有。成群。』		
 ch08.S3.100	prologue_08_first_run	n			经过茶山站时，井台边两个背书包的身影蹦得老高。我探出窗外，只喊了一个字：『有！』		
 ch08.S3.101	prologue_08_first_run	n			回到雾峰站时，暮色已深。老陈将整备日志锁进铁柜，我将盖满各站公章的首发台账与工务复测记录整齐封入牛皮公文袋。		
@@ -2216,7 +2216,7 @@ ch09.S2.001	prologue_09_funding	n			木门被笃笃敲响两声。
 ch09.S2.002	prologue_09_funding	n			赵师傅腋下夹着一个带红印的牛皮纸文件袋走进来。		
 ch09.S2.003	prologue_09_funding	n			他头上还顶着巡线的晨雾湿气。		
 ch09.S2.004	prologue_09_funding	n			帆布工装的袖口磨损得露出了线头。		
-ch09.S2.005	prologue_09_funding	d	赵师傅	smile	站长！昨天下午报上去的首班车复核材料，市交通局和铁路振兴专班正式批复了！		
+ch09.S2.005	prologue_09_funding	d	赵师傅	smile	社长！昨天下午报上去的首班车复核材料，市交通局和铁路振兴专班正式批复了！		
 ch09.S2.006	prologue_09_funding	n			赵师傅将文件袋小心翼翼放在桌上。		
 ch09.S2.007	prologue_09_funding	n			大红公章下附着财政拨款凭证，金额和收款账户一项项列着。		
 ch09.S2.008	prologue_09_funding	n			封面上印着加粗仿宋标题：		
@@ -2340,7 +2340,7 @@ ch10.S1.036	prologue_10_transition	d	林彪悍	serious	陈叔，今天刚核过�
 ch10.S1.037	prologue_10_transition	n			门外传来笃笃的敲门声。		
 ch10.S1.038	prologue_10_transition	n			张工和赵师傅大步迈进调度室。		
 ch10.S1.039	prologue_10_transition	n			张工手里捏着一本满是机油手印的履历簿。		
-ch10.S1.040	prologue_10_transition	d	张工	smile	报告站长！NF-5K周检完毕，闸瓦和喷油系统复查正常。明天按核准班次开行，不能因为周检过了就擅自加车。		
+ch10.S1.040	prologue_10_transition	d	张工	smile	报告社长！NF-5K周检完毕，闸瓦和喷油系统复查正常。明天按核准班次开行，不能因为周检过了就擅自加车。		
 ch10.S1.041	prologue_10_transition	d	赵师傅	smile	工务这边也排查完了，一号道岔镀锌导线状态良好，二号弯道三十根注油新枕木沉降量在两毫米内！		
 ch10.S1.042	prologue_10_transition	d	赵师傅	calm	咱们这条老骨头轨道，如今比市郊的主干线还要扎实可靠！		
 ch10.S1.043	prologue_10_transition	d	老陈	smile	大伙都看在眼里呢。机器伺候得好，路基打得牢，铁道就不会辜负老百姓。		
@@ -2367,11 +2367,11 @@ ch10.S2.013	prologue_10_transition	d	老陈	gentle	但我心里始终不服气�
 ch10.S2.014	prologue_10_transition	d	老陈	smile	只有这铁轮压着钢轨，风雨无阻，能把几千吨粮食、沿线几万人的希望实打实从山外拉进来。		
 ch10.S2.015	prologue_10_transition	n			老陈弯下腰，用手掌抚摸着钢轨冰凉的轨面。		
 ch10.S2.016	prologue_10_transition	n			轨面上还留着傍晚最后一班列车滚过的微温。		
-ch10.S2.017	prologue_10_transition	d	老陈	gentle	当年你爷爷领着我们通车时说，钢轨铺到哪儿，人烟和希望就扎根到哪儿。		
+ch10.S2.017	prologue_10_transition	d	老陈	gentle	当年再兴令一下来，你爷爷领着我们干一期工程，头一天就说，钢轨铺到哪儿，人烟和希望就扎根到哪儿。		
 ch10.S2.018	prologue_10_transition	d	老陈	smile	这么多年，山林换了树木，村里换了辈分，铺路时留下的这条走向还在。		
 ch10.S2.019	prologue_10_transition	n			晚风吹拂着月台边的一株老洋槐树。		
 ch10.S2.020	prologue_10_transition	n			新抽的槐树叶在风中沙沙作响。		
-ch10.S2.021	prologue_10_transition	d	老陈	smile	当年松桥站刚通车，全乡男女老少全跑去挤站台，那场面比过年还热闹！		
+ch10.S2.021	prologue_10_transition	d	老陈	smile	当年松桥站修好重新通车，全乡男女老少全跑去挤站台，那场面比过年还热闹！		
 ch10.S2.022	prologue_10_transition	d	老陈	gentle	只要咱们脚下的步子不乱，往后这站台上的人，只会比当年更多！		
 ch10.S2.023	prologue_10_transition	n			老陈弯下腰，用脚尖轻轻踢了踢正线的一号手扳道岔。		
 ch10.S2.024	prologue_10_transition	n			道岔滑床板上涂抹着厚厚的润滑油脂。		
@@ -2432,7 +2432,7 @@ ch10.S3.037	prologue_10_transition	n			发件人：嘉颖徐。
 ch10.S3.038	prologue_10_transition	d	嘉颖徐	calm	评审组的人下午在干线平交道口看见你们喷出来的烟了。车跑得不错。继续跑。		
 ch10.S3.039	prologue_10_transition	n			屏幕微光缓缓暗去。		
 ch10.S3.040	prologue_10_transition	n			身旁的岁月轻轻眨了眨明亮的眼眸，双手背在身后，微微扬起精致的下巴。		
-ch10.S3.041	prologue_10_transition	d	岁月	proud	站长！可不许再拿生锈的铁钉把手写的破纸片敲在木柱上啦！看我的——		
+ch10.S3.041	prologue_10_transition	d	岁月	proud	社长！可不许再拿生锈的铁钉把手写的破纸片敲在木柱上啦！看我的——		
 ch10.S3.042	prologue_10_transition	n			岁月抬手轻点指尖，掌心微型投影仪射出一道幽蓝温润的矩阵光斑。		
 ch10.S3.043	prologue_10_transition	n			光斑精准投射在站台正中央的厚木立柱上，化作一张泛着微光、字迹纤毫毕现的全息运行时刻表！		
 ch10.S3.044	prologue_10_transition	d	岁月	excited	雾峰支线全息运行时刻表已永久锚定！全长二十三公里，早晚两趟对开，准点率由本推演机誓死捍卫！		
