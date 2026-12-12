@@ -417,7 +417,7 @@ ch03.S0.017	prologue_03_journey	n			补给完成，车辆继续起飞。
 ch03.S0.018	prologue_03_journey	d	岁月		沙子补充满一千五百公斤！		
 ch03.S0.019	prologue_03_journey	d	岁月		已飞约四百公里。本车满载理论续航一千二百公里，这次按载重和绕行余量，只排一千公里的补给间隔。		
 ch03.S0.020	prologue_03_journey	d	岁月		下次计划明天下午在河北补给，距这里约八百公里；不等用尽才加。		
-ch03.S0.021	prologue_03_journey	n			继续飞行，林彪悍翻着平板。		
+ch03.S0.021	prologue_03_journey	n			继续飞行，我翻着平板。		
 ch03.S0.022	prologue_03_journey	d	林彪悍	curious	飞了这么久...看看新闻吧。		
 ch03.S1.000	prologue_03_journey	n			离开补给站，0721号仍在鸭绿江的朝鲜一侧，沿核准航路向出境检查站飞去。窗外是连绵的山，江水在远处露出一线银光。		
 ch03.S1.001	prologue_03_journey	d	岁月		江岸补给站在管制区外缘。再往前就是国境管制线，空域管理条例规定：越境前十公里必须主动压低高度、向地面站报备飞行计划，否则直接按未授权侵入处理。		
@@ -428,7 +428,7 @@ ch03.S1.005	prologue_03_journey	d	岁月		您是说后街买的那箱东西？�
 ch03.S1.006	prologue_03_journey	d	林彪悍		……你别提醒我。		
 ch03.S1.007	prologue_03_journey	n			车载警报忽然亮起琥珀色，仪表盘上浮起一行字：『检测到边境管制雷达，扫描频率上升』。		
 ch03.S1.008	prologue_03_journey	n			三秒后，一道刺耳的电子音撕裂了客舱的安静：『警告：本机已被相位锁定。管制空域拦截窗口：四十秒。』		
-ch03.S1.009	prologue_03_journey	n			林彪悍一下子挺直了背。		
+ch03.S1.009	prologue_03_journey	n			我一下子挺直了背。		
 ch03.S1.010	prologue_03_journey	d	林彪悍		四十秒？！我们不是刚飞过来吗？		
 ch03.S1.011	prologue_03_journey	d	岁月		他们在一千米的雷达相位上预先锁定了我们的编号。这不是例行扫描的节奏——他们知道我们要来！		
 ch03.S1.012	prologue_03_journey	d	林彪悍		知道我们要来？怎么可能……		
@@ -436,12 +436,12 @@ ch03.S1.013	prologue_03_journey	n			前方云层中，两辆深绿色的武装�
 ch03.S1.014	prologue_03_journey	n			其中一辆侧面的舱门打开，一名穿深绿色制服的人举起红色信号牌：『立即降落接受检查』。		
 ch03.S1.015	prologue_03_journey	d	岁月		交通运输安全监察局的拦截车，还有边防的协同警戒车。我们还在朝鲜一侧。		
 ch03.S1.016	prologue_03_journey	d	岁月		虽然对方改装雷达的扫描频率蠢得像上个世纪的铁皮罐，但本岁月还是建议您配合检查哦——免得您的老式骨头散架。		
-ch03.S1.017	prologue_03_journey	n			林彪悍低声，喉头滚动。		
+ch03.S1.017	prologue_03_journey	n			我压低声音，喉头滚动。		
 ch03.S1.018	prologue_03_journey	d	林彪悍		岁月——如果我让你加速冲过去——		
 ch03.S1.019	prologue_03_journey	d	岁月		不建议。他们最高一百一十，我们只有八十，直线飞行会被追上……		
 ch03.S1.020	prologue_03_journey	d	林彪悍	angry	我没问你的建议！加速！		
 ch03.S1.021	prologue_03_journey	n			话音未落，岁月猛地推满动力。0721号像被踹了一脚，引擎发出一声低沉的轰鸣，瞬间向前窜出。		
-ch03.S1.022	prologue_03_journey	n			林彪悍被惯性狠狠地按在座椅上，炸鸡盒从矮桌上滑落，辛拉面箱在储物格里哐当作响。		
+ch03.S1.022	prologue_03_journey	n			我被惯性狠狠地按在座椅上，炸鸡盒从矮桌上滑落，辛拉面箱在储物格里哐当作响。		
 ch03.S1.023	prologue_03_journey	d	岁月		当前速度八十！对方开始追了！		
 ch03.S1.024	prologue_03_journey	n			后视镜里，两辆武装载具迅速调整姿态，拉近距离——车身上的徽记不同：一辆是社会安全省交通运输安全监察局的蓝徽，另一辆是边防军总参谋部的红星。它们的速度更快。		
 ch03.S1.025	prologue_03_journey	d	岁月		对方速度一百一十！预计两分钟接触！		
@@ -449,10 +449,10 @@ ch03.S1.026	prologue_03_journey	d	林彪悍		……能甩掉吗？
 ch03.S1.027	prologue_03_journey	d	岁月		正在计算逃脱路线——前方两公里有峡谷！可以在里面低空机动！成功率：很低，但可以赌一把！		
 ch03.S1.028	prologue_03_journey	d	林彪悍		赌一把？你的系统什么时候学会赌了？		
 ch03.S1.029	prologue_03_journey	d	岁月	worried	您的指令优先级高于风险评估——这是您教我的第一课。系好安全带！		
-ch03.S1.030	prologue_03_journey	n			0721号猛地压低头部，直插向峡谷。两侧岩壁呼啸而过，林彪悍能感觉到机身在气流里震颤，像一枚贴地飞行的子弹。		
+ch03.S1.030	prologue_03_journey	n			0721号猛地压低头部，直插向峡谷。两侧岩壁呼啸而过，我能感觉到机身在气流里震颤，像一枚贴地飞行的子弹。		
 ch03.S1.031	prologue_03_journey	n			后方，两辆武装载具紧跟而下，车顶的电磁干扰设备嗡嗡作响——一道蓝色的扫描波扫过车身。		
 ch03.S1.032	prologue_03_journey	d	岁月		通讯压制开始！如果社长想向嘉颖姐哭诉，本推演机还能帮您抢出最后十秒的呼救频宽哦？		
-ch03.S1.033	prologue_03_journey	n			林彪悍飞快抄起平板，拨出导师的号码。		
+ch03.S1.033	prologue_03_journey	n			我飞快抄起平板，拨出导师的号码。		
 ch03.S1.034	prologue_03_journey	n			话筒里只有刺啦的电流声。信号断了。		
 ch03.S1.035	prologue_03_journey	d	林彪悍		靠！		
 ch03.S1.036	prologue_03_journey	d	岁月		峡谷出口三百米！前方开阔地——没有遮挡！		
@@ -462,17 +462,17 @@ ch03.S1.039	prologue_03_journey	d	岁月		百分之三的意思是——现在�
 ch03.S1.040	prologue_03_journey	n			前方云层中又闪出两辆武装载具——这次车身没有徽记，通体灰黑，是国家安全保卫机关的特勤车。左侧、右侧、前方——三面合围。		
 ch03.S1.041	prologue_03_journey	cg			cg_chase		
 ch03.S1.042	prologue_03_journey	d	岁月		三家单位！信号干扰全开！火控系统开始预热锁定——他们有开火权限……		
-ch03.S1.043	prologue_03_journey	n			林彪悍盯着前方灰黑色的特勤车，后槽牙咬紧。		
+ch03.S1.043	prologue_03_journey	n			我盯着前方灰黑色的特勤车，后槽牙咬紧。		
 ch03.S1.044	prologue_03_journey	d	林彪悍		……开火权限。		
 ch03.S1.045	prologue_03_journey	d	岁月		嗯。继续逃逸的话，对方有权击落。在它们眼里，您现在是『拒绝引导的不明载具』……		
 ch03.S1.046	prologue_03_journey	thought	林彪悍	worried	[逃。还是降。]		
 ch03.S1.047	prologue_03_journey	thought	林彪悍	serious	[爷爷守了一辈子的线还等着我。我不能死在这儿，也不能就这么进去。]		
 ch03.S1.048	prologue_03_journey	d	林彪悍		……降落吧。		
 ch03.S1.049	prologue_03_journey	n			岁月减速，缓缓降落在下方的公路上。四辆武装载具紧随其后，呈包围阵型落地，激起一圈尘土。		
-ch03.S1.050	prologue_03_journey	n			车门被人从外面一把拉开。刺眼的阳光照进来，林彪悍眯起眼，看到四五支黑洞洞的枪口指着自己。		
+ch03.S1.050	prologue_03_journey	n			车门被人从外面一把拉开。刺眼的阳光照进来，我眯起眼，看到四五支黑洞洞的枪口指着自己。		
 ch03.S1.051	prologue_03_journey	d	检查员		下车。双手抱头。		
 ch03.S1.052	prologue_03_journey	cg			cg_arrest		
-ch03.S2.000	prologue_03_journey	n			林彪悍被拽下车，按在晒热的引擎盖上。他忍着胳膊被反剪的疼，急忙说：「包里有学校公函和车辆资料，请先看一眼！」队员翻出证件，检查员接过学生证，又抽出了盖章的文件。		
+ch03.S2.000	prologue_03_journey	n			我被拽下车，按在晒热的引擎盖上。我忍着胳膊被反剪的疼，急忙说：「包里有学校公函和车辆资料，请先看一眼！」队员翻出证件，检查员接过学生证，又抽出了盖章的文件。		
 ch03.S2.001	prologue_03_journey	n			检查员看了看学生证，又看了看车里。		
 ch03.S2.002	prologue_03_journey	d	检查员		金日成综合大学的学生？		
 ch03.S2.003	prologue_03_journey	d	林彪悍		……是。		
@@ -482,8 +482,8 @@ ch03.S2.006	prologue_03_journey	d	检查员		第三，违反《贸易法》第23
 ch03.S2.007	prologue_03_journey	d	检查员		第五，在逃逸过程中冲闯三道边防警戒线，情节性质极其恶劣。		
 ch03.S2.008	prologue_03_journey	d	检查员		你别拿学生证当挡箭牌。这五项按最重条款，光第三条走私就是七年起步，第四项反国家宣传物——进矫正局待三年都是轻的。你算算，合起来是多少年？		
 ch03.S2.009	prologue_03_journey	d	林彪悍		……公函您可以向学校核实。东西是我在平壤后街买的，凭据在包里。		
-ch03.S2.010	prologue_03_journey	n			检查员勒了勒他的衣领，凑到他耳边，压低声音：『而且——小子，你刚冲了三家单位的三道警戒线。这事已经往上报了，国务院那边都要挂号。你以为你是谁？』		
-ch03.S2.011	prologue_03_journey	n			检查员松开他，退后半步，从口袋里摸出烟点上。烟雾顺着他的话头慢悠悠飘出来——他眯着眼，像打量一件能谈价钱的货。		
+ch03.S2.010	prologue_03_journey	n			检查员勒了勒我的衣领，凑到我耳边，压低声音：『而且——小子，你刚冲了三家单位的三道警戒线。这事已经往上报了，国务院那边都要挂号。你以为你是谁？』		
+ch03.S2.011	prologue_03_journey	n			检查员松开我，退后半步，从口袋里摸出烟点上。烟雾顺着他的话头慢悠悠飘出来——他眯着眼，像打量一件能谈价钱的货。		
 ch03.S2.012	prologue_03_journey	d	检查员		看你这年纪，第一次出远门吧？		
 ch03.S2.013	prologue_03_journey	d	检查员		按规矩，这五项罪名够你在大同江那边的矫正局关十年。十年啊，孩子——等你出来，连你爷爷的名字都记不全了。		
 ch03.S2.014	prologue_03_journey	d	检查员		不过，也不是没有别的路。		
@@ -491,13 +491,13 @@ ch03.S2.015	prologue_03_journey	d	检查员		你要是老实告诉我，这批�
 ch03.S2.016	prologue_03_journey	d	林彪悍		货是我自己买的，自己带的。没有别人。		
 ch03.S2.017	prologue_03_journey	d	检查员		硬气。像你这样硬气的大学生，我一年见三个，个个都这么说。		
 ch03.S2.018	prologue_03_journey	d	检查员		多少人到最后都招了。你还有念想——好好想想，再回答我一次。		
-ch03.S2.019	prologue_03_journey	n			林彪悍把脸贴在发烫的引擎盖上没动。汗水顺着鬓角往下淌，淌过他咬紧的下颌。他数着自己的心跳，数到第十二下，才从那声『十年』里缓过来。		
+ch03.S2.019	prologue_03_journey	n			我把脸贴在发烫的引擎盖上没动。汗水顺着鬓角往下淌，淌过我咬紧的下颌。我数着自己的心跳，数到第十二下，才从那声『十年』里缓过来。		
 ch03.S2.020	prologue_03_journey	thought	林彪悍	serious	[要是招了，就是把我爷爷的线也一起招出去了。]		
 ch03.S2.021	prologue_03_journey	thought	林彪悍	serious	[不招，还有机会打电话。公函能证明任务，抹不掉刚才那几分钟。]		
 ch03.S2.022	prologue_03_journey	thought	林彪悍	surprise	[国务院。]		
 ch03.S2.023	prologue_03_journey	thought	林彪悍	serious	[一个金日成综合大学的研究生，一天之内把名字送到了国务院。]		
 ch03.S2.024	prologue_03_journey	thought	林彪悍	sad	[爷爷，对不起。书本上的最优算法我倒背如流，可真一脚踩进现实里，我却像个愣头青一样差点把整条线都搭进去。我没能守住你的名声。]		
-ch03.S2.025	prologue_03_journey	n			引擎盖烫得他半边脸发麻，他动了动被反剪的胳膊，把脸从铁皮上抬起来一点——声音闷闷的，带着铁屑味。		
+ch03.S2.025	prologue_03_journey	n			引擎盖烫得我半边脸发麻，我动了动被反剪的胳膊，把脸从铁皮上抬起来一点——声音闷闷的，带着铁屑味。		
 ch03.S2.026	prologue_03_journey	d	林彪悍		……行。那我能打个电话吗？		
 ch03.S2.027	prologue_03_journey	n			检查员冷笑。		
 ch03.S2.028	prologue_03_journey	d	检查员		打给谁？你们校长？还是能救你的什么人？		
@@ -505,14 +505,14 @@ ch03.S2.029	prologue_03_journey	d	林彪悍		打给我的导师。还有……�
 ch03.S2.030	prologue_03_journey	d	检查员		嘉颖徐？东北亚那个铁路大亨？		
 ch03.S2.031	prologue_03_journey	d	检查员		小伙子，你认识她，她未必认识你。现在风头正紧，谁肯为一个边境上被扣的大学生出头？		
 ch03.S2.032	prologue_03_journey	d	林彪悍		……她认识我爷爷。		
-ch03.S2.033	prologue_03_journey	n			检查员的目光动了一下，第一次没有立刻接话。过了几秒，他让队员把林彪悍的平板拿来：「打给公函上这个号码。开免提，我要听他核实。」		
+ch03.S2.033	prologue_03_journey	n			检查员的目光动了一下，第一次没有立刻接话。过了几秒，他让队员把我的平板拿来：「打给公函上这个号码。开免提，我要听他核实。」		
 ch03.S2.034	prologue_03_journey	n			信号干扰还没有完全取消，电话响了好几遍，才终于接通。		
 ch03.S2.035	prologue_03_journey	n			电话那头的声音传了出来。		
 ch03.S2.036	prologue_03_journey	d	佯教授		彪悍？怎么了？		
 ch03.S2.037	prologue_03_journey	d	林彪悍		教授……我还在过江前的检查站。他们扣了我，五项罪名，说已经报国务院了。公函他们看了，但我刚才慌了，想开车躲检查——		
 ch03.S2.038	prologue_03_journey	n			导师沉默了几秒。		
 ch03.S2.039	prologue_03_journey	d	佯教授		平板开免提，我和检查员说。你先别再争，按项把情况讲清楚。		
-ch03.S2.040	prologue_03_journey	n			林彪悍把平板放到引擎盖上，打开免提。检查员低头，对着扬声器报出自己的单位。		
+ch03.S2.040	prologue_03_journey	n			我把平板放到引擎盖上，打开免提。检查员低头，对着扬声器报出自己的单位。		
 ch03.S2.041	prologue_03_journey	n			电话里，导师的声音响起——平静，却沉甸甸的。		
 ch03.S2.042	prologue_03_journey	d	佯教授		我是金日成综合大学的佯明远教授，负责他的智能调度课题。他在执行学院批准的线路调研任务，申请材料可以核验。		
 ch03.S2.043	prologue_03_journey	d	佯教授		车辆交接和调研任务由学院确认，我马上传真签章副本。随身商品不是科研样本，该查来源就查来源，不能用学校公函代替申报。		
@@ -525,9 +525,9 @@ ch03.S2.049	prologue_03_journey	n			检查员把手机背在身后，声音绷�
 ch03.S2.050	prologue_03_journey	d	检查员		局里的。都看什么，散开，警戒！		
 ch03.S2.051	prologue_03_journey	n			检查员压低声音，对身旁的人说。		
 ch03.S2.052	prologue_03_journey	d	检查员		是……局长内线。		
-ch03.S2.053	prologue_03_journey	n			检查员接起电话，冷笑僵在嘴角。听了几句，他抬眼看向林彪悍，神色惊疑；放下电话时，却先挤出了一点讨好的笑。		
+ch03.S2.053	prologue_03_journey	n			检查员接起电话，冷笑僵在嘴角。听了几句，他抬眼看向我，神色惊疑；放下电话时，却先挤出了一点讨好的笑。		
 ch03.S2.054	prologue_03_journey	d	检查员		……你认识嘉颖徐？		
-ch03.S2.055	prologue_03_journey	n			林彪悍愣了一下。		
+ch03.S2.055	prologue_03_journey	n			我愣了一下。		
 ch03.S2.056	prologue_03_journey	d	林彪悍		……认识。		
 ch03.S2.057	prologue_03_journey	n			检查员挂断电话，沉默了几秒，又接过复核员传来的资料，核对最后一栏。		
 ch03.S2.058	prologue_03_journey	d	检查员		她刚打电话到我们局长办公室，说你是她资助的铁路研究员。学院签章副本也收到了，资料号已经核上。		
@@ -539,13 +539,13 @@ ch03.S2.063	prologue_03_journey	n			检查员的表情在震惊和无奈之间�
 ch03.S2.064	prologue_03_journey	d	检查员		林……林研究员。误会，都是误会。申报单补一份，签个字就放行。		
 ch03.S2.065	prologue_03_journey	d	检查员		您看这事儿闹的——您要是早说是嘉颖徐女士的人，哪还用拦您车呢。		
 ch03.S2.066	prologue_03_journey	d	检查员		回去……麻烦您替我们向徐总问声好。就说，边境老朱，下回请她喝茶。		
-ch03.S2.067	prologue_03_journey	n			检查员把证件还给他，声音放低，带着一丝若有所思。		
+ch03.S2.067	prologue_03_journey	n			检查员把证件还给我，声音放低，带着一丝若有所思。		
 ch03.S2.068	prologue_03_journey	d	检查员		走吧。		
 ch03.S2.069	prologue_03_journey	d	检查员		下次——让你那位『朋友』提前打个招呼。别让我们难做。		
-ch03.S2.070	prologue_03_journey	n			林彪悍从引擎盖上撑起身子，正要转身，检查员忽然又叫住他。		
-ch03.S2.071	prologue_03_journey	n			检查员看着他，像是在确认什么。		
+ch03.S2.070	prologue_03_journey	n			我从引擎盖上撑起身子，正要转身，检查员忽然又叫住我。		
+ch03.S2.071	prologue_03_journey	n			检查员看着我，像是在确认什么。		
 ch03.S2.072	prologue_03_journey	d	检查员		……小子。你姓林？		
-ch03.S2.073	prologue_03_journey	n			林彪悍顿住。		
+ch03.S2.073	prologue_03_journey	n			我顿住。		
 ch03.S2.074	prologue_03_journey	d	林彪悍		……是。怎么？		
 ch03.S2.075	prologue_03_journey	n			检查员沉默片刻，摆摆手，声音里有种说不清的复杂。		
 ch03.S2.076	prologue_03_journey	d	检查员		没什么。走你的。		
@@ -554,10 +554,10 @@ ch03.S2.078	prologue_03_journey	d	检查员		二十多年前，有个人也是�
 ch03.S2.079	prologue_03_journey	d	检查员		也是开着这辆车，走这条线。他在边境救过一整个车队的人。我们欠他一条命。		
 ch03.S2.080	prologue_03_journey	d	年轻队员		那……刚才为什么不帮他？		
 ch03.S2.081	prologue_03_journey	d	检查员		我帮了。只是他不知道而已。		
-ch03.S2.082	prologue_03_journey	n			他没有解释。但林彪悍清楚看见，检查员在说出『林』这个字时，目光越过他，落在身后的 0721 号车身上——眼神里有种……像是旧识重逢的神情。		
+ch03.S2.082	prologue_03_journey	n			他没有解释。但我清楚看见，检查员在说出『林』这个字时，目光越过我，落在我身后的 0721 号车身上——眼神里有种……像是旧识重逢的神情。		
 ch03.S2.083	prologue_03_journey	thought	林彪悍	curious	[他的眼神，像是见过我爷爷。]		
-ch03.S2.084	prologue_03_journey	n			林彪悍坐回车里，关上车门。手还在抖。		
-ch03.S2.085	prologue_03_journey	n			林彪悍低声。		
+ch03.S2.084	prologue_03_journey	n			我坐回车里，关上车门。手还在抖。		
+ch03.S2.085	prologue_03_journey	n			我低声说。		
 ch03.S2.086	prologue_03_journey	d	林彪悍		岁月……他说，这事已经报上去了？		
 ch03.S2.087	prologue_03_journey	d	岁月	surprise	嗯！但——嘉颖徐女士的来电是从『国家保卫省』的内线转接的。对方接到那个号码后，选择了『暂时搁置上报』！		
 ch03.S2.088	prologue_03_journey	d	林彪悍		……意思是，这事被压下来了？		
@@ -569,36 +569,36 @@ ch03.S2.093	prologue_03_journey	d	岁月		您打电话的时候，手指抖了�
 ch03.S2.094	prologue_03_journey	d	林彪悍		……你能别念了吗？		
 ch03.S2.095	prologue_03_journey	d	岁月		我只是在记录事实嘛！		
 ch03.S2.096	prologue_03_journey	d	岁月		以及——嘉颖徐女士的电话记录已经存进您的通讯档案啦。建议您下次给她带份炸鸡！		
-ch03.S2.097	prologue_03_journey	n			林彪悍愣了一秒，然后笑出来，笑容里还带着劫后余生的虚脱。		
+ch03.S2.097	prologue_03_journey	n			我愣了一秒，然后笑出来，笑容里还带着劫后余生的虚脱。		
 ch03.S2.098	prologue_03_journey	d	林彪悍	wink	……你是在开玩笑吗？		
 ch03.S2.099	prologue_03_journey	d	岁月	wink	我是推演机！我不会开玩笑！		
 ch03.S2.100	prologue_03_journey	d	岁月		但根据我的情感模拟模块检索——刚才那句话，在人类社交语料库里完全算得上『幽默』哦！		
-ch03.S2.101	prologue_03_journey	n			林彪悍靠进座椅，长长呼出一口气。		
+ch03.S2.101	prologue_03_journey	n			我靠进座椅，长长呼出一口气。		
 ch03.S2.102	prologue_03_journey	d	林彪悍		……岁月。		
 ch03.S2.103	prologue_03_journey	d	岁月		在！		
 ch03.S2.104	prologue_03_journey	d	林彪悍		刚才那个检查员……他说我姓林。那眼神，像是见过我爷爷。		
 ch03.S2.105	prologue_03_journey	n			岁月停顿。		
 ch03.S2.106	prologue_03_journey	d	岁月		根据我的记录——本车 2053 年在这检查站通过过八次。驾驶员登记名：林悍。就是……您的爷爷。		
-ch03.S2.107	prologue_03_journey	n			林彪悍一下子挺直了背。		
+ch03.S2.107	prologue_03_journey	n			我一下子挺直了背。		
 ch03.S2.108	prologue_03_journey	d	林彪悍		爷爷？！他也走这条线？		
 ch03.S2.109	prologue_03_journey	d	岁月		嗯。最后一次是 2053 年 4 月 12 日，之后本车就被封存了。		
-ch03.S2.110	prologue_03_journey	n			林彪悍喃喃。		
+ch03.S2.110	prologue_03_journey	n			我喃喃道。		
 ch03.S2.111	prologue_03_journey	d	林彪悍		难怪那个检查员的眼神——他见过我爷爷。		
 ch03.S2.112	prologue_03_journey	d	岁月		我的情感模拟模块说：那位检查员，也许曾亲手为您爷爷放行过。		
 ch03.S2.113	prologue_03_journey	d	岁月		『林』这个姓，在这条边境线上，曾经以另一种方式被尊重过。		
-ch03.S2.114	prologue_03_journey	n			林彪悍沉默很久，声音有些发涩。		
+ch03.S2.114	prologue_03_journey	n			我沉默很久，声音有些发涩。		
 ch03.S2.115	prologue_03_journey	d	林彪悍	bored	……嗯。		
 ch03.S2.116	prologue_03_journey	n			窗外，四辆武装载具已经消失在云层中，仿佛什么都没有发生过。		
-ch03.S2.117	prologue_03_journey	n			林彪悍低头看了一眼副驾座上的黑兔子钥匙扣——它还在那晃荡，像是在嘲笑他刚才的狼狈。		
-ch03.S2.118	prologue_03_journey	n			林彪悍把钥匙扣扶正，对着它说。		
+ch03.S2.117	prologue_03_journey	n			我低头看了一眼副驾座上的黑兔子钥匙扣——它还在那晃荡，像是在嘲笑我刚才的狼狈。		
+ch03.S2.118	prologue_03_journey	n			我把钥匙扣扶正，对着它说。		
 ch03.S2.119	prologue_03_journey	d	林彪悍		笑什么。这趟我不仅活下来了，还多了一张『私人物品申报单』。		
 ch03.S2.120	prologue_03_journey	d	岁月		顺便一提——根据本车记录，那位检查员放行前，曾偷偷对本车行了一个极微小的、标准的铁路敬礼哦！		
-ch03.S2.121	prologue_03_journey	n			林彪悍愣住，声音很轻。		
+ch03.S2.121	prologue_03_journey	n			我愣住，声音很轻。		
 ch03.S2.122	prologue_03_journey	d	林彪悍		……致敬？		
 ch03.S2.123	prologue_03_journey	d	岁月		嗯嗯！方向偏离您的位置四点五度，准确指向——0721 号的车头徽记！		
 ch03.S2.124	prologue_03_journey	n			岁月停顿。		
 ch03.S2.125	prologue_03_journey	d	岁月		我的情感模拟模块认为——那是一个老兵，在向另一个老兵致意。		
-ch03.S2.126	prologue_03_journey	n			林彪悍慢慢低下头，声音又轻又重。		
+ch03.S2.126	prologue_03_journey	n			我慢慢低下头，声音又轻又重。		
 ch03.S2.127	prologue_03_journey	d	林彪悍		……爷爷，我们欠他们的。我自己闯的祸，也得自己记着。		
 ch03.S2.128	prologue_03_journey	n			检查站确认出境放行后，0721号才越过江面，按备案航路折向西南。窗外的光渐渐暗了，岁月在图上标出今晚落地休息的停靠点。		
 ch03.S3.000	prologue_03_journey	loc			过境空域 · 0721 号客舱内 · 午后		
@@ -626,7 +626,7 @@ ch03.S3.021	prologue_03_journey	d	林彪悍	gentle	刚过江，已经在往南�
 ch03.S3.022	prologue_03_journey	d	嘉颖徐	bored	别谢得这么顺口。真要谢，先搞清楚刚才那通电话值多少价钱。		
 ch03.S3.023	prologue_03_journey	d	嘉颖徐	serious	我跟社会安全省交通运输安全监察局的猴局长打交道，靠的不是什么『老交情』。他们局上个月申报的监控和巡检设备更新款一直卡着没批，我拿名下基金空着的信息化预算下周准时打过去——这才算把人保出来。		
 ch03.S3.024	prologue_03_journey	thought	林彪悍	serious	[原来不是一句话的面子，是真金白银换下来的放行窗口。]		
-ch03.S3.025	prologue_03_journey	d	嘉颖徐	smug	还有，车上那堆炸鸡、泡面，外加个黑兔子挂件——我给了你一张应急黑卡，你自己倒是攒着现钞去买这些？		
+ch03.S3.025	prologue_03_journey	d	嘉颖徐	smug	黑卡这两天一笔都没刷——你倒是自己掏现钞买了一车零食？		
 ch03.S3.026	prologue_03_journey	d	林彪悍	normal	……卡是您借给铁路垫急用的，我自己的吃喝花自己攒的钱，应该分清楚。		
 ch03.S3.027	prologue_03_journey	d	嘉颖徐	smile	倒还不算太糊涂。不过猴局长算盘打得死，退役教具的申报材料我已经让人替你把编号挂上科研通道了，可那条『拒检记录』他按死规矩留在系统里——没有销案，也不允许随便抹。		
 ch03.S3.028	prologue_03_journey	d	嘉颖徐	serious	听懂没有？你今天冲卡留下的『拒检记录』虽然没移送，但系统留痕会一直跟着专班的考核档案走。往后少给我惹这种官司。		
@@ -643,27 +643,27 @@ ch03.S3.038	prologue_03_journey	thought	林彪悍	calm	[刚才那几十秒电话
 ch03.S3.039	prologue_03_journey	d	岁月	normal	来电记录保存好了，通话时长47秒。也给教授再报个终安吧，刚才他还在等您进境消息。		
 ch03.S3.040	prologue_03_journey	d	岁月	smug	不过——您有没有注意到，她最后说'有事打电话'的时候，语气变温柔了呢！		
 ch03.S4.000	prologue_03_journey	n			天色以肉眼可见的速度暗了下来——从黄昏到夜幕，仿佛有人在天上拉上了一块巨大的幕布。		
-ch03.S4.001	prologue_03_journey	n			林彪悍看向窗外。刚才还亮着的天空，现在已经完全黑了。		
+ch03.S4.001	prologue_03_journey	n			我看向窗外。刚才还亮着的天空，现在已经完全黑了。		
 ch03.S4.002	prologue_03_journey	d	林彪悍	serious	天黑了。		
 ch03.S4.003	prologue_03_journey	d	岁月		嗯。前面没有路灯，我开启夜间导航模式啦！		
 ch03.S4.004	prologue_03_journey	d	林彪悍	serious	……天黑了。		
-ch03.S4.005	prologue_03_journey	n			他重复了一遍。这一次，听起来不像是在说天气。		
+ch03.S4.005	prologue_03_journey	n			我又说了一遍。这一次，连我自己都听得出，说的不是天气。		
 ch03.S4.006	prologue_03_journey	d	岁月		检测到您的语气和三十秒前不一样——句意分析完成！您是在用天气比喻现在的处境吧。		
 ch03.S4.007	prologue_03_journey	d	林彪悍	smile	……你连这个都能分析出来？		
 ch03.S4.008	prologue_03_journey	d	岁月		我的情感模拟模块虽然还不完美，但双关语的基础识别还是能做的！		
 ch03.S4.009	prologue_03_journey	d	岁月		不过——天黑了，总会亮的！		
-ch03.S4.010	prologue_03_journey	n			林彪悍愣了一下，然后笑了。		
+ch03.S4.010	prologue_03_journey	n			我愣了一下，然后笑了。		
 ch03.S4.011	prologue_03_journey	d	林彪悍	smile	……你这句话，也是双关？		
 ch03.S4.012	prologue_03_journey	d	岁月		我是推演机！我才不会用双关呢！		
 ch03.S4.013	prologue_03_journey	d	岁月		……但这句话，有百分之八十九的概率会被人类归类为『安慰』哦。		
-ch03.S4.014	prologue_03_journey	n			林彪悍笑出了声。窗外，星星一颗接一颗地亮了起来。		
-ch03.S4.015	prologue_03_journey	n			林彪悍刷着平板，一条旧新闻跳了出来。		
+ch03.S4.014	prologue_03_journey	n			我笑出了声。窗外，星星一颗接一颗地亮了起来。		
+ch03.S4.015	prologue_03_journey	n			我刷着平板，一条旧新闻跳了出来。		
 ch03.S4.016	prologue_03_journey	n			2056年，全球铁路客运量首次低于沙能载具。国际交通协会的数据显示，沙能飞行器的年客运量正式超越铁路，铁路时代面临终结的警钟首次敲响。		
-ch03.S4.017	prologue_03_journey	n			他看了一眼窗外——天空中的沙能飞行器越来越多，像一群迁徙的鸟。		
+ch03.S4.017	prologue_03_journey	n			我看了一眼窗外——天空中的沙能飞行器越来越多，像一群迁徙的鸟。		
 ch03.S4.018	prologue_03_journey	d	林彪悍	curious	岁月，以前这条航线，有这么多车吗？		
 ch03.S4.019	prologue_03_journey	n			又刷到一篇。		
 ch03.S4.020	prologue_03_journey	n			2062年，全球铁路支线废弃加速。据国际铁路联盟统计，过去十年间全球超过百分之六十的铁路支线已停止运营，铁轨被拆除或废弃。		
-ch03.S4.021	prologue_03_journey	n			林彪悍放下平板，看向窗外。远处的地面上，能看到一段废弃的铁路线，铁轨锈迹斑斑，淹没在荒草中。		
+ch03.S4.021	prologue_03_journey	n			我放下平板，看向窗外。远处的地面上，能看到一段废弃的铁路线，铁轨锈迹斑斑，淹没在荒草中。		
 ch03.S4.022	prologue_03_journey	d	岁月		那是京广线的一段支线，1968 年建成，2059 年停运。		
 ch03.S4.023	prologue_03_journey	d	林彪悍	surprise	你连这个都知道？		
 ch03.S4.024	prologue_03_journey	d	岁月	excited	我的数据库里存着全球铁路的完整历史哦！包括您爷爷守护的那条线！不过老图得对照眼前地形，今晚先到核准停靠点～		
@@ -724,7 +724,7 @@ ch03.S4.078	prologue_03_journey	d	岁月	excited	我的数据库里，没有给�
 ch03.S4.079	prologue_03_journey	d	岁月		比如……记忆。比如……文化。		
 ch03.S4.080	prologue_03_journey	d	岁月		比如……您爷爷守了一辈子的那条线。		
 ch03.S5.000	prologue_03_journey	loc			Day 3 白天		
-ch03.S5.001	prologue_03_journey	n			林彪悍又刷到一条旧新闻。		
+ch03.S5.001	prologue_03_journey	n			我又刷到一条旧新闻。		
 ch03.S5.002	prologue_03_journey	n			2063年，联合沙能科学技术会社宣布与朝鲜沙能科技研究院合作，新一代沙能载具的续航里程突破五千公里。沙能技术的进步速度远超所有人的预期。		
 ch03.S5.003	prologue_03_journey	d	林彪悍		岁月，你那个年代……沙能车能飞多远？		
 ch03.S5.004	prologue_03_journey	d	岁月		本车封存时的标准续航是一千二百公里。我们这趟按载重留余量，一千公里内安排补给；新闻里的五千公里是新型号，不是我们也升级啦。		
@@ -748,14 +748,14 @@ ch03.S5.019	prologue_03_journey	d	林彪悍	gentle	……他在家里从来不�
 ch03.S5.020	prologue_03_journey	d	岁月		还有一个词反复出现：『问轨』。每次下班前，他都要蹲在钢轨边听一会儿。		
 ch03.S5.021	prologue_03_journey	d	林彪悍	curious	问轨……听什么？		
 ch03.S5.022	prologue_03_journey	d	岁月		记录没写。到了雾峰，您可以问问老陈。		
-ch03.S5.023	prologue_03_journey	n			继续飞行，林彪悍又刷到一篇新闻。		
+ch03.S5.023	prologue_03_journey	n			继续飞行，我又刷到一篇新闻。		
 ch03.S5.024	prologue_03_journey	n			2066年，日本一家老牌民营铁路公司宣布终止定期客运，“铁路时代终结”的论调再次成为媒体头条。		
 ch03.S5.025	prologue_03_journey	d	岁月		日本的铁路文化……很深厚！他们的新干线曾经是全球铁路的骄傲！		
 ch03.S5.026	prologue_03_journey	d	林彪悍		连日本都放弃了……		
 ch03.S5.027	prologue_03_journey	d	岁月	excited	那条新闻说的是定期客运。当时有社区接手部分线路，改跑观光列车。规模小了，但没有立刻停下来。		
 ch03.S5.028	prologue_03_journey	d	林彪悍	curious	也就是说……换一种办法，铁路就有机会留下来？		
 ch03.S5.029	prologue_03_journey	d	岁月		嗯。那时有人试过。现在轮到您了，得先看看雾峰村还能做些什么。		
-ch03.S5.030	prologue_03_journey	n			林彪悍放下平板，看着窗外的云海。		
+ch03.S5.030	prologue_03_journey	n			我放下平板，看着窗外的云海。		
 ch03.S5.031	prologue_03_journey	d	林彪悍	serious	岁月，你觉得……我能做到吗？		
 ch03.S5.032	prologue_03_journey	d	岁月		您指什么呀？		
 ch03.S5.033	prologue_03_journey	d	林彪悍		让一条铁路重新跑起来。在一片所有人都说铁路已经死了的时代。		
