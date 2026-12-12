@@ -200,6 +200,10 @@ public static class WorldQuestReview
             LineOperations.RecordDeparture(second.from, second.dep + 9f / 60f);
             Check("today: two run, one on time", LineOperations.TodayCounts() == (2, 1));
             Check("half on time gives the middle factor", Mathf.Abs(LineOperations.PunctualityFactor() - 1f) < .001f);
+            planIndex = 0; bool keptUnder3 = LineOperations.TodayCounts() == (2, 1) && Mathf.Approximately(LineOperations.OnTimeRate(today), .5f);
+            planIndex = 2; bool keptUnder5 = LineOperations.TodayCounts() == (2, 1) && Mathf.Approximately(LineOperations.OnTimeRate(today), .5f);
+            planIndex = 1;
+            Check("changing the dispatch plan keeps the day's punctuality", keptUnder3 && keptUnder5);
             Check("next from wufeng skips what ran", LineOperations.NextFrom("wufeng", first.dep) != first);
 
             LineOperations.Sell(); LineOperations.Sell(); LineOperations.Refund(); LineOperations.Lose();

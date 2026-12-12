@@ -35,6 +35,7 @@ public partial class GameMainUI
     // 画到 3D 平板玻璃上（阶段 1b）
     RenderTexture overlaySurface;
     System.Func<Vector2, Vector2?> overlaySurfaceUv;
+    System.Func<Vector2, Vector2?> overlaySurfaceScreen;   // the way back: glass UV → screen (bottom-left origin), for the IME candidate window
     bool overlaySurfaceAttached, overlaySurfaceClearSaved;
     Color overlaySurfaceClearColorSaved;
 
@@ -119,13 +120,15 @@ public partial class GameMainUI
 
     /// <summary>
     /// 窗口模式下把平板界面画到 rt 上（3D 平板模型玻璃的贴图）。screenToUv 把屏幕坐标（左下原点，与 Input 一致）
-    /// 换算成玻璃 UV（0..1，左下原点），没指到玻璃返回 null。传 null 取消，回到屏幕叠层。
+    /// 换算成玻璃 UV（0..1，左下原点），没指到玻璃返回 null。uvToScreen 反过来把玻璃 UV 换成屏幕坐标（左下原点），
+    /// 给输入法候选窗定位用，可不传。传 null 取消，回到屏幕叠层。
     /// </summary>
-    public static void SetOverlaySurface(RenderTexture rt, System.Func<Vector2, Vector2?> screenToUv)
+    public static void SetOverlaySurface(RenderTexture rt, System.Func<Vector2, Vector2?> screenToUv, System.Func<Vector2, Vector2?> uvToScreen = null)
     {
         if (Instance == null) return;
         Instance.overlaySurface = rt;
         Instance.overlaySurfaceUv = rt != null ? screenToUv : null;
+        Instance.overlaySurfaceScreen = rt != null ? uvToScreen : null;
         if (Instance.overlayActive || Instance.overlayAnimating)
             Instance.ApplyOverlayFrame(0f, 1f, Instance.overlayActive ? 1f : 0f);
         else
@@ -154,6 +157,22 @@ public partial class GameMainUI
             if (!uv.HasValue || rt == null) return new Vector2(float.NaN, float.NaN);
             return new Vector2(uv.Value.x * rt.width, (1f - uv.Value.y) * rt.height);
         });
+    }
+
+    /// <summary>
+    /// 平板画在 3D 玻璃上时，把面板坐标（左上原点；panelSize 是整个面板的大小，即 visualTree 的 layout）换成屏幕坐标（左下原点）。
+    /// 没画在玻璃上、或那一点不在屏幕前方时返回 false，调用方按原来的屏幕叠层换算。
+    /// </summary>
+    public static bool TryPanelToScreenOnSurface(Vector2 panelPoint, Vector2 panelSize, out Vector2 screen)
+    {
+        screen = default;
+        var gm = Instance;
+        if (gm == null || !gm.overlaySurfaceAttached || gm.overlaySurface == null || gm.overlaySurfaceScreen == null) return false;
+        if (!(panelSize.x > 0f && panelSize.y > 0f)) return false;
+        var hit = gm.overlaySurfaceScreen(new Vector2(panelPoint.x / panelSize.x, 1f - panelPoint.y / panelSize.y));
+        if (!hit.HasValue || float.IsNaN(hit.Value.x) || float.IsNaN(hit.Value.y)) return false;
+        screen = hit.Value;
+        return true;
     }
 
     void DetachOverlaySurface()

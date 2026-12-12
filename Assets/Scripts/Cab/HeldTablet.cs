@@ -192,6 +192,29 @@ namespace RailwayRenaissance.Cab
 
         // ---------- third person ----------
 
+        CorridorProtagonist bonesFor; Transform namedNeck, namedHead;
+
+        void NeckAndHead(Animator animator, out Transform neck, out Transform head)
+        {
+            if (animator != null && animator.isHuman)
+            {
+                neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+                head = animator.GetBoneTransform(HumanBodyBones.Head);
+                return;
+            }
+            if (bonesFor != figure)
+            {
+                bonesFor = figure; namedNeck = namedHead = null;
+                if (figure != null)
+                    foreach (var t in figure.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (namedNeck == null && t.name == "Neck") namedNeck = t;
+                        else if (namedHead == null && t.name == "Head") namedHead = t;
+                    }
+            }
+            neck = namedNeck; head = namedHead;
+        }
+
         void PoseAtChest(float k)
         {
             var animator = figure.GetComponentInChildren<Animator>();
@@ -207,14 +230,11 @@ namespace RailwayRenaissance.Cab
             Quaternion waistTurn = Quaternion.LookRotation(-body.up, body.forward);
             PlaceGlass(Vector3.Lerp(waistAt, heldAt, k), Quaternion.Slerp(waistTurn, heldTurn, k));
 
-            // bow the head and neck
-            if (animator != null && animator.isHuman)
-            {
-                var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
-                var head = animator.GetBoneTransform(HumanBodyBones.Head);
-                if (neck != null) neck.rotation = Quaternion.AngleAxis(12f * k, body.right) * neck.rotation;
-                if (head != null) head.rotation = Quaternion.AngleAxis(20f * k, body.right) * head.rotation;
-            }
+            // bow the head and neck. The shipped protagonist is a Generic rig (animator.isHuman is false), so fall back to the
+            // bones named Neck / Head, as CorridorProtagonist does
+            NeckAndHead(animator, out var neck, out var head);
+            if (neck != null) neck.rotation = Quaternion.AngleAxis(12f * k, body.right) * neck.rotation;
+            if (head != null) head.rotation = Quaternion.AngleAxis(20f * k, body.right) * head.rotation;
             Hands(k);
         }
 
@@ -257,6 +277,14 @@ namespace RailwayRenaissance.Cab
             float a = (du * vv - dv * uv) / det, b = (dv * uu - du * uv) / det;
             if (a < 0f || a > 1f || b < 0f || b > 1f) return null;
             return new Vector2(a, b);
+        }
+
+        // the glass point at uv (0..1, bottom-left) on the screen (bottom-left origin); null when it is behind the camera
+        Vector2? UvToScreen(Vector2 uv)
+        {
+            if (cam == null || model == null) return null;
+            Vector3 p = cam.WorldToScreenPoint(model.TransformPoint(glassOrigin + uv.x * glassU + uv.y * glassV));
+            return p.z > 0f ? new Vector2(p.x, p.y) : (Vector2?)null;
         }
 
         // ---------- hands ----------
@@ -324,7 +352,7 @@ namespace RailwayRenaissance.Cab
                 surface.Create();
             }
             SetGlassTexture(surface);
-            global::GameMainUI.SetOverlaySurface(surface, ScreenToUv);
+            global::GameMainUI.SetOverlaySurface(surface, ScreenToUv, UvToScreen);
             surfaceOn = true;
         }
 

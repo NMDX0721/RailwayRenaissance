@@ -1827,7 +1827,7 @@ public static class GameData
         if (bgmObj != null)
         {
             var src = bgmObj.GetComponent<AudioSource>();
-            if (src != null) src.volume = 0.3f * MasterVolume * BGMVolume;
+            if (src != null) TabletMusicBgmDuck.SetBaseVolume(src, 0.3f * MasterVolume * BGMVolume);
         }
         if (VNAudioManager.Instance != null)
             VNAudioManager.Instance.ApplyVolumeSettings(MasterVolume, BGMVolume, SFXVolume);

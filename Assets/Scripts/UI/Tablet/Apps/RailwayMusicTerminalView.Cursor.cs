@@ -25,10 +25,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var focused = root.panel.focusController?.focusedElement as VisualElement;
             var field = focused as TextField ?? focused?.GetFirstAncestorOfType<TextField>();
             if (field == null) return;
+            Vector2 panelPoint = new Vector2(field.worldBound.xMin + 12f, field.worldBound.yMax);
+            // held in the hands in 3D the panel is drawn on the tablet's glass: the screen→panel map is not linear there and is NaN off the glass
+            if (GameMainUI.TryPanelToScreenOnSurface(panelPoint, root.panel.visualTree.layout.size, out var onGlass)) { LegacyInputAdapter.SetImeCursor(onGlass); return; }
             var a = RuntimePanelUtils.ScreenToPanel(root.panel, Vector2.zero); var b = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(100, 100));
             Vector2 scale = (b - a) / 100f;
-            if (Mathf.Abs(scale.x) < 1e-4f || Mathf.Abs(scale.y) < 1e-4f) return;
-            Vector2 panelPoint = new Vector2(field.worldBound.xMin + 12f, field.worldBound.yMax);
+            if (!(Mathf.Abs(scale.x) >= 1e-4f && Mathf.Abs(scale.y) >= 1e-4f) || float.IsNaN(a.x) || float.IsNaN(a.y)) return;   // also refuses NaN
             Vector2 screenTopLeft = new Vector2((panelPoint.x - a.x) / scale.x, (panelPoint.y - a.y) / scale.y);
             LegacyInputAdapter.SetImeCursor(new Vector2(screenTopLeft.x, Screen.height - screenTopLeft.y));
         }
