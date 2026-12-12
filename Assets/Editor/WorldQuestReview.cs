@@ -210,7 +210,7 @@ public static class WorldQuestReview
                 && Mathf.Abs(GameData.WorldPunctualityFactor - 1f) < .001f && GameData.WorldOpsSummary.Length > 0);
 
             // fares by distance: 雾峰—茶山 8 km 13, to 松桥 15 km 23, the whole 23 km line the settled 35
-            Check("stage fare Wufeng-Chashan", wc == 13 && LineOperations.FareBetween("chashan", "wufeng") == 15);
+            Check("stage fare Wufeng-Chashan, same both ways", wc == 13 && LineOperations.FareBetween("chashan", "wufeng") == 13);
             Check("stage fare to Songqiao", LineOperations.FareBetween("wufeng", "songqiao") == 23 && LineOperations.FareBetween("chashan", "kuangqu") == 23);
             Check("whole line is the settled 35", LineOperations.FareBetween("wufeng", "kuangqu") == LineOperations.FullLineFare && LineOperations.FullLineFare == 35);
             LineOperations.Sell(25); LineOperations.Recount();
