@@ -306,14 +306,20 @@ namespace RailwayRenaissance.World
                 && double.TryParse(key.Substring(dash + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out to);
         }
 
+        double feetS; float feetLateral;
         void UpdateReach()
         {
             if (!bridge.IsWorldWalking || bridge.IsFreeFlying || Alignment() == null) return;
-            WorldQuestDef q = null; WorldObjectiveDef o = null;
-            foreach (var hit in WorldQuests.ReadyObjectives(WorldQuests.Kind.Reach)) { q = hit.quest; o = hit.objective; break; }
-            if (o == null || !TryRange(o.key, out double from, out double to)) return;
-            alignment.ProjectToTrack(bridge.PlayerFeetPosition, out double s, out float lateral, out _);
-            if (s >= from && s <= to && Mathf.Abs(lateral) <= 15f) WorldQuests.Report(WorldQuests.Kind.Reach, o.key);
+            // every ready walking objective is checked, not just the first in the content file: two daily quests (the gully, the curve) can both want one
+            List<string> hits = null;
+            foreach (var hit in WorldQuests.ReadyObjectives(WorldQuests.Kind.Reach))
+            {
+                var o = hit.objective;
+                if (o == null || !TryRange(o.key, out double from, out double to)) continue;
+                if (hits == null) { alignment.ProjectToTrack(bridge.PlayerFeetPosition, out feetS, out feetLateral, out _); hits = new List<string>(); }
+                if (feetS >= from && feetS <= to && Mathf.Abs(feetLateral) <= 15f && !hits.Contains(o.key)) hits.Add(o.key);
+            }
+            if (hits != null) foreach (var key in hits) WorldQuests.Report(WorldQuests.Kind.Reach, key);
         }
 
         Transform MarkAt(string name, double s, float up)
