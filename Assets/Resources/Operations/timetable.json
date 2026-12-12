@@ -1,0 +1,129 @@
+{
+  "settings": {
+    "onTimeMinutes": 3,
+    "matchBeforeMinutes": 40,
+    "matchAfterMinutes": 150,
+    "factorAllLate": 0.9,
+    "factorAllOnTime": 1.1,
+    "stations": [
+      { "id": "wufeng", "km": 0 },
+      { "id": "chashan", "km": 8 },
+      { "id": "songqiao", "km": 15 },
+      { "id": "kuangqu", "km": 23 }
+    ],
+    "fareStages": [
+      { "upToKm": 8, "fare": 13 },
+      { "upToKm": 15, "fare": 23 },
+      { "upToKm": 23, "fare": 35 }
+    ],
+    "cabDayMinutes": 960,
+    "passengersPerService": 6,
+    "maxWaiting": 14,
+    "arriveBeforeMinutes": 60,
+    "giveUpMinutes": 25,
+    "ticketShare": 0.35,
+    "clerkMinutes": 9,
+    "gateWaitMinutes": 20
+  },
+  "plans": [
+    {
+      "trips": 3,
+      "services": [
+        {
+          "id": "101",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 7.5,
+          "arr": 7.8333
+        },
+        {
+          "id": "102",
+          "from": "chashan",
+          "to": "wufeng",
+          "dep": 11.0,
+          "arr": 11.3333
+        },
+        {
+          "id": "103",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 16.5,
+          "arr": 16.8333
+        }
+      ]
+    },
+    {
+      "trips": 4,
+      "services": [
+        {
+          "id": "101",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 7.0,
+          "arr": 7.3333
+        },
+        {
+          "id": "102",
+          "from": "chashan",
+          "to": "wufeng",
+          "dep": 9.5,
+          "arr": 9.8333
+        },
+        {
+          "id": "103",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 14.0,
+          "arr": 14.3333
+        },
+        {
+          "id": "104",
+          "from": "chashan",
+          "to": "wufeng",
+          "dep": 17.5,
+          "arr": 17.8333
+        }
+      ]
+    },
+    {
+      "trips": 5,
+      "services": [
+        {
+          "id": "101",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 7.0,
+          "arr": 7.3333
+        },
+        {
+          "id": "102",
+          "from": "chashan",
+          "to": "wufeng",
+          "dep": 9.5,
+          "arr": 9.8333
+        },
+        {
+          "id": "103",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 14.0,
+          "arr": 14.3333
+        },
+        {
+          "id": "104",
+          "from": "chashan",
+          "to": "wufeng",
+          "dep": 17.5,
+          "arr": 17.8333
+        },
+        {
+          "id": "105",
+          "from": "wufeng",
+          "to": "chashan",
+          "dep": 19.5,
+          "arr": 19.8333
+        }
+      ]
+    }
+  ]
+}

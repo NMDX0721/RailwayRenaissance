@@ -65,6 +65,8 @@ namespace RailwayRenaissance.World
             }
         }
         bool PlayingProtagonist => !mouseScale && (atoViews == null || CrewRoster.All[0].Owns(atoViews.Current));
+        /// <summary>The protagonist figure while it is the one walking out here (null as the mouse or another crew member); HeldTablet puts the tablet in its hands.</summary>
+        public CorridorProtagonist WalkingProtagonist => IsWorldWalking && PlayingProtagonist && protagonist != null && protagonist.gameObject.activeInHierarchy ? protagonist : null;
         bool MustCatchBreath => IsWorldWalking && PlayingProtagonist && atoViews?.stride.Exhausted == true;
 
         void Awake()
@@ -113,6 +115,7 @@ namespace RailwayRenaissance.World
 
         void OnDisable()
         {
+            RailwayRenaissance.Cab.CabHands.Suppressed = false;
             if (mouseAvatar != null) mouseAvatar.gameObject.SetActive(false);
             walkHint?.Remove();
             walkHint = null;
@@ -158,6 +161,9 @@ namespace RailwayRenaissance.World
 
         void Update()
         {
+            // While the protagonist walks the world, the protagonist's own model is the only pair of arms.
+            // The cab's first-person arms would otherwise hang over the bottom of the screen.
+            RailwayRenaissance.Cab.CabHands.Suppressed = IsWorldWalking && PlayingProtagonist;
             var kb = Keyboard.current;
             if (kb == null || InteractPanel.ModalShown) return;
             if (IsBoarding) return;      // on the steps: nothing else until the climb is over
@@ -216,7 +222,7 @@ namespace RailwayRenaissance.World
             if (kb.digit3Key.wasPressedThisFrame) { StepOnTrain(2); return; }
             if (kb.digit4Key.wasPressedThisFrame) { StepOnTrain(3); return; }
             if (kb.digit5Key.wasPressedThisFrame) { StepOnTrain(4); return; }
-            if (kb.digit6Key.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) { StepOnTrain(5); return; }
+            if (kb.digit6Key.wasPressedThisFrame) { StepOnTrain(5); return; }      // Tab calls up the tablet
 
             if (kb.mKey.wasPressedThisFrame)
             {
@@ -524,7 +530,7 @@ namespace RailwayRenaissance.World
 
         public bool TryShowMiddleFinger()
         {
-            return IsWorldWalking && IsThirdPerson && PlayingProtagonist &&
+            return IsWorldWalking && PlayingProtagonist &&
                 protagonist != null && protagonist.TryShowMiddleFinger();
         }
 
@@ -808,7 +814,10 @@ namespace RailwayRenaissance.World
                 look = Quaternion.Euler(pitch + lean * 10f, yaw, 0f);
             }
             protagonist.SetFirstPerson(true);
-            eye += facing * Vector3.forward * (CorridorProtagonist.FirstPersonEyeLead + .22f * lean);
+            // The eye normally rides ahead of the belly. An arm cannot reach past that point, so
+            // while a hand gesture is raised the eye drifts back as if the head pulled in to look.
+            float gestureBack = CorridorProtagonist.FirstPersonGestureEyeBack * protagonist.GestureLift;
+            eye += facing * Vector3.forward * (CorridorProtagonist.FirstPersonEyeLead - gestureBack + .22f * lean);
             mainCam.transform.SetPositionAndRotation(eye, look);
         }
 

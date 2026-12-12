@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.Cab
 {
@@ -35,6 +36,7 @@ namespace RailwayRenaissance.Cab
         void Update()
         {
             var kb = Keyboard.current; if (kb == null) return;
+            if (InteractPanel.ExternalShown) { if (testing) SetLampTest(false); return; }      // the tablet is up over the world: its keys are not the cab's
             int end = CabInteriorLighting.PlayerEnd();
             if (end != 0 && kb.tKey.wasPressedThisFrame) { CabHands.Flick(); Toggle(TimetableName, end); }
             if (end != 0 && kb.nKey.wasPressedThisFrame) { CabHands.Flick(); Toggle(WritingName, end); }

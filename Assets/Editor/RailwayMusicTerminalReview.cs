@@ -45,11 +45,11 @@ public static class RailwayMusicTerminalReview
     static int stageMotionFrame, lumiSeq, styleStep, stressIndex;
     static readonly List<string> stressIssues = new List<string>();
     // Every style on both stress lines (measured at the end of each line), and Luminous again at the wildest intensity.
-    static readonly string[] StressStyles = { "luminous", "luminous", "luminous", "luminous", "partita", "partita", "tilt", "tilt", "cadenza", "cadenza", "claddagh", "claddagh", "cappella", "cappella", "pendolo", "pendolo" };
-    static readonly int[] StressIntensity = { 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+    static readonly string[] StressStyles = { "luminous", "luminous", "luminous", "luminous", "partita", "partita", "tilt", "tilt", "cadenza", "cadenza", "claddagh", "claddagh", "cappella", "cappella", "interlock", "interlock", "fume", "fume" };
+    static readonly int[] StressIntensity = { 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
     // Shortly before each line ends (3.4 s and 9.4 s): every word has started, and the line is still the current one. The lyric clock is the playback
     // position plus the song's subtitle offset (+0.1 s left by an earlier step), so these are 0.3 s ahead of the line end, not 0.1 s.
-    static readonly float[] StressTimes = { 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f };
+    static readonly float[] StressTimes = { 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f, 3.1f, 9.1f };
     static readonly float[] lumiPose = new float[10], lumiLast = new float[10];
     static readonly BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     static RailwayMusicTerminalReview()
@@ -380,7 +380,8 @@ public static class RailwayMusicTerminalReview
         string name = StressStyles[index] + "/intensity " + StressIntensity[index] + "/" + (StressTimes[index] < 5f ? "English" : "Chinese");
         // The lines are the current ones only just before they end; seeing nothing means the lyrics did not load, which is itself a failure.
         Rect stage = host.worldBound; const float slack = 8f;
-        string[] charClasses = { "music-stage-word-text", "music-stage-tilt-char", "music-stage-claddagh-char", "music-stage-cappella-char", "music-stage-pendolo-char" };
+        if (StressStyles[index] == "fume") { FumeStressCheck(host, name); return; }
+        string[] charClasses = { "music-stage-word-text", "music-stage-tilt-char", "music-stage-claddagh-char", "music-stage-cappella-char", "music-stage-interlock-char" };
         int seen = 0, outside = 0; string worst = "";
         foreach (string cls in charClasses)
             foreach (var label in host.Query<Label>(className: cls).ToList())
@@ -398,7 +399,7 @@ public static class RailwayMusicTerminalReview
                 " position=" + TabletMusicAppUI.CurrentPosition.ToString("F2") + " docLines=" + doc.lines.Count + " activeAt=" + doc.Active(TabletMusicAppUI.CurrentPosition) + " labels=" + host.Query<Label>().ToList().Count);
         }
         if (outside > 0) stressIssues.Add(name + ": " + outside + " of " + seen + " characters outside the stage " + stage + " (e.g. " + worst + ")");
-        if (StressStyles[index] == "claddagh" || StressStyles[index] == "cappella" || StressStyles[index] == "pendolo") return;
+        if (StressStyles[index] == "claddagh" || StressStyles[index] == "cappella" || StressStyles[index] == "interlock") return;
         string wordClass = StressStyles[index] == "tilt" ? "music-stage-tilt-row" : "music-stage-word";
         var words = host.Query(className: wordClass).ToList().FindAll(w => EffectiveOpacity(w, host) >= .3f);
         Rect TextRect(VisualElement word)
@@ -427,6 +428,30 @@ public static class RailwayMusicTerminalReview
         // unreadable (words on top of each other) were 69-97%. So half the smaller word is the line between touching and covering.
         float limit = .5f;
         if (worstOverlap > limit) stressIssues.Add(name + ": words " + worstPair + " cover " + (worstOverlap * 100).ToString("F0") + "% of the smaller one (" + words.Count + " words visible)");
+    }
+
+    // Fume lays the whole song out on one sheet and moves a camera over it, so most of the sheet is off stage on purpose. What must hold: the line
+    // being sung is on the stage, the pale block over the sung character is on the stage, and the sung part has been drawn.
+    static void FumeStressCheck(MusicStageLyrics host, string name)
+    {
+        var fume = host.Q(className: "music-stage-fume");
+        if (host.StyleId != "fume" || fume == null) { stressIssues.Add(name + ": the Fume stage is not showing (style " + host.StyleId + ")"); return; }
+        var fumeStyle = typeof(MusicStageLyrics).GetField("stageStyle", Hidden)?.GetValue(host) as MusicStageFume;
+        Debug.Log("MUSIC_FUME_VIEW: " + name + " " + (fumeStyle != null ? fumeStyle.ViewState : "state unavailable") + " view=" + fume.worldBound + " host=" + host.worldBound);
+        Rect view = fume.worldBound; const float slack = 8f;
+        var active = host.Query<Label>(className: "music-stage-fume-text").ToList().FindAll(l => l.resolvedStyle.color.a >= .9f && l.worldBound.width > 0 && EffectiveOpacity(l, host) >= .3f);
+        if (active.Count == 0) { stressIssues.Add(name + ": no line is lit as the one being sung"); return; }
+        bool anyOnStage = active.Exists(l => l.worldBound.Overlaps(view));
+        if (!anyOnStage) stressIssues.Add(name + ": the line being sung is off the stage " + view + " (e.g. '" + active[0].text + "' at " + active[0].worldBound + ")");
+        var cursor = host.Q(className: "music-stage-fume-cursor");
+        if (cursor == null || cursor.resolvedStyle.display == DisplayStyle.None) stressIssues.Add(name + ": no block over the character being sung");
+        else
+        {
+            Rect r = cursor.worldBound;
+            if (r.xMin < view.xMin - slack || r.xMax > view.xMax + slack || r.yMin < view.yMin - slack || r.yMax > view.yMax + slack) stressIssues.Add(name + ": the block over the sung character is off the stage " + view + " (at " + r + ")");
+        }
+        var clip = host.Q(className: "music-stage-fume-sung");
+        if (clip == null || clip.resolvedStyle.width <= 1f) stressIssues.Add(name + ": the sung part of the line was not drawn");
     }
 
     static void Capture(string name)
@@ -533,6 +558,11 @@ public static class RailwayMusicTerminalReview
                     TabletMusicAppUI.UpdateAudioProgress(); float remaining = MusicAudioEffectsEngine.RemainingSleepSeconds;
                     TabletMusicAppUI.UpdateAudioProgress(); TabletMusicAppUI.UpdateAudioProgress();
                     Assert(MusicAudioEffectsEngine.RemainingSleepSeconds == remaining, "Repeated calls advanced the audio clock twice");
+                    MusicAudioEffectsEngine.SetSleepTimer(MusicAudioEffectsEngine.SleepTimerOption.Off);
+                    MusicAudioEffectsEngine.SetSleepMinutes(37);
+                    Assert(MusicAudioEffectsEngine.IsSleepTimerActive && Mathf.Approximately(MusicAudioEffectsEngine.RemainingSleepSeconds, 37 * 60f), "A typed sleep length did not start the timer");
+                    MusicAudioEffectsEngine.SetSleepMinutes(0);
+                    Assert(Mathf.Approximately(MusicAudioEffectsEngine.RemainingSleepSeconds, 60f), "A sleep length under a minute was not clamped");
                     MusicAudioEffectsEngine.SetSleepTimer(MusicAudioEffectsEngine.SleepTimerOption.Off);
                     float position = TabletMusicAppUI.CurrentPosition;
                     Submit(root.Q<Button>("music-close"));
@@ -743,7 +773,9 @@ public static class RailwayMusicTerminalReview
                         Assert(stageHost != null && stageHost.StyleId == "luminous", "Stage host did not select the Luminous style");
                         var fontProbe = stageHost.Q(className: "music-stage-word-text");
                         var probeFont = fontProbe?.resolvedStyle.unityFontDefinition.font;
-                        Assert(probeFont != null && probeFont.name.ToLowerInvariant().Contains("zpix"), "Lyric subtitles are not set in the pixel font (got " + (probeFont != null ? probeFont.name : "none") + ")");
+                        // Since 2026-11-21 the stage lyrics use the clean outline face (StageFonts.Lyric), not the pixel face, which turns kana and kanji into blocks at stage sizes.
+                        var lyricFace = StageFonts.Lyric();
+                        Assert(probeFont != null && lyricFace != null && probeFont.name == lyricFace.name, "Lyric subtitles are not set in the stage lyric font " + (lyricFace != null ? lyricFace.name : "none") + " (got " + (probeFont != null ? probeFont.name : "none") + ")");
                         Assert(stageHost.Q(className: "music-stage-word") != null && stageHost.Q(className: "music-stage-glow") != null, "Luminous did not build word and glow layers");
                         Assert(root.Q<Button>("music-lyrics-style").resolvedStyle.display != DisplayStyle.None, "The stage style button is hidden in stage mode");
                     }
@@ -907,7 +939,7 @@ public static class RailwayMusicTerminalReview
                             var activeChars = chatRows[chatRows.Count - 1].Query<Label>(className: "music-stage-cappella-char").ToList();
                             Assert(activeChars.Count >= 2 && activeChars[0].resolvedStyle.opacity > .9f, "Cappella text did not fade in as it was sung");
                             var cappellaFont = activeChars[0].resolvedStyle.unityFontDefinition.font;
-                            Assert(cappellaFont != null && cappellaFont.name.ToLowerInvariant().Contains("zpix"), "Cappella text is not in the pixel font");
+                            Assert(cappellaFont != null && StageFonts.Lyric() != null && cappellaFont.name == StageFonts.Lyric().name, "Cappella text is not in the stage lyric font (got " + (cappellaFont != null ? cappellaFont.name : "none") + ")");
                             Capture("05y-cappella-a"); TabletMusicAppUI.SeekTabletMusic(5.4f / styleClip);
                         }
                         else if (styleStep == 12)
@@ -1394,6 +1426,15 @@ public static class RailwayMusicTerminalReview
                     break;
                 case 55:
                     Assert(MusicEqualizer.ReplayGain, "Replay gain did not switch on");
+                    {   // The sleep timer takes the player's own minutes: letters are dropped from the field, and 开始 starts it.
+                        var minutesField = root.Q<TextField>("music-timer-minutes");
+                        Assert(minutesField != null, "The sleep timer has no field for its own minutes");
+                        minutesField.value = "4x2";
+                        Assert(minutesField.value == "42", "The minutes field kept a letter");
+                        Submit(root.Q<Button>("music-timer-start"));
+                    }
+                    Assert(MusicAudioEffectsEngine.IsSleepTimerActive && (int)MusicAudioEffectsEngine.CurrentSleepOption == 42 && MusicLibrarySession.State.sleepCustomMinutes == 42, "Starting the typed sleep length did not set a 42 minute timer");
+                    MusicAudioEffectsEngine.SetSleepTimer(MusicAudioEffectsEngine.SleepTimerOption.Off);
                     Submit(root.Q<Button>("music-settings-tab-look"));
                     break;
                 case 56:

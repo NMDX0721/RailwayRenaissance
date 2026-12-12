@@ -375,8 +375,7 @@ public class NewGameSetupUI : MonoBehaviour
         if (currentPage == 1) ShowPage(currentPage);
     }
 
-    private static readonly string[] PresetSeeds = { "RR-7A3F-B2C9", "RR-042-D9E1", "RR-077-F5A2", "RR-113-C8D4", "RR-999-E0B7" };
-
+    // 种子码不在这里写死：一律从 Resources/Seeds/<seedId>.json 读取，保证 seedCode 与 seedId 同源
     private static readonly string[] PresetSeedIds = { "seed_001", "seed_042", "seed_077", "seed_113", "seed_999" };
 
     private void OnConfirm()
@@ -401,9 +400,17 @@ public class NewGameSetupUI : MonoBehaviour
             config.ApplyDifficultyPreset(difficultyKeys[selectedDifficulty]);
         }
         // 单档：每次新游戏随机种子
-        int presetIdx = UnityEngine.Random.Range(0, PresetSeeds.Length);
-        config.seedCode = PresetSeeds[presetIdx];
-        config.seedId = PresetSeedIds[presetIdx]; // InitializeSubsystems 按 seedId 加载 Resources/Seeds
+        int presetIdx = UnityEngine.Random.Range(0, PresetSeedIds.Length);
+        string seedId = PresetSeedIds[presetIdx]; // InitializeSubsystems 按 seedId 加载 Resources/Seeds
+        var seedData = WorldGen.WorldGenerator.LoadFromResources(seedId);
+        if (seedData == null)
+        {
+            Debug.LogWarning("[NewGameSetup] 种子 " + seedId + " 加载失败，回退 " + GameData.FallbackSeedId);
+            seedId = GameData.FallbackSeedId;
+            seedData = WorldGen.WorldGenerator.LoadFromResources(seedId);
+        }
+        config.seedId = seedId;
+        config.seedCode = seedData != null ? seedData.seedCode : "";
 
         config.Save();
         RailwayRenaissance.UI.Interact.InteractRecord.Clear();      // a new game starts with nothing done on the train

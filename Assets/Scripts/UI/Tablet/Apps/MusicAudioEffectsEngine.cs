@@ -375,6 +375,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
         }
 
+        /// <summary>A sleep timer of any length the player typed, from 1 minute to 10 hours.</summary>
+        public static void SetSleepMinutes(int minutes)
+        {
+            minutes = Mathf.Clamp(minutes, 1, MaxSleepMinutes);
+            CurrentSleepOption = (SleepTimerOption)minutes;
+            s_isFadingToSleep = false;
+            IsSleepTimerActive = true;
+            RemainingSleepSeconds = minutes * 60f;
+        }
+        public const int MaxSleepMinutes = 600;
+
         public static string FormatSleepTimeRemaining()
         {
             if (!IsSleepTimerActive || RemainingSleepSeconds <= 0f) return "关";

@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace RailwayRenaissance.UI.Tablet.Apps
 {
     /// <summary>
-    /// The clockwork behind the Pendolo lyrics: a whole movement drawn as a sheet from an engineering handbook, and driven like a real one.
+    /// The clockwork behind the Interlock lyrics: a whole movement drawn as a sheet from an engineering handbook, and driven like a real one.
     ///  - A large wheel (Z = 48, module 4 mm) turns with the swing of the lines, inside a fixed protractor with a pointer and a live reading.
     ///    Three satellites (Z = 19, 14, 10) mesh with its rim and turn against it at the ratio of the tooth counts, teeth in the rim's gaps.
     ///    Inside it: an internal ring gear, a hub gear, six spokes, lightening windows and a cam slot.
@@ -15,7 +15,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     ///  - A title block with the real figures (tooth counts, module, pitch diameter, ratios) and the live angle, velocity and beat count.
     /// Everything is derived from the element's height and width. Independent drawing; no artwork of Folia is reproduced.
     /// </summary>
-    public sealed class MusicStagePendoloGear : VisualElement
+    public sealed class MusicStageInterlockGear : VisualElement
     {
         readonly GearPairPhysics phys = new GearPairPhysics();
         const bool Busy = true;         // the small mechanisms (escapement, balance, cam, rack, pendulum) are drawn only when true; off keeps the sheet calm
@@ -41,7 +41,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         readonly Label[] notes = new Label[16];
         readonly Label[] calc = new Label[13]; bool consoleStalled; int calcTick = -1, logCount, lastDone; readonly List<string> log = new List<string>();
 
-        public MusicStagePendoloGear()
+        public MusicStageInterlockGear()
         {
             pickingMode = PickingMode.Ignore;
             generateVisualContent += Draw;
@@ -50,7 +50,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             for (int i = 0; i < notes.Length; i++) { notes[i] = new Label(); Style(notes[i]); Add(notes[i]); }
             for (int i = 0; i < calc.Length; i++) { calc[i] = new Label(); Style(calc[i]); Add(calc[i]); }
             for (int i = 0; i < dg.Length; i++) { dg[i] = new Label(); Style(dg[i]); Add(dg[i]); dg[i].style.display = DisplayStyle.None; }
-            title.text = "MOVEMENT No. 1   ·   PENDOLO";
+            title.text = "MOVEMENT No. 1   ·   INTERLOCK";
             row1.text = "Z1 = " + RimTeeth + "    m = " + Module.ToString("0.00") + " mm    d1 = " + (Module * RimTeeth).ToString("0.0") + " mm";
             row2.text = "i = " + (RimTeeth / (float)SatTeeth[0]).ToString("0.00") + " / " + (RimTeeth / (float)SatTeeth[1]).ToString("0.00") + "     α = 20°";
             row5.text = "ESC " + EscapeHz.ToString("0.0") + " Hz  (Z = " + EscapeTeeth + ")    BAL " + BalanceHz.ToString("0.00") + " Hz";
@@ -64,6 +64,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         static void Style(Label l)
         {
             l.pickingMode = PickingMode.Ignore; l.enableRichText = false; l.style.position = Position.Absolute; l.style.whiteSpace = WhiteSpace.NoWrap;
+            l.style.overflow = Overflow.Hidden; l.style.textOverflow = TextOverflow.Ellipsis;
             l.style.unityTextAlign = TextAnchor.MiddleLeft; l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0; l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0;
             var font = RailwayRenaissance.UI.Tablet.TabletFonts.Ui(); if (font != null) l.style.unityFontDefinition = new FontDefinition { font = font };
         }
@@ -166,8 +167,27 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             e.style.left = at.x; e.style.top = at.y - height * .5f; e.style.unityBackgroundImageTintColor = new Color(line.r, line.g, line.b, alpha * strength * fadeNow);
         }
 
+        // Text width per pixel of font size, measured once per text: labels shrink to fit their panel instead of running out of it.
+        readonly Dictionary<Label, KeyValuePair<string, float>> textWidth = new Dictionary<Label, KeyValuePair<string, float>>();
+        const float MinFit = .62f;      // never smaller than this share of the asked size; past it the end is cut off with an ellipsis
+
+        float FitWidth(Label l, float fontSize, float width)
+        {
+            string text = l.text; if (string.IsNullOrEmpty(text) || width <= 1f) return fontSize;
+            if (!textWidth.TryGetValue(l, out var known) || known.Key != text)
+            {
+                float reference = l.resolvedStyle.fontSize; if (float.IsNaN(reference) || reference < 1f) return fontSize;     // not laid out yet: next frame
+                var size = l.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+                if (float.IsNaN(size.x) || size.x <= 0f) return fontSize;
+                known = new KeyValuePair<string, float>(text, size.x / reference); textWidth[l] = known;
+            }
+            float needed = known.Value * fontSize;
+            return needed <= width ? fontSize : fontSize * Mathf.Max(MinFit, width / needed);
+        }
+
         void Place(Label l, Vector2 at, float fontSize, float alpha, float width, TextAnchor align = TextAnchor.MiddleLeft)
         {
+            fontSize = FitWidth(l, fontSize, width);
             l.style.display = DisplayStyle.Flex; l.style.unityTextAlign = align;
             l.style.fontSize = fontSize; l.style.width = width; l.style.height = fontSize * 1.4f;
             l.style.left = align == TextAnchor.MiddleCenter ? at.x - width * .5f : at.x; l.style.top = at.y - fontSize * .7f;
@@ -194,7 +214,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Place(row5, new Vector2(bx + pad, by + fs * 7.8f), fs, .8f, bw);
             }
             // The solver console, top right: a command line that keeps running (a new line about five times a second).
-            float cs = fs * .88f, rowH = cs * 1.3f, px = f.W * ColX, py = f.H * .07f;
+            ConsoleMetrics(f, out float cs, out float py); float rowH = cs * 1.3f, px = f.W * ColX;
             int tick = Mathf.FloorToInt(consoleClock);
             if (calcTick < 0 || tick < calcTick) calcTick = tick - 1;
             for (int n = 0; calcTick < tick && n < 8; n++) { calcTick++; RefreshCalc(calcTick); }
@@ -453,6 +473,18 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         }
         static string ClockText(float s) { int m = 360 + Mathf.FloorToInt(Mathf.Max(0f, s)); return (m / 60 % 24).ToString("00") + ":" + (m % 60).ToString("00"); }
         static int TrainNo(int k, bool down) => 2100 + ((k * 2 + (down ? 0 : 1)) % 900 + 900) % 900;
+
+        /// <summary>
+        /// The console's type size and top. The type has a floor of 11 px for legibility, but on a short stage (the tablet as a window in the 3D world) 13 rows at
+        /// 11 px ran past the top of the panels below; the console now takes what room there is above them, and its rows get smaller instead.
+        /// </summary>
+        void ConsoleMetrics(in Frame f, out float cs, out float py)
+        {
+            float fs = Mathf.Max(11f, f.H * .0187f); py = f.H * .07f;
+            float roomBottom = f.H * .415f - fs * 2.2f;                      // above the sweep panel's caption
+            float rows = calc.Length * 1.3f + .9f;                          // the console's height in units of its type size
+            cs = Mathf.Min(fs * .88f, Mathf.Max(6f, (roomBottom - py) / rows));
+        }
 
         void DiagBox(in Frame f, out float bx, out float bw, out float by, out float bh) { bx = f.W * ColX; bw = f.W * ColW; by = f.H * .415f; bh = f.H * .285f; }
 
@@ -794,7 +826,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             quiet = 1f;
             {
-                float cs0 = Mathf.Max(11f, F.H * .0187f) * .88f, px = F.W * ColX, py = F.H * .07f, rowH = cs0 * 1.3f, pw = F.W * ColW, ph = rowH * calc.Length + cs0 * .9f;
+                ConsoleMetrics(F, out float cs0, out float py); float px = F.W * ColX, rowH = cs0 * 1.3f, pw = F.W * ColW, ph = rowH * calc.Length + cs0 * .9f;
                 pw = Mathf.Min(pw, F.W * .985f - px);
                 p.fillColor = new Color(0f, 0f, 0f, .26f * strength); p.BeginPath(); p.MoveTo(new Vector2(px, py)); p.LineTo(new Vector2(px + pw, py)); p.LineTo(new Vector2(px + pw, py + ph)); p.LineTo(new Vector2(px, py + ph)); p.ClosePath(); p.Fill();
                 Poly(p, new List<Vector2> { new Vector2(px, py), new Vector2(px + pw, py), new Vector2(px + pw, py + ph), new Vector2(px, py + ph) }, true, Of(.5f), hair * 1.2f);

@@ -64,6 +64,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public double listenSeconds;   // total time the player has had music playing
         public bool lyricTranslation = true, reduceMotion, navCollapsed = true, playerMini;   // the narrow icon rail is the default; the menu button opens the wide sidebar
         public float playbackSpeed = 1f;
+        public int sleepCustomMinutes = 20;   // the last length typed into the sleep timer's own-minutes row
         public bool estimateWords = true;
         // Stage style tuning (Folia's classic tunables): 0 calm / 1 normal / 2 chaotic, word rotation, whole-line float, word spacing.
         public string stageStyle = "luminous";
@@ -110,6 +111,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 state.stageBreathing = float.IsNaN(state.stageBreathing) ? 1f : Mathf.Clamp(state.stageBreathing, 0f, 2f);
                 state.stageSpacing = float.IsNaN(state.stageSpacing) ? .7f : Mathf.Clamp(state.stageSpacing, 0f, 2f);
                 if (string.IsNullOrEmpty(state.stageStyle)) state.stageStyle = "luminous";
+                state.stageStyle = StageStyles.Canonical(state.stageStyle);
                 state.playlists.RemoveAll(p => p == null || string.IsNullOrEmpty(p.id) || p.tracks == null);
                 state.localTracks.RemoveAll(t => t == null || string.IsNullOrEmpty(t.id) || string.IsNullOrEmpty(t.fileName) ||
                     System.IO.Path.GetFileName(t.fileName) != t.fileName);

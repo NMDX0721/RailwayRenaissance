@@ -284,6 +284,13 @@ public static class GameData
     private static int bankruptcyCount = 0;
 
     public static int SelectedDispatchPlanIndex { get; private set; } = 1;
+
+    // 3D 走廊的当日运营（RailwayRenaissance.Operations.LineOperations 维护，日结读取后清零）：
+    // 站台售票/补票已当场入账，不再计入客票收入；放弃乘车与逃票的票款从客票收入中扣除；实跑准点率折算客流系数。
+    // 当天没在 3D 里跑车时三者为 0 / 0 / 1，日结与原公式一致。见 docs/for-ai/DAILY_SETTLEMENT_FORMULAS.md「3D 运营接入」。
+    public static int WorldFaresCollectedToday, WorldFaresLostToday;
+    public static float WorldPunctualityFactor = 1f;
+    public static string WorldOpsSummary = "";
     public static StaffAllocationType CurrentStaffAllocation { get; private set; } = StaffAllocationType.Balanced;
     public static MaintenanceStrategy CurrentMaintenanceStrategy { get; private set; } = MaintenanceStrategy.Standard;
     public static StationServiceStrategy CurrentStationServiceStrategy { get; private set; } = StationServiceStrategy.Standard;
@@ -473,6 +480,9 @@ public static class GameData
 
     // ===== 种子数据注入 =====
 
+    /// <summary>种子缺失或损坏时回退的预设种子。</summary>
+    public const string FallbackSeedId = "seed_001";
+
     /// <summary>从种子覆盖初始趋势值（信任、车况等），替代硬编码。</summary>
     public static void ApplySeedInitialValues(WorldGen.WorldSeedData seed)
     {
@@ -507,6 +517,11 @@ public static class GameData
         // 从 GameConfig 读取种子 ID，加载种子数据
         GameConfig config = GameConfig.Load();
         WorldGen.WorldSeedData seed = WorldGen.WorldGenerator.LoadFromResources(config.seedId);
+        if (seed == null && config.seedId != FallbackSeedId)
+        {
+            Debug.LogWarning("[GameData] 种子 " + config.seedId + " 加载失败，回退 " + FallbackSeedId);
+            seed = WorldGen.WorldGenerator.LoadFromResources(FallbackSeedId);
+        }
 
         if (seed != null)
         {
@@ -622,12 +637,12 @@ public static class GameData
 
         // 2. 注入序章结算数据
         Day = 1;
-        Money = Mathf.RoundToInt(data.startMoney > 0 ? data.startMoney : 40000f);
+        Money = Mathf.RoundToInt(data.startMoney > 0 ? data.startMoney : GameConfig.Load().startMoney);
         Trust = data.startTrust > 0 ? data.startTrust : 60;
         TrainCondition = data.startTrainCondition > 0 ? data.startTrainCondition : 70;
         CarCount = 2;
 
-        // 种子抖动的政治压力/基建老化等初值；序章结算的信任/车况优先于种子
+        // 种子抖动的信任/车况/政治压力/基建老化初值；序章只有显式给出 >0 的信任/车况时才覆盖种子
         if (CurrentSeed != null)
         {
             ApplySeedInitialValues(CurrentSeed);
@@ -1168,7 +1183,7 @@ public static class GameData
 
         // 2. 计算单趟客流（A9：统一单趟口径），按 passengerMultiplier 接入（G4）
         // T304：路网老化导致颠簸与小幅晚点，折减客流吸引力（对齐《跨系统联动公式》§12）
-        float punctualityFactor = Mathf.Clamp01(1.0f - InfrastructureDecay * 0.18f);
+        float punctualityFactor = Mathf.Clamp01(1.0f - InfrastructureDecay * 0.18f) * Mathf.Clamp(WorldPunctualityFactor, 0.5f, 1.5f);
         int rawDailyPassengers = Mathf.RoundToInt(CalculateDailyPassengers() * punctualityFactor);
         int dailyPassengers = Mathf.RoundToInt(rawDailyPassengers * config.passengerMultiplier);
         // 日客流 = 单趟 × 趟数（用于显示/目标）
@@ -1181,13 +1196,21 @@ public static class GameData
 
         // 3-5. 日收入（客运 + 货运×cargoMultiplier 难度乘数 G4）
         int dailyRevenue = CalculateRevenue(actualPassengers, trips, config.cargoMultiplier);
+        // 5.1 3D 运营：现场票款已入账，扣掉避免重复；流失乘客的票款同样扣除（不低于 0）
+        if (WorldFaresCollectedToday != 0 || WorldFaresLostToday != 0)
+            dailyRevenue = Mathf.Max(0, dailyRevenue - WorldFaresCollectedToday - WorldFaresLostToday);
+        if (!string.IsNullOrEmpty(WorldOpsSummary))
+            settlementNotices.Add("🚉 " + WorldOpsSummary + "。");
+        WorldFaresCollectedToday = 0; WorldFaresLostToday = 0; WorldPunctualityFactor = 1f; WorldOpsSummary = "";
 
         // 5.5 [新] 订单系统每日结算（G1）
         int orderIncome = OrderManager.DailySettle();
 
         // 6. 日燃料费（T304：线路轨道老化导致轮轨动阻力增加，百公里油耗额外增加，对齐《跨系统联动公式》§12）
         float decayDragMultiplier = 1.0f + InfrastructureDecay * 0.25f;
-        int fuelCost = Mathf.RoundToInt(CalculateFuelCost(trips) * decayDragMultiplier);
+        // 沙子价格倍率（难度参数）：补给站沙价波动 → 以沙币计价的燃料成本（世界观扩展设定 §3.4）
+        float sandPriceMultiplier = config.sandPriceMultiplier > 0f ? config.sandPriceMultiplier : 1f;
+        int fuelCost = Mathf.RoundToInt(CalculateFuelCost(trips) * decayDragMultiplier * sandPriceMultiplier);
 
         // 7. 日工资（按当前职级月薪表结算）
         int wageCost = CalculateWageCost();

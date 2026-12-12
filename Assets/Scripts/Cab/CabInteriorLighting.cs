@@ -29,6 +29,8 @@ namespace RailwayRenaissance.Cab
             public float intensity;
             public int car;            // 0/1 = the head car (default), 2 = intermediate car, 3 = tail car: lets one car's lights be switched on their own
             public int zone;           // instrument circuit only: 0 console, 1 panel (2 = dial faces, see dialRenderers)
+            public Light[] readingLights; public float readingIntensity;   // per-seat reading spots: lit only in the Reading mode (a pool of light on each seat)
+            public Renderer[] readingEmitters;                              // their small lenses under the luggage bin, lit with them
         }
         [SerializeField] CabEngineState engineState;
         [SerializeField] Fixture[] fixtures;
@@ -170,7 +172,7 @@ namespace RailwayRenaissance.Cab
         void OnEnable() { Apply(); }
         void Update()
         {
-            var kb = Keyboard.current;
+            var kb = InteractPanel.ExternalShown ? null : Keyboard.current;      // the tablet is up over the world: its keys are not the cab's
             if (kb != null)
             {
                 bool inCab = PlayerEnd() != 0;
@@ -259,6 +261,11 @@ namespace RailwayRenaissance.Cab
                     foreach (var g in fixture.glowLights) if (g != null) { g.enabled = lg > 0; g.intensity = fixture.glowIntensity * lg * gain * CabLightPalette.Comp(g); }
                 if (fixture.seatFillLights != null)
                     foreach (var g in fixture.seatFillLights) if (g != null) { g.enabled = lf > 0; g.intensity = fixture.seatFillIntensity * lf * gain * CabLightPalette.Comp(g); }
+                float lr = saloon && saloonMode == SaloonLightMode.Reading ? level * master : 0f;   // the reading pools exist only in the Reading mode; off (not just dark) otherwise, so they cost nothing
+                if (fixture.readingLights != null)
+                    foreach (var g in fixture.readingLights) if (g != null) { g.enabled = lr > 0; g.intensity = fixture.readingIntensity * lr * gain * CabLightPalette.Comp(g); }
+                if (fixture.readingEmitters != null)
+                    foreach (var e in fixture.readingEmitters) if (e != null) { e.GetPropertyBlock(properties); properties.SetColor("_EmissionColor", new Color(1f, .9f, .75f) * (1.6f * lr)); e.SetPropertyBlock(properties); }
                 if (fixture.diffuser == null) continue;
                 fixture.diffuser.GetPropertyBlock(properties);
                 var tint = fixture.light != null ? CabLightPalette.EmissionTint(fixture.light) : Color.white;

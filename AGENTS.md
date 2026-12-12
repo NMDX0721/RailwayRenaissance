@@ -8,6 +8,10 @@
 - **既有 2D 资产处置**：现有 2D VN、Live2D（岁月/灯里）与 2D 立绘**冻结不删**，保留为历史原型、3D 建模参考与 HyperOS 平板通讯/百科/相册配图；不再扩建 2D 俯视像素探索或批量生产新角色 16+3 静态 2D 差分，后续新剧情、站台与城镇全部走 3D 实机演出。
 - 详见 `参考资料/系统/3D开放世界_属性与军警通缉系统设计.md`、`参考资料/设定/周安澜_人物背景与剧情衔接.md` 与 `参考资料/设定/顾寒霜_人物背景与剧情衔接.md`。
 
+## 3D 世界 Tab 呼出平板（2026-12-05）
+
+3D 场景里按 Tab 呼出平板叠层，默认窗口模式（四周可见 3D 世界，世界不暂停），F 切换全屏，Esc 在桌面时收起。平板开着时 `InteractPanel.ModalShown` 为真，3D 输入冻结。视角循环键由 Tab 改为 Z。新增 3D 键位前先避开 Tab/F/Z；新的 3D 键盘输入要检查 `InteractPanel.ModalShown`（或至少 `InteractPanel.ExternalShown`）。窗口模式下平板由 `Cab/HeldTablet.cs` 拿在手里（左手托、右手点、低头），`CabHands`/`CharacterHands` 执行顺序 260 在它之后；改相机俯仰或手部执行顺序时注意它。见 `docs/for-ai/TABLET_3D_OVERLAY.md`。
+
 ## ATO V3 trajectory research (2026-11-04)
 
 `AtoTrajectoryPlanner` and `CabAtoControllerV3` supply the opt-in trajectory controller in `CabAtoResearchReview`. Frozen V3 state version 1 retains its original switching behavior and checkpoint migration preserves that policy. New state version 3 persists the accepted brake switch tick and predicts the remaining hold before an ordinary switch can occur after 25 ticks (0.5 s). Safety intervention and arrival hold remain separate. Use the V3 route for signed error and telemetry even when the V2 route toggle is off. Keep historical artifacts immutable. See `docs/for-ai/ATO_V3_CONTROL.md` for verification and Unity Play limits.

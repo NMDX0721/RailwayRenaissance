@@ -44,6 +44,7 @@ namespace RailwayRenaissance.Cab
         // one look at the record: sets the objective, asks the question, closes the chapter
         public void Advance()
         {
+            if (RailwayRenaissance.Quests.WorldQuests.HudClaimed) return;   // a world quest holds the objective line
             if (ChoiceCard.Open || FlowChartView.Open || InteractPanel.ModalShown) return;
             var stage = Current;
             switch (stage)
