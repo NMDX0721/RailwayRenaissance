@@ -14,7 +14,12 @@ public class CharacterSpriteManager : MonoBehaviour
             { "岁月", "suiyue" },
             { "嘉颖徐", "jiaying_xu" },
             { "张工", "zhanggong" },
+            { "张铁英", "zhanggong" },
             { "李阿姨", "liaiyi" },
+            { "李秀兰", "liaiyi" },
+            { "秀兰", "liaiyi" },
+            { "宋晚铃", "songwanling" },
+            { "晚铃", "songwanling" },
             { "苏星柠", "xingning" },
             { "星柠", "xingning" },
             { "阿柠", "xingning" },
@@ -66,6 +71,7 @@ public class CharacterSpriteManager : MonoBehaviour
         { "xiaosui", new Color(0.18f, 0.55f, 0.34f, 0.35f) },
         { "shitou", new Color(0.36f, 0.46f, 0.56f, 0.35f) },
         { "chasao", new Color(0.28f, 0.45f, 0.34f, 0.35f) },
+        { "songwanling", new Color(0.61f, 0.56f, 0.77f, 0.35f) },
     };
 
     private VisualElement container;
@@ -114,6 +120,9 @@ public class CharacterSpriteManager : MonoBehaviour
         { "laochen",     (500, 750) },   // 新版全身主画，2:3；等比放大体现高大体格
         { "akari",       (436, 654) },   // 浅川灯里 2:3 全身主画，按 161cm 比例略矮于 193cm 老陈
         { "xingning",    (404, 606) },   // 苏星柠 2:3 全身主画，16岁 150cm 娇小体格
+        { "zhanggong",   (455, 682) },   // 张工（张铁英）2:3 全身主画，45岁 168cm
+        { "liaiyi",      (433, 650) },   // 李阿姨（李秀兰）2:3 全身主画，29岁 160cm
+        { "songwanling", (399, 598) },   // 宋晚铃 2:3 全身主画，13岁 148cm
         { "chasao",      (444, 666) },   // 茶嫂（许清芸）2:3 全身主画，19岁（12-13 由28岁改） 164cm 略高于161cm灯里
         { "zisu",        (300, 319) },   // 紫苏（铁路大黄鼠站务员），1024:1088 等比微缩槽位
         { "tuanzi",      (380, 285) },   // 团子（铁路大黄鼠乘务组列车长），1024:768 等比微缩槽位

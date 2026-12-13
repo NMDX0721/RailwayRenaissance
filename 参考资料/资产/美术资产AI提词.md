@@ -27,7 +27,7 @@
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
 - [1.9 16表情差分图谱模板](#19-16表情差分图谱44网格铺满全画面)
 - [1.10 小黄鼠五鼠家族视觉基准与紫苏／豆包／小穗定稿提词](#110-小黄鼠五鼠家族视觉基准与紫苏团子增量提词) 🆕 2026-11-26 补齐五鼠
-- [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 12-13 改 19 岁，见 v2 提示词
+- [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 12-13 改 19 岁，用 v3 提示词（贴原版改年龄）
 - [1.12 宋晚铃（songwanling · 13 岁养女）](#112-宋晚铃songwanling--13-岁李秀兰的养女-2026-12-13-新增) 🆕 12-13 新增
 
 ### 二、场景背景
@@ -580,6 +580,8 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 
 ### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版（v3：19 岁少女，二次元全身）
 
+> **12-13 v3.1**：用户画完说「太黑了 肤色奇怪」。肤色改为浅暖肤色、脸颊鼻尖带一点晒红，去掉深色晒黑；加强少女感（五官更柔、睫毛更长、头发稍长）。
+
 > 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md`。19 岁少女工务，林悍带出的线路徒弟，灯里的师妹，非要人叫她「赵师傅」。
 > **v3 改动**：用户同意「闹吃改成少女」，由 27 岁男工长改为 19 岁少女。
 > **避撞**：社长黑色蓬松短发、藏青外套；星柠栗色波波头、护目镜、扳手；灯里栗色侧马尾。闹吃用日晒褪色的灰棕短发、脑后小揪、额头白毛巾、深绿眼睛、橙色反光背心、道钉锤。07 台词「晒得黝黑、额头勒白毛巾、旧工务衬衫大一号、橙色反光背心」都对得上。
@@ -596,8 +598,8 @@ vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel 
 CHARACTER: Zhao Yi (赵屹, nickname "闹吃", insists on being called "赵师傅"), a 19-year-old Chinese railway track-maintenance girl, tomboyish, stubborn and cute, 163cm, slim but wiry and strong, relaxed cocky stance with weight on one leg.
 
 FACE & HAIR (CRITICAL):
-- Pretty tomboyish anime girl face, deep sun-tanned golden-brown skin, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat pout, one small canine fang just visible at the corner of the mouth
-- Short sun-bleached ash-brown hair (#7A6450), choppy and short at the sides, with a tiny stubby low ponytail tied at the nape; a white cotton work towel tied around her forehead as a headband; NOT black hair, NOT a bob, NOT a side ponytail
+- Pretty, softer feminine anime girl face with longer lashes, light warm fair skin with a faint healthy sun-kissed blush on cheeks and nose, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat pout, one small canine fang just visible at the corner of the mouth
+- Sun-bleached ash-brown hair (#7A6450), choppy, slightly longer (falling to just above the jaw at the sides), with a tiny stubby low ponytail tied at the nape; a white cotton work towel tied around her forehead as a headband; NOT black hair, NOT a bob, NOT a side ponytail
 
 OUTFIT (她爹的大一号工务衬衫 + 橙色反光背心):
 - Her father's old faded light-blue railway track-maintenance work shirt (#7F9BB3), one size too big, sleeves rolled above the elbows, collar open
@@ -611,7 +613,7 @@ PROPS & POSE:
 
 NEGATIVE / AVOID:
 - NO black fluffy hair, NO navy jacket, NO copper watch chain, NO goggles, NO wrench
-- NOT a boy, NO beard, NO cap, NO hard hat, NO glasses, NO skirt, NO makeup
+- NOT a boy, NO tanned or dark skin, NO beard, NO cap, NO hard hat, NO glasses, NO skirt, NO makeup
 - NO text or logo on the vest
 ```
 
@@ -1199,7 +1201,51 @@ Create a complete 2D thick-brown-line hand-drawn storybook character reference s
 
 ### 1.11 茶嫂（许清芸，`chasao` · 28 岁年轻茶坊女掌柜）
 
-> **2026-12-13 改 19 岁（v2）**：茶嫂改为 19 岁、保留「茶嫂」原名（名号接自母亲）。下面 ① 的旧提示词写的是 28 岁，**新画请用这段 v2**，造型沿用原版只改年龄。已入库的 28 岁立绘要不要重画，等用户看效果再定。
+> **2026-12-13 v3（用户看了 v2 出图说「有点小奇怪」，对比原图后重写）**：v2 出图偏离原版的地方是：张嘴大笑露虎牙加腮红，像个普通开朗少女，丢了原版半眯眼的坏笑；衬衫扣子开到胸口；裤脚没卷、没有灰色罗纹袜；茶剪画成了园艺修枝剪，举在胸前；两腿交叉的走路姿势重心不稳。v3 尽量贴着原版，只把年龄感调到 19 岁。**推荐用 A**：拿仓库里的原版立绘 `chasao_normal.png` 做参考图直接改；没有改图功能时用 B。
+
+**v3-A · 以原版立绘为参考图改年龄（推荐）**：
+```text
+Edit this exact anime character sprite of Xu Qingyun ("Chasao"). STRICTLY PRESERVE everything about her design: the same high messy bun with the carved bamboo hairpin and small brass clip, the same half-lidded sly cat-like smirk with closed lips, the same oat-cream linen shirt buttoned up to the collarbone with the collar neatly open and sleeves rolled, the same moss-tea green apron with the kraft tea packet in the chest pocket and the folded cream cloth and brass key ring at the hip, the same scissor-style dark-steel tea shears held horizontally at her waist, the same wristwatch, the same rolled charcoal trouser cuffs over dark ribbed socks, the same chestnut lace-up boots, the same stance, outfit colors, camera angle and clean #FFFFFF white background with ZERO ground shadow.
+
+Make ONLY this change: make her look about 19 years old instead of 28.
+- Slightly softer, rounder jawline and cheeks, slightly smaller chin, smoother skin
+- Eyes a touch larger and brighter but STILL half-lidded and teasing, same dark-amber color
+- Slightly slimmer, more girlish shoulders and frame, about 162cm
+- Keep the closed-mouth sly smirk: NO open-mouth grin, NO fang, NO extra blush
+- Do NOT change the shirt neckline, NOT unbuttoned, no cleavage
+```
+
+**v3-B · 文生图（无参考图时）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins at STANDARD EYE-LEVEL CAMERA ANGLE, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Xu Qingyun (许清芸, called "茶嫂"), a 19-year-old Chinese mountain tea-stall girl who drives a small cargo truck, sharp-witted and teasing with a cat-playing-with-mouse air, 162cm, slender and quick.
+
+FACE & HAIR (CRITICAL):
+- Youthful oval anime face with a slightly soft jaw, smooth warm skin (#F9E3D4), ZERO wrinkles
+- Chin tilted very slightly down, HALF-LIDDED sharp dark-amber eyes (#6E4421) looking at the viewer with playful condescension; lips CLOSED, one corner curled into a sly, teasing cat-like smirk
+- Glossy dark espresso-brown hair (#2D1F18) in a messy mid-high knotted bun with a carved bamboo hairpin through it and a small matte brass clip at the side, light windswept bangs and temple strands
+
+OUTFIT:
+- Oat-cream cotton-linen button-up work shirt (#EFE9D8) buttoned up to the collarbone, collar neatly open, sleeves rolled above mid-forearm; thin leather-strap wristwatch on the left wrist
+- Deep moss-tea green canvas bib apron (#3D5942) tied at the waist, ending just above the knee; chest pocket with a kraft tea-sample packet printed with a small mountain mark; a folded cream cloth with green stripes and a tiny brass key ring hanging at the right hip
+- Slim charcoal-slate trousers (#2B3238) with the hems rolled up once, dark charcoal ribbed socks showing above chunky chestnut-brown lace-up work boots (#5C3B28)
+
+PROPS & POSE:
+- Relaxed upright stance, weight on the back foot, front foot a little forward; feet NOT crossed
+- Right hand holds scissor-style dark-steel tea shears horizontally near her waist, blades slightly parted
+- Left hand hangs near her hip, pinching one roasted pumpkin seed
+- Face, bun, apron and both boots fully visible
+
+NEGATIVE / AVOID:
+- NO open-mouth grin, NO fang, NO heavy blush, NO big round innocent eyes
+- NO unbuttoned shirt, NO cleavage, NO garden pruning shears / secateurs
+- NO crossed legs, NO walking mid-step pose
+- NOT older than early 20s, NO wrinkles, NO headscarf, NO maid frills, NO cafe logo, NO glasses, NO hat, NO text on clothing
+
+> **2026-12-13 改 19 岁（v2）**：茶嫂改为 19 岁、保留「茶嫂」原名（名号接自母亲）。下面 ① 的旧提示词写的是 28 岁，v2 出图用户觉得「有点小奇怪」，**新画请用下面的 v3**，造型沿用原版只改年龄。已入库的 28 岁立绘要不要重画，等用户看效果再定。
 
 **v2 · 19 岁主图提示词**：
 ```text
