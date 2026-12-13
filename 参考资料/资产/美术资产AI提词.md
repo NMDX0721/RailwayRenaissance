@@ -15,12 +15,12 @@
 - [通用规范](#通用规范)
 - [1.1 林彪悍（主角）](#11-林彪悍主角) ✅ 11/16
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
-- [1.3 张工（张铁英）](#13-张工张铁英zhanggong-2026-12-13-新版) 🆕 12-13 新版
+- [1.3 张工（张铁英）](#13-张工张铁英zhanggong-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
   - [1.3-旧 退休老乘客（原张德厚）](#13-旧-退休老乘客原张工张德厚改作乘客--路人) 改作乘客 / 路人
-- [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版) 🆕 12-13 新版
+- [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
   - [1.4-旧 赶集大娘（原李桂芳）](#14-旧-赶集大娘原李阿姨李桂芳改作乘客--路人) 改作乘客 / 路人
 - [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
-- [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版) 🆕 12-13 新版
+- [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
   - [1.6-旧 沿线老护路员（原赵德山）](#16-旧-沿线老护路员原赵师傅赵德山改作乘客--路人) 改作乘客 / 路人
 - [1.7 浅川灯里（akari）](#17-浅川灯里akari) ❌ 待升级
 - [1.7.1 导师 daoshi](#171-导师daoshi--待绘制占位) ❌ 待生成
@@ -280,43 +280,42 @@ AVOID:
 
 ---
 
-### 1.3 张工（张铁英，`zhanggong`）— 2026-12-13 新版
+### 1.3 张工（张铁英，`zhanggong`）— 2026-12-13 新版（v2：二次元全身）
 
-> 依据 `参考资料/设定/张工_人物背景与剧情衔接.md` §五。45 岁女性机车检修技师，东北南下的机务老手。风格对齐 §1.7 灯里母图（现代日系 VN 赛璐璐、透明底、到膝半身）。
+> 依据 `参考资料/设定/张工_人物背景与剧情衔接.md`。45 岁女性机车检修技师，东北南下的机务老手。画风与 §1.5 苏星柠、§1.7 灯里母图一致：二次元、全身、白底。
+> **避撞**：不用藏青外套（社长林彪悍）、不用鬓角白发（导师）、不拿扳手（星柠）、不用短发（星柠波波头）。改为酒红长辫、卡其连体工装、长嘴油壶。
+> **采用前要改一句台词**：07 S0 张工出场那句写的是「藏青夹克洗得发白」，换装后要改成「卡其工装」。档案 §五 外貌也要同步改，等你确认。
 
 **VN 立绘文件**：`Assets/Resources/characters/zhanggong_{表情}.png`（出图后把 `DialogueBox.cs` 里暂借的 `laochen_serious` 换掉）
 **首批表情**：`normal`（盯人）、`angry`（皱眉骂人）、`curious`（侧耳听机器）、`smile`（难得的半边笑）；其余按 §1.9 网格补。
 
-**① VN 主图提示词（1024×1536）**：
+**① VN 主图提示词（1024×1536 二次元全身）**：
 ```text
-1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
-upper body to knees portrait, standing square and planted, slight three-quarter right turn, isolated on pure transparent background (PNG with alpha channel),
-no other people, no duplicates, no character sheet, no background scenery,
-clean natural daylight studio cel-shading with crisp highlights, same art style and line weight as a modern anime visual novel cast,
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Zhang Tieying (张铁英, called "张工"), 45-year-old Chinese woman, veteran diesel locomotive maintenance technician from a Northeast China railway family, 168cm, solid strong shoulders and back, large capable hands with thick knuckles.
+CHARACTER: Zhang Tieying (张铁英, called "张工"), a 45-year-old Chinese veteran locomotive maintenance technician woman drawn as a striking anime "cool big-sister / tough boss lady" type who looks youthful for her age (late 30s look), tall 168cm, strong straight shoulders, confident planted stance.
 
-FACE & HAIR (CRITICAL — 凶、盯人、不是慈祥大妈):
-- Strong-featured 45-year-old face, sun-weathered light tan skin, a few honest fine lines at the eye corners and between the brows, no heavy wrinkles, no makeup
-- Sharp, level, slightly narrowed dark brown eyes that stare straight at the viewer as if checking your work; firm closed mouth, faint downward corners — looks a little fierce when not smiling
-- Ear-length straight black short hair, practical cut, with ONE streak of early grey at the left temple, tucked behind the ear with a plain black metal hair clip
+FACE & HAIR (CRITICAL):
+- Sharp, beautiful mature anime face, light warm skin, cool narrow steel-grey eyes (#6F7F8C) with a level, slightly fierce stare as if checking your work; firm closed mouth, no smile
+- Long dark burgundy-wine hair (#5A2128) in ONE thick low braid draped forward over her right shoulder, side-swept bangs, a plain dark hair tie; NO grey streak, NO short hair
+- A thin smear of engine grease on one cheekbone
 
-CLOTHING (藏青旧工装 + 护腕 + 卡尺):
-- Faded, much-washed navy blue work jacket (#2F3E55) with a slight tar-stained look at the cuffs, sleeves rolled to mid-forearm, open over a plain grey crew-neck work shirt
-- Old worn brown leather wrist brace strapped on her RIGHT wrist (old rheumatism injury)
-- An old steel vernier caliper with worn-smooth scale tucked in the left chest pocket, tip sticking out
-- Dark grey canvas work trousers, sturdy oil-darkened leather work boots
-- Small details: a grease smudge on one cheekbone or the back of one hand, a rag hanging from the back pocket
+OUTFIT (卡其连体工装):
+- Faded khaki-ochre one-piece mechanic coverall (#A2803F), top half unzipped and its sleeves tied around her waist, over a fitted charcoal high-neck long-sleeve work shirt (#3A3A3F) with sleeves pushed to the elbows
+- Old worn brown leather wrist brace strapped on her RIGHT wrist
+- An old steel vernier caliper clipped in the coverall chest pocket, tip sticking out
+- Heavy dark-brown leather work boots with steel toe scuffs, a red-and-white rag hanging from a back pocket
 
-PROPS & POSE (适配差分):
-- Left hand holds a heavy adjustable wrench low at her side; right hand (with brace) rests on her hip or hangs relaxed
-- Upper chest, face, caliper and right wrist brace fully unobstructed
+PROPS & POSE:
+- Right hand (with the wrist brace) on her hip; left hand holds a long-spout brass oil can low at her side
+- Face, braid, caliper and wrist brace fully visible
 
 NEGATIVE / AVOID:
-- NOT a gentle grandmother, NOT smiling broadly, NO apron, NO floral print, NO glasses
-- NO railway cap or hat, NO long hair, NO ponytail
-- NO young girl face, NO older-than-50 look, NO heavy makeup
-- NO text on clothing
+- NO navy jacket, NO grey or white hair, NO short hair, NO bob cut, NO wrench
+- NOT an old woman, NO wrinkles, NO apron, NO glasses, NO goggles, NO hat
+- NO text or logo on clothing
 ```
 
 **② 首批差分描述**：
@@ -324,7 +323,7 @@ NEGATIVE / AVOID:
 | 表情 | 剧情锚点 | 差分追加描述 |
 |---|---|---|
 | **normal** | 07 推开车棚门 | 目光平直盯人，嘴抿成一条线，下巴微收，像在等你先开口。 |
-| **angry** | 07 骂星柠乱抡锤 | 双眉压紧，眼睛瞪起，嘴张开半句，拿扳手的手抬到腰前指向前方。 |
+| **angry** | 07 骂星柠乱抡锤 | 双眉压紧，眼睛瞪起，嘴张开半句，油壶嘴指向前方。 |
 | **curious** | 07 侧耳听泵 | 头偏向一侧、右耳朝前，眼睛半眯往下看，整个人静下来听机器说话。 |
 | **smile** | 08 交接班簿签名后 | 只有右边嘴角往上一点，眼神松下来，还是不肯笑全。 |
 
@@ -390,50 +389,50 @@ AVOID:
 
 ---
 
-### 1.4 李阿姨（李秀兰，`liaiyi`）— 2026-12-13 新版
+### 1.4 李阿姨（李秀兰，`liaiyi`）— 2026-12-13 新版（v2：二次元全身）
 
-> 依据 `参考资料/设定/李阿姨_人物背景与剧情衔接.md` §六。42 岁雾峰村会计，社长小时候叫她「秀兰姐」。不是老太太，也不戴老花镜。
+> 依据 `参考资料/设定/李阿姨_人物背景与剧情衔接.md`。42 岁雾峰村会计，社长小时候叫她「秀兰姐」。
+> **避撞**：不用发髻（茶嫂高髻配竹簪），改为及肩卷发半扎加玳瑁抓夹；铅笔夹在耳后；配色用豆沙粉开衫，避开茶嫂的燕麦白和苔绿。台词里没写她的发型，换造型不用改剧本。
 
 **VN 立绘文件**：`Assets/Resources/characters/liaiyi_{表情}.png`
 **首批表情**：`normal`（拨算盘）、`bored`（被叫「阿姨」时的白眼）、`worried`（为难）、`happy`（真心笑）。
 
-**① VN 主图提示词（1024×1536）**：
+**① VN 主图提示词（1024×1536 二次元全身）**：
 ```text
-1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
-upper body to knees portrait, brisk energetic stance mid-step as if walking fast, slight three-quarter left turn, isolated on pure transparent background (PNG with alpha channel),
-no other people, no duplicates, no character sheet, no background scenery,
-clean natural daylight studio cel-shading with crisp highlights, same art style and line weight as a modern anime visual novel cast,
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Li Xiulan (李秀兰, called "李阿姨"), 42-year-old Chinese village accountant of a small mountain town, 160cm, quick and lively, a capable woman who keeps the railway station's books.
+CHARACTER: Li Xiulan (李秀兰, called "李阿姨" though she hates it), a 42-year-old Chinese village accountant drawn as a lively, pretty anime "sharp-tongued big sister" type who looks early 30s, 160cm, brisk energetic mid-step pose as if she just walked in talking.
 
-FACE & HAIR (CRITICAL — 精明嘴快，四十出头，不是大妈):
-- Bright, clever 42-year-old face, healthy warm skin, neat sharp eyebrows, quick lively dark eyes, small laugh lines at the eye corners, lips slightly parted as if about to say something sharp and funny
-- Black hair pulled back into a low bun at the nape, with a yellow wooden pencil stuck through the bun; a few loose strands at the temples
+FACE & HAIR (CRITICAL):
+- Bright, clever, pretty anime face, warm skin, lively dark plum-brown eyes (#5E3346) with a sly sideways glance, a small beauty mark under the left eye, lips parted as if about to make a sharp joke
+- Shoulder-length soft wavy dark chocolate-brown hair (#3B2A26), half-up and held with a tortoiseshell claw clip, side-swept bangs; a yellow wooden pencil tucked behind her right ear; NO bun
 
-CLOTHING (深色棉外套 + 蓝布袖套 + 钥匙串):
-- Dark charcoal-brown cotton jacket (#4A3E36), buttoned, practical and tidy
+OUTFIT (豆沙粉开衫 + 蓝布袖套 + 钥匙串):
+- Dusty-rose knit cardigan (#B06F78) buttoned over a cream collared blouse (#F3EBDD)
 - Two blue cloth oversleeves (#3E6E9E) pulled over the forearms, classic Chinese accountant style
-- A ring of old brass drawer keys hanging on a cord at her chest
-- Dark trousers, simple black cloth shoes
+- A ring of old brass drawer keys on a red cord at her chest
+- Long dark charcoal pleated skirt to mid-calf, simple black strap flats
 
-PROPS & POSE (适配差分):
-- Holds a tin-framed abacus against her hip with one hand and a yellowed hard-cover ledger tucked under the other arm
-- Face, keys and oversleeves fully visible
+PROPS & POSE:
+- A tin-framed abacus with red-wood beads held against her hip in one hand, a yellowed hard-cover ledger tucked under the other arm
+- Face, keys, pencil and oversleeves fully visible
 
 NEGATIVE / AVOID:
-- NO reading glasses, NO glasses at all
-- NO floral apron, NOT a grandmother, NO grey hair, NOT older than 45
-- NO hat, NO uniform, NO text on clothing
+- NO bun, NO hairpin through the hair, NO apron, NO green or oat-cream clothing
+- NO glasses, NOT a grandmother, NO grey hair, NO wrinkles, NO hat, NO uniform
+- NO text or logo on clothing
 ```
 
 **② 首批差分描述**：
 
 | 表情 | 剧情锚点 | 差分追加描述 |
 |---|---|---|
-| **normal** | 06 站台长椅抱账本 | 眼神利落看向前方，嘴角带一点要开口的劲，手指搭在算盘珠上。 |
+| **normal** | 06 站台长椅抱账本 | 眼神利落斜看过来，嘴角带一点要开口的劲，手指搭在算盘珠上。 |
 | **bored** | 06「叫谁阿姨呢」 | 眼珠往上翻个白眼，一边眉挑高，嘴撇向一侧。 |
 | **worried** | 06 算工钱 | 眉心皱起，视线垂到账本上，嘴唇抿着，手按住算盘不拨了。 |
-| **happy** | 第 2 集转正 | 眼睛笑弯，眼角纹露出来，嘴张开笑出声，账本抱得更紧。 |
+| **happy** | 第 2 集转正 | 眼睛笑弯，嘴张开笑出声，账本抱得更紧。 |
 
 ---
 
@@ -576,41 +575,40 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 
 ---
 
-### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版
+### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版（v2：二次元全身）
 
-> 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md` §五。27 岁年轻工务工长，林悍带出的线路徒弟，灯里的师兄。
+> 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md`。27 岁年轻工务工长，林悍带出的线路徒弟，灯里的师兄。
+> **避撞**：社长是黑色蓬松短发、藏青外套，闹吃改为日晒褪色的灰棕寸头、额头扎白毛巾、深绿眼睛。07 台词写的「晒得黑、寸头、橙色反光背心」都保留，不用改剧本。
 
 **VN 立绘文件**：`Assets/Resources/characters/zhaoshifu_{表情}.png`
 **首批表情**：`normal`（扛锤）、`serious`（冷脸）、`curious`（低头贴轨听声）、`smile`（露虎牙的笑）。
 
-**① VN 主图提示词（1024×1536）**：
+**① VN 主图提示词（1024×1536 二次元全身）**：
 ```text
-1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
-upper body to knees portrait, relaxed confident stance with weight on one leg, slight three-quarter right turn, isolated on pure transparent background (PNG with alpha channel),
-no other people, no duplicates, no character sheet, no background scenery,
-clean natural daylight studio cel-shading with crisp highlights, same art style and line weight as a modern anime visual novel cast,
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Zhao Yi (赵屹, nickname "闹吃", called "赵师傅"), 27-year-old Chinese young man, railway track maintenance foreman, 178cm, lean and wiry, deeply sun-tanned from years of outdoor work.
+CHARACTER: Zhao Yi (赵屹, nickname "闹吃", called "赵师傅"), a 27-year-old Chinese railway track maintenance foreman drawn as a handsome, stubborn anime young man, 178cm, lean and wiry, relaxed cocky stance with weight on one leg.
 
-FACE & HAIR (CRITICAL — 不服气的年轻人):
-- Young 27-year-old face, deep sun-tanned brown skin, sharp jaw, thick straight eyebrows pressed low in a stubborn, unconvinced look, dark brown eyes, mouth set in a flat line
-- Very short buzz-cut black hair
-- (smile variant only: a single small canine tooth shows, boyish)
+FACE & HAIR (CRITICAL):
+- Sharp handsome anime face, deep sun-tanned brown skin, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat line, one small canine fang just visible at the corner of the mouth
+- Very short sun-bleached ash-brown buzz cut (#7A6450), with a white cotton work towel tied around his forehead as a headband; NOT black hair, NOT fluffy hair
 
-CLOTHING (旧工务衬衫 + 褪色橙色反光背心):
-- Old faded light-blue railway track-maintenance work shirt (#7F9BB3), sleeves rolled up, collar slightly open
-- Over it a faded, sun-bleached orange reflective safety vest (#D9822B with dulled silver reflective stripes), from a highway road-maintenance crew, a bit too loose
-- Dark work trousers with yellow mud dried on the hems, muddy work boots
+OUTFIT (旧工务衬衫 + 褪色橙色反光背心):
+- Old faded light-blue railway track-maintenance work shirt (#7F9BB3), sleeves rolled up, collar open
+- Over it a faded, sun-bleached orange reflective safety vest (#D9822B, dulled silver stripes) from a highway road crew, slightly too loose
+- Khaki-grey work trousers with dried yellow mud on the hems, muddy laced work boots
 
-PROPS & POSE (适配差分):
-- A long-handled railway spike maul resting on his right shoulder, right hand on the handle
+PROPS & POSE:
+- A long-handled railway spike maul resting on his right shoulder, right hand gripping the handle
 - A small 8-pound inspection hammer hanging from his belt on the left hip
-- Face and vest fully unobstructed
+- Face, towel and vest fully visible
 
 NEGATIVE / AVOID:
-- NOT middle-aged, NO grey hair, NO beard
-- NO military green jacket, NO cap, NO hard hat
-- NO glasses, NO text or logo on the vest
+- NO black fluffy hair, NO navy jacket, NO copper watch chain
+- NOT middle-aged, NO grey hair, NO beard, NO military green jacket, NO cap, NO hard hat, NO glasses
+- NO text or logo on the vest
 ```
 
 **② 首批差分描述**：
@@ -620,7 +618,7 @@ NEGATIVE / AVOID:
 | **normal** | 07 扛锤走进车棚 | 眉头压着，下巴微抬，嘴平，一副「我来看看」的不服气。 |
 | **serious** | 07「叫赵师傅。在线上，没有哥。」 | 脸冷下来，眼神直，嘴角向下，肩上锤柄握紧。 |
 | **curious** | 第 3 集贴轨听声 | 低头侧脸，眼睛半闭，整个人安静专注，像在听钢轨里的声音。 |
-| **smile** | 归队那一刻 | 眉头松开，咧嘴一笑露出一颗小虎牙，一下子像个少年。 |
+| **smile** | 归队那一刻 | 眉头松开，咧嘴一笑露出小虎牙，一下子像个少年。 |
 
 ---
 
