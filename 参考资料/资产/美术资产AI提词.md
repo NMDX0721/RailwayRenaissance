@@ -15,10 +15,13 @@
 - [通用规范](#通用规范)
 - [1.1 林彪悍（主角）](#11-林彪悍主角) ✅ 11/16
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
-- [1.3 张工（张德厚）](#13-张工张德厚) ❌ 已作废（改为张铁英，待重写）
-- [1.4 李阿姨（李桂芳）](#14-李阿姨李桂芳) ❌ 已作废（改为李秀兰，待重写）
+- [1.3 张工（张铁英）](#13-张工张铁英zhanggong-2026-12-13-新版) 🆕 12-13 新版
+  - [1.3-旧 退休老乘客（原张德厚）](#13-旧-退休老乘客原张工张德厚改作乘客--路人) 改作乘客 / 路人
+- [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版) 🆕 12-13 新版
+  - [1.4-旧 赶集大娘（原李桂芳）](#14-旧-赶集大娘原李阿姨李桂芳改作乘客--路人) 改作乘客 / 路人
 - [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
-- [1.6 赵师傅（赵德山）](#16-赵师傅赵德山) ❌ 已作废（改为赵屹/闹吃，待重写）
+- [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版) 🆕 12-13 新版
+  - [1.6-旧 沿线老护路员（原赵德山）](#16-旧-沿线老护路员原赵师傅赵德山改作乘客--路人) 改作乘客 / 路人
 - [1.7 浅川灯里（akari）](#17-浅川灯里akari) ❌ 待升级
 - [1.7.1 导师 daoshi](#171-导师daoshi--待绘制占位) ❌ 待生成
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
@@ -277,9 +280,59 @@ AVOID:
 
 ---
 
-### 1.3 张工（张德厚）
+### 1.3 张工（张铁英，`zhanggong`）— 2026-12-13 新版
 
-> ⚠️ **2026-12-13 作废**：张工已改为 45 岁女性机车检修技师「张铁英」。下面的旧提词（62 岁男性）不要再用于出图，立绘方向以 `参考资料/设定/张工_人物背景与剧情衔接.md` 为准，新提词待重写。
+> 依据 `参考资料/设定/张工_人物背景与剧情衔接.md` §五。45 岁女性机车检修技师，东北南下的机务老手。风格对齐 §1.7 灯里母图（现代日系 VN 赛璐璐、透明底、到膝半身）。
+
+**VN 立绘文件**：`Assets/Resources/characters/zhanggong_{表情}.png`（出图后把 `DialogueBox.cs` 里暂借的 `laochen_serious` 换掉）
+**首批表情**：`normal`（盯人）、`angry`（皱眉骂人）、`curious`（侧耳听机器）、`smile`（难得的半边笑）；其余按 §1.9 网格补。
+
+**① VN 主图提示词（1024×1536）**：
+```text
+1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+upper body to knees portrait, standing square and planted, slight three-quarter right turn, isolated on pure transparent background (PNG with alpha channel),
+no other people, no duplicates, no character sheet, no background scenery,
+clean natural daylight studio cel-shading with crisp highlights, same art style and line weight as a modern anime visual novel cast,
+
+CHARACTER: Zhang Tieying (张铁英, called "张工"), 45-year-old Chinese woman, veteran diesel locomotive maintenance technician from a Northeast China railway family, 168cm, solid strong shoulders and back, large capable hands with thick knuckles.
+
+FACE & HAIR (CRITICAL — 凶、盯人、不是慈祥大妈):
+- Strong-featured 45-year-old face, sun-weathered light tan skin, a few honest fine lines at the eye corners and between the brows, no heavy wrinkles, no makeup
+- Sharp, level, slightly narrowed dark brown eyes that stare straight at the viewer as if checking your work; firm closed mouth, faint downward corners — looks a little fierce when not smiling
+- Ear-length straight black short hair, practical cut, with ONE streak of early grey at the left temple, tucked behind the ear with a plain black metal hair clip
+
+CLOTHING (藏青旧工装 + 护腕 + 卡尺):
+- Faded, much-washed navy blue work jacket (#2F3E55) with a slight tar-stained look at the cuffs, sleeves rolled to mid-forearm, open over a plain grey crew-neck work shirt
+- Old worn brown leather wrist brace strapped on her RIGHT wrist (old rheumatism injury)
+- An old steel vernier caliper with worn-smooth scale tucked in the left chest pocket, tip sticking out
+- Dark grey canvas work trousers, sturdy oil-darkened leather work boots
+- Small details: a grease smudge on one cheekbone or the back of one hand, a rag hanging from the back pocket
+
+PROPS & POSE (适配差分):
+- Left hand holds a heavy adjustable wrench low at her side; right hand (with brace) rests on her hip or hangs relaxed
+- Upper chest, face, caliper and right wrist brace fully unobstructed
+
+NEGATIVE / AVOID:
+- NOT a gentle grandmother, NOT smiling broadly, NO apron, NO floral print, NO glasses
+- NO railway cap or hat, NO long hair, NO ponytail
+- NO young girl face, NO older-than-50 look, NO heavy makeup
+- NO text on clothing
+```
+
+**② 首批差分描述**：
+
+| 表情 | 剧情锚点 | 差分追加描述 |
+|---|---|---|
+| **normal** | 07 推开车棚门 | 目光平直盯人，嘴抿成一条线，下巴微收，像在等你先开口。 |
+| **angry** | 07 骂星柠乱抡锤 | 双眉压紧，眼睛瞪起，嘴张开半句，拿扳手的手抬到腰前指向前方。 |
+| **curious** | 07 侧耳听泵 | 头偏向一侧、右耳朝前，眼睛半眯往下看，整个人静下来听机器说话。 |
+| **smile** | 08 交接班簿签名后 | 只有右边嘴角往上一点，眼神松下来，还是不肯笑全。 |
+
+---
+
+### 1.3-旧 退休老乘客（原张工·张德厚，改作乘客 / 路人）
+
+> 2026-12-13：张工已改为张铁英（新提词见上方 §1.3）。用户定：旧版形象**不删**，改作乘客、路人使用——62 岁退休老机械师，乐观、酒糟鼻，适合做常坐首班车的退休老乘客。**不要再叫他张工或张德厚**，以免和主角团重名；名字和 ID 另起（建议 `npc_old_engineer`）。
 
 **文件**：`Resources/characters/zhanggong/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
@@ -337,9 +390,56 @@ AVOID:
 
 ---
 
-### 1.4 李阿姨（李桂芳）
+### 1.4 李阿姨（李秀兰，`liaiyi`）— 2026-12-13 新版
 
-> ⚠️ **2026-12-13 作废**：李阿姨已改为 42 岁雾峰村会计「李秀兰」（保留「李阿姨」称呼）。下面的旧提词（55 岁）不要再用于出图，立绘方向以 `参考资料/设定/李阿姨_人物背景与剧情衔接.md` 为准，新提词待重写。
+> 依据 `参考资料/设定/李阿姨_人物背景与剧情衔接.md` §六。42 岁雾峰村会计，社长小时候叫她「秀兰姐」。不是老太太，也不戴老花镜。
+
+**VN 立绘文件**：`Assets/Resources/characters/liaiyi_{表情}.png`
+**首批表情**：`normal`（拨算盘）、`bored`（被叫「阿姨」时的白眼）、`worried`（为难）、`happy`（真心笑）。
+
+**① VN 主图提示词（1024×1536）**：
+```text
+1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+upper body to knees portrait, brisk energetic stance mid-step as if walking fast, slight three-quarter left turn, isolated on pure transparent background (PNG with alpha channel),
+no other people, no duplicates, no character sheet, no background scenery,
+clean natural daylight studio cel-shading with crisp highlights, same art style and line weight as a modern anime visual novel cast,
+
+CHARACTER: Li Xiulan (李秀兰, called "李阿姨"), 42-year-old Chinese village accountant of a small mountain town, 160cm, quick and lively, a capable woman who keeps the railway station's books.
+
+FACE & HAIR (CRITICAL — 精明嘴快，四十出头，不是大妈):
+- Bright, clever 42-year-old face, healthy warm skin, neat sharp eyebrows, quick lively dark eyes, small laugh lines at the eye corners, lips slightly parted as if about to say something sharp and funny
+- Black hair pulled back into a low bun at the nape, with a yellow wooden pencil stuck through the bun; a few loose strands at the temples
+
+CLOTHING (深色棉外套 + 蓝布袖套 + 钥匙串):
+- Dark charcoal-brown cotton jacket (#4A3E36), buttoned, practical and tidy
+- Two blue cloth oversleeves (#3E6E9E) pulled over the forearms, classic Chinese accountant style
+- A ring of old brass drawer keys hanging on a cord at her chest
+- Dark trousers, simple black cloth shoes
+
+PROPS & POSE (适配差分):
+- Holds a tin-framed abacus against her hip with one hand and a yellowed hard-cover ledger tucked under the other arm
+- Face, keys and oversleeves fully visible
+
+NEGATIVE / AVOID:
+- NO reading glasses, NO glasses at all
+- NO floral apron, NOT a grandmother, NO grey hair, NOT older than 45
+- NO hat, NO uniform, NO text on clothing
+```
+
+**② 首批差分描述**：
+
+| 表情 | 剧情锚点 | 差分追加描述 |
+|---|---|---|
+| **normal** | 06 站台长椅抱账本 | 眼神利落看向前方，嘴角带一点要开口的劲，手指搭在算盘珠上。 |
+| **bored** | 06「叫谁阿姨呢」 | 眼珠往上翻个白眼，一边眉挑高，嘴撇向一侧。 |
+| **worried** | 06 算工钱 | 眉心皱起，视线垂到账本上，嘴唇抿着，手按住算盘不拨了。 |
+| **happy** | 第 2 集转正 | 眼睛笑弯，眼角纹露出来，嘴张开笑出声，账本抱得更紧。 |
+
+---
+
+### 1.4-旧 赶集大娘（原李阿姨·李桂芳，改作乘客 / 路人）
+
+> 2026-12-13：李阿姨已改为李秀兰（新提词见上方 §1.4）。用户定：旧版形象**不删**，改作乘客、路人使用——55 岁、碎花围裙、口袋里有零食的热心村民，适合做提菜篮坐车赶集的大娘。**不要再叫她李阿姨或李桂芳**；名字和 ID 另起（建议 `npc_market_aunt`）。
 
 **文件**：`Resources/characters/liayi/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
@@ -476,9 +576,57 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 
 ---
 
-### 1.6 赵师傅（赵铁山）
+### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版
 
-> ⚠️ **2026-12-13 作废**：赵师傅已改为 27 岁年轻工务工长「赵屹」（小名闹吃，橙色反光背心）。下面的旧提词（55 岁、军绿夹克）不要再用于出图，立绘方向以 `参考资料/设定/赵师傅_人物背景与剧情衔接.md` 为准，新提词待重写。
+> 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md` §五。27 岁年轻工务工长，林悍带出的线路徒弟，灯里的师兄。
+
+**VN 立绘文件**：`Assets/Resources/characters/zhaoshifu_{表情}.png`
+**首批表情**：`normal`（扛锤）、`serious`（冷脸）、`curious`（低头贴轨听声）、`smile`（露虎牙的笑）。
+
+**① VN 主图提示词（1024×1536）**：
+```text
+1024x1536, high resolution modern Japanese anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+upper body to knees portrait, relaxed confident stance with weight on one leg, slight three-quarter right turn, isolated on pure transparent background (PNG with alpha channel),
+no other people, no duplicates, no character sheet, no background scenery,
+clean natural daylight studio cel-shading with crisp highlights, same art style and line weight as a modern anime visual novel cast,
+
+CHARACTER: Zhao Yi (赵屹, nickname "闹吃", called "赵师傅"), 27-year-old Chinese young man, railway track maintenance foreman, 178cm, lean and wiry, deeply sun-tanned from years of outdoor work.
+
+FACE & HAIR (CRITICAL — 不服气的年轻人):
+- Young 27-year-old face, deep sun-tanned brown skin, sharp jaw, thick straight eyebrows pressed low in a stubborn, unconvinced look, dark brown eyes, mouth set in a flat line
+- Very short buzz-cut black hair
+- (smile variant only: a single small canine tooth shows, boyish)
+
+CLOTHING (旧工务衬衫 + 褪色橙色反光背心):
+- Old faded light-blue railway track-maintenance work shirt (#7F9BB3), sleeves rolled up, collar slightly open
+- Over it a faded, sun-bleached orange reflective safety vest (#D9822B with dulled silver reflective stripes), from a highway road-maintenance crew, a bit too loose
+- Dark work trousers with yellow mud dried on the hems, muddy work boots
+
+PROPS & POSE (适配差分):
+- A long-handled railway spike maul resting on his right shoulder, right hand on the handle
+- A small 8-pound inspection hammer hanging from his belt on the left hip
+- Face and vest fully unobstructed
+
+NEGATIVE / AVOID:
+- NOT middle-aged, NO grey hair, NO beard
+- NO military green jacket, NO cap, NO hard hat
+- NO glasses, NO text or logo on the vest
+```
+
+**② 首批差分描述**：
+
+| 表情 | 剧情锚点 | 差分追加描述 |
+|---|---|---|
+| **normal** | 07 扛锤走进车棚 | 眉头压着，下巴微抬，嘴平，一副「我来看看」的不服气。 |
+| **serious** | 07「叫赵师傅。在线上，没有哥。」 | 脸冷下来，眼神直，嘴角向下，肩上锤柄握紧。 |
+| **curious** | 第 3 集贴轨听声 | 低头侧脸，眼睛半闭，整个人安静专注，像在听钢轨里的声音。 |
+| **smile** | 归队那一刻 | 眉头松开，咧嘴一笑露出一颗小虎牙，一下子像个少年。 |
+
+---
+
+### 1.6-旧 沿线老护路员（原赵师傅·赵德山，改作乘客 / 路人）
+
+> 2026-12-13：赵师傅已改为赵屹 / 闹吃（新提词见上方 §1.6）。用户定：旧版形象**不删**，改作乘客、路人使用——55 岁、军绿夹克、话少的老巡线人，适合做沿线村子里的老护路员或老乘客。**不要再叫他赵师傅、赵德山或赵铁山**（赵铁山是另一位铁路监督员）；名字和 ID 另起（建议 `npc_old_trackman`）。
 
 **文件**：`Resources/characters/zhaoshifu/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
