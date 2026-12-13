@@ -59,7 +59,7 @@ public static class StoryArchiveCatalog
         new ArchiveInfo { id = "lin",        name = "林彪悍", type = "见习站长",       intro = "25岁 · 金日成综合大学荣誉研究生，倔强、青涩但充满希望，继承爷爷的站长遗志。", condition = "序章开始解锁", prefsKey = "ArchiveChar_lin" },
         new ArchiveInfo { id = "laochen",    name = "老陈",   type = "最后一任站长",   intro = "68岁 · 雾峰村的最后一任站长，主角的铁路前辈，温暖、朴实、固执而善良。",       condition = "与老陈见面后解锁", prefsKey = "ArchiveChar_laochen" },
         new ArchiveInfo { id = "zhanggong",  name = "张工",   type = "机车检修技师",   intro = "45岁（本名张铁英）· 东北南下的机务老手，修了二十八年车；嘴硬心细，签过「不能运用」也亲手把车签活（维修初始3级）。", condition = "序章第七章检修", prefsKey = "ArchiveChar_zhanggong" },
-        new ArchiveInfo { id = "liaiyi",     name = "李阿姨", type = "雾峰村会计",     intro = "42岁（本名李秀兰）· 替车站义务记了四年账，一分钱都要听见响动；谁叫她阿姨都要顶一句（服务初始2级）。", condition = "序章第六章", prefsKey = "ArchiveChar_liaiyi" },
+        new ArchiveInfo { id = "liaiyi",     name = "李阿姨", type = "雾峰村会计",     intro = "29岁（本名李秀兰）· 替车站义务记了四年账，一分钱都要听见响动；谁叫她阿姨都要顶一句（服务初始2级）。", condition = "序章第六章", prefsKey = "ArchiveChar_liaiyi" },
         new ArchiveInfo { id = "xingning",   name = "苏星柠", type = "机务学徒",       intro = "16岁 · 12岁翻墙进车棚偷师四年的野生机械少女；精力过剩、坏点子极多、爱拿红漆做记号的大扳手敲东拆西，护短又黏人（驾驶潜力最高，上限5级）。", condition = "序章第六章", prefsKey = "ArchiveChar_xingning" },
         new ArchiveInfo { id = "zhaoshifu",  name = "赵师傅", type = "工务工长",       intro = "27岁（本名赵屹，小名闹吃）· 林悍的工务徒弟、灯里的师兄；嘴冲话少，开口就是老站长的老话（管理初始2级）。", condition = "序章第七章检修", prefsKey = "ArchiveChar_zhaoshifu" },
         new ArchiveInfo { id = "akari",      name = "浅川灯里", type = "调度员",         intro = "22岁 · 昔日随祖父因林悍2066年接济落脚雾峰，老站长带出的调度新秀；凡事必核对三遍、擦净时刻表与手旗，梦想亲手摇旗发首班车，做老站不熄的信号灯（服务潜力上限4级）。", condition = "序章第六章", prefsKey = "ArchiveChar_akari" },

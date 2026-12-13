@@ -250,12 +250,12 @@ public static class CrewManager
             }
         });
 
-        // 李阿姨（李秀兰）— 42岁雾峰村会计，第一章第 2 集转正
+        // 李阿姨（李秀兰）— 29岁雾峰村会计，第一章第 2 集转正
         crew.Add(new CrewMember
         {
             id = "liayi",
             name = "李阿姨",
-            age = 42,
+            age = 29,
             role = "conductor",
             fatigue = 0,
             loyalty = 50,

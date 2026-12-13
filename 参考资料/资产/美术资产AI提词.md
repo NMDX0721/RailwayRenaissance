@@ -17,7 +17,7 @@
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
 - [1.3 张工（张铁英）](#13-张工张铁英zhanggong-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
   - [1.3-旧 退休老乘客（原张德厚）](#13-旧-退休老乘客原张工张德厚改作乘客--路人) 改作乘客 / 路人
-- [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
+- [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版v329-岁二次元全身) 🆕 12-13 新版
   - [1.4-旧 赶集大娘（原李桂芳）](#14-旧-赶集大娘原李阿姨李桂芳改作乘客--路人) 改作乘客 / 路人
 - [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
 - [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
@@ -389,10 +389,11 @@ AVOID:
 
 ---
 
-### 1.4 李阿姨（李秀兰，`liaiyi`）— 2026-12-13 新版（v2：二次元全身）
+### 1.4 李阿姨（李秀兰，`liaiyi`）— 2026-12-13 新版（v3：29 岁，二次元全身）
 
-> 依据 `参考资料/设定/李阿姨_人物背景与剧情衔接.md`。42 岁雾峰村会计，社长小时候叫她「秀兰姐」。
-> **避撞**：不用发髻（茶嫂高髻配竹簪），改为及肩卷发半扎加玳瑁抓夹；铅笔夹在耳后；配色用豆沙粉开衫，避开茶嫂的燕麦白和苔绿。台词里没写她的发型，换造型不用改剧本。
+> 依据 `参考资料/设定/李阿姨_人物背景与剧情衔接.md`。29 岁雾峰村会计，大社长四岁，社长小时候叫她「秀兰姐」；明明年轻却被全村叫「李阿姨」。画风与 §1.3 张工 v2 同一套开头，按 20 出头画。
+> **v3 改动（用户看过 v2 嫌「太老了」）**：年龄 42→29、看起来 20 出头、苗条；袖套改贴身窄袖套，不要灯笼袖；去掉长裙，改高腰九分直筒裤；算盘改小号。
+> **避撞**：不用发髻（茶嫂高髻配竹簪），及肩卷发半扎加玳瑁抓夹；豆沙粉开衫，避开茶嫂的燕麦白和苔绿、灯里的灰蓝、星柠的鼠尾草绿和炭灰背带裤、社长的藏青。台词里没写她的发型和衣服，换造型不用改剧本。
 
 **VN 立绘文件**：`Assets/Resources/characters/liaiyi_{表情}.png`
 **首批表情**：`normal`（拨算盘）、`bored`（被叫「阿姨」时的白眼）、`worried`（为难）、`happy`（真心笑）。
@@ -401,27 +402,28 @@ AVOID:
 ```text
 1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
 full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
-vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Li Xiulan (李秀兰, called "李阿姨" though she hates it), a 42-year-old Chinese village accountant drawn as a lively, pretty anime "sharp-tongued big sister" type who looks early 30s, 160cm, brisk energetic mid-step pose as if she just walked in talking.
+CHARACTER: Li Xiulan (李秀兰), a young Chinese village accountant who looks early 20s, drawn as a lively, pretty, sharp-tongued anime "big sister next door" girl; everyone in the village calls her "Auntie Li" and she hates it. Slim, slender build, 160cm, brisk energetic mid-step pose as if she just walked in talking.
 
 FACE & HAIR (CRITICAL):
-- Bright, clever, pretty anime face, warm skin, lively dark plum-brown eyes (#5E3346) with a sly sideways glance, a small beauty mark under the left eye, lips parted as if about to make a sharp joke
-- Shoulder-length soft wavy dark chocolate-brown hair (#3B2A26), half-up and held with a tortoiseshell claw clip, side-swept bangs; a yellow wooden pencil tucked behind her right ear; NO bun
+- Youthful, bright, clever, pretty anime face with soft smooth cheeks, warm light skin, large lively dark plum-brown eyes (#5E3346) with a sly sideways glance, a small beauty mark under the left eye, lips parted as if about to make a sharp joke
+- Shoulder-length soft wavy dark chocolate-brown hair (#3B2A26), half-up and held with a small tortoiseshell claw clip, side-swept bangs; a yellow wooden pencil tucked behind her right ear; NO bun
 
-OUTFIT (豆沙粉开衫 + 蓝布袖套 + 钥匙串):
-- Dusty-rose knit cardigan (#B06F78) buttoned over a cream collared blouse (#F3EBDD)
-- Two blue cloth oversleeves (#3E6E9E) pulled over the forearms, classic Chinese accountant style
-- A ring of old brass drawer keys on a red cord at her chest
-- Long dark charcoal pleated skirt to mid-calf, simple black strap flats
+OUTFIT (豆沙粉短开衫 + 贴身窄袖套 + 九分直筒裤):
+- Short cropped dusty-rose knit cardigan (#B06F78), fitted, buttoned over a cream collared blouse (#F3EBDD) tucked in at the waist
+- Two NARROW, SNUG, FITTED light-blue cotton oversleeves (#3E6E9E) on the forearms, slim and close to the arm like sleeve covers, small elastic at the wrist; NOT puffy, NOT balloon sleeves, NOT gathered
+- A small ring of old brass drawer keys on a red cord hanging at her chest
+- Slim high-waisted ankle-length straight-leg trousers in deep plum (#4A2F45), a thin brown belt, short brown ankle boots
 
 PROPS & POSE:
-- A tin-framed abacus with red-wood beads held against her hip in one hand, a yellowed hard-cover ledger tucked under the other arm
-- Face, keys, pencil and oversleeves fully visible
+- A SMALL iron-framed abacus (about the length of her forearm, compact and light) held in one hand at chest height, one finger flicking a red-wood bead; a thin yellowed hard-cover ledger tucked under the other arm
+- Face, keys, pencil, oversleeves and both feet fully visible
 
 NEGATIVE / AVOID:
-- NO bun, NO hairpin through the hair, NO apron, NO green or oat-cream clothing
-- NO glasses, NOT a grandmother, NO grey hair, NO wrinkles, NO hat, NO uniform
+- NO skirt, NO long skirt, NO dress, NO puffy or balloon sleeves, NO large abacus
+- NO bun, NO hairpin through the hair, NO apron, NO green or oat-cream clothing, NO navy
+- NOT middle-aged, NOT an aunt or mother figure, NO wrinkles, NO grey hair, NO glasses, NO hat, NO uniform
 - NO text or logo on clothing
 ```
 
@@ -430,7 +432,7 @@ NEGATIVE / AVOID:
 | 表情 | 剧情锚点 | 差分追加描述 |
 |---|---|---|
 | **normal** | 06 站台长椅抱账本 | 眼神利落斜看过来，嘴角带一点要开口的劲，手指搭在算盘珠上。 |
-| **bored** | 06「叫谁阿姨呢」 | 眼珠往上翻个白眼，一边眉挑高，嘴撇向一侧。 |
+| **bored** | 06「叫谁阿姨呢」 | 眼珠往上翻个白眼，一边眉挑高，嘴撇向一侧，鼓一点腮帮。 |
 | **worried** | 06 算工钱 | 眉心皱起，视线垂到账本上，嘴唇抿着，手按住算盘不拨了。 |
 | **happy** | 第 2 集转正 | 眼睛笑弯，嘴张开笑出声，账本抱得更紧。 |
 
