@@ -65,7 +65,7 @@ public static class StoryArchiveCatalog
         new ArchiveInfo { id = "akari",      name = "浅川灯里", type = "调度员",         intro = "22岁 · 昔日随祖父因林悍2066年接济落脚雾峰，老站长带出的调度新秀；凡事必核对三遍、擦净时刻表与手旗，梦想亲手摇旗发首班车，做老站不熄的信号灯（服务潜力上限4级）。", condition = "序章第六章", prefsKey = "ArchiveChar_akari" },
         new ArchiveInfo { id = "suiyue",     name = "岁月",   type = "自主推演机",     intro = "0721号沙子飞猪号搭载的车载自主推演机，2053年制造，自制造起23年（2056年封存后约20年），正经精确、偶尔冷幽默。", condition = "领取0721号载具后解锁", prefsKey = "ArchiveChar_suiyue" },
         new ArchiveInfo { id = "jiaying",    name = "嘉颖徐", type = "铁路大亨",       intro = "24岁 · 东北亚铁路圈天才少女，手握多条电气化干线，爷爷林悍晚年忘年交。",     condition = "会面嘉颖徐时解锁",   prefsKey = "ArchiveChar_jiaying" },
-        new ArchiveInfo { id = "chasao",     name = "茶嫂",   type = "特约茶摊主理人", intro = "28岁（本名许清芸）· 下河村茶铺女掌柜兼2号车尾「雾峰茶摊」主理人，对人爽利只认准话，对鼠戏谑掌控。", condition = "完成序章巡线解锁", prefsKey = "ArchiveChar_chasao" },
+        new ArchiveInfo { id = "chasao",     name = "茶嫂",   type = "特约茶摊主理人", intro = "19岁（本名许清芸）· 下河村茶铺女掌柜兼2号车尾「雾峰茶摊」主理人，对人爽利只认准话，对鼠戏谑掌控。", condition = "完成序章巡线解锁", prefsKey = "ArchiveChar_chasao" },
         new ArchiveInfo { id = "tuanzi",     name = "团子",   type = "乘务组列车长（大黄鼠）", intro = "约10个月·头顶约20厘米，含耳约24厘米，左耳尖缺口＋0721尾夹；第一位钻进0721的探路鼠，好奇护食爱逞强也怕黑。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_tuanzi" },
         new ArchiveInfo { id = "doubao",     name = "豆包",   type = "后勤买办（大黄鼠）",   intro = "约1岁半·20cm，驻守2号车尾三罐食仓；信号橙斜挎袋＋三兜小围裙＋铜螺母小耳夹，双流派后勤与外交买办。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_doubao" },
         new ArchiveInfo { id = "xiaosui",    name = "小穗",   type = "振动信号员（大黄鼠）", intro = "约10个月·18cm，团子同窝妹妹；黑线姬鼠燕麦灰褐背毛配深栗脊线，信号绿半肩搭巾＋游丝铜扣干麦穗＋黄铜钢轨听诊信号杖，擅听敲缸与3cm高频译码。", condition = "第一章正式登场解锁", prefsKey = "ArchiveChar_xiaosui" },

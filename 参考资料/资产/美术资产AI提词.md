@@ -27,7 +27,8 @@
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
 - [1.9 16表情差分图谱模板](#19-16表情差分图谱44网格铺满全画面)
 - [1.10 小黄鼠五鼠家族视觉基准与紫苏／豆包／小穗定稿提词](#110-小黄鼠五鼠家族视觉基准与紫苏团子增量提词) 🆕 2026-11-26 补齐五鼠
-- [1.11 茶嫂（许清芸，chasao · 28 岁）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 2026-11-26 定稿待生图
+- [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 12-13 改 19 岁，见 v2 提示词
+- [1.12 宋晚铃（songwanling · 13 岁养女）](#112-宋晚铃songwanling--13-岁李秀兰的养女-2026-12-13-新增) 🆕 12-13 新增
 
 ### 二、场景背景
 
@@ -1198,6 +1199,36 @@ Create a complete 2D thick-brown-line hand-drawn storybook character reference s
 
 ### 1.11 茶嫂（许清芸，`chasao` · 28 岁年轻茶坊女掌柜）
 
+> **2026-12-13 改 19 岁（v2）**：茶嫂改为 19 岁、保留「茶嫂」原名（名号接自母亲）。下面 ① 的旧提示词写的是 28 岁，**新画请用这段 v2**，造型沿用原版只改年龄。已入库的 28 岁立绘要不要重画，等用户看效果再定。
+
+**v2 · 19 岁主图提示词**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Xu Qingyun (许清芸, called "茶嫂" though she is only 19 and hates it), a 19-year-old Chinese mountain tea-stall girl who drives a small cargo truck, slim and quick, 162cm, playful contrapposto step with weight on the back foot.
+
+FACE & HAIR (CRITICAL):
+- Youthful pretty anime girl face with soft cheeks, healthy warm skin (#F2D1B5), half-lidded sharp dark-amber eyes (#6E4421) with a teasing, cat-like smirk
+- Glossy dark espresso-brown hair (#2D1F18) in a messy high bun held with a carved bamboo hairpin, loose windswept bangs and side strands
+
+OUTFIT:
+- Oat-cream cotton-linen work shirt (#EFE9D8), collar open, sleeves rolled to the elbows, a thin leather-strap wristwatch
+- Fitted deep moss-tea green canvas work apron (#3D5942) tied at the waist, a kraft tea-sample packet in the chest pocket, a folded white cloth and a tiny brass key ring at the hip
+- Dark slate slim work pants (#38403D), chestnut lace-up boots (#5C3B28)
+
+PROPS & POSE:
+- Right hand holds dark-steel tea shears near mid-torso, blades slightly parted
+- Left hand pinches a single roasted pumpkin seed near her hip as if about to flick it down
+- Face, bun, apron and both boots fully visible
+
+NEGATIVE / AVOID:
+- NOT a married woman look, NOT older than early 20s, NO wrinkles, NO headscarf, NO floral kerchief
+- NO maid frills, NO cafe logo, NO glasses, NO hat, NO text on clothing
+```
+
+
 > **2026-11-26 终定基准（含鼠前戏谑微残忍升级＋母图常规视角铁律）**：确立为 **28 岁（2048 年生）・修长利落・对人爽利实在、对鼠类带猫逗老鼠般戏谑掌控感与微残忍底线的年轻茶山女掌柜**。**VN 立绘母图严守与 `浅川灯里`、`苏星柠` 统一的常规平视相机机位与 `1024×1536` 纯白底**（绝不用歪斜广角仰拍破坏舞台同框与 16 表情裁剪），仅通过**半眯戏谑狐狸笑眼＋一侧微勾坏笑＋右手微张黑钢修茶剪＋左指轻捻炒南瓜子**传达居高临下的危险气场；GTS 极低仰拍压迫透视则专归 **⑤ 鼠视角事件 CG**。
 
 **VN 立绘目标路径**：`Assets/Resources/characters/chasao_normal.png`（后续补全 `chasao_{表情}.png`）  
@@ -1308,7 +1339,7 @@ CRITICAL SPATIAL & ANATOMICAL COHERENCE (禁止人体肢体与柜台穿模错位
 - The wooden tea counter sits cleanly along the LEFT side of the frame extending into the background (no giant knee clipping out above the counter height!).
 - Xu Qingyun ("Chasao") stands ENTIRELY IN THE OPEN AISLE SPACE ON THE RIGHT/CENTER FLOOR beside the counter end, with BOTH legs connected naturally down through her green apron skirt and charcoal trousers into BOTH leather boots planted on the wooden floor (NEVER raise a disembodied knee next to her armpit/chest!).
 - Her right boot rests forward in the extreme right foreground close to the camera lens (huge chunky lace-up chestnut leather boot & thick lugged rubber sole looming like a cliff over the floorboards), while her rear boot stands slightly back in natural standing alignment.
-- Bending slightly forward at the hips and waist over her grounded legs, 28-year-old Chasao (high bun with bamboo hairpin, rolled oat-cream shirt sleeves, moss-tea green apron, wristwatch) looks steeply down toward the floorboards with half-lidded, dangerously amused dark-amber eyes and a sly cat-like smirk. Her right hand holds slightly parted dark-steel tea shears loosely near waist level, while her lowered left hand hangs smoothly downward with thumb and forefinger having just dropped ONE single roasted pumpkin seed onto the wooden planks mere centimeters from her massive foreground boot tip (do NOT draw a second duplicate seed still pinched in fingers).
+- Bending slightly forward at the hips and waist over her grounded legs, 19-year-old Chasao (high bun with bamboo hairpin, rolled oat-cream shirt sleeves, moss-tea green apron, wristwatch) looks steeply down toward the floorboards with half-lidded, dangerously amused dark-amber eyes and a sly cat-like smirk. Her right hand holds slightly parted dark-steel tea shears loosely near waist level, while her lowered left hand hangs smoothly downward with thumb and forefinger having just dropped ONE single roasted pumpkin seed onto the wooden planks mere centimeters from her massive foreground boot tip (do NOT draw a second duplicate seed still pinched in fingers).
 
 TINY MOUSE CO-STAR AT LEFT COUNTER BASE:
 - Peeking nervously out from a small 16cm arched mouse hole at the wooden base of the counter beside three tiny glass seed jars (clean blank wood above the hole, NO metal shop nameplate there) is ~20cm honey-yellow Korean field mouse Doubao: large rounded ears, long dense whiskers, pure black glossy eyes, slender finely-ringed pink-grey mouse tail, and wearing ONLY a vivid faded **signal-orange (#D96B27)** salvaged-cloth crossbody pouch. She freezes mid-step eyeing the lone pumpkin seed right before the colossal leather boot toe.
@@ -1351,8 +1382,42 @@ ENVIRONMENT (ACCURATE TO CAR 2 DESIGN):
 - Two 3800K frosted-glass pendant lamps bathe the counter corner in honeyed warm light while green terraced tea hills blur softly past the wooden window frame outside.
 
 CHARACTER INTERACTION:
-- Behind the counter beneath the rough cloth hem, 28-year-old Chasao cheerfully pours steaming mountain tea into an enamel mug for passing villagers — while casually resting one steel tea-shear-holding hand on the counter edge and secretly tossing two roasted pumpkin seeds down behind the lower wooden skirt panel.
+- Behind the counter beneath the rough cloth hem, 19-year-old Chasao cheerfully pours steaming mountain tea into an enamel mug for passing villagers — while casually resting one steel tea-shear-holding hand on the counter edge and secretly tossing two roasted pumpkin seeds down behind the lower wooden skirt panel.
 - Down in the warm shadow at the base of the counter beside her chestnut boot heel, ~20cm honey-yellow Doubao (orange pouch, round cheeks, pure black eyes, long ringed tail) peeks happily out of her tiny wooden pantry nook holding three tiny glass seed jars, guarding the luggage corner in quiet collusion.
+```
+
+---
+
+### 1.12 宋晚铃（`songwanling` · 13 岁，李秀兰的养女）— 2026-12-13 新增
+
+> 依据 `参考资料/设定/宋晚铃_人物背景与剧情衔接.md`。生父是雾峰站最后一任信号员，「晚铃」取自进站铃；第一章第 2 集坐到外婆的旧售票窗口卖出重开后第一张票。颜色避开灯里（藏青）、茶嫂（燕麦白＋茶绿）、星柠、李秀兰（豆沙粉＋梅紫）。
+
+**VN 立绘目标路径**：`Assets/Resources/characters/songwanling_normal.png`
+
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Song Wanling (宋晚铃), a 13-year-old Chinese village girl, the adopted daughter of the station's accountant, quick-witted and a little bossy, 148cm, petite and slim, standing on tiptoe with one heel lifted as if she can't wait to sell the first ticket.
+
+FACE & HAIR (CRITICAL):
+- Cute youthful anime girl face, light warm skin, big bright hazel eyes (#8A6A3F) with a confident, slightly smug look, small smile showing she's about to correct someone's math
+- Long very dark blue-black hair (#1F2433) in TWO low twin braids over the front of her shoulders, each braid tied with a strip of faded yellow cloth (cut from an old railway signal flag), short straight bangs
+
+OUTFIT:
+- Soft lavender knit cardigan (#9C8FC4) over a white school blouse with a rounded collar
+- Knee-length brown-and-cream checked pleated school skirt, white ankle socks, brown school shoes
+- A small brass signal-bell charm on a thin cord around her neck
+
+PROPS & POSE:
+- Right hand holds an old steel ticket-punch plier up proudly; left hand holds a short strip of stiff cardboard railway tickets
+- Face, braids, bell charm and both shoes fully visible
+
+NEGATIVE / AVOID:
+- NO red bow, NO sailor uniform, NO long straight loose hair, NO bob, NO side ponytail, NO bun
+- NO navy, NO green, NO apron, NO goggles, NO glasses, NO hat
+- NOT older than 14, NO makeup, NO text or logo on clothing
 ```
 
 ---

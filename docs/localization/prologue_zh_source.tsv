@@ -1110,7 +1110,7 @@ ch05.S0.052	prologue_05_inspection	d	茶嫂		哟，小站长！
 ch05.S0.053	prologue_05_inspection	d	林彪悍	normal	我不是站长。		
 ch05.S0.054	prologue_05_inspection	d	茶嫂		差不多。你这名儿，村里人头回念，没有不打磕绊的。彪悍。		
 ch05.S0.055	prologue_05_inspection	d	林彪悍	normal	我爷爷起的。说我抓周抓了根道钉，名字不硬点，镇不住它。		
-ch05.S0.056	prologue_05_inspection	d	茶嫂		他抱你上车那回，你哭得满车厢都听得见。哄不住，他就说再哭把你交给铁轨。		
+ch05.S0.056	prologue_05_inspection	d	茶嫂		我妈说的，他抱你上车那回，你哭得满车厢都听得见。哄不住，他就说再哭把你交给铁轨。		
 ch05.S0.057	prologue_05_inspection	d	林彪悍	smile	……拿铁路吓唬小孩？		
 ch05.S0.058	prologue_05_inspection	d	茶嫂		吓得你哭更响了。		
 ch05.S0.059	prologue_05_inspection	d	老陈		我在这儿呢，你俩当我是电线杆？		
@@ -1270,27 +1270,27 @@ ch05.S3.000	prologue_05_inspection	n			我刚合上本子，山口那边亮起�
 ch05.S3.001	prologue_05_inspection	n			是茶嫂那辆小货车。车斗盖着防雨布，绳子勒出一道道棱。		
 ch05.S3.002	prologue_05_inspection	n			她在站牌底下刹住，探出头。		
 ch05.S3.003	prologue_05_inspection	d	茶嫂		哟，巡到这儿来了？		
-ch05.S3.004	prologue_05_inspection	d	林彪悍	surprise	茶嫂？您怎么在这儿？		
+ch05.S3.004	prologue_05_inspection	d	林彪悍	surprise	茶嫂？你怎么在这儿？		
 ch05.S3.005	prologue_05_inspection	d	茶嫂		收茶。松桥这一带，收了一晚上。上来，我捎你回零公里。		
 ch05.S3.006	prologue_05_inspection	n			我拉开副驾的门坐进去。车里一股炒茶的热气，脚边塞着一只空竹筐。		
 ch05.S3.007	prologue_05_inspection	n			车掉头，沿着便道往回开。窗外的钢轨一段一段往后退，比走路快得多。		
 ch05.S3.008	prologue_05_inspection	n			山谷起了薄雾，灯照出去只有十米。茶嫂把远光压成近光。		
 ch05.S3.009	prologue_05_inspection	d	茶嫂		山里有赶夜路的牲口，照远了，它们不认路。		
-ch05.S3.010	prologue_05_inspection	d	林彪悍	curious	您一个人跑夜路？		
-ch05.S3.011	prologue_05_inspection	d	茶嫂		跑了六年。头四年我抢不过它，一车茶走铁路，运费只有我这车的三分之一。		
+ch05.S3.010	prologue_05_inspection	d	林彪悍	curious	你一个人跑夜路？		
+ch05.S3.011	prologue_05_inspection	d	茶嫂		跑了三年，接的我妈的车。头一年我抢不过它，一车茶走铁路，运费只有我这车的三分之一。		
 ch05.S3.012	prologue_05_inspection	d	茶嫂		这二十七天它不响，我倒是歇不下来了。我盼它响。它响了，我这车才能歇。		
 ch05.S3.013	prologue_05_inspection	d	茶嫂		你在平壤喝过茶没有？		
 ch05.S3.014	prologue_05_inspection	d	林彪悍	normal	喝过。都是袋泡的。		
 ch05.S3.015	prologue_05_inspection	d	茶嫂		袋泡的那不叫茶，那叫有颜色的水。		
 ch05.S3.016	prologue_05_inspection	n			到三公里半，茶嫂在道口外刹住车。		
-ch05.S3.017	prologue_05_inspection	d	林彪悍	serious	茶嫂，这处的道床被水掏空了。我堵了上游，系了红条，您等我一下。		
+ch05.S3.017	prologue_05_inspection	d	林彪悍	serious	茶嫂，这处的道床被水掏空了。我堵了上游，系了红条，你等我一下。		
 ch05.S3.018	prologue_05_inspection	n			我跳下车，举着马灯往前。		
 ch05.S3.019	prologue_05_inspection	n			红布条还在，被风抽得啪啪响。压在沟口的三块石头没动，水声也停了。		
 ch05.S3.020	prologue_05_inspection	n			我蹲下，用道钉在枕木上敲了三下。		
 ch05.S3.021	prologue_05_inspection	n			声音闷闷的，比傍晚那三声实了一点。		
 ch05.S3.022	prologue_05_inspection	thought	林彪悍	sad	[石头压住了，水停了，响声也回来了。]		
 ch05.S3.023	prologue_05_inspection	n			我折回车边。		
-ch05.S3.024	prologue_05_inspection	d	林彪悍	serious	过道口的时候我走前面，您跟着灯开，贴左边。		
+ch05.S3.024	prologue_05_inspection	d	林彪悍	serious	过道口的时候我走前面，你跟着灯开，贴左边。		
 ch05.S3.025	prologue_05_inspection	d	茶嫂		贴左边？这儿我闭着眼都能过。		
 ch05.S3.026	prologue_05_inspection	d	林彪悍	serious	就这一回，别闭眼。		
 ch05.S3.027	prologue_05_inspection	n			茶嫂看了我一眼，没再贫，松开了刹车。		
@@ -1331,13 +1331,13 @@ ch05.S3.061	prologue_05_inspection	d	茶嫂		裹上。血滴在筐上，茶会�
 ch05.S3.062	prologue_05_inspection	n			我把手背裹紧，翻开本子，一笔一笔写。		
 ch05.S3.063	prologue_05_inspection	n			『3.5km · 道床冲空，复检：草皮塌2、红条失、堵水石撤走垫车 · 未根治，禁试车』		
 ch05.S3.064	prologue_05_inspection	n			车重新上路，谁都没说话。快到谷口时，山坳里的灯一盏一盏亮着。		
-ch05.S3.065	prologue_05_inspection	d	茶嫂		你奶奶从前就站在这儿数灯，数到十九盏，就知道你爷爷的车快进站了。		
+ch05.S3.065	prologue_05_inspection	d	茶嫂		我小时候常看见你奶奶站在这儿数灯，数到十九盏，就知道你爷爷的车快进站了。		
 ch05.S3.066	prologue_05_inspection	d	林彪悍	curious	现在呢？		
 ch05.S3.067	prologue_05_inspection	d	茶嫂		十二盏。		
 ch05.S3.068	prologue_05_inspection	n			少的那七盏，没人知道是搬走了，还是懒得再点。		
 ch05.S3.069	prologue_05_inspection	n			车在站外的岔路口停下。我推门下车，夜风灌进来。		
 ch05.S3.070	prologue_05_inspection	d	茶嫂		明早我还得从那道口过。你给我一句准话，能不能过？		
-ch05.S3.071	prologue_05_inspection	d	林彪悍	serious	不能。我明早先去填，您等我的信儿。		
+ch05.S3.071	prologue_05_inspection	d	林彪悍	serious	不能。我明早先去填，你等我的信儿。		
 ch05.S3.072	prologue_05_inspection	d	茶嫂		……行。肯说一句『不能』的人，我信。		
 ch05.S3.073	prologue_05_inspection	d	茶嫂		车钱？老陈上回替我挑了两筐豆，扯平。		
 ch05.S3.074	prologue_05_inspection	n			她按了一声喇叭，车尾灯顺着谷口远了。		
@@ -2042,7 +2042,7 @@ ch08.S3.020	prologue_08_first_run	n			两百斤高山毛茶验出头等成色。
 ch08.S3.021	prologue_08_first_run	n			当场点清货款交到茶农手里。		
 ch08.S3.022	prologue_08_first_run	n			站外，茶嫂那辆小货车歪歪斜斜地停着。她没挤进人堆，只踮脚望着掌柜过秤。		
 ch08.S3.023	prologue_08_first_run	d	茶嫂	smile	小站长，两百斤，头等。铁路一车茶的运费，只有我这车的三分之一。往后我的茶，都走你这条线。		
-ch08.S3.024	prologue_08_first_run	d	林彪悍	smile	按您说的算。下河村那三十袋柴油的升数，我明早一起跟您核。		
+ch08.S3.024	prologue_08_first_run	d	林彪悍	smile	按你说的算。下河村那三十袋柴油的升数，我明早一起跟你核。		
 ch08.S3.025	prologue_08_first_run	d	茶嫂	smile	行。肯把账摊开说的人，我信。		
 ch08.S3.026	prologue_08_first_run	n			就医的母亲抱着孩子快步走下车梯。		
 ch08.S3.027	prologue_08_first_run	n			老陈伸手稳稳护住车门。		
