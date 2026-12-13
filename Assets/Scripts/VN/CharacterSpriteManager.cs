@@ -26,6 +26,8 @@ public class CharacterSpriteManager : MonoBehaviour
             { "柠子", "xingning" },
             { "赵师傅", "zhaoshifu" },
             { "赵铁山", "zhaoshifu" },
+            { "赵屹", "zhaoshifu" },
+            { "闹吃", "zhaoshifu" },
             { "浅川灯里", "akari" },
             { "灯里", "akari" },
             { "紫苏", "zisu" },
@@ -123,6 +125,7 @@ public class CharacterSpriteManager : MonoBehaviour
         { "zhanggong",   (455, 682) },   // 张工（张铁英）2:3 全身主画，45岁 168cm
         { "liaiyi",      (433, 650) },   // 李阿姨（李秀兰）2:3 全身主画，29岁 160cm
         { "songwanling", (399, 598) },   // 宋晚铃 2:3 全身主画，13岁 148cm
+        { "zhaoshifu",   (441, 662) },   // 赵师傅（赵屹，闹吃）2:3 全身主画，19岁 163cm
         { "chasao",      (444, 666) },   // 茶嫂（许清芸）2:3 全身主画，19岁（12-13 由28岁改） 164cm 略高于161cm灯里
         { "zisu",        (300, 319) },   // 紫苏（铁路大黄鼠站务员），1024:1088 等比微缩槽位
         { "tuanzi",      (380, 285) },   // 团子（铁路大黄鼠乘务组列车长），1024:768 等比微缩槽位

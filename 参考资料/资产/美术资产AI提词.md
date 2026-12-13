@@ -585,7 +585,7 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 
 > 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md`。19 岁少女工务，林悍带出的线路徒弟，灯里的师妹，非要人叫她「赵师傅」。
 > **v3 改动**：用户同意「闹吃改成少女」，由 27 岁男工长改为 19 岁少女。
-> **避撞**：社长黑色蓬松短发、藏青外套；星柠栗色波波头、护目镜、扳手；灯里栗色侧马尾。闹吃用日晒褪色的灰棕短发、脑后小揪、额头白毛巾、深绿眼睛、橙色反光背心、道钉锤。07 台词「晒得黝黑、额头勒白毛巾、旧工务衬衫大一号、橙色反光背心」都对得上。
+> **避撞**：社长黑色蓬松短发、藏青外套；星柠栗色波波头、护目镜、扳手；灯里栗色侧马尾。闹吃用暖棕短发（12-13 定稿立绘为暖棕，原写灰棕）、脑后小揪、额头白毛巾、深绿眼睛、橙色反光背心、道钉锤。07 台词「晒得黝黑、额头勒白毛巾、旧工务衬衫大一号、橙色反光背心」都对得上。
 
 **VN 立绘文件**：`Assets/Resources/characters/zhaoshifu_{表情}.png`
 **首批表情**：`normal`（扛锤）、`serious`（冷脸）、`curious`（低头贴轨听声）、`smile`（露虎牙的笑）。
@@ -600,7 +600,7 @@ CHARACTER: Zhao Yi (赵屹, nickname "闹吃", insists on being called "赵师�
 
 FACE & HAIR (CRITICAL):
 - Pretty, softer feminine anime girl face with longer lashes, light warm fair skin with a faint healthy sun-kissed blush on cheeks and nose, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat pout, one small canine fang just visible at the corner of the mouth
-- Sun-bleached ash-brown hair (#7A6450), choppy, slightly longer (falling to just above the jaw at the sides), with a tiny stubby low ponytail tied at the nape; a white cotton work towel tied around her forehead as a headband; NOT black hair, NOT a bob, NOT a side ponytail
+- Warm medium-brown hair (#8B6A4E), choppy, slightly longer (falling to just above the jaw at the sides), with a tiny stubby low ponytail tied at the nape; a white cotton work towel tied around her forehead as a headband; NOT black hair, NOT a bob, NOT a side ponytail
 
 OUTFIT (她爹的大一号工务衬衫 + 橙色反光背心):
 - Her father's old faded light-blue railway track-maintenance work shirt (#7F9BB3), one size too big, sleeves rolled above the elbows, collar open

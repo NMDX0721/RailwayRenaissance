@@ -317,7 +317,7 @@
       "subtitle": "45 岁机车检修技师，NF-5K 主修人",
       "unlock": "ArchiveChar_zhanggong",
       "hint": "序章第七章检修时解锁",
-      "portrait": "characters/zhanggong",
+      "portrait": "characters/zhanggong_normal",
       "infobox": [
         {
           "k": "全名",
@@ -401,7 +401,8 @@
       "aliases": [
         "李秀兰",
         "秀兰"
-      ]
+      ],
+      "portrait": "characters/liaiyi_normal"
     },
     {
       "id": "xingning",
@@ -486,7 +487,8 @@
         "turnout",
         "rail_joint",
         "tamping"
-      ]
+      ],
+      "portrait": "characters/zhaoshifu_normal"
     },
     {
       "id": "akari",
