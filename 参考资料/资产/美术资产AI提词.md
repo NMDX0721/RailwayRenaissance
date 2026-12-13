@@ -20,7 +20,7 @@
 - [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版v329-岁二次元全身) 🆕 12-13 新版
   - [1.4-旧 赶集大娘（原李桂芳）](#14-旧-赶集大娘原李阿姨李桂芳改作乘客--路人) 改作乘客 / 路人
 - [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
-- [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
+- [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版v319-岁少女二次元全身) 🆕 12-13 新版
   - [1.6-旧 沿线老护路员（原赵德山）](#16-旧-沿线老护路员原赵师傅赵德山改作乘客--路人) 改作乘客 / 路人
 - [1.7 浅川灯里（akari）](#17-浅川灯里akari) ❌ 待升级
 - [1.7.1 导师 daoshi](#171-导师daoshi--待绘制占位) ❌ 待生成
@@ -577,10 +577,11 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 
 ---
 
-### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版（v2：二次元全身）
+### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版（v3：19 岁少女，二次元全身）
 
-> 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md`。27 岁年轻工务工长，林悍带出的线路徒弟，灯里的师兄。
-> **避撞**：社长是黑色蓬松短发、藏青外套，闹吃改为日晒褪色的灰棕寸头、额头扎白毛巾、深绿眼睛。07 台词写的「晒得黑、寸头、橙色反光背心」都保留，不用改剧本。
+> 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md`。19 岁少女工务，林悍带出的线路徒弟，灯里的师妹，非要人叫她「赵师傅」。
+> **v3 改动**：用户同意「闹吃改成少女」，由 27 岁男工长改为 19 岁少女。
+> **避撞**：社长黑色蓬松短发、藏青外套；星柠栗色波波头、护目镜、扳手；灯里栗色侧马尾。闹吃用日晒褪色的灰棕短发、脑后小揪、额头白毛巾、深绿眼睛、橙色反光背心、道钉锤。07 台词「晒得黝黑、额头勒白毛巾、旧工务衬衫大一号、橙色反光背心」都对得上。
 
 **VN 立绘文件**：`Assets/Resources/characters/zhaoshifu_{表情}.png`
 **首批表情**：`normal`（扛锤）、`serious`（冷脸）、`curious`（低头贴轨听声）、`smile`（露虎牙的笑）。
@@ -589,27 +590,27 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 ```text
 1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
 full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
-vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Zhao Yi (赵屹, nickname "闹吃", called "赵师傅"), a 27-year-old Chinese railway track maintenance foreman drawn as a handsome, stubborn anime young man, 178cm, lean and wiry, relaxed cocky stance with weight on one leg.
+CHARACTER: Zhao Yi (赵屹, nickname "闹吃", insists on being called "赵师傅"), a 19-year-old Chinese railway track-maintenance girl, tomboyish, stubborn and cute, 163cm, slim but wiry and strong, relaxed cocky stance with weight on one leg.
 
 FACE & HAIR (CRITICAL):
-- Sharp handsome anime face, deep sun-tanned brown skin, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat line, one small canine fang just visible at the corner of the mouth
-- Very short sun-bleached ash-brown buzz cut (#7A6450), with a white cotton work towel tied around his forehead as a headband; NOT black hair, NOT fluffy hair
+- Pretty tomboyish anime girl face, deep sun-tanned golden-brown skin, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat pout, one small canine fang just visible at the corner of the mouth
+- Short sun-bleached ash-brown hair (#7A6450), choppy and short at the sides, with a tiny stubby low ponytail tied at the nape; a white cotton work towel tied around her forehead as a headband; NOT black hair, NOT a bob, NOT a side ponytail
 
-OUTFIT (旧工务衬衫 + 褪色橙色反光背心):
-- Old faded light-blue railway track-maintenance work shirt (#7F9BB3), sleeves rolled up, collar open
-- Over it a faded, sun-bleached orange reflective safety vest (#D9822B, dulled silver stripes) from a highway road crew, slightly too loose
-- Khaki-grey work trousers with dried yellow mud on the hems, muddy laced work boots
+OUTFIT (她爹的大一号工务衬衫 + 橙色反光背心):
+- Her father's old faded light-blue railway track-maintenance work shirt (#7F9BB3), one size too big, sleeves rolled above the elbows, collar open
+- Over it a faded, sun-bleached orange reflective safety vest (#D9822B, dulled silver stripes) from a highway road crew, loose on her slim frame
+- Khaki-grey work trousers with dried yellow mud on the hems, belted, muddy laced work boots
 
 PROPS & POSE:
-- A long-handled railway spike maul resting on his right shoulder, right hand gripping the handle
-- A small 8-pound inspection hammer hanging from his belt on the left hip
-- Face, towel and vest fully visible
+- A long-handled railway spike maul resting on her right shoulder, right hand gripping the handle
+- A small 8-pound inspection hammer hanging from her belt on the left hip
+- Face, towel, vest and both boots fully visible
 
 NEGATIVE / AVOID:
-- NO black fluffy hair, NO navy jacket, NO copper watch chain
-- NOT middle-aged, NO grey hair, NO beard, NO military green jacket, NO cap, NO hard hat, NO glasses
+- NO black fluffy hair, NO navy jacket, NO copper watch chain, NO goggles, NO wrench
+- NOT a boy, NO beard, NO cap, NO hard hat, NO glasses, NO skirt, NO makeup
 - NO text or logo on the vest
 ```
 
@@ -617,10 +618,10 @@ NEGATIVE / AVOID:
 
 | 表情 | 剧情锚点 | 差分追加描述 |
 |---|---|---|
-| **normal** | 07 扛锤走进车棚 | 眉头压着，下巴微抬，嘴平，一副「我来看看」的不服气。 |
-| **serious** | 07「叫赵师傅。在线上，没有哥。」 | 脸冷下来，眼神直，嘴角向下，肩上锤柄握紧。 |
-| **curious** | 第 3 集贴轨听声 | 低头侧脸，眼睛半闭，整个人安静专注，像在听钢轨里的声音。 |
-| **smile** | 归队那一刻 | 眉头松开，咧嘴一笑露出小虎牙，一下子像个少年。 |
+| **normal** | 07 扛镐进车棚 | 眉头压着，嘴一撇，眼神不服气地斜看过来。 |
+| **serious** | 07「叫赵师傅」 | 脸一冷，下巴微抬，嘴抿成一条线。 |
+| **curious** | 第 1 集贴轨听声 | 微微低头侧耳，眼睛往下看，整个人安静下来。 |
+| **smile** | 归队后 | 咧嘴笑，露出小虎牙，眼睛眯起来，一下子像个孩子。 |
 
 ---
 

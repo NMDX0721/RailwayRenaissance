@@ -268,12 +268,12 @@ public static class CrewManager
             }
         });
 
-        // 赵师傅（赵屹，小名闹吃）— 27岁工务工长，序章 07 归队（系统暂无工务角色，沿用 dispatcher）
+        // 赵师傅（赵屹，小名闹吃）— 19岁少女工务，灯里的师妹，序章 07 归队（系统暂无工务角色，沿用 dispatcher）
         crew.Add(new CrewMember
         {
             id = "zhaoshifu",
             name = "赵师傅",
-            age = 27,
+            age = 19,
             role = "dispatcher",
             fatigue = 0,
             loyalty = 50,

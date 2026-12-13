@@ -118,7 +118,7 @@ Youthful but settled timbre — bright and clear, a voice that sounds like it be
 |------|------|---------|---------|---------|---------|
 | **张工** | 62 | 韩语（中国东北底蕴） | jovial old mechanic | boisterous, warm | 大嗓门，笑声贯穿，东北人底色的爽朗通过韩语表达 |
 | **李阿姨** | 55 | 韩语 | warm station auntie | fussy, kind | 温暖絮叨，尾音上扬，像照顾人的阿姨 |
-| **赵师傅** | 55 | 韩语 | steady track worker | taciturn, reliable | 寡言节省，每句有分量，老铁路人笃定 |
+| **赵师傅** | 19（女，2026-12-13 改） | 韩语 | stubborn young track-maintenance girl | blunt, curt, prickly | 话少带刺，语速快，十九岁姑娘满嘴老站长的老话；笑时少年气 |
 | **苏星柠（`xingning`）** | 16 | 日语（`Su Xingning` / 呼唤星柠） | energetic cheeky little-devil apprentice | playful, teasing, bright | 16岁元气微坏小恶魔少女，语速快带挑衅笑意，真被抓包或犯错时瞬间消音压低嗓子（严禁用「小」字昵称） |
 | **浅川灯里（`akari`）** | 22 | 日语主基准（`Asakawa Akari` / 呼唤あかり；另备韩语兜底） | earnest young rookie dispatcher | clear, steady, gentle | 年轻认真、带点紧张但吐字稳，句尾微收（详见[浅川灯里配音基准](浅川灯里_日语音色与配音基准.md)） |
 | **检查员** | 35 | 韩语 | border inspector | clipped, official | 官方腔，命令式短句，无个人情绪 |
