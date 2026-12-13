@@ -29,6 +29,7 @@
 - [1.10 小黄鼠五鼠家族视觉基准与紫苏／豆包／小穗定稿提词](#110-小黄鼠五鼠家族视觉基准与紫苏团子增量提词) 🆕 2026-11-26 补齐五鼠
 - [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 12-13 改 19 岁，用 v3 提示词（贴原版改年龄）
 - [1.12 宋晚铃（songwanling · 13 岁养女）](#112-宋晚铃songwanling--13-岁李秀兰的养女-2026-12-13-新增) 🆕 12-13 新增
+- [1.13 周宁远（zhouningyuan · 66 岁，老陈的丈夫）](#113-周宁远zhouningyuan--66-岁老陈的丈夫-2026-12-13-新增) 🆕 12-13 新增
 
 ### 二、场景背景
 
@@ -1464,6 +1465,44 @@ NEGATIVE / AVOID:
 - NO red bow, NO sailor uniform, NO long straight loose hair, NO bob, NO side ponytail, NO bun
 - NO navy, NO green, NO apron, NO goggles, NO glasses, NO hat
 - NOT older than 14, NO makeup, NO text or logo on clothing
+```
+
+### 1.13 周宁远（`zhouningyuan` · 66 岁，老陈的丈夫）— 2026-12-13 新增
+
+> 依据 `参考资料/设定/周宁远_人物背景与剧情衔接.md`。镇上钟表铺店主，第一章第 6 集收尾首次出场。
+> 避免撞车：老陈是深肤色灰白短卷发、193 cm；导师戴矩形眼镜、白外套；社长穿藏青。宁远改为银白背头、唇上短须、额头推着钟表放大镜，芥末格子衬衫加砖红针织背心和黑袖箍。
+
+**主图提示词（二次元全身白底）**：
+
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Zhou Ningyuan (周宁远), a 66-year-old Chinese small-town clock and radio repairman, stubborn, precise and dryly caring, drawn as an elegant handsome anime older gentleman ("silver-haired craftsman" type), 172cm, slim with a slight stoop from years bent over a workbench, standing straight-backed for once with weight on one leg.
+
+FACE & HAIR (CRITICAL):
+- Fine-featured handsome older anime face, light warm skin with only a few soft lines at the eye corners, narrow sharp grey-hazel eyes (#7C7A63) with a level, skeptical look as if he already knows you are lying about something; mouth in a thin, unimpressed line
+- Neatly trimmed short silver-white moustache only (no beard)
+- Silver-white hair (#E3E1DA) combed straight back, tidy, with ONE stray lock falling over his forehead
+- A brass watchmaker's eye loupe pushed up onto his forehead like a tiny headlamp
+
+OUTFIT:
+- Mustard-yellow and brown small-check collared shirt (#C9A54A / #6B4E2E), buttoned to the top
+- Deep brick-red knit sweater vest (#8E3B2E) over the shirt
+- Plain black elastic sleeve garters on both upper arms holding the shirt sleeves up
+- Dark charcoal-grey straight trousers (#3E3F44), old brown leather oxford shoes polished to a shine
+- Long thin fingers with faint smudges of brass dust and clock oil on the fingertips
+
+PROPS & POSE:
+- Left hand holds an opened small brass desk-clock movement at chest height, gears visible
+- Right hand holds a slim precision screwdriver, pointing it slightly forward as if correcting someone
+- Face, loupe, vest, sleeve garters and both shoes fully visible
+
+NEGATIVE / AVOID:
+- NO navy jacket, NO glasses frames, NO pocket watch chain, NO copper watch chain, NO apron, NO hat, NO cap
+- NO dark skin, NO curly hair, NO buzz cut, NO beard, NOT frail, NOT a cartoon grandpa
+- NO green clothing, NO lab coat, NO text or logo on clothing
 ```
 
 ---
