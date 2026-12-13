@@ -75,6 +75,7 @@
 - [2.38 序章新闻·沙能诞生](#238-序章新闻沙能诞生news_2050) ❌ 待生成
 - [2.39 序章新闻·铁路衰落](#239-序章新闻铁路衰落news_2072) ❌ 待生成
 - [2.40 列车 Sprite（NF-5K/SY-22 侧视）](#240-列车-spritenf-5ksy-22-侧视--规划-a3) ❌ 待生成（额度重置后出图；NF-5K 参考已锁，SY-22 外构待锁，轨道代码画）
+- [2.41 镇上钟表铺（clock_shop）](#241-镇上钟表铺clock_shop) ❌ 待生成（第一章第 6 集）
 - [2.41 夜路·道口（night_road）](#241-夜路道口night_road) ❌ 待生成
 
 ### 三、BGM配乐（Suno AI）
@@ -2634,6 +2635,49 @@ NO CHARACTERS, NO PEOPLE, NO HUMAN FIGURES — this is a pure environment/scene 
 
 ---
 
+### 2.41 镇上钟表铺（clock_shop）
+
+**文件**：`Resources/bg/clock_shop.png`
+**用途**：第一章第 6 集周宁远首次出场那场（`chapter1_06_close` 第 3 场）。傍晚，老陈带社长去镇上钟表铺吃饭，前面是店堂，后门通小后院，饭桌摆在后院。
+**状态**：❌ 待生成（2026-12-13 写提词）；图到之前剧本暂用 `village_sunset`，入库后把第 3 场 `bg` 改成 `clock_shop`
+**剧本对位**：门板上了一半；几十只钟一起走，「像在下小雨」；柜台后修表；铜壳放大镜、拆开的机芯；后院小方桌、三副碗筷；店里有修好的旧计步表。周宁远也修收音机和小家电。
+
+**提示词（v1）**：
+```
+pixel art, 2D background, 1920x1080, 16:9 aspect ratio,
+STARDEW VALLEY STYLE PIXEL ART, clear pixels,
+周家钟表铺 / small-town clock and radio repair shop at dusk, warm and quiet:
+
+SCENE: 镇上老街一间窄长的钟表修理铺，从店堂里面朝门口和后院看。傍晚六点多，天刚擦黑，临街的木门板已经上了一半，另一半门板还靠在门框边，从没上板的那半边看得见外面老街的青石板和对面屋檐，天色是暗橙转深蓝。店堂左墙从地面到房梁挂满了几十只钟：大大小小的木壳挂钟、铁皮圆钟、一只老式车站挂钟（白底黑字圆盘，铸铁外框，比别的钟大一圈）、几只布谷鸟钟，钟摆停在不同的位置，指针各指各的时间，但大多数都在走。正中一张深色木柜台，台面上是玻璃柜，里面整整齐齐躺着十几块怀表和手表，每块拴着一张手写小纸签。柜台后面靠右窗是一张修表工作台：一盏绿灯罩的旧台灯亮着，暖黄的光圈里摊着一块拆开的黄铜座钟机芯，齿轮、发条、游丝分门别类摆在一张白布上；旁边一只铜壳钟表放大镜（眼镜式单目寸镜）扣着放，一排细螺丝刀、镊子、油壶插在木笔筒里；台面一角压着一只旧铁壳机械计步表。工作台下方和右墙木架上堆着几台待修的老收音机、一只电风扇、一个铁皮电饭锅，各贴着写了名字的纸条。店堂最里面是一道开着的后门，门外是一个很小的后院：一张小方桌、三只矮竹凳，桌上倒扣着三副碗筷，墙角一口腌菜缸，晾衣绳上挂着一条毛巾；后院头顶是暮色的天，屋檐下挂着一只亮着的灯泡。整个画面空无一人，但看得出主人刚起身离开工作台。
+
+LAYOUT:
+- 左侧 1/3：从地到顶挂满钟的墙，那只车站挂钟在左墙中部最显眼
+- 中景：深色木柜台 + 玻璃表柜，横在画面中下部
+- 右侧：靠窗修表工作台，绿罩台灯是画面最亮的暖光源，拆开的机芯和放大镜在灯下
+- 最深处中央偏右：开着的后门，透出小后院、小方桌和三副碗筷，暮色天光
+- 前景左侧边缘：半扇已上的门板（竖木板拼成，带铁搭扣），右侧边缘露出没上板的门洞和外面老街
+
+TEXT ON SIGNS (exact only, small):
+- 门楣内侧一块小木牌：鐘錶修理（traditional script, modest size, faded paint）
+- 柜台侧面一张小纸条：收音機 · 小家電（small handwritten note）
+- FORBIDDEN: giant shop signs, brand logos, modern LED signs, English text
+
+COLORS:
+- 墙面：旧白灰墙泛黄，木梁深褐
+- 钟：木壳深棕、红棕，铁皮钟墨绿/米白，黄铜钟摆在灯光下发金
+- 柜台：深胡桃色木头，玻璃柜面反着台灯的光
+- 台灯：绿玻璃灯罩，暖黄光圈（#F2C46B 一带）
+- 机芯：黄铜金，齿轮带细小高光
+- 后院与门外：暮色蓝紫（深蓝 → 暗橙天边），屋檐灯泡一点暖黄
+- 整体：店内暖、门外冷，冷暖对比
+
+MOOD: A tidy, slightly crowded old repair shop at dusk. Dozens of clocks ticking softly like light rain. Everything has its place; the owner is precise and stubborn. Dinner is set for three in the tiny back courtyard. Quiet, warm, a little old-fashioned, nothing modern or flashy.
+
+NO CHARACTERS, NO PEOPLE, NO HUMAN FIGURES, NO ANIMALS, NO VEHICLES, NO AIRCRAFT — this is a pure environment/scene background, empty of all human presence and man-made vehicles. The only man-made elements are the buildings, furniture, clocks, tools and household objects.
+```
+
+---
+
 ## 三、BGM（Suno AI 音乐提示词）
 
 > **状态（2026-09-22）**：26个mp3已全部就位于 `Assets/Resources/bgm/`，文件名与脚本ID一一对应，**不再优化/不再新增**。原始生成文件归档在 `资产/bgm-归档/`（*.mp3 不进git）。下表提词仅供重生成或补档时参考。
@@ -3245,6 +3289,7 @@ MOOD: 正式的官方新闻播报美学。刻板、层级分明、宣传风格�
 | `station_office` 站长办公室 | prologue_09 | 🔴 高 |
 | `platform_morning` 站台晨光 | prologue_08/09 | 🔴 高 |
 | `village_sunset` 雾峰村夕阳 | prologue_04 | ✅ 已生成 |
+| `clock_shop` 镇上钟表铺 | chapter1_06 | 🔴 高 |
 | `border_town` 边境小镇 | prologue_03 | 🟡 中 |
 | `supply_station` 补给站 | prologue_03 | 🟡 中 |
 | `platform_evening` 傍晚站台 | prologue_04 | 🟡 中 |
