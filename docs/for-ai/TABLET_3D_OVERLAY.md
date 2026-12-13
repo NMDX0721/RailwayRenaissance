@@ -52,3 +52,8 @@
 - 安卓没有键盘，触屏呼出按钮放到阶段 5。
 - `CODE_MAP` 里 11/28 的设计稿把“检修专注模式”默认键位定为 Tab（尚未编码），现在 Tab 给了平板，那个功能以后需要换键。
 - 2026-12-12 修 PR #24 审查意见两条（未编译、未在 Play 验证）：①第三人称低头：主角 FBX 是 Generic 骨架（`animator.isHuman` 为假），原来直接跳过头颈；现在 Generic 时按骨骼名 `Neck` / `Head` 找（与 `CorridorProtagonist` 一致），每个主角只找一次。②玻璃上的输入法候选窗：画在玻璃上时 UI Toolkit 的屏幕→面板换算不是线性的，玻璃外返回 NaN，音乐输入框的 `PlaceImeWindow` 会把 NaN 传给 `LegacyInputAdapter.SetImeCursor`。现在 `SetOverlaySurface` 多一个可选的 `uvToScreen`（`HeldTablet.UvToScreen`，玻璃 UV → 屏幕），`GameMainUI.TryPanelToScreenOnSurface` 用它把输入框位置换成屏幕坐标；不在玻璃上时仍按原来的两点比例换算，并拒绝 NaN。
+- 2026-12-12 修 PR #17 补审的四条（Codex，均 P2；未编译、未在 Play 验证）：
+  ① 拖着闸把/换向手柄/手轮时按 Tab：`CabContextInteraction.Update` 在 `DragControl()` 前先看 `InteractPanel.ModalShown`，平板一开就松手，鼠标在平板上移动不再拨动驾驶台。
+  ② F10 回平板后 RDA 不能走：收叠层走 `Hide()` 会把当前应用转到后台，`OpenCabApp` 的回调原来只把根元素显示出来。现在用 `ShowAfterWorld()` 同时补发 `OnForeground`。
+  ③ 从叠层的“返程”应用重看剧集：`StoryReplayService` 单场景加载 `VN_Test` 把 3D 世界卸掉，`AtoLineLauncher` 因为 `DontDestroyOnLoad` 还在、`Running` 一直为真，驾驶台再也打不开。现在它监听 `sceneUnloaded`，自己的场景被别人卸掉就恢复时间和被静音的相机/监听器后自毁（不调 `onClosed`）。
+  ④ 窗口叠层下的边缘手势：`OnSystemPointerDown/Move/Up` 改用 `GesturePoint`（`root.WorldToLocal`）和 `GestureSize`（`root.layout.size`），按平板自己的坐标判断顶边/底边。全屏和画在 3D 玻璃上时 root 没有变换，结果不变。

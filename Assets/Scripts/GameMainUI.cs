@@ -3340,16 +3340,21 @@ public partial class GameMainUI : MonoBehaviour
 
     private bool IsMouseGestureEvent(IPointerEvent evt) => evt.pointerType == "mouse";
 
+    // 边缘手势按平板自己的坐标算：窗口叠层把整块平板缩小平移到屏幕中间，屏幕坐标的“顶边 48 像素”已经不是平板的顶边。
+    // 全屏或画在 3D 玻璃上时 root 没有变换，这两个就是原来的面板坐标和尺寸。
+    private Vector2 GesturePoint(Vector3 panelPosition) => root.WorldToLocal(panelPosition);
+    private Vector2 GestureSize => root.layout.size;
+
     private void OnSystemPointerDown(PointerDownEvent evt)
     {
         if (unlocked && IsMouseGestureEvent(evt) && evt.button <= 0 && root?.panel != null)
         {
-            if (evt.position.y <= MouseGestureTopZone ||
-                evt.position.y >= root.panel.visualTree.layout.height - TabletEdgeGesture.BottomEdgeZone)
+            if (GesturePoint(evt.position).y <= MouseGestureTopZone ||
+                GesturePoint(evt.position).y >= GestureSize.y - TabletEdgeGesture.BottomEdgeZone)
             {
-                float mw = root.panel.visualTree.layout.width;
-                float mh = root.panel.visualTree.layout.height;
-                tabletEdgeGesture.Begin(evt.pointerId, evt.position, mw, mh, TabletEdgeGesture.BottomEdgeZone,
+                float mw = GestureSize.x;
+                float mh = GestureSize.y;
+                tabletEdgeGesture.Begin(evt.pointerId, GesturePoint(evt.position), mw, mh, TabletEdgeGesture.BottomEdgeZone,
                     IsDirectManipulationTarget(evt.target), 1);
             }
             return;
@@ -3361,9 +3366,9 @@ public partial class GameMainUI : MonoBehaviour
             tabletEdgeGesture.Reset();
             return;
         }
-        Vector2 point = evt.position;
-        float width = root.panel.visualTree.layout.width;
-        float height = root.panel.visualTree.layout.height;
+        Vector2 point = GesturePoint(evt.position);
+        float width = GestureSize.x;
+        float height = GestureSize.y;
         tabletEdgeGesture.Begin(evt.pointerId, point, width, height, TabletEdgeGesture.BottomEdgeZone,
             IsDirectManipulationTarget(evt.target), activeTouchPointers.Count);
     }
@@ -3373,12 +3378,12 @@ public partial class GameMainUI : MonoBehaviour
         if (IsMouseGestureEvent(evt))
         {
             if (unlocked && activeTabletTask != null && root?.panel != null && !tabletEdgeGesture.HasActiveGesture &&
-                evt.position.y >= root.panel.visualTree.layout.height - 4f &&
+                GesturePoint(evt.position).y >= GestureSize.y - 4f &&
                 systemNavigationBar != null && systemNavigationBar.pickingMode == PickingMode.Ignore)
                 ShowTabletNavigationBar();
             if (tabletEdgeGesture.HasActiveGesture && tabletEdgeGesture.ActivePointerId == evt.pointerId)
             {
-                tabletEdgeGesture.Move(evt.pointerId, evt.position, Time.unscaledTime);
+                tabletEdgeGesture.Move(evt.pointerId, GesturePoint(evt.position), Time.unscaledTime);
                 UpdateHomeSwipeVisual();
             }
             return;
@@ -3389,7 +3394,7 @@ public partial class GameMainUI : MonoBehaviour
             tabletEdgeGesture.Reset();
             return;
         }
-        tabletEdgeGesture.Move(evt.pointerId, evt.position, Time.unscaledTime);
+        tabletEdgeGesture.Move(evt.pointerId, GesturePoint(evt.position), Time.unscaledTime);
         UpdateHomeSwipeVisual();
     }
 
@@ -3443,7 +3448,7 @@ public partial class GameMainUI : MonoBehaviour
             return;
         if (evt.pointerType != "touch" && !IsMouseGestureEvent(evt)) return;
         activeTouchPointers.Remove(evt.pointerId);
-        TabletGestureAction action = tabletEdgeGesture.End(evt.pointerId, evt.position);
+        TabletGestureAction action = tabletEdgeGesture.End(evt.pointerId, GesturePoint(evt.position));
         EndHomeSwipeVisual(action == TabletGestureAction.Home);
         switch (action)
         {
@@ -4124,13 +4129,23 @@ public partial class GameMainUI : MonoBehaviour
         tabletShellState.ClosePanel();
         if (root != null) root.style.display = DisplayStyle.None;
         // 新版 3D 铁路（ATO 试验线：驾驶室 / 客舱 / 轨道 / 昼夜）；场景不在构建里时退回旧版像素驾驶台。
-        if (RailwayRenaissance.Cab.AtoLineLauncher.Open(() => { if (root != null) root.style.display = DisplayStyle.Flex; })) return;
+        if (RailwayRenaissance.Cab.AtoLineLauncher.Open(ShowAfterWorld)) return;
         var cabUI = RailwayRenaissance.Cab.CabConsoleUI.Create();
         cabUI.OnCloseRequested = () =>
         {
             if (cabUI != null) Destroy(cabUI.gameObject);
             if (root != null) root.style.display = DisplayStyle.Flex;
         };
+    }
+
+    // 从 3D 世界回到平板：F10 时如果平板正叠在世界上，收起叠层会走 Hide() 把当前应用转到后台（RDA 停止接收移动）。
+    // 回来时要把它重新转到前台，不能只把根元素显示出来。前台通知可以重复发，各应用都按开关处理。
+    private void ShowAfterWorld()
+    {
+        if (root == null) return;
+        root.style.display = DisplayStyle.Flex;
+        if (activeTabletTask?.Root != null)
+            NotifyTaskLifecycle(() => activeTabletTask.Lifecycle.OnForeground(activeTabletTask.Root));
     }
 
     private void StyleMenuBtn(Button btn)
