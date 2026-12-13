@@ -15,10 +15,10 @@
 - [通用规范](#通用规范)
 - [1.1 林彪悍（主角）](#11-林彪悍主角) ✅ 11/16
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
-- [1.3 张工（张德厚）](#13-张工张德厚) ❌ 待升级
-- [1.4 李阿姨（李桂芳）](#14-李阿姨李桂芳) ❌ 待升级
+- [1.3 张工（张德厚）](#13-张工张德厚) ❌ 已作废（改为张铁英，待重写）
+- [1.4 李阿姨（李桂芳）](#14-李阿姨李桂芳) ❌ 已作废（改为李秀兰，待重写）
 - [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
-- [1.6 赵师傅（赵德山）](#16-赵师傅赵德山) ❌ 待升级
+- [1.6 赵师傅（赵德山）](#16-赵师傅赵德山) ❌ 已作废（改为赵屹/闹吃，待重写）
 - [1.7 浅川灯里（akari）](#17-浅川灯里akari) ❌ 待升级
 - [1.7.1 导师 daoshi](#171-导师daoshi--待绘制占位) ❌ 待生成
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
@@ -279,6 +279,8 @@ AVOID:
 
 ### 1.3 张工（张德厚）
 
+> ⚠️ **2026-12-13 作废**：张工已改为 45 岁女性机车检修技师「张铁英」。下面的旧提词（62 岁男性）不要再用于出图，立绘方向以 `参考资料/设定/张工_人物背景与剧情衔接.md` 为准，新提词待重写。
+
 **文件**：`Resources/characters/zhanggong/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
 
@@ -336,6 +338,8 @@ AVOID:
 ---
 
 ### 1.4 李阿姨（李桂芳）
+
+> ⚠️ **2026-12-13 作废**：李阿姨已改为 42 岁雾峰村会计「李秀兰」（保留「李阿姨」称呼）。下面的旧提词（55 岁）不要再用于出图，立绘方向以 `参考资料/设定/李阿姨_人物背景与剧情衔接.md` 为准，新提词待重写。
 
 **文件**：`Resources/characters/liayi/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
@@ -473,6 +477,8 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 ---
 
 ### 1.6 赵师傅（赵铁山）
+
+> ⚠️ **2026-12-13 作废**：赵师傅已改为 27 岁年轻工务工长「赵屹」（小名闹吃，橙色反光背心）。下面的旧提词（55 岁、军绿夹克）不要再用于出图，立绘方向以 `参考资料/设定/赵师傅_人物背景与剧情衔接.md` 为准，新提词待重写。
 
 **文件**：`Resources/characters/zhaoshifu/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）

@@ -232,12 +232,12 @@ public static class CrewManager
             }
         });
 
-        // 张工 — 退休机械工程师
+        // 张工（张铁英）— 45岁机车检修技师，序章 07 加入
         crew.Add(new CrewMember
         {
             id = "zhanggong",
             name = "张工",
-            age = 62,
+            age = 45,
             role = "mechanic",
             fatigue = 0,
             loyalty = 50,
@@ -250,12 +250,12 @@ public static class CrewManager
             }
         });
 
-        // 李阿姨 — 社区热心居民
+        // 李阿姨（李秀兰）— 42岁雾峰村会计，第一章第 2 集转正
         crew.Add(new CrewMember
         {
             id = "liayi",
             name = "李阿姨",
-            age = 55,
+            age = 42,
             role = "conductor",
             fatigue = 0,
             loyalty = 50,
@@ -268,12 +268,12 @@ public static class CrewManager
             }
         });
 
-        // 赵师傅 — 退休铁路工程师
+        // 赵师傅（赵屹，小名闹吃）— 27岁工务工长，序章 07 归队（系统暂无工务角色，沿用 dispatcher）
         crew.Add(new CrewMember
         {
             id = "zhaoshifu",
             name = "赵师傅",
-            age = 55,
+            age = 27,
             role = "dispatcher",
             fatigue = 0,
             loyalty = 50,
@@ -1264,7 +1264,7 @@ public static class CrewManager
         // —— 角色特征特定标记 ——
         flags["laochen_tired"] = tired && member != null && member.id == "laochen";     // 老陈：老司机，疲劳流露最明显
         flags["liayi_angry"] = angry && member != null && member.id == "liayi";         // 李阿姨：性子直，不满直接流露
-        flags["zhanggong_loyal"] = loyal && member != null && member.id == "zhanggong"; // 张工：退休工程师，重情重义
+        flags["zhanggong_loyal"] = loyal && member != null && member.id == "zhanggong"; // 张工：机车检修技师，重情重义
 
         // —— 通用标记 ——
         string id = member != null ? member.id : "";
