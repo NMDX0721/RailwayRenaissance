@@ -28,6 +28,9 @@ public class CharacterSpriteManager : MonoBehaviour
             { "赵铁山", "zhaoshifu" },
             { "赵屹", "zhaoshifu" },
             { "闹吃", "zhaoshifu" },
+            { "周宁远", "zhouningyuan" },
+            { "宁远", "zhouningyuan" },
+            { "周叔", "zhouningyuan" },
             { "浅川灯里", "akari" },
             { "灯里", "akari" },
             { "紫苏", "zisu" },
@@ -66,6 +69,7 @@ public class CharacterSpriteManager : MonoBehaviour
         { "liaiyi", new Color(0.75f, 0.55f, 0.55f, 0.35f) },
         { "xingning", new Color(0.45f, 0.65f, 0.55f, 0.35f) },
         { "zhaoshifu", new Color(0.55f, 0.55f, 0.45f, 0.35f) },
+        { "zhouningyuan", new Color(0.56f, 0.23f, 0.18f, 0.35f) },
         { "akari", new Color(0.65f, 0.55f, 0.70f, 0.35f) },
         { "zisu", new Color(0.55f, 0.38f, 0.68f, 0.35f) },
         { "tuanzi", new Color(0.75f, 0.28f, 0.25f, 0.35f) },
@@ -126,6 +130,7 @@ public class CharacterSpriteManager : MonoBehaviour
         { "liaiyi",      (433, 650) },   // 李阿姨（李秀兰）2:3 全身主画，29岁 160cm
         { "songwanling", (399, 598) },   // 宋晚铃 2:3 全身主画，13岁 148cm
         { "zhaoshifu",   (441, 662) },   // 赵师傅（赵屹，闹吃）2:3 全身主画，19岁 163cm
+        { "zhouningyuan", (466, 699) },  // 周宁远 2:3 全身主画，66岁 172cm
         { "chasao",      (444, 666) },   // 茶嫂（许清芸）2:3 全身主画，19岁（12-13 由28岁改） 164cm 略高于161cm灯里
         { "zisu",        (300, 319) },   // 紫苏（铁路大黄鼠站务员），1024:1088 等比微缩槽位
         { "tuanzi",      (380, 285) },   // 团子（铁路大黄鼠乘务组列车长），1024:768 等比微缩槽位
