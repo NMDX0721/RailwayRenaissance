@@ -1415,7 +1415,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 replay.name = "wiki-replay";
                 Pad(replay, 20, 10, 20, 10); Radius(replay, 20); replay.style.backgroundColor = Accent;
                 replay.style.alignSelf = Align.FlexStart; replay.style.marginTop = 12;
-                Clickable(replay, () => StoryReplayService.OpenLibrary(), new Color(0.09f, 0.45f, 0.40f, 1f));
+                Clickable(replay, () => GameMainUI.OpenReturnJourneyEpisode(a.ChapterScript), new Color(0.09f, 0.45f, 0.40f, 1f));
                 text.Add(replay);
             }
 

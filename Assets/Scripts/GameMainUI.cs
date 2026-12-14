@@ -2997,7 +2997,7 @@ public partial class GameMainUI : MonoBehaviour
                     if (task.Pages.Count != pageBuilders.Count)
                         throw new System.InvalidOperationException("Tablet page reconstruction was incomplete.");
                 }
-                if (snapshot != null) snapshot.Restore(task.Root);
+                if (snapshot != null && !(task.AppId == "归途" && journeyTarget >= 0)) snapshot.Restore(task.Root);
                 NotifyTaskLifecycle(() => task.Lifecycle.OnViewCreated(task.Root, snapshot != null));
                 task.Snapshot = null;
                 task.SuspendedPageBuilders = null;
@@ -3058,10 +3058,10 @@ public partial class GameMainUI : MonoBehaviour
         if (task?.Root == null || task.AppId != "归途" || task.Root.childCount == 0) return;
         var content = task.Root[0].Q<VisualElement>("app-content");
         if (content == null) return;
-        var snapshot = TabletViewStateSnapshot.Capture(content);
+        var snapshot = journeyTarget < 0 ? TabletViewStateSnapshot.Capture(content) : null;
         content.Clear();
         BuildReturnJourneyApp(content);
-        snapshot.Restore(content);
+        snapshot?.Restore(content);
     }
 
     private void OpenRecentTasks()
@@ -4273,7 +4273,26 @@ public partial class GameMainUI : MonoBehaviour
 
     // ============ App: 归途（已抽离至 TabletReturnJourneyUI）============
     private static (string scriptId, string episode, string title, string desc)[] PrologueEpisodes => TabletReturnJourneyUI.PrologueEpisodes;
-    private void BuildReturnJourneyApp(VisualElement win) => TabletReturnJourneyUI.BuildReturnJourneyApp(win, ReturnToTabletHome, ShowBackupToast);
+    private int journeyTarget = -1;
+    private void BuildReturnJourneyApp(VisualElement win) =>
+        TabletReturnJourneyUI.BuildReturnJourneyApp(win, ReturnToTabletHome, ShowBackupToast, journeyTarget);
+
+    // 百科只定位，不启动 VN。显式目标优先于后台任务的旧滚动位置，普通打开仍恢复快照。
+    public static void OpenReturnJourneyEpisode(string scriptId)
+    {
+        int index = System.Array.FindIndex(PrologueEpisodes, ep => ep.scriptId == scriptId);
+        if (index < 0 || !TabletReturnJourneyUI.IsStoryEpisodeUnlocked(index))
+        {
+            Instance?.ShowBackupToast(index < 0 ? "未找到对应剧目。" : "本幕尚未解锁，请先完成前置剧目。");
+            return;
+        }
+        if (Instance == null) Show();
+        var host = Instance;
+        if (host == null) return;
+        host.journeyTarget = index;
+        try { StoryReplayService.OpenLibrary(); }
+        finally { host.journeyTarget = -1; }
+    }
 
     // ============ App: 媒姬百科与便签（已抽离至 TabletNotesAppUI）============
     private void BuildWikiApp(VisualElement win) => TabletWikiAppUI.BuildWikiApp(win);

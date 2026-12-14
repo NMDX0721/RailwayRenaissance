@@ -444,6 +444,18 @@ public static class TabletInteractionReview
                 titleField.SetValue(null, oldTitle); bodyField.SetValue(null, oldBody); metaField.SetValue(null, oldMeta);
             }
 
+            var islandHost = new VisualElement();
+            root.Add(islandHost);
+            string destination = null;
+            var island = new TabletSuperIsland(islandHost, app => destination = app);
+            island.RegisterSession(new TabletSuperIsland.IslandSession { AppType = TabletSuperIsland.IslandAppType.TrainCab, Title = "驾驶台", Metric = "0" });
+            island.SetExpanded(true);
+            var cabButton = island.Root.Query<Button>().ToList().Find(button => button.text == "驾驶室");
+            Assert(cabButton != null, "expanded cab button exists");
+            using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = cabButton; cabButton.SendEvent(submit); }
+            Assert(destination == "驾驶台" && !island.IsExpanded, "cab button closes island and opens cab, not story");
+            islandHost.RemoveFromHierarchy();
+
             CheckReturnJourneyProgression(host, launch, find, activate, instance);
             CheckRDADataUpdate(host, launch, find, activate, instance);
         }
@@ -618,63 +630,75 @@ public static class TabletInteractionReview
     private static void CheckReturnJourneyProgression(GameMainUI host, MethodInfo launch, MethodInfo find, MethodInfo activate, BindingFlags instance)
     {
         const string script1 = "prologue_01_news";
-        int oldStory = PlayerPrefs.GetInt("ArchiveStory_" + script1, 0);
-        int oldScene = PlayerPrefs.GetInt("ArchiveScene_" + script1, 0);
-        int oldDebug = PlayerPrefs.GetInt("DebugUnlockAllChapters", 0);
-        int oldGot0721 = PlayerPrefs.GetInt("VN_Got0721", 0);
-        var inDetailField = typeof(TabletReturnJourneyUI).GetField("returnJourneyInDetail", BindingFlags.NonPublic | BindingFlags.Static);
-        var currentChapterField = typeof(TabletReturnJourneyUI).GetField("returnJourneyCurrentChapter", BindingFlags.NonPublic | BindingFlags.Static);
-        bool oldInDetail = (bool)inDetailField.GetValue(null);
-        int oldChapter = (int)currentChapterField.GetValue(null);
+        const string script2 = "prologue_02_day0";
+        const string row = "return-journey-episode-";
+        const string target = "return-journey-target";
+        var keys = new[] { "ArchiveStory_" + script1, "ArchiveScene_" + script1, "ArchiveStory_" + script2,
+            "ArchiveScene_" + script2, "DebugUnlockAllChapters", "VN_Got0721" };
+        var saved = new System.Collections.Generic.Dictionary<string, int>();
+        foreach (string key in keys) if (PlayerPrefs.HasKey(key)) saved[key] = PlayerPrefs.GetInt(key);
+        string replayBefore = PlayerPrefs.GetString("VN_ReplayScript", "");
+        const BindingFlags fields = BindingFlags.NonPublic | BindingFlags.Static;
+        var detail = typeof(TabletReturnJourneyUI).GetField("returnJourneyInDetail", fields);
+        var chapter = typeof(TabletReturnJourneyUI).GetField("returnJourneyCurrentChapter", fields);
+        var bookmarks = typeof(TabletReturnJourneyUI).GetField("showBookmarks", fields);
+        object oldDetail = detail.GetValue(null), oldChapter = chapter.GetValue(null), oldBookmarks = bookmarks.GetValue(null);
 
         try
         {
-            PlayerPrefs.DeleteKey("ArchiveStory_" + script1);
-            PlayerPrefs.DeleteKey("ArchiveScene_" + script1);
-            PlayerPrefs.DeleteKey("DebugUnlockAllChapters");
-            PlayerPrefs.DeleteKey("VN_Got0721");
-            PlayerPrefs.Save();
-            currentChapterField.SetValue(null, 0);
-            inDetailField.SetValue(null, true);
+            foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+            detail.SetValue(null, false);
+            bookmarks.SetValue(null, false);
 
-            launch.Invoke(host, new object[] { "归途" });
+            GameMainUI.OpenReturnJourneyEpisode(script2);
+            GameMainUI.OpenReturnJourneyEpisode("missing-review-episode");
+            Assert(find.Invoke(host, new object[] { "归途" }) == null, "locked and missing links stay in source app");
+            GameMainUI.OpenReturnJourneyEpisode(script1);
             var journey = (TabletTaskSession)find.Invoke(host, new object[] { "归途" });
-            Assert(journey != null && journey.Root != null, "return journey task launched");
-
-            Assert(TabletReturnJourneyUI.IsStoryEpisodeUnlocked(0), "ep0 initially unlocked");
-            Assert(!TabletReturnJourneyUI.IsStoryEpisodeCompleted(0), "ep0 initially not completed");
-            Assert(!TabletReturnJourneyUI.IsStoryEpisodeUnlocked(1), "ep1 initially locked");
-
-            var buttons = journey.Root.Query<Button>().ToList();
-            var replayBtnEp1 = buttons.Find(b => b.text == "未解锁");
-            Assert(replayBtnEp1 != null && !replayBtnEp1.enabledSelf, "ep1 button initially disabled and locked");
+            Assert(journey?.Root?.Q(row + script1, target) != null, "cold link targets exact episode");
+            Assert(!TabletReturnJourneyUI.IsStoryEpisodeCompleted(0), "locating does not mark complete");
+            Assert(journey.Root.Q(row + script2)?.Q<Button>()?.enabledSelf == false, "second episode locked");
 
             PlayerPrefs.SetInt("ArchiveStory_" + script1, 1);
-            PlayerPrefs.Save();
-            Assert(TabletReturnJourneyUI.IsStoryEpisodeCompleted(0), "ep0 now completed");
-            Assert(TabletReturnJourneyUI.IsStoryEpisodeUnlocked(1), "ep1 now unlocked");
+            Assert(!TabletReturnJourneyUI.IsStoryEpisodeCompleted(0) && !TabletReturnJourneyUI.IsStoryEpisodeUnlocked(1),
+                "visiting is not completion");
+            StoryArchiveProgress.CompleteEpisode(script1);
+            Assert(TabletReturnJourneyUI.IsStoryEpisodeCompleted(0) && TabletReturnJourneyUI.IsStoryEpisodeUnlocked(1),
+                "completion unlocks next episode");
 
             launch.Invoke(host, new object[] { "验收占位" });
-            typeof(GameMainUI).GetMethod("ReclaimInactiveTabletTasks", instance).Invoke(host, new object[] { false });
+            typeof(GameMainUI).GetMethod("ReclaimInactiveTabletTasks", instance).Invoke(host, new object[] { true });
             Assert(journey.IsSuspended, "return journey suspended");
-
             activate.Invoke(host, new object[] { journey });
+            Assert(journey.Root.Q(row + script2)?.Q<Button>()?.enabledSelf == true, "second episode now operable on resume");
+            Assert(journey.Root.Q(className: target) == null, "ordinary activation has no stale deep link");
 
-            buttons = journey.Root.Query<Button>().ToList();
-            var ep1Button = buttons.Find(b => b.text == "开始本幕" || b.text == "重温本幕");
-            Assert(ep1Button != null && ep1Button.enabledSelf, "ep1 button updated to unlocked and operable on resume");
+            var firstRoot = journey.Root;
+            bookmarks.SetValue(null, true);
+            activate.Invoke(host, new object[] { journey });
+            Assert(journey.Root.Q(row + script1) == null, "bookmark view active");
+            launch.Invoke(host, new object[] { "验收占位" });
+            GameMainUI.OpenReturnJourneyEpisode(script2);
+            Assert(journey.Root == firstRoot && journey.Root.Q(row + script2, target) != null, "live bookmark view switches to requested episode");
+            launch.Invoke(host, new object[] { "验收占位" });
+            typeof(GameMainUI).GetMethod("ReclaimInactiveTabletTasks", instance).Invoke(host, new object[] { true });
+            Assert(journey.IsSuspended, "journey suspended before explicit link");
+            GameMainUI.OpenReturnJourneyEpisode(script1);
+            Assert(journey.Root.Q(row + script1, target) != null && journey.Root.Q(row + script2, target) == null,
+                "explicit link overrides latest episode and reclaimed view");
+            Assert(PlayerPrefs.GetString("VN_ReplayScript", "") == replayBefore && !PlayerPrefs.HasKey("ArchiveStory_" + script2),
+                "navigation does not launch VN or mark the destination visited");
 
-            Debug.Log("TABLET_RETURN_JOURNEY_PROGRESSION_OK: ep1 unlocked and operable after ep0 completion");
+            Debug.Log("TABLET_RETURN_JOURNEY_PROGRESSION_OK: cold, live, suspended and locked episode links");
         }
         finally
         {
-            if (oldStory != 0) PlayerPrefs.SetInt("ArchiveStory_" + script1, oldStory); else PlayerPrefs.DeleteKey("ArchiveStory_" + script1);
-            if (oldScene != 0) PlayerPrefs.SetInt("ArchiveScene_" + script1, oldScene); else PlayerPrefs.DeleteKey("ArchiveScene_" + script1);
-            if (oldDebug != 0) PlayerPrefs.SetInt("DebugUnlockAllChapters", oldDebug); else PlayerPrefs.DeleteKey("DebugUnlockAllChapters");
-            if (oldGot0721 != 0) PlayerPrefs.SetInt("VN_Got0721", oldGot0721); else PlayerPrefs.DeleteKey("VN_Got0721");
+            foreach (string key in keys)
+                if (saved.TryGetValue(key, out int value)) PlayerPrefs.SetInt(key, value); else PlayerPrefs.DeleteKey(key);
             PlayerPrefs.Save();
-            inDetailField.SetValue(null, oldInDetail);
-            currentChapterField.SetValue(null, oldChapter);
+            detail.SetValue(null, oldDetail);
+            chapter.SetValue(null, oldChapter);
+            bookmarks.SetValue(null, oldBookmarks);
             typeof(GameMainUI).GetMethod("CloseTabletTask", instance).Invoke(host, new object[] { "归途" });
         }
     }

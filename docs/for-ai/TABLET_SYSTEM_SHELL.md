@@ -1,5 +1,11 @@
 # 平板系统层与协作计划（2026-10-23）
 
+## 归途与驾驶台导航
+
+- 超级岛「驾驶室」与拖拽入口共用 `AppNameFor(TrainCab)`，目的地是「驾驶台」，已在 3D 世界时收起平板。
+- 百科「在『归途』中回看此章」按 `ChapterScript` 打开归途幕次列表，朱红边标出目标行。由玩家再点按钮进行回放。未知或未解锁的剧目只提示，不切换应用。普通打开仍遵循原有进度和视图恢复逻辑。
+- `TabletInteractionReview.Batch` 的 `CheckReturnJourneyProgression` 覆盖首次打开、已在书签页、后台回收、未解锁、未知 ID 及普通恢复。另需在实机确认长列表滚动后目标行可见、点击驾驶室正确收起 3D 平板。
+
 2026-11-21 壁纸图集：平板相册的「相册 → 常用 → 壁纸图集」收录《雾峰初雪》《雾峰春水》《雾峰秋色》《雾峰雨后》《雾峰站·首班车前》。在大图页可设为桌面壁纸，再次查看当前壁纸时可恢复默认纸色。资源位于 `Resources/Wallpapers`，相册与桌面共用目录定义。桌面等比填充裁切，壁纸压暗设置同时作用于选中的壁纸和默认纸色。`TabletPresentationPreferences` 在现有 `presentation-v1.json` 保存可选 `desktopWallpaperId`，旧配置缺省时使用纸色，未知 ID 也使用纸色。锁屏继续由独立壁纸层控制。
 
 2026-11-21 默认壁纸与相册：桌面未选壁纸时默认使用《雾峰初雪》（`TabletGalleryModel.DefaultWallpaperId`，空 ID 解析为它；相册大图页在默认壁纸正在使用时显示「当前壁纸」，换成别的后可「恢复默认壁纸」）。相册支持左侧栏与顶部「照片 / 相册」两种形态，顶部形态的胶囊最左是侧栏图标，点击切回左侧栏；顶栏浮在滚动内容之上，内容滚到下面时被模糊（原生 backdrop-filter，仅此处使用，Dock 与桌面状态栏不用）。「本机图片」授权前先列出读取位置（系统默认位置可取消勾选，取消只记文件夹名；可经 Windows 选择文件夹对话框添加），点「开始读取」后才读。
@@ -165,7 +171,7 @@ Restored the existing ShowAffairsPage/ShowStoryPage entry points from HEAD after
   - 在 `TabletNotesAppUI.ReleaseTaskView` 中防御性兼容 `root == null` 场景，并在关闭或回收时安全清空静态 TextField 与 Label 引用。
 - **UI Toolkit 调度与 WeakReference 回归验证**：
   - 在 `TabletInteractionReview.Batch` 中扩充真实 Unity 批处理回归：
-    - **归途 (Return Journey)**：前序剧目完成（写入 `ArchiveStory_prologue_01_news`）后，通过任务后台回收再前台唤醒，下一幕（`prologue_02_day0`）按钮即时从“未解锁”更新为“开始本幕”，按钮 `enabledSelf == true` 且处于可交互状态（断言通过，输出 `TABLET_RETURN_JOURNEY_PROGRESSION_OK`）。
+    - **归途 (Return Journey)**：进入第 01 幕仅记录 `ArchiveStory_prologue_01_news`；完成才写 `ArchiveScene_prologue_01_news`，第 02 幕随即解锁。验收用 `return-journey-episode-<scriptId>` 定位对应幕的按钮，不按重复文案匹配。
     - **RDA 运营数据前台即时同步**：修改 `GameData.Money`、`Trust`、`TrainCondition`、`ExpectedPassengers` 等核心指标后，由占位任务切回 RDA 前台，即时触发数据重算与面板标签重绘，正确反映数值变更与“亟待大修”状态（断言通过，输出 `TABLET_RDA_DATA_UPDATE_OK`）。
     - **弱引用 (WeakReference) 与真实 GC 释放**：对笔记应用（`TabletNotesAppUI` 单任务关闭）与设置图鉴（`TabletSettingsAppUI.ShowTipsPage` 全任务关闭）分别挂载 `WeakReference` 监视视图根节点、内部词条标签与输入框。通过 `desktop.Focus()`、关闭独立审查窗口以解绑 UI Toolkit Panel 的事件调度器与焦点控制器强引用，经过受控 3 轮 `GC.Collect() + GC.WaitForPendingFinalizers()` 后，全部 6 个弱引用对象（`notesRoot`、`titleField`、`bodyField`、`settingsRoot`、`tipsPage`、`termLabel`）均确认已脱离强引用链并被 GC 彻底回收（`!weakRef.IsAlive` 全部成立，输出 `TABLET_WEAKREF_RELEASE_OK`）。
 - **运行验证结果**：
