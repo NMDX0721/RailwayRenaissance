@@ -89,14 +89,14 @@ public static class StoryArchiveProgress
                 UnlockStory("prologue_05_inspection");
                 break;
             case "prologue_06_team":
-                UnlockArchive("ArchiveChar_zhanggong");
                 UnlockArchive("ArchiveChar_liaiyi");
                 UnlockArchive("ArchiveChar_xingning");
-                UnlockArchive("ArchiveChar_zhaoshifu");
                 UnlockArchive("ArchiveChar_akari");
                 UnlockStory("prologue_06_team");
                 break;
             case "prologue_07_first_repair":
+                UnlockArchive("ArchiveChar_zhanggong");
+                UnlockArchive("ArchiveChar_zhaoshifu");
                 UnlockArchive("ArchiveTrain_nf5");
                 UnlockStory("prologue_07_first_repair");
                 break;

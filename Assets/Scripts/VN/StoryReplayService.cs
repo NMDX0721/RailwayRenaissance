@@ -15,6 +15,7 @@ public static class StoryReplayService
         PlayerPrefs.DeleteKey("VN_AutoLoad");
         PlayerPrefs.DeleteKey("VN_ShowLoadUI");
         PlayerPrefs.DeleteKey("VN_LoadSaveSlot");
+        PlayerPrefs.DeleteKey(BookmarkManager.ResumeLiveRunKey);
         PlayerPrefs.SetString("VN_ReplayScript", scriptName);
         PlayerPrefs.SetInt("VN_FromGameMain", 1);
         PlayerPrefs.Save();
