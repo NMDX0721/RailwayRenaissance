@@ -71,8 +71,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         else Debug.Log("[ReturnJourney] " + msg);
     }
 
-    public static void BuildReturnJourneyApp(VisualElement win, Action onExitApp = null, Action<string> showToast = null)
+    public static void BuildReturnJourneyApp(VisualElement win, Action onExitApp = null, Action<string> showToast = null, int targetEpisode = -1)
     {
+        bool locate = IsStoryEpisodeUnlocked(targetEpisode);
+        if (locate)
+        {
+            showBookmarks = false;
+            returnJourneyCurrentChapter = 0;
+            returnJourneyInDetail = true;
+        }
         if (onExitApp != null) s_onExitApp = onExitApp;
         if (showToast != null) s_showToast = showToast;
         win.Clear();
@@ -636,7 +643,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 bool epDone = IsStoryEpisodeCompleted(i);
 
                 // 外层条目容器（包含条外大号序号 + 斜切条本体）
-                var itemRow = new VisualElement();
+                var itemRow = new VisualElement { name = "return-journey-episode-" + ep.scriptId };
                 itemRow.style.flexDirection = FlexDirection.Row;
                 itemRow.style.alignItems = Align.Center;
                 itemRow.style.marginBottom = 10;
@@ -671,9 +678,15 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 item.style.paddingTop = 10; item.style.paddingBottom = 10;
                 itemRow.Add(item);
 
-                if (i == latestUnlockedIdx)
+                if (i == (locate ? targetEpisode : latestUnlockedIdx))
                 {
                     targetFocusElement = itemRow;
+                    if (locate)
+                    {
+                        itemRow.AddToClassList("return-journey-target");
+                        item.style.borderLeftWidth = 4;
+                        item.style.borderLeftColor = CrimsonSeal;
+                    }
                 }
 
                 // 左半部分：图标 + 标题 + 描述
@@ -745,7 +758,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
 
             // 默认定位到最新解锁的地方（如果仅第 1 幕则定位在最下面）
-            epScrollView.schedule.Execute(() =>
+            void ScrollToEpisode()
             {
                 if (targetFocusElement != null)
                 {
@@ -755,7 +768,19 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 {
                     epScrollView.scrollOffset = new Vector2(0, 99999f);
                 }
-            });
+            }
+            if (locate)
+            {
+                // 首帧布局前 ScrollTo 可能按零高度计算；目标行获得实际几何后只定位一次。
+                void OnRowLayout(GeometryChangedEvent evt)
+                {
+                    if (evt.newRect.height <= 0) return;
+                    targetFocusElement.UnregisterCallback<GeometryChangedEvent>(OnRowLayout);
+                    epScrollView.schedule.Execute(ScrollToEpisode);
+                }
+                targetFocusElement.RegisterCallback<GeometryChangedEvent>(OnRowLayout);
+            }
+            else epScrollView.schedule.Execute(ScrollToEpisode);
         }
     }
 

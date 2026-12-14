@@ -953,8 +953,8 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                     brakeBtn.style.marginRight = 8;
                     cabActions.Add(brakeBtn);
 
-                    var rdaBtn = CreateTextActionBtn("驾驶室", TabletTheme.Accent, () => { SetExpanded(false); _onLaunchApp?.Invoke("归途"); });
-                    cabActions.Add(rdaBtn);
+                    var cabBtn = CreateTextActionBtn("驾驶室", TabletTheme.Accent, () => { SetExpanded(false); _onLaunchApp?.Invoke(AppNameFor(s)); });
+                    cabActions.Add(cabBtn);
                     break;
 
                 // ---------- 3. 录音大岛 ----------
