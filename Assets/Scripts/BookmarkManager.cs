@@ -20,6 +20,8 @@ public static class BookmarkManager
         public string previewText;
         public bool isAuto;
         public bool isCompleted;
+        // 旧自动书签无此字段，可能被回看误写；有来源的正常阅读书签仍可续播新周目。
+        public bool recordedInLiveRun;
         public long updatedAt;
         public VNVariableState[] variables;
     }
@@ -71,6 +73,7 @@ public static class BookmarkManager
                 bm.episodeNum = episodeNum;
                 bm.updatedAt = Now();
                 bm.isCompleted = false;
+                bm.recordedInLiveRun = true;
                 bm.variables = state ?? VNManager.Instance?.CaptureVariableState();
                 SaveAuto(i, bm, flushNow);
                 return;
@@ -90,6 +93,7 @@ public static class BookmarkManager
             previewText = TrimPreview(preview),
             isAuto = true,
             isCompleted = false,
+            recordedInLiveRun = true,
             updatedAt = Now(),
             variables = state ?? VNManager.Instance?.CaptureVariableState()
         };
@@ -99,20 +103,20 @@ public static class BookmarkManager
     /// <summary>话完成：销毁该话的自动书签（从头回看不需书签）。</summary>
     public static void ClearAutoBookmark(string scriptName)
     {
+        bool removed = false;
         for (int i = 0; i < AutoSlotCount; i++)
         {
             var bm = LoadAuto(i);
-            if (bm != null && bm.scriptName == scriptName)
-            {
-                PlayerPrefs.DeleteKey(AutoKey + i);
-                cachedAutoJson[i] = null;
-                cachedAuto[i] = null;
-                pendingAutoSaveDirty = false;
-                lastFlushTime = Time.unscaledTime;
-                PlayerPrefs.Save();
-                return;
-            }
+            if (bm == null || bm.scriptName != scriptName) continue;
+            PlayerPrefs.DeleteKey(AutoKey + i);
+            cachedAutoJson[i] = null;
+            cachedAuto[i] = null;
+            removed = true;
         }
+        if (!removed) return;
+        pendingAutoSaveDirty = false;
+        lastFlushTime = Time.unscaledTime;
+        PlayerPrefs.Save();
     }
 
     /// <summary>获取所有自动书签。</summary>
@@ -132,8 +136,53 @@ public static class BookmarkManager
     public static Bookmark FindIncompleteAuto()
     {
         foreach (var bm in GetAllAuto())
-            if (!bm.isCompleted && IsPlayable(bm)) return bm;
+            if (!bm.isCompleted && CanResumeLive(bm)) return bm;
         return null;
+    }
+
+    // ArchiveScene 是跨周目已读记录，不单独充当经营状态。
+    public static bool HasEstablishedPrologueGameplay() =>
+        GameData.PrologueSettled ||
+        (HasArchivedFinalEpisode() && VNSaveSystem.HasUsableGameplayData(DayLoopController.AutoSaveSlot));
+
+    public static bool CanResumeQueuedLiveRun(string scriptName, int sceneIndex, int dialogueIndex)
+    {
+        if (!PrologueReplayPolicy.IsPrologueScript(scriptName)) return true;
+        // 旧版可能已把跳转意图写入磁盘；重载后消费时也检查实际书签来源。
+        foreach (var bm in GetAllAuto())
+            if (bm.scriptName == scriptName && bm.sceneIndex == sceneIndex && bm.dialogueIndex == dialogueIndex &&
+                bm.recordedInLiveRun)
+                return true;
+        return !IsStaleLegacyPrologueBookmark(new Bookmark
+        {
+            scriptName = scriptName,
+            sceneIndex = sceneIndex,
+            dialogueIndex = dialogueIndex,
+        });
+    }
+
+    private static bool CanResumeLive(Bookmark bm)
+    {
+        var script = LoadBookmarkScript(bm?.scriptName);
+        return IsPlayable(bm, script) && !IsStaleLegacyPrologueBookmark(bm, script);
+    }
+
+    private static bool HasArchivedFinalEpisode() => PlayerPrefs.GetInt("ArchiveScene_" + PrologueReplayPolicy.FinalScript, 0) == 1;
+
+    private static bool IsStaleLegacyPrologueBookmark(Bookmark bm, ScriptData script = null)
+    {
+        if (bm.recordedInLiveRun || !PrologueReplayPolicy.IsPrologueScript(bm.scriptName)) return false;
+        if (HasEstablishedPrologueGameplay()) return true;
+
+        // 旧版第 10 幕会把执行过的结算指令存成未完书签。即使玩家还没过日、没创建经营自动槽，
+        // 已记通关后只忽略精确落在结算指令的旧自动书签；普通可阅读坐标仍按旧档续播。
+        if (bm.scriptName != PrologueReplayPolicy.FinalScript || !HasArchivedFinalEpisode()) return false;
+        script ??= LoadBookmarkScript(bm.scriptName);
+        if (bm.sceneIndex < 0 || bm.sceneIndex >= (script?.scenes?.Length ?? 0)) return false;
+        var entries = script.scenes[bm.sceneIndex]?.d;
+        if (bm.dialogueIndex < 0 || bm.dialogueIndex >= (entries?.Length ?? 0)) return false;
+        var entry = entries[bm.dialogueIndex];
+        return PrologueReplayPolicy.IsHandoff(bm.scriptName, entry?.t, entry?.text);
     }
 
     /// <summary>标记自动书签已完成（话完成时先标记，若后续回看仍保留位置但不再提示）。</summary>
@@ -235,7 +284,7 @@ public static class BookmarkManager
     /// 归途书签/回看为 false（只读回看，不动自动书签和经营）。</param>
     public static bool JumpToBookmark(Bookmark bm, bool resumeLiveRun = false)
     {
-        if (!IsPlayable(bm)) return false;
+        if (!(resumeLiveRun ? CanResumeLive(bm) : IsPlayable(bm))) return false;
         if (resumeLiveRun) PlayerPrefs.SetInt(ResumeLiveRunKey, 1);
         else PlayerPrefs.DeleteKey(ResumeLiveRunKey);
         PlayerPrefs.SetString("VN_ReplayScript", bm.scriptName);
@@ -249,16 +298,19 @@ public static class BookmarkManager
         return true;
     }
 
-    public static bool IsPlayable(Bookmark bm)
-    {
-        if (bm == null || string.IsNullOrEmpty(bm.scriptName)) return false;
-        var asset = Resources.Load<TextAsset>("Scripts/" + bm.scriptName);
-        if (asset == null) return false;
-        ScriptData script;
-        try { script = JsonUtility.FromJson<ScriptData>(asset.text); }
-        catch { return false; }
+    public static bool IsPlayable(Bookmark bm) => IsPlayable(bm, LoadBookmarkScript(bm?.scriptName));
+
+    private static bool IsPlayable(Bookmark bm, ScriptData script) =>
         // 场景还在即可续播：脚本改写后句号越界时由 VNManager 退回该场景开头（VNCursorPolicy）
-        return VNCursorPolicy.IsResumable(VNManager.SceneLengths(script), bm.sceneIndex);
+        bm != null && VNCursorPolicy.IsResumable(VNManager.SceneLengths(script), bm.sceneIndex);
+
+    private static ScriptData LoadBookmarkScript(string scriptName)
+    {
+        if (string.IsNullOrEmpty(scriptName)) return null;
+        var asset = Resources.Load<TextAsset>("Scripts/" + scriptName);
+        if (asset == null) return null;
+        try { return JsonUtility.FromJson<ScriptData>(asset.text); }
+        catch { return null; }
     }
 
     public static VNVariableState[] TakeReplayVariables()

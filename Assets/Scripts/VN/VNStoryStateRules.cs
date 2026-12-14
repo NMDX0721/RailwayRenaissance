@@ -153,6 +153,15 @@ public static class VNChoiceFlags
 /// <summary>序章第 10 段结尾 TRANSITION_TO_GAMEPLAY 是否写入经营开局数据。</summary>
 public static class PrologueReplayPolicy
 {
+    public const string FinalScript = "prologue_10_transition";
+    public const string HandoffCommand = "TRANSITION_TO_GAMEPLAY";
+
+    public static bool IsPrologueScript(string scriptName) =>
+        scriptName != null && scriptName.StartsWith("prologue_", StringComparison.Ordinal);
+
+    public static bool IsHandoff(string scriptName, string entryType, string text) =>
+        scriptName == FinalScript && entryType == "special" && text == HandoffCommand;
+
     /// <summary>
     /// 归途回看/书签跳转（replayInjected）且本局经营已经开局（prologueSettled）时，只回到归途，不再初始化经营。
     /// 新游戏、续播、或从未开局的存档照常开局。
