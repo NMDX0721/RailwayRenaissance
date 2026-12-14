@@ -19,13 +19,15 @@ public partial class VNManager
         ClearJumpUndo();
         currentScript = jsonParser.LoadScript(scriptName);
         if (currentScript == null) { Debug.LogError("Failed to load: " + scriptName); return; }
-        if (sceneIndex < 0 || sceneIndex >= currentScript.scenes.Length || dialogueIndex < 0 ||
-            dialogueIndex >= (currentScript.scenes[sceneIndex].d?.Length ?? 0))
+        if (!VNCursorPolicy.IsResumable(SceneLengths(currentScript), sceneIndex))
         {
             BookmarkManager.TakeReplayVariables();
             StartScript(scriptName);
             return;
         }
+        // 脚本改写后旧书签的句号可能越界：退回该场景开头，而不是整话重来
+        if (!VNCursorPolicy.Resolve(SceneLengths(currentScript), ref sceneIndex, ref dialogueIndex))
+            Debug.LogWarning($"[VN] 书签坐标已越界，退回 {scriptName} 第 {sceneIndex} 场开头");
         currentScriptName = scriptName;
         currentSceneIndex = sceneIndex;
         currentDialogueIndex = dialogueIndex;
@@ -39,6 +41,7 @@ public partial class VNManager
         vnBacklog?.Clear();
         characterSpriteManager?.ClearAll();
         RestoreVariableState(BookmarkManager.TakeReplayVariables());
+        variableHistory.Clear();
 
         var scene = currentScript.scenes[Mathf.Min(sceneIndex, currentScript.scenes.Length - 1)];
         if (!string.IsNullOrEmpty(scene.bg))
@@ -46,6 +49,15 @@ public partial class VNManager
         RestoreCursorBgm(scene, dialogueIndex);
         characterSpriteManager?.ClearAll();
         ShowCurrentDialogue();
+    }
+
+    /// <summary>各场景句数（坐标校验用）。</summary>
+    public static int[] SceneLengths(ScriptData script)
+    {
+        if (script?.scenes == null) return new int[0];
+        var lengths = new int[script.scenes.Length];
+        for (int i = 0; i < lengths.Length; i++) lengths[i] = script.scenes[i]?.d?.Length ?? 0;
+        return lengths;
     }
 
     private string ResolveCursorBgm(SceneData scene, int dialogueIndex)
@@ -201,8 +213,13 @@ public partial class VNManager
         }
 
         RestoreVariableState(saveData.variables);
-        currentSceneIndex = saveData.sceneIndex;
-        currentDialogueIndex = saveData.dialogueIndex;
+        variableHistory.Clear();
+        int loadScene = saveData.sceneIndex, loadDialogue = saveData.dialogueIndex;
+        // 存档写于旧版脚本时坐标可能越界（如 06 改写后旧档 30 处）：退回该场景开头，避免越界报错卡死
+        if (!VNCursorPolicy.Resolve(SceneLengths(currentScript), ref loadScene, ref loadDialogue))
+            Debug.LogWarning($"[VN] 存档坐标已越界，退回 {currentScriptName} 第 {loadScene} 场开头");
+        currentSceneIndex = loadScene;
+        currentDialogueIndex = loadDialogue;
         RebuildProgressCache();
         ResetProgressShown();
         RefreshBookmarkMarks();
@@ -462,6 +479,8 @@ public partial class VNManager
         StopAutoPlay();
         currentSceneIndex = sceneIndex;
         currentDialogueIndex = dialogueIndex;
+        // 跳回选项之前：还原当时的变量，之后改选不会留下另一边的标记；跳回再跳前则还原当时的选择
+        RestoreVariablesAt(sceneIndex, dialogueIndex);
         if (!preserveProgressFrontier)
         {
             ResetProgressShown();

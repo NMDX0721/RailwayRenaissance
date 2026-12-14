@@ -107,6 +107,10 @@ public class NpcMemory
 public static class CrewManager
 {
     private static List<CrewMember> crew = new List<CrewMember>();
+
+    // 剧情入职：未到入职剧情话的员工先放这里，不进名单、不算工资（StoryCrewSchedule）
+    private static readonly List<CrewMember> pendingStoryCrew = new List<CrewMember>();
+    private static readonly HashSet<string> storyJoinedIds = new HashSet<string>();
     private static Dictionary<string, NpcMemory> npcMemories = new Dictionary<string, NpcMemory>();
 
     // === 成长曲线：技能名 → 各等级升级所需天数（0→1, 1→2, 2→3, 3→4, 4→5） ===
@@ -304,7 +308,67 @@ public static class CrewManager
             }
         });
 
+        HoldPendingStoryCrew();
         Debug.Log("[CrewManager] 初始化完成，共 " + crew.Count + " 名员工。");
+    }
+
+    // ===== 剧情入职（李阿姨第一章第 2 集转正等） =====
+
+    /// <summary>把尚未剧情入职的员工移出名单。</summary>
+    private static void HoldPendingStoryCrew()
+    {
+        pendingStoryCrew.Clear();
+        for (int i = crew.Count - 1; i >= 0; i--)
+        {
+            if (StoryCrewSchedule.IsOnRoster(crew[i].id, storyJoinedIds)) continue;
+            pendingStoryCrew.Insert(0, crew[i]);
+            crew.RemoveAt(i);
+        }
+    }
+
+    /// <summary>剧情入职：员工进入正式名单（幂等）。</summary>
+    public static void JoinStoryCrew(string crewId)
+    {
+        if (!StoryCrewSchedule.RequiresStoryJoin(crewId)) return;
+        storyJoinedIds.Add(crewId);
+        int idx = pendingStoryCrew.FindIndex(m => m.id == crewId);
+        if (idx < 0) return;
+        crew.Add(pendingStoryCrew[idx]);
+        pendingStoryCrew.RemoveAt(idx);
+        Debug.Log("[CrewManager] 剧情入职：" + crewId);
+    }
+
+    /// <summary>剧情话播完：按入职表让对应员工转正。</summary>
+    public static void OnStoryEpisodeCompleted(string scriptName)
+    {
+        foreach (string id in StoryCrewSchedule.JoiningOn(scriptName)) JoinStoryCrew(id);
+    }
+
+    /// <summary>新开局：剧情入职全部回到未入职。</summary>
+    public static void ResetStoryCrew()
+    {
+        storyJoinedIds.Clear();
+        for (int i = crew.Count - 1; i >= 0; i--)
+        {
+            if (!StoryCrewSchedule.RequiresStoryJoin(crew[i].id)) continue;
+            pendingStoryCrew.Insert(0, crew[i]);
+            crew.RemoveAt(i);
+        }
+    }
+
+    public static string[] GetStoryJoinedIds()
+    {
+        var ids = new string[storyJoinedIds.Count];
+        storyJoinedIds.CopyTo(ids);
+        return ids;
+    }
+
+    /// <summary>读档：还原已剧情入职的员工（老档没有这一项，视为都未入职）。</summary>
+    public static void RestoreStoryJoined(string[] ids)
+    {
+        ResetStoryCrew();
+        if (ids == null) return;
+        foreach (string id in ids) JoinStoryCrew(id);
     }
 
     internal static void ApplyVNExitCrewData(CrewData[] crewData)

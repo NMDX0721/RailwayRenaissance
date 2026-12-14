@@ -26,6 +26,9 @@ public static class BookmarkManager
 
     [Serializable] private class ReplayState { public VNVariableState[] variables; }
 
+    /// <summary>本次 VN_ReplayScript 是续播（正常进度）而不是回看。</summary>
+    public const string ResumeLiveRunKey = "VN_ReplayResume";
+
     private const int AutoSlotCount = 5;
     private const string AutoKey = "Bookmark_Auto_";     // Bookmark_Auto_0 ~ 4
     private const string ManualKey = "Bookmark_Manual_"; // Bookmark_Manual_<id>
@@ -228,9 +231,13 @@ public static class BookmarkManager
     }
 
     /// <summary>跳转到书签位置（故事回看，走 VN_ReplayScript 机制）。</summary>
-    public static bool JumpToBookmark(Bookmark bm)
+    /// <param name="resumeLiveRun">「继续观看」未完成的正常进度：续播后照常推进自动书签、照常开局经营；
+    /// 归途书签/回看为 false（只读回看，不动自动书签和经营）。</param>
+    public static bool JumpToBookmark(Bookmark bm, bool resumeLiveRun = false)
     {
         if (!IsPlayable(bm)) return false;
+        if (resumeLiveRun) PlayerPrefs.SetInt(ResumeLiveRunKey, 1);
+        else PlayerPrefs.DeleteKey(ResumeLiveRunKey);
         PlayerPrefs.SetString("VN_ReplayScript", bm.scriptName);
         PlayerPrefs.SetInt("VN_ReplayScene", bm.sceneIndex);
         PlayerPrefs.SetInt("VN_ReplayDialogue", bm.dialogueIndex);
@@ -250,9 +257,8 @@ public static class BookmarkManager
         ScriptData script;
         try { script = JsonUtility.FromJson<ScriptData>(asset.text); }
         catch { return false; }
-        return script?.scenes != null && bm.sceneIndex >= 0 && bm.sceneIndex < script.scenes.Length &&
-            script.scenes[bm.sceneIndex]?.d != null && bm.dialogueIndex >= 0 &&
-            bm.dialogueIndex < script.scenes[bm.sceneIndex].d.Length;
+        // 场景还在即可续播：脚本改写后句号越界时由 VNManager 退回该场景开头（VNCursorPolicy）
+        return VNCursorPolicy.IsResumable(VNManager.SceneLengths(script), bm.sceneIndex);
     }
 
     public static VNVariableState[] TakeReplayVariables()

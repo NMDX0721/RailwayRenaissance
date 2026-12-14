@@ -213,6 +213,9 @@ public static class GameData
     }
 
     public static int Day { get; private set; } = 1;
+
+    /// <summary>本局经营已由序章结算开局（或从经营存档读入）。归途回看第 10 段时据此不再重新开局。</summary>
+    public static bool PrologueSettled { get; private set; }
     public static int Money { get; private set; } = 40000;
     public static int Trust { get; private set; } = 62;
     public static int TrainCondition { get; private set; } = 70;
@@ -463,6 +466,7 @@ public static class GameData
         ExpectedPassengers = data.expectedPassengers;
         Day = data.day;
         CarCount = data.carCount > 0 ? data.carCount : 2;
+        PrologueSettled = true;
 
         // T304: 从本地持久化还原或安全默认值（老档向下兼容）
         PoliticalPressure = PlayerPrefs.GetFloat("GameData_PoliticalPressure", 0.20f);
@@ -574,6 +578,7 @@ public static class GameData
     {
         // 从 GameConfig 读取初始资金
         GameConfig config = GameConfig.Load();
+        PrologueSettled = false;
         Day = 1;
         Money = Mathf.RoundToInt(config.startMoney);
         BankruptcyCount = 0;
@@ -630,6 +635,7 @@ public static class GameData
     {
         // 1. 先初始化所有底层子系统（加载种子、沙能、事件等）
         InitializeSubsystems();
+        CrewManager.ResetStoryCrew(); // 新开局：李阿姨等剧情入职的员工此时还不在正式名单
 
         RailwayRenaissance.Systems.RegulatoryEventSystem.ResetState();
 
@@ -675,6 +681,7 @@ public static class GameData
 
         // 3. 标记已初始化（防止被 AdvanceDay 中的 InitializeIfNeeded 覆盖或重置）
         initialized = true;
+        PrologueSettled = true;
     }
 
     // ===== 策略循环 =====
