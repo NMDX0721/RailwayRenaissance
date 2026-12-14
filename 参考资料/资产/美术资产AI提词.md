@@ -27,7 +27,7 @@
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
 - [1.9 16表情差分图谱模板](#19-16表情差分图谱44网格铺满全画面)
 - [1.10 小黄鼠五鼠家族视觉基准与紫苏／豆包／小穗定稿提词](#110-小黄鼠五鼠家族视觉基准与紫苏团子增量提词) 🆕 2026-11-26 补齐五鼠
-- [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 12-13 改 19 岁，用 v3 提示词（贴原版改年龄）
+- [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--19-岁茶摊女掌柜) ✅ 12-14 定稿入库（衣着用户自定），旧 28 岁版留作路人
 - [1.12 宋晚铃（songwanling · 13 岁养女）](#112-宋晚铃songwanling--13-岁李秀兰的养女-2026-12-13-新增) 🆕 12-13 新增
 - [1.13 周宁远（zhouningyuan · 66 岁，老陈的丈夫）](#113-周宁远zhouningyuan--66-岁老陈的丈夫-2026-12-13-新增) 🆕 12-13 新增
 
@@ -1201,7 +1201,23 @@ Create a complete 2D thick-brown-line hand-drawn storybook character reference s
 
 ---
 
-### 1.11 茶嫂（许清芸，`chasao` · 28 岁年轻茶坊女掌柜）
+### 1.11 茶嫂（许清芸，`chasao` · 19 岁茶摊女掌柜）
+
+> **2026-12-14 定稿 ✅**：用户自己定了衣着出图，说「就用这张」。已抠成透明底换进 `Resources/characters/chasao_normal.png`；12-03 的 28 岁版改名 `chasao_v1_28.png` 留作路人备用。下面 v3、v2、① 都是过程稿，不再用。之后画表情差分，以这段定稿描述为准（同机位、同服装、同 1024×1536）：
+
+```text
+Xu Qingyun ("Chasao"), 19-year-old Chinese mountain tea-stall girl, same design as the approved sprite:
+- dark espresso-brown hair in a big messy high bun with loose windswept bangs, a FLAT GOLD LEAF-SHAPED hairpin in the bun and a small brass clip near the ear
+- half-lidded sly dark-amber eyes, toothy teasing grin
+- cream-white collared shirt with sleeves rolled to the forearm, cropped to show a little of the waist, two dark suspenders
+- moss-green drop-shoulder jacket slipping off to the elbows, wine-red lining, brass buttons
+- dark brown wide cuffed shorts with a belt, a brass pocket watch hanging at the front of the waist
+- small brown leather pouch and a white leaf-print cloth at the right hip, leather-strap wristwatch on the left wrist
+- white ribbed crew socks with two wine-red stripes, white chunky sneakers with wine-red panels and wine-red laces
+- left hand: small black-steel tea pruning shears, blades slightly open; right hand: a roasted pumpkin seed at her lips
+- (normal pose only) right foot resting on Doubao's small wooden box with a mouse-hole door and a cracked lid, a corked glass jar of pumpkin seeds beside it
+```
+
 
 > **2026-12-13 v3（用户看了 v2 出图说「有点小奇怪」，对比原图后重写）**：v2 出图偏离原版的地方是：张嘴大笑露虎牙加腮红，像个普通开朗少女，丢了原版半眯眼的坏笑；衬衫扣子开到胸口；裤脚没卷、没有灰色罗纹袜；茶剪画成了园艺修枝剪，举在胸前；两腿交叉的走路姿势重心不稳。v3 尽量贴着原版，只把年龄感调到 19 岁。**推荐用 A**：拿仓库里的原版立绘 `chasao_normal.png` 做参考图直接改；没有改图功能时用 B。
 
