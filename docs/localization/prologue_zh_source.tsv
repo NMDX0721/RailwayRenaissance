@@ -1432,7 +1432,7 @@ ch06.S0.026	prologue_06_team	n			近两米宽厚的背脊像堵黑铁墙，将�
 ch06.S0.027	prologue_06_team	d	老陈	worried	秀兰，孩子刚走完十五公里巡线，脚底全是血泡，你容他喘口气……		
 ch06.S0.028	prologue_06_team	d	林彪悍	serious	陈叔，张工呢？还有闹吃，工务那头谁在管？		
 ch06.S0.029	prologue_06_team	n			老陈沉默了一会儿。		
-ch06.S0.030	prologue_06_team	d	老陈	sad	铁英三月二十七号在交接班簿上签了「不能运用」。签完那天起，就没再进过车棚。		
+ch06.S0.030	prologue_06_team	d	老陈	sad	小张三月二十七号在交接班簿上签了「不能运用」。签完那天起，就没再进过车棚。		
 ch06.S0.031	prologue_06_team	d	老陈	calm	闹吃在公路工程队打路基，挣得比站里哪个月都多。她说铁路死了，叫我别再上门。		
 ch06.S0.032	prologue_06_team	d	李阿姨	serious	还有车棚里那个野丫头。上礼拜又少了两个紫铜垫圈，我不说你们也知道是谁。		
 ch06.S0.033	prologue_06_team	d	老陈	normal	那孩子拆是拆，拆完都装回去了。		
@@ -1511,7 +1511,7 @@ ch06.S2.011	prologue_06_team	d	老陈	serious	松动剂浸泡十二小时，明�
 ch06.S2.012	prologue_06_team	d	老陈	serious	库房老木箱底下还拿油布裹着一副备用的喷油嘴偶件，放了四年，成色谁也说不准。旧的能研磨就研磨，实在拉伤，再拆封那副旧存货。		
 ch06.S2.013	prologue_06_team	d	老陈	worried	可这活儿，我一双手不够。缸盖要人扶，泵要人验，研磨得有个手稳的主刀。		
 ch06.S2.014	prologue_06_team	d	林彪悍	serious	张工那边，明早我去敲门。		
-ch06.S2.015	prologue_06_team	d	老陈	normal	别去。铁英那个人，你越请她越不来。		
+ch06.S2.015	prologue_06_team	d	老陈	normal	别去。小张那个人，你越请她越不来。		
 ch06.S2.016	prologue_06_team	d	老陈	calm	你明早在棚里把泵拆响了，隔两条街她都听得见。听见了来不来，是她的事。		
 ch06.S2.017	prologue_06_team	thought	林彪悍	calm	[原来要请的不是人。是那台车的动静。]		
 ch06.S2.018	prologue_06_team	d	林彪悍	serious	那闹吃呢？		
@@ -1654,7 +1654,7 @@ ch07.S0.023	prologue_07_first_repair	n			一个女人站在门口。卡其色连
 ch07.S0.024	prologue_07_first_repair	n			工装前兜里插着一把旧游标卡尺，主尺刻度早被磨平了。		
 ch07.S0.025	prologue_07_first_repair	d	张工	serious	谁家孩子拿八磅锤敲缸盖？隔两条街我都听见了。		
 ch07.S0.026	prologue_07_first_repair	d	苏星柠	shocked	张、张师傅？！		
-ch07.S0.027	prologue_07_first_repair	d	老陈	gentle	铁英。		
+ch07.S0.027	prologue_07_first_repair	d	老陈	gentle	小张。		
 ch07.S0.028	prologue_07_first_repair	d	张工	serious	别叫我。我路过，听见有人在拆我签死的车。		
 ch07.S0.029	prologue_07_first_repair	n			她的目光越过老陈，落在我缠着布的右手上。		
 ch07.S0.030	prologue_07_first_repair	d	张工	serious	下午你在棚里跟喷油泵较劲的事，老陈跟我说过了。一身蛮力，方向却反拧了半扣。		
@@ -1739,7 +1739,7 @@ ch07.S1.007	prologue_07_first_repair	n			箱角包着厚厚的黄铜护角。
 ch07.S1.008	prologue_07_first_repair	n			铜锁已经被岁月磨成了温润哑光。		
 ch07.S1.009	prologue_07_first_repair	n			箱盖顶端刻着两行苍劲工整的行楷。		
 ch07.S1.010	prologue_07_first_repair	n			差之一厘失之千里，心存敬畏方驭铁龙。		
-ch07.S1.011	prologue_07_first_repair	d	老陈	gentle	这是你爷爷当年在机务段用的老工具箱。当年为了调顺耕牛这套底盘和走行部，他在车底下一趴就是整整三个月，浑身工装浸透了柴油，硬得能立在地上。这四年我隔些日子就擦一回，量具也按册子保养着。今天拿出来，你跟张工一起用。		
+ch07.S1.011	prologue_07_first_repair	d	老陈	gentle	这是你爷爷当年在机务段用的老工具箱。当年为了调顺耕牛这套底盘和走行部，他在车底下一趴就是整整三个月，浑身工装浸透了柴油，硬得能立在地上。这四年我隔些日子就擦一回，量具也按册子保养着。今天拿出来，你跟小张一起用。		
 ch07.S1.012	prologue_07_first_repair	d	林彪悍	serious	爷爷趴了三个月才摸顺的底盘……今天这副喷油嘴，我也绝不给老站长丢脸。		
 ch07.S1.013	prologue_07_first_repair	d	老陈	calm	里面有全套千分表、原厂外径千分尺、还有六根德国进口的针阀通孔通针。今天交给你。		
 ch07.S1.014	prologue_07_first_repair	n			沉甸甸的铜钥匙落入我的掌心。		
@@ -1749,7 +1749,7 @@ ch07.S1.017	prologue_07_first_repair	n			箱内绒布凹槽里整齐码放着银
 ch07.S1.018	prologue_07_first_repair	n			底衬下压着发黄的机车检修记录手迹。		
 ch07.S1.019	prologue_07_first_repair	d	老陈	gentle	你看这页，你爷爷当年写的：针阀偶件间隙三微米，手指沾柴油轻推，滑落如抽丝，方为上品。		
 ch07.S1.020	prologue_07_first_repair	d	老陈	calm	柴油机是铁打的肺叶。气门是它的喉咙，油泵是它的心脏，而喷油嘴就是它的声带。声带哑了，整条铁路就没声没息了。		
-ch07.S1.021	prologue_07_first_repair	d	老陈	calm	那年大暴雨，铁轨泡在水里三天。你爷爷先带人清沟、复查线路，我和张工在棚里清洗、试验喷油器。车和路都查过了，才放那趟粮车走。		
+ch07.S1.021	prologue_07_first_repair	d	老陈	calm	那年大暴雨，铁轨泡在水里三天。你爷爷先带人清沟、复查线路，我和小张在棚里清洗、试验喷油器。车和路都查过了，才放那趟粮车走。		
 ch07.S1.022	prologue_07_first_repair	d	张工	smile	那年头手头紧，全凭两手和半罐研磨膏，手指肚磨破皮被柴油杀得钻心疼。可车头一响，谁也不觉得疼了。		
 ch07.S1.023	prologue_07_first_repair	n			晨风吹拂着发黄的纸页。		
 ch07.S1.024	prologue_07_first_repair	n			蓝色墨水字迹力透纸背。		
@@ -1914,7 +1914,7 @@ ch08.S1.014	prologue_08_first_run	n			张工抬手指着驾驶台下方的机械
 ch08.S1.015	prologue_08_first_run	n			她的手指骨节粗大，上面布满经年累月的烫伤与油污。		
 ch08.S1.016	prologue_08_first_run	d	张工	serious	这台机器的活塞裙部与缸套间隙，冷态下只有零点一二毫米！		
 ch08.S1.017	prologue_08_first_run	d	张工	serious	水温不到八十度就猛拉高转速，铝活塞受热膨胀比铸铁缸壁快三倍，瞬间就会把润滑油膜刮得干干净净！		
-ch08.S1.018	prologue_08_first_run	d	老陈	serious	铁英，你说的机械规矩我都懂。可你没蹲在路边看过茶农掉眼泪！		
+ch08.S1.018	prologue_08_first_run	d	老陈	serious	小张，你说的机械规矩我都懂。可你没蹲在路边看过茶农掉眼泪！		
 ch08.S1.019	prologue_08_first_run	d	老陈	gentle	山里的高山毛茶搁一晚上就发酵泛红，明天的收购价直接得腰斩！那是人家全家一季的口粮钱！		
 ch08.S1.020	prologue_08_first_run	d	老陈	excited	以前全盛的时候，咱们这条线上午一趟小票客车，下午一趟混跑货车，刮风下雨哪天停过？		
 ch08.S1.021	prologue_08_first_run	d	老陈	serious	这台 NF-5K 我开了二十来年。可知道它的脾气，也得按检查结果说话。		
@@ -2182,7 +2182,7 @@ ch09.S0.049	prologue_09_funding	n			帆布工装裤腿上沾满了新鲜的红�
 ch09.S0.050	prologue_09_funding	d	赵师傅	serious	二号弯道那三十根劣化木枕，已经标进更换清单。限速放行不等于就此不管，得按计划换新。		
 ch09.S0.051	prologue_09_funding	d	赵师傅	serious	北段三号涵洞已经补砟捣实，今天复测还要看沉降。不能因为试车过了一趟，就把观察记录停了。		
 ch09.S0.052	prologue_09_funding	d	赵师傅	serious	要恢复日常货运，这些处所都得按复核意见逐项销号。安全条件不够，宁可少开，也不能硬压重车。		
-ch09.S0.053	prologue_09_funding	d	老陈	smile	……铁英和闹吃说得都对，机器跟人一样，饿着肚子干活早晚得出大险情。		
+ch09.S0.053	prologue_09_funding	d	老陈	smile	……小张和闹吃说得都对，机器跟人一样，饿着肚子干活早晚得出大险情。		
 ch09.S0.054	prologue_09_funding	d	老陈	calm	这些年我在这破车站里守着，能省一分是一分。但铁道上的安全钱，一文钱都省不得！		
 ch09.S0.055	prologue_09_funding	d	老陈	calm	当年矿务局还在，每个月都给拨专项运营款。如今矿务局撤了，咱们这铁道必须自己找饭吃！		
 ch09.S0.056	prologue_09_funding	n			老陈从胸前解开洗得泛白的工装纽扣。		
