@@ -75,7 +75,7 @@
 - [2.38 序章新闻·沙能诞生](#238-序章新闻沙能诞生news_2050) ❌ 待生成
 - [2.39 序章新闻·铁路衰落](#239-序章新闻铁路衰落news_2072) ❌ 待生成
 - [2.40 列车 Sprite（NF-5K/SY-22 侧视）](#240-列车-spritenf-5ksy-22-侧视--规划-a3) ❌ 待生成（额度重置后出图；NF-5K 参考已锁，SY-22 外构待锁，轨道代码画）
-- [2.41 镇上钟表铺（clock_shop）](#241-镇上钟表铺clock_shop) ❌ 待生成（第一章第 6 集）
+- [2.41 镇上钟表铺（clock_shop）](#241-镇上钟表铺clock_shop) ✅ 已入库（第一章第 6 集，二次元画风）
 - [2.41 夜路·道口（night_road）](#241-夜路道口night_road) ❌ 待生成
 
 ### 三、BGM配乐（Suno AI）
@@ -2657,7 +2657,7 @@ NO CHARACTERS, NO PEOPLE, NO HUMAN FIGURES — this is a pure environment/scene 
 
 **文件**：`Resources/bg/clock_shop.png`
 **用途**：第一章第 6 集周宁远首次出场那场（`chapter1_06_close` 第 3 场）。傍晚，老陈带社长去镇上钟表铺吃饭，前面是店堂，后门通小后院，饭桌摆在后院。
-**状态**：❌ 待生成（2026-12-13 写提词）；图到之前剧本暂用 `village_sunset`，入库后把第 3 场 `bg` 改成 `clock_shop`
+**状态**：✅ 已入库（2026-12-14，用户提供定稿，1672×941）。定稿是**二次元动画画风，不是本节提词写的像素画**：正面一整面挂钟墙，左侧柜台，中右是修表台和绿罩台灯，墙上挂着老陈和周宁远的 2051 年合影相框，后门通院子，门口三只碗。第 6 集第 3 场 `bg` 已改成 `clock_shop`。以后按这张图对齐，下面的像素画提词只作存档。
 **剧本对位**：门板上了一半；几十只钟一起走，「像在下小雨」；柜台后墙的钟中间挂一只旧木相框，里面是老陈和宁远 2051 年的茶色合影（12-14 用户给图 `Assets/Textures/World/Props/wf_clockshop_photo_2051.png`，生成背景时相框里留成模糊的茶色小照片即可）；柜台后修表；铜壳放大镜、拆开的机芯；后院小方桌、三副碗筷；店里有修好的旧计步表。周宁远也修收音机和小家电。
 
 **提示词（v1）**：
@@ -3307,7 +3307,7 @@ MOOD: 正式的官方新闻播报美学。刻板、层级分明、宣传风格�
 | `station_office` 站长办公室 | prologue_09 | 🔴 高 |
 | `platform_morning` 站台晨光 | prologue_08/09 | 🔴 高 |
 | `village_sunset` 雾峰村夕阳 | prologue_04 | ✅ 已生成 |
-| `clock_shop` 镇上钟表铺 | chapter1_06 | 🔴 高 |
+| `clock_shop` 镇上钟表铺 | chapter1_06 | ✅ 已入库（二次元画风） |
 | `border_town` 边境小镇 | prologue_03 | 🟡 中 |
 | `supply_station` 补给站 | prologue_03 | 🟡 中 |
 | `platform_evening` 傍晚站台 | prologue_04 | 🟡 中 |
