@@ -41,6 +41,7 @@ public static class StoryArchiveCatalog
         public string scriptName;  // 回看时加载的 JSON 脚本
         public string condition;
     }
+    // 仅收录当前剧情可展示的 CG。旧六人版 cg_team_night 的资源与存档标记保留，但不列入相册或百科。
     public static readonly CgInfo[] Cgs =
     {
         new CgInfo { id = "cg_day0_leave",   title = "启程·0721 升空",     condition = "启程时解锁",   imagePath = "cg/cg_day0_leave"   }, // ❌
@@ -49,7 +50,6 @@ public static class StoryArchiveCatalog
         new CgInfo { id = "cg_chase",        title = "边境·三面合围",     condition = "边境危机时解锁",   imagePath = "cg/cg_chase"        }, // ❌
         new CgInfo { id = "cg_arrest",       title = "边境·引擎盖上",     condition = "边境被扣时解锁",   imagePath = "cg/cg_arrest"       }, // ❌
         new CgInfo { id = "cg_village",      title = "雾峰·初见黄昏",     condition = "抵达雾峰村时解锁",   imagePath = "cg/cg_village"      }, // ❌
-        new CgInfo { id = "cg_team_night",   title = "旧人·灯下重逢",     condition = "团队集合时解锁",   imagePath = "cg/cg_team_night"   }, // ❌
         new CgInfo { id = "cg_first_run",    title = "首班车·驶离站台",   condition = "序章首班车",       imagePath = "cg/cg_first_run"    }, // ❌
         new CgInfo { id = "cg_museum",       title = "铁路博物馆",        condition = "好感度 > 90 解锁", imagePath = "cg/cg_museum"       }, // ❌
     };
