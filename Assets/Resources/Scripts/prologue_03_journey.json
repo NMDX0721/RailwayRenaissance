@@ -1871,6 +1871,7 @@
         {
           "t": "d",
           "s": "岁月",
+          "condition": "trip_activity_music_first",
           "bgm": "chollima_ride",
           "text": "播放：《千里马奔驰在新时代》——1968 年录音修复版！",
           "reactions": [
@@ -1880,6 +1881,7 @@
         {
           "t": "d",
           "s": "林彪悍",
+          "condition": "trip_activity_music_first",
           "text": "……我说的是轻松点的歌，不是革命大合唱！",
           "e": "angry",
           "reactions": [
@@ -1889,6 +1891,7 @@
         {
           "t": "d",
           "s": "岁月",
+          "condition": "trip_activity_music_first",
           "text": "我的音乐库把它分在『群众文艺经典』类目下——轻快曲目哦！",
           "reactions": [
             "lin_biaohan:angry"
@@ -1897,6 +1900,7 @@
         {
           "t": "d",
           "s": "林彪悍",
+          "condition": "trip_activity_music_first",
           "text": "……算了，还是说说我爷爷的事吧。",
           "e": "bored",
           "reactions": [
