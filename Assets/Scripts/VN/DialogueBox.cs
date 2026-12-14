@@ -433,7 +433,7 @@ public partial class DialogueBox : MonoBehaviour
 
         string path = "characters/laochen";
         if (speaker == "老陈") path = "characters/laochen_redesign";
-        else if (speaker == "张工" || speaker == "张铁英") path = "characters/zhanggong_normal";
+        else if (speaker == "张工" || speaker == "张钧") path = "characters/zhanggong_normal";
         else if (speaker == "李阿姨" || speaker == "李秀兰") path = "characters/liaiyi_normal";
         else if (speaker == "宋晚铃" || speaker == "晚铃") path = "characters/songwanling_normal";
         else if (speaker == "赵师傅" || speaker == "赵屹" || speaker == "闹吃") path = "characters/zhaoshifu_normal";

@@ -15,7 +15,7 @@
 - [通用规范](#通用规范)
 - [1.1 林彪悍（主角）](#11-林彪悍主角) ✅ 11/16
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
-- [1.3 张工（张铁英）](#13-张工张铁英zhanggong-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
+- [1.3 张工（张钧）](#13-张工张钧zhanggong-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
   - [1.3-旧 退休老乘客（原张德厚）](#13-旧-退休老乘客原张工张德厚改作乘客--路人) 改作乘客 / 路人
 - [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版v329-岁二次元全身) 🆕 12-13 新版
   - [1.4-旧 赶集大娘（原李桂芳）](#14-旧-赶集大娘原李阿姨李桂芳改作乘客--路人) 改作乘客 / 路人
@@ -283,7 +283,7 @@ AVOID:
 
 ---
 
-### 1.3 张工（张铁英，`zhanggong`）— 2026-12-13 新版（v2：二次元全身）
+### 1.3 张工（张钧，`zhanggong`）— 2026-12-13 新版（v2：二次元全身）
 
 > 依据 `参考资料/设定/张工_人物背景与剧情衔接.md`。45 岁女性机车检修技师，东北南下的机务老手。画风与 §1.5 苏星柠、§1.7 灯里母图一致：二次元、全身、白底。
 > **避撞**：不用藏青外套（社长林彪悍）、不用鬓角白发（导师）、不拿扳手（星柠）、不用短发（星柠波波头）。改为酒红长辫、卡其连体工装、长嘴油壶。
@@ -298,7 +298,7 @@ AVOID:
 full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
 vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Zhang Tieying (张铁英, called "张工"), a 45-year-old Chinese veteran locomotive maintenance technician woman drawn as a striking anime "cool big-sister / tough boss lady" type who looks youthful for her age (late 30s look), tall 168cm, strong straight shoulders, confident planted stance.
+CHARACTER: Zhang Jun (张钧, called "张工"), a 45-year-old Chinese veteran locomotive maintenance technician woman drawn as a striking anime "cool big-sister / tough boss lady" type who looks youthful for her age (late 30s look), tall 168cm, strong straight shoulders, confident planted stance.
 
 FACE & HAIR (CRITICAL):
 - Sharp, beautiful mature anime face, light warm skin, cool narrow steel-grey eyes (#6F7F8C) with a level, slightly fierce stare as if checking your work; firm closed mouth, no smile
@@ -334,7 +334,7 @@ NEGATIVE / AVOID:
 
 ### 1.3-旧 退休老乘客（原张工·张德厚，改作乘客 / 路人）
 
-> 2026-12-13：张工已改为张铁英（新提词见上方 §1.3）。用户定：旧版形象**不删**，改作乘客、路人使用——62 岁退休老机械师，乐观、酒糟鼻，适合做常坐首班车的退休老乘客。**不要再叫他张工或张德厚**，以免和主角团重名；名字和 ID 另起（建议 `npc_old_engineer`）。
+> 2026-12-13：张工已改为张钧（新提词见上方 §1.3）。用户定：旧版形象**不删**，改作乘客、路人使用——62 岁退休老机械师，乐观、酒糟鼻，适合做常坐首班车的退休老乘客。**不要再叫他张工或张德厚**，以免和主角团重名；名字和 ID 另起（建议 `npc_old_engineer`）。
 
 **文件**：`Resources/characters/zhanggong/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）

@@ -232,7 +232,7 @@ public static class CrewManager
             }
         });
 
-        // 张工（张铁英）— 45岁机车检修技师，序章 07 加入
+        // 张工（张钧）— 45岁机车检修技师，序章 07 加入
         crew.Add(new CrewMember
         {
             id = "zhanggong",
