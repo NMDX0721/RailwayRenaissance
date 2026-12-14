@@ -70,16 +70,17 @@ Assets/
 
 ### 场景流程
 ```
-Login.unity → TitleScreen.unity → VN_Test.unity → StationSlice_V1.unity
-                                    (序章剧本)      (经营主场景)
+Login.unity → VN_Test.unity → StationSlice_V1.unity
+                (序章剧本)      (经营主场景)
 ```
 
-### 4 个核心场景
+旧标题场景已移除；VN 的返回入口打开 `GameMainUI` 平板桌面。
+
+### 3 个核心流程场景
 | 场景 | 用途 | 入口 |
 |------|------|------|
 | `Login.unity` | 登录/注册 | app 启动 |
-| `TitleScreen.unity` | 标题界面 | 登录后 |
-| `VN_Test.unity` | 序章视觉小说 | 新游戏/继续 |
+| `VN_Test.unity` | 序章视觉小说 | Login 兼容入口直达，由 VN 恢复存档 |
 | `StationSlice_V1.unity` | 车站经营 | VN 结束后 |
 
 ---

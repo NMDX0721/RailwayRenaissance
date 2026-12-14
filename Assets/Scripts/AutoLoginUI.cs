@@ -137,7 +137,6 @@ public class AutoLoginUI : MonoBehaviour
         subText.text = "正在加载界面布局配置...";
         yield return StartCoroutine(LoadResource("UI布局", 0.40f, 0.55f, 0.6f, () => {
             Resources.Load<UnityEngine.UIElements.PanelSettings>("UI/TitleScreenPanelSettings");
-            Resources.Load<TextAsset>("UI/TitleScreen");
             Resources.Load<TextAsset>("UI/GlobalStyle");
             return true;
         }));
