@@ -12,6 +12,8 @@ public struct VNExitData
     public string[] unlockedRegions;
     public string difficulty;
     public string playerAlias;
+    // 只用于切换旧经营场景：交接成功后才清本次正常阅读的自动书签。
+    public string liveBookmarkToClear;
 }
 
 [Serializable]

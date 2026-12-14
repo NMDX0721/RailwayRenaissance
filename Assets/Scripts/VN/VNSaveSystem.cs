@@ -142,6 +142,15 @@ public class VNSaveSystem
         PlayerPrefs.Save();
     }
 
+    // 仅查看指定经营槽是否含有效局内天数，不载入、不改写。
+    public static bool HasUsableGameplayData(int slotIndex)
+    {
+        var json = PlayerPrefs.GetString("SaveSlot_" + slotIndex, "");
+        if (string.IsNullOrEmpty(json)) return false;
+        try { return (JsonUtility.FromJson<GameDataSaveData>(json)?.day ?? 0) > 0; }
+        catch (Exception) { return false; }
+    }
+
     public static bool LoadGameplayData(int slotIndex)
     {
         string json = PlayerPrefs.GetString("SaveSlot_" + slotIndex, "");

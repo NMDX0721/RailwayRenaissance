@@ -361,10 +361,14 @@ public partial class VNManager
     /// <summary>更新当前话的自动书签位置。</summary>
     private void AutoBookmarkTrack()
     {
-        if (currentScript == null || string.IsNullOrEmpty(currentScriptName)) return;
-        var scene = currentScript.scenes[currentSceneIndex];
-        if (scene == null || currentDialogueIndex >= scene.d.Length) return;
-        var entry = scene.d[currentDialogueIndex];
+        if (VN_ReplayInjected || currentScript == null || string.IsNullOrEmpty(currentScriptName)) return;
+        var scenes = currentScript.scenes;
+        if (scenes == null || currentSceneIndex < 0 || currentSceneIndex >= scenes.Length) return;
+        var entries = scenes[currentSceneIndex]?.d;
+        if (entries == null || currentDialogueIndex < 0 || currentDialogueIndex >= entries.Length) return;
+        var entry = entries[currentDialogueIndex];
+        // 自动恢复到最后一句可读文字，而不是一加载就重新运行结算。
+        if (PrologueReplayPolicy.IsHandoff(currentScriptName, entry?.t, entry?.text)) return;
         string preview = entry != null ? entry.text : "";
         if (entry != null && entry.t == "cg" && string.IsNullOrEmpty(entry.text))
             preview = "(CG)";
@@ -375,6 +379,12 @@ public partial class VNManager
             currentSceneIndex,
             currentDialogueIndex,
             preview);
+    }
+
+    private void CompleteLiveAutoBookmark()
+    {
+        if (!VN_ReplayInjected && !string.IsNullOrEmpty(currentScriptName))
+            BookmarkManager.ClearAutoBookmark(currentScriptName);
     }
 
     private VNLocalizedLine LocalizeLine(DialogueEntry entry)

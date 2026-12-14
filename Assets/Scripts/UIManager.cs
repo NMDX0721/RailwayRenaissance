@@ -55,6 +55,8 @@ public class UIManager : MonoBehaviour
             {
                 VNExitData exitData = JsonUtility.FromJson<VNExitData>(json);
                 GameData.ApplyVNExitData(exitData);
+                if (exitData.liveBookmarkToClear == PrologueReplayPolicy.FinalScript)
+                    BookmarkManager.ClearAutoBookmark(exitData.liveBookmarkToClear);
                 Debug.Log("[UIManager] 成功承接序章过渡数据 (VNExitData): 资金=" + GameData.Money + ", 信任=" + GameData.Trust + ", 车况=" + GameData.TrainCondition);
             }
             catch (System.Exception ex)

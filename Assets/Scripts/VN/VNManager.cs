@@ -179,6 +179,13 @@ public partial class VNManager : MonoBehaviour
                 PlayerPrefs.DeleteKey("VN_ReplayScene");
                 PlayerPrefs.DeleteKey("VN_ReplayDialogue");
                 PlayerPrefs.Save();
+                if (resumeLiveRun && !BookmarkManager.CanResumeQueuedLiveRun(replay, bookmarkScene, bookmarkDialogue))
+                {
+                    BookmarkManager.TakeReplayVariables();
+                    CleanupForTablet();
+                    StoryReplayService.OpenLibrary();
+                    return;
+                }
                 StartBookmarkScript(replay, bookmarkScene, bookmarkDialogue);
             }
             else
@@ -491,9 +498,8 @@ public partial class VNManager : MonoBehaviour
         isScriptRunning = false;
         dialogueBox?.SetPhoneCall("__off__");
 
-        // 话完成：销毁当前话的自动书签（从头回看不需书签）
-        if (!string.IsNullOrEmpty(currentScriptName))
-            BookmarkManager.ClearAutoBookmark(currentScriptName);
+        // 仅本次正常阅读完成才销毁当前话的自动书签，回看不会动正常进度。
+        CompleteLiveAutoBookmark();
         BookmarkManager.FlushPendingSaves();
 
         // 检查是否有下一个剧本需要自动加载（序章链）
@@ -663,7 +669,7 @@ public partial class VNManager : MonoBehaviour
     {
         switch (command)
         {
-            case "TRANSITION_TO_GAMEPLAY":
+            case PrologueReplayPolicy.HandoffCommand:
                 TransitionToGameplay();
                 break;
             case "TABLET_SETUP":
@@ -686,7 +692,8 @@ public partial class VNManager : MonoBehaviour
 
         // 归途回看第 10 段：本局经营已开局，只回到归途，不再写入开局数据（否则经营日回到第 1 天、资金回到开局值，
         // 下一次过日自动存档还会把这份重置写进存档）
-        if (!PrologueReplayPolicy.ShouldApplyExitData(VN_ReplayInjected, GameData.PrologueSettled))
+        if (!PrologueReplayPolicy.ShouldApplyExitData(VN_ReplayInjected,
+            VN_ReplayInjected && BookmarkManager.HasEstablishedPrologueGameplay()))
         {
             Debug.Log("[VN] TransitionToGameplay: replay of " + currentScriptName + " ended, gameplay state kept");
             CleanupForTablet();
@@ -728,12 +735,14 @@ public partial class VNManager : MonoBehaviour
         catch (System.Exception ex)
         {
             Debug.LogError("[VN] ApplyVNExitData failed, fallback to legacy scene: " + ex);
+            exitData.liveBookmarkToClear = VN_ReplayInjected ? null : currentScriptName;
             PlayerPrefs.SetString("VNExitData", JsonUtility.ToJson(exitData));
             PlayerPrefs.Save();
             UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("StationSlice_V1");
             return;
         }
 
+        CompleteLiveAutoBookmark();
         Debug.Log("[VN] TransitionToGameplay: applied VNExitData, opening explore scene");
         bool letFinish = currentScriptName == "prologue_10_transition"
             && VNAudioManager.Instance != null

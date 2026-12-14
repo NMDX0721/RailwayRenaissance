@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -57,7 +59,7 @@ public class PrologueReviewRegressionTests
             if (PlayerPrefs.HasKey(k)) saved[k] = PlayerPrefs.GetString(k, PlayerPrefs.GetInt(k, 0).ToString());
         try
         {
-            var bm = new BookmarkManager.Bookmark { scriptName = "prologue_06_team", sceneIndex = 0, dialogueIndex = 8 };
+            var bm = new BookmarkManager.Bookmark { scriptName = "prologue_06_team", sceneIndex = 0, dialogueIndex = 8, recordedInLiveRun = true };
             Assert.IsTrue(BookmarkManager.JumpToBookmark(bm, resumeLiveRun: true));
             Assert.AreEqual(1, PlayerPrefs.GetInt(BookmarkManager.ResumeLiveRunKey, 0), "继续观看：续播后自动书签要跟着推进");
             Assert.IsTrue(BookmarkManager.JumpToBookmark(bm));
@@ -73,6 +75,188 @@ public class PrologueReviewRegressionTests
                     PlayerPrefs.SetInt(kv.Key, i);
                 else PlayerPrefs.SetString(kv.Key, kv.Value);
             }
+            PlayerPrefs.Save();
+        }
+    }
+
+    // ---- 2a.1. 自动书签只属于正常进度，旧误写索引不能重开进行中的经营 ----
+
+    private const string ArchivedFinal = "ArchiveScene_" + PrologueReplayPolicy.FinalScript;
+    private const string Episode6 = "prologue_06_team";
+    private const string Archive6 = "ArchiveScene_" + Episode6;
+    private const string OtherEpisode = "prologue_09_funding";
+    private const string ManualSnapshotKey = "Bookmark_Manual_bookmark-lifecycle-test";
+    private const string ManualGameSlotKey = "SaveSlot_3";
+
+    [Test]
+    public void ReplayingSameOrOtherEpisode_NeitherUpdatesNorClearsLiveBookmarks()
+    {
+        InBookmarkTestScope(vn =>
+        {
+            SetReader(vn, Episode6, 1, 24, replay: false);
+            CallReader(vn, "AutoBookmarkTrack");
+            SetReader(vn, OtherEpisode, 0, 6, replay: false);
+            CallReader(vn, "AutoBookmarkTrack");
+
+            var original6 = PlayerPrefs.GetString("Bookmark_Auto_0");
+            var original9 = PlayerPrefs.GetString("Bookmark_Auto_1");
+            SetReader(vn, Episode6, 1, 10, replay: true);
+            var exit = (IEnumerator)CallReader(vn, "ExitStoryNextFrame");
+            Assert.IsTrue(exit.MoveNext());  // 执行退出前的写书签尝试，不构建平板 UI
+            CallReader(vn, "EndScript");      // 测试本话结束，不切到下一话
+            Assert.AreEqual(original6, PlayerPrefs.GetString("Bookmark_Auto_0"));
+            Assert.AreEqual(original9, PlayerPrefs.GetString("Bookmark_Auto_1"));
+            Assert.AreEqual(1, PlayerPrefs.GetInt(Archive6), "仍可正常记录已读");
+
+            SetReader(vn, "prologue_07_first_repair", 0, 1, replay: true);
+            CallReader(vn, "AutoBookmarkTrack"); // 模拟跨到原本没有书签的剧目
+            CallReader(vn, "CompleteLiveAutoBookmark");
+            Assert.AreEqual(2, BookmarkManager.GetAllAuto().Count);
+        });
+    }
+
+    [Test]
+    public void FinalHandoff_KeepsLastReadableLineUntilSuccess_ClearsOnlyItsLiveBookmark()
+    {
+        InBookmarkTestScope(vn =>
+        {
+            PlayerPrefs.SetString(ManualSnapshotKey, "keep-manual-bookmark");
+            PlayerPrefs.SetString(ManualGameSlotKey, "{\"day\":7,\"money\":98765}");
+            BookmarkManager.UpdateAutoBookmark(OtherEpisode, OtherEpisode, 9, 0, 4, "keep-other");
+            var script = LoadScript(PrologueReplayPolicy.FinalScript);
+            int scene = script.scenes.Length - 1;
+            int command = script.scenes[scene].d.Length - 1;
+
+            SetReader(vn, script.id, scene, command - 1, replay: false);
+            CallReader(vn, "AutoBookmarkTrack");
+            var resume = BookmarkManager.FindIncompleteAuto();
+            Assert.AreEqual(command - 1, resume.dialogueIndex);
+            Assert.IsTrue(BookmarkManager.JumpToBookmark(resume, resumeLiveRun: true));
+            Assert.IsTrue(BookmarkManager.CanResumeQueuedLiveRun(script.id, scene, command - 1));
+
+            SetReader(vn, script.id, scene, command, replay: false);
+            CallReader(vn, "AutoBookmarkTrack");
+            Assert.AreEqual(command - 1, BookmarkManager.FindIncompleteAuto().dialogueIndex);
+            var previous = new BookmarkManager.Bookmark { scriptName = Episode6, sceneIndex = 1, dialogueIndex = 24, isAuto = true };
+            var oldRaw = JsonUtility.ToJson(previous);
+            PlayerPrefs.SetString("Bookmark_Auto_2", oldRaw);
+            typeof(GameData).GetProperty(nameof(GameData.PrologueSettled)).SetValue(null, true); // 模拟结算成功
+            CallReader(vn, "CompleteLiveAutoBookmark"); // 真实交接在 ApplyVNExitData 成功后调用
+            CollectionAssert.AreEqual(new[] { OtherEpisode, Episode6 }, BookmarkManager.GetAllAuto().ConvertAll(b => b.scriptName));
+            Assert.AreEqual(oldRaw, PlayerPrefs.GetString("Bookmark_Auto_2"), "较早的旧书签保留回看，不冒充续播");
+            Assert.AreEqual(OtherEpisode, BookmarkManager.FindIncompleteAuto().scriptName);
+            Assert.AreEqual("keep-manual-bookmark", PlayerPrefs.GetString(ManualSnapshotKey));
+            Assert.AreEqual("{\"day\":7,\"money\":98765}", PlayerPrefs.GetString(ManualGameSlotKey));
+        });
+    }
+
+    [Test]
+    public void LegacyPrologueBookmark_CannotReopenEstablishedGameplay_ButNewRunCanResume()
+    {
+        InBookmarkTestScope(vn =>
+        {
+            var previous = new BookmarkManager.Bookmark { scriptName = Episode6, sceneIndex = 0, dialogueIndex = 56, isAuto = true };
+            var gameAutoKey = "SaveSlot_" + DayLoopController.AutoSaveSlot;
+            PlayerPrefs.SetString("Bookmark_Auto_0", JsonUtility.ToJson(previous));
+            Assert.IsTrue(BookmarkManager.JumpToBookmark(previous, resumeLiveRun: true), "没开局的老书签仍能续播");
+
+            var day9 = "{\"day\":9,\"money\":123456}";
+            PlayerPrefs.SetInt(ArchivedFinal, 1);
+            PlayerPrefs.SetString(ManualGameSlotKey, day9);
+            PlayerPrefs.SetString(gameAutoKey, "{}");
+            Assert.IsNotNull(BookmarkManager.FindIncompleteAuto(), "其他手动经营槽、已读记录与非经营 JSON 不代表本局已结算");
+
+            PlayerPrefs.SetString(gameAutoKey, day9);
+            Assert.IsNull(BookmarkManager.FindIncompleteAuto(), "旧续播不得重开已有经营进度");
+            Assert.IsFalse(BookmarkManager.JumpToBookmark(previous, resumeLiveRun: true));
+            Assert.IsFalse(BookmarkManager.CanResumeQueuedLiveRun(Episode6, 0, 56));
+            Assert.IsTrue(BookmarkManager.JumpToBookmark(previous), "旧位置仍可作为回看入口");
+            Assert.AreEqual(day9, PlayerPrefs.GetString(gameAutoKey));
+            Assert.AreEqual(day9, PlayerPrefs.GetString(ManualGameSlotKey));
+            Assert.AreEqual(1, PlayerPrefs.GetInt(ArchivedFinal));
+            Assert.IsTrue(BookmarkManager.CanResumeQueuedLiveRun("chapter1_episode", 0, 0));
+
+            SetReader(vn, Episode6, 0, 12, replay: false);
+            CallReader(vn, "AutoBookmarkTrack");
+            var fresh = BookmarkManager.FindIncompleteAuto();
+            Assert.IsNotNull(fresh, "不同周目的真实进度不依赖全局已读标记");
+            Assert.AreEqual(12, fresh.dialogueIndex);
+            Assert.IsTrue(BookmarkManager.JumpToBookmark(fresh, resumeLiveRun: true));
+            Assert.IsTrue(BookmarkManager.CanResumeQueuedLiveRun(Episode6, 0, 12));
+            Assert.AreEqual(day9, PlayerPrefs.GetString(gameAutoKey));
+        });
+    }
+
+    [Test]
+    public void ArchivedLegacyHandoffWithoutAutosave_IsSkippedWithoutDeletingHistory()
+    {
+        InBookmarkTestScope(vn =>
+        {
+            var j = LoadScript(PrologueReplayPolicy.FinalScript);
+            int scene = j.scenes.Length - 1;
+            int dialogue = j.scenes[scene].d.Length - 1;
+            var old = new BookmarkManager.Bookmark { scriptName = j.id, sceneIndex = scene, dialogueIndex = dialogue, isAuto = true };
+            string raw = JsonUtility.ToJson(old);
+            PlayerPrefs.SetString("Bookmark_Auto_0", raw);
+            Assert.IsNotNull(BookmarkManager.FindIncompleteAuto(), "未交接的旧尾句仍可恢复");
+            PlayerPrefs.SetInt(ArchivedFinal, 1); // 旧版第一天尚未生成经营自动存档
+            Assert.IsNull(BookmarkManager.FindIncompleteAuto());
+            Assert.IsFalse(BookmarkManager.CanResumeQueuedLiveRun(j.id, scene, dialogue));
+            Assert.AreEqual(raw, PlayerPrefs.GetString("Bookmark_Auto_0"));
+            Assert.AreEqual(1, PlayerPrefs.GetInt(ArchivedFinal));
+        });
+    }
+
+    private const BindingFlags ReaderFlags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    private static void SetReader(VNManager vn, string script, int scene, int dialogue, bool replay)
+    {
+        var data = LoadScript(script);
+        data.nextScript = null;
+        var t = typeof(VNManager);
+        t.GetField("currentScript", ReaderFlags).SetValue(vn, data);
+        t.GetField("currentScriptName", ReaderFlags).SetValue(vn, script);
+        t.GetField("currentSceneIndex", ReaderFlags).SetValue(vn, scene);
+        t.GetField("currentDialogueIndex", ReaderFlags).SetValue(vn, dialogue);
+        t.GetField("VN_ReplayInjected", ReaderFlags).SetValue(vn, replay);
+    }
+
+    private static object CallReader(VNManager vn, string method) =>
+        typeof(VNManager).GetMethod(method, ReaderFlags).Invoke(vn, null);
+
+    private static void InBookmarkTestScope(Action<VNManager> test)
+    {
+        var keys = new HashSet<string>(JumpKeys) { ArchivedFinal, Archive6, ManualSnapshotKey, ManualGameSlotKey, "SaveSlot_" + DayLoopController.AutoSaveSlot };
+        for (int i = 0; i < 5; i++) keys.Add("Bookmark_Auto_" + i);
+        var stringKeys = new HashSet<string> { "VN_ReplayScript", "VN_ReplayVariables", ManualSnapshotKey, ManualGameSlotKey, "SaveSlot_" + DayLoopController.AutoSaveSlot };
+        for (int i = 0; i < 5; i++) stringKeys.Add("Bookmark_Auto_" + i);
+        var strings = new Dictionary<string, string>();
+        var ints = new Dictionary<string, int>();
+        foreach (var key in keys)
+        {
+            if (!PlayerPrefs.HasKey(key)) continue;
+            if (stringKeys.Contains(key)) strings[key] = PlayerPrefs.GetString(key);
+            else ints[key] = PlayerPrefs.GetInt(key);
+            PlayerPrefs.DeleteKey(key);
+        }
+        var settled = typeof(GameData).GetProperty(nameof(GameData.PrologueSettled));
+        var wasSettled = GameData.PrologueSettled;
+        GameObject go = null;
+        try
+        {
+            settled.SetValue(null, false); // 不变更或加载当前经营运行态的其他属性
+            go = new GameObject("PrologueBookmarkRegression");
+            go.SetActive(false);
+            test(go.AddComponent<VNManager>());
+        }
+        finally
+        {
+            if (go != null) UnityEngine.Object.DestroyImmediate(go);
+            BookmarkManager.FlushPendingSaves();
+            settled.SetValue(null, wasSettled);
+            foreach (var key in keys) PlayerPrefs.DeleteKey(key);
+            foreach (var kv in strings) PlayerPrefs.SetString(kv.Key, kv.Value);
+            foreach (var kv in ints) PlayerPrefs.SetInt(kv.Key, kv.Value);
             PlayerPrefs.Save();
         }
     }
