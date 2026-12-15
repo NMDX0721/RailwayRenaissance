@@ -1,0 +1,826 @@
+{
+ "seam_visibility": {
+  "R03A": {
+   "0": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 111,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    }
+   },
+   "25": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 111,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 8,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 8,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      19.8,
+      20.0
+     ]
+    }
+   },
+   "50": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 111,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 21,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 20,
+      "1-2": 1,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      18.9,
+      20.0
+     ]
+    }
+   },
+   "75": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 111,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 42,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 39,
+      "1-2": 2,
+      "2-3": 1,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      18.1,
+      19.9
+     ]
+    }
+   },
+   "100": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 111,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 56,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 51,
+      "1-2": 2,
+      "2-3": 2,
+      "3-4": 1
+     },
+     "visible_x_range_mm": [
+      17.5,
+      20.3
+     ]
+    }
+   }
+  },
+  "A": {
+   "0": {
+    "zone_tris": 1020,
+    "penetrating_tris_in_zone": 137,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    }
+   },
+   "25": {
+    "zone_tris": 1020,
+    "penetrating_tris_in_zone": 134,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 7,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 7,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      19.8,
+      20.0
+     ]
+    }
+   },
+   "50": {
+    "zone_tris": 1020,
+    "penetrating_tris_in_zone": 134,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 21,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 20,
+      "1-2": 1,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      18.9,
+      20.0
+     ]
+    }
+   },
+   "75": {
+    "zone_tris": 1020,
+    "penetrating_tris_in_zone": 129,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 39,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 37,
+      "1-2": 2,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      18.1,
+      19.9
+     ]
+    }
+   },
+   "100": {
+    "zone_tris": 1020,
+    "penetrating_tris_in_zone": 130,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 57,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 52,
+      "1-2": 1,
+      "2-3": 3,
+      "3-4": 1
+     },
+     "visible_x_range_mm": [
+      17.5,
+      20.3
+     ]
+    }
+   }
+  },
+  "B": {
+   "0": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 120,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    }
+   },
+   "25": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 120,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 10,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 9,
+      "1-2": 1,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      19.7,
+      19.9
+     ]
+    }
+   },
+   "50": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 120,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 22,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 22,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      18.9,
+      19.9
+     ]
+    }
+   },
+   "75": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 120,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 44,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 40,
+      "1-2": 3,
+      "2-3": 0,
+      "3-4": 1
+     },
+     "visible_x_range_mm": [
+      18.1,
+      20.3
+     ]
+    }
+   },
+   "100": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 120,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 64,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 51,
+      "1-2": 6,
+      "2-3": 6,
+      "3-4": 1
+     },
+     "visible_x_range_mm": [
+      17.2,
+      20.2
+     ]
+    }
+   }
+  },
+  "C35": {
+   "0": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 118,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    }
+   },
+   "25": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 118,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 11,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 9,
+      "1-2": 1,
+      "2-3": 1,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      19.8,
+      20.4
+     ]
+    }
+   },
+   "50": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 118,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 27,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 22,
+      "1-2": 3,
+      "2-3": 2,
+      "3-4": 0
+     },
+     "visible_x_range_mm": [
+      18.9,
+      20.1
+     ]
+    }
+   },
+   "75": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 118,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 52,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 39,
+      "1-2": 6,
+      "2-3": 5,
+      "3-4": 2
+     },
+     "visible_x_range_mm": [
+      18.1,
+      20.4
+     ]
+    }
+   },
+   "100": {
+    "zone_tris": 1017,
+    "penetrating_tris_in_zone": 118,
+    "front": {
+     "visible_zone_tris": 0,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 0,
+      "1-2": 0,
+      "2-3": 0,
+      "3-4": 0
+     },
+     "visible_x_range_mm": null
+    },
+    "q45": {
+     "visible_zone_tris": 71,
+     "visible_and_penetrating": 0,
+     "visible_by_geodesic_band_mm": {
+      "0-1": 47,
+      "1-2": 9,
+      "2-3": 10,
+      "3-4": 5
+     },
+     "visible_x_range_mm": [
+      17.6,
+      20.6
+     ]
+    }
+   }
+  }
+ },
+ "old_bag_zones": {
+  "0": {
+   "inheritable_vestibule_lining": {
+    "vertices": 612,
+    "area_mm2": 685.1
+   },
+   "inside_arch_duplicated": {
+    "vertices": 2070,
+    "area_mm2": 2537.3
+   },
+   "must_replace_embedded_in_crowns": {
+    "vertices": 388,
+    "area_mm2": 329.6
+   },
+   "rear_interface_zone": {
+    "vertices": 586,
+    "area_mm2": 309.0
+   },
+   "seam_zone_geodesic_lt_3mm": {
+    "vertices": 416,
+    "area_mm2": 216.4
+   },
+   "_total_area_mm2": 4077.4
+  },
+  "100": {
+   "inheritable_vestibule_lining": {
+    "vertices": 600,
+    "area_mm2": 882.3
+   },
+   "inside_arch_duplicated": {
+    "vertices": 2017,
+    "area_mm2": 2575.0
+   },
+   "must_replace_embedded_in_crowns": {
+    "vertices": 367,
+    "area_mm2": 322.7
+   },
+   "rear_interface_zone": {
+    "vertices": 667,
+    "area_mm2": 469.1
+   },
+   "seam_zone_geodesic_lt_3mm": {
+    "vertices": 421,
+    "area_mm2": 260.5
+   },
+   "_total_area_mm2": 4509.6
+  }
+ },
+ "old_vs_new_space": {
+  "A50": {
+   "old oral bag (frozen A3, reference)": {
+    "front": {
+     "aperture_px": 4971,
+     "mucosa_px": 95,
+     "mucosa_deep_px": 42,
+     "tongue_px": 2,
+     "posterior_teeth_px": 931,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 10,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 3226,
+     "mucosa_px": 166,
+     "mucosa_deep_px": 31,
+     "tongue_px": 0,
+     "posterior_teeth_px": 307,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 2,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    }
+   },
+   "C35 lining only": {
+    "front": {
+     "aperture_px": 4971,
+     "mucosa_px": 47,
+     "mucosa_deep_px": 47,
+     "tongue_px": 2,
+     "posterior_teeth_px": 979,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 10,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 3226,
+     "mucosa_px": 166,
+     "mucosa_deep_px": 31,
+     "tongue_px": 0,
+     "posterior_teeth_px": 307,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 2,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    }
+   },
+   "C35 lining + old bag duplicated zone kept (inside arch / rear)": {
+    "front": {
+     "aperture_px": 4971,
+     "mucosa_px": 47,
+     "mucosa_deep_px": 47,
+     "tongue_px": 2,
+     "posterior_teeth_px": 979,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 10,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 3226,
+     "mucosa_px": 166,
+     "mucosa_deep_px": 31,
+     "tongue_px": 0,
+     "posterior_teeth_px": 307,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 2,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    }
+   },
+   "C35 lining + old bag disabled (experimental copy) + 03-A palate/floor/soft/oropharynx proxies": {
+    "front": {
+     "aperture_px": 4971,
+     "mucosa_px": 33,
+     "mucosa_deep_px": 33,
+     "tongue_px": 16,
+     "posterior_teeth_px": 979,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 10,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 3226,
+     "mucosa_px": 166,
+     "mucosa_deep_px": 31,
+     "tongue_px": 0,
+     "posterior_teeth_px": 307,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 2,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    }
+   }
+  },
+  "A100": {
+   "old oral bag (frozen A3, reference)": {
+    "front": {
+     "aperture_px": 10266,
+     "mucosa_px": 2415,
+     "mucosa_deep_px": 2378,
+     "tongue_px": 1018,
+     "posterior_teeth_px": 1269,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 7,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 6631,
+     "mucosa_px": 2478,
+     "mucosa_deep_px": 1256,
+     "tongue_px": 0,
+     "posterior_teeth_px": 285,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 5,
+     "leak_mucosa_backface_px": 0,
+     "leak_hole_px": 0
+    }
+   },
+   "C35 lining only": {
+    "front": {
+     "aperture_px": 10266,
+     "mucosa_px": 2404,
+     "mucosa_deep_px": 2041,
+     "tongue_px": 1018,
+     "posterior_teeth_px": 1280,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 7,
+     "leak_mucosa_backface_px": 363,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 6631,
+     "mucosa_px": 2478,
+     "mucosa_deep_px": 1607,
+     "tongue_px": 0,
+     "posterior_teeth_px": 285,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 5,
+     "leak_mucosa_backface_px": 11,
+     "leak_hole_px": 0
+    }
+   },
+   "C35 lining + old bag duplicated zone kept (inside arch / rear)": {
+    "front": {
+     "aperture_px": 10266,
+     "mucosa_px": 2404,
+     "mucosa_deep_px": 2213,
+     "tongue_px": 1018,
+     "posterior_teeth_px": 1280,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 7,
+     "leak_mucosa_backface_px": 191,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 6631,
+     "mucosa_px": 2478,
+     "mucosa_deep_px": 1607,
+     "tongue_px": 0,
+     "posterior_teeth_px": 285,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 5,
+     "leak_mucosa_backface_px": 11,
+     "leak_hole_px": 0
+    }
+   },
+   "C35 lining + old bag disabled (experimental copy) + 03-A palate/floor/soft/oropharynx proxies": {
+    "front": {
+     "aperture_px": 10266,
+     "mucosa_px": 1280,
+     "mucosa_deep_px": 950,
+     "tongue_px": 2142,
+     "posterior_teeth_px": 1280,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 7,
+     "leak_mucosa_backface_px": 330,
+     "leak_hole_px": 0
+    },
+    "q45": {
+     "aperture_px": 6631,
+     "mucosa_px": 1958,
+     "mucosa_deep_px": 1087,
+     "tongue_px": 520,
+     "posterior_teeth_px": 285,
+     "teeth_lower_px": 0,
+     "leak_skin_backface_px": 5,
+     "leak_mucosa_backface_px": 11,
+     "leak_hole_px": 0
+    }
+   }
+  }
+ }
+}
