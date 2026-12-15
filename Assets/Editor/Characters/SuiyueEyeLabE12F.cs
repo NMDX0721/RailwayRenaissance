@@ -104,5 +104,48 @@ namespace RailwayRenaissance.Characters.EditorTools
             }
             Debug.Log("[B3] E12F close done"); EditorApplication.Exit(0);
         }
+
+        /// <summary>E1.2-F3-A (read-only diagnosis): inner-side view scan of F2 (and D0 for equality). Output Library/E12F3/shots.</summary>
+        public static void RunF3()
+        {
+            const string O3 = "Library/E12F3", S3 = O3 + "/shots"; Directory.CreateDirectory(S3);
+            E11.Init();
+            var kinds = Variants.Select(v => { var k = E12.Kinds(v.bin).First(x => x.name == "B"); k.name = v.name; return k; }).ToList();
+            foreach (var k in kinds) k.mats[5] = kinds[kinds.Count - 1].mats[5];
+            var body = SuiyueEyeLabAnatomy.body;
+            var hair = body.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Suiyue_Hair");
+            var target = new Vector3(-0.050f, 1.546f, 0.085f);
+            void Shot(string file, float yaw, float w, int size = 600, float fov = 8f, float dist = 0.5f, Vector3? tg = null, params (string, float)[] extra)
+            {
+                E11.View("F"); var c = SuiyueEyeLabAnatomy.cam; var t = tg ?? target; var dir = Quaternion.Euler(0, -yaw, 0) * Vector3.forward;
+                c.transform.position = t + dir * dist; c.transform.LookAt(t); c.fieldOfView = fov;
+                E12.Pose(extra.Concat(new[] { ("Blink", w) }).ToArray()); SuiyueEyeLabAnatomy.Shot($"{S3}/{file}.png", size, size);
+            }
+            var angles = new[] { 30, 45, 50, 55, 60, 65, 70, 75, 85 }; var ws = new[] { 0f, 50f, 75f, 85f, 90f, 95f, 98f, 100f };
+            foreach (var k in kinds)
+            {
+                bool full = k.name == "F2";
+                E11.Use(k, false, 0); hair.enabled = false;
+                foreach (var a in angles) foreach (var w in (full ? ws : new[] { 100f })) Shot($"{k.name}_real_in{a}_{w:0}", -a, w);
+                if (full)
+                {
+                    foreach (var g in new[] { -4.5f, 4.5f }) { E11.Use(k, false, g); foreach (var a in new[] { 45, 60, 75 }) foreach (var w in new[] { 0f, 95f, 100f }) Shot($"{k.name}_real_g{(g < 0 ? "m" : "p")}_in{a}_{w:0}", -a, w); }
+                    E11.Use(k, false, 0);
+                    // diagnostic only: skin / eye-socket materials with culling switched off on in-memory copies (official materials untouched)
+                    var orig = body.sharedMaterials; var copy = orig.Select(m => { var c = new Material(m); if (c.HasProperty("_Cull")) c.SetFloat("_Cull", 0f); return c; }).ToArray(); body.sharedMaterials = copy;
+                    foreach (var a in new[] { 45, 60, 75 }) foreach (var w in new[] { 95f, 100f }) Shot($"{k.name}_cull0_in{a}_{w:0}", -a, w);
+                    body.sharedMaterials = orig;
+                    hair.enabled = true;   // conversation distance, hair on
+                    foreach (var a in new[] { 45, 60, 75 }) foreach (var w in new[] { 0f, 100f }) Shot($"{k.name}_talk_in{a}_{w:0}", -a, w, 800, 18f, 1.4f, new Vector3(-0.045f, 1.50f, 0.085f));
+                    hair.enabled = false;
+                }
+                E11.Use(k, true, 0);
+                foreach (var a in angles) foreach (var w in (full ? ws : new[] { 95f, 100f })) Shot($"{k.name}_part_in{a}_{w:0}", -a, w);
+                if (full)
+                    foreach (var g in new[] { -4.5f, 4.5f }) { E11.Use(k, true, g); foreach (var a in new[] { 45, 60, 75 }) foreach (var w in new[] { 0f, 95f, 100f }) Shot($"{k.name}_part_g{(g < 0 ? "m" : "p")}_in{a}_{w:0}", -a, w); }
+                hair.enabled = true; Debug.Log($"[B3] E12F3 {k.name} done");
+            }
+            Debug.Log("[B3] E12F3 run done"); EditorApplication.Exit(0);
+        }
     }
 }
