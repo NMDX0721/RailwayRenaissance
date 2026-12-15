@@ -1,0 +1,70 @@
+{
+ "triangles_by_structure": {
+  "eye": 702,
+  "upper lid": 1087,
+  "lower lid": 449,
+  "margin/end wall": 14,
+  "sheet": 564,
+  "other skin": 506,
+  "lash": 508,
+  "backing": 652,
+  "crease": 504
+ },
+ "disc": {
+  "vertices": 611,
+  "triangles": 702,
+  "centroid_mm": [
+   0.03,
+   0.05,
+   -0.0
+  ],
+  "extent_min_mm": [
+   -16.8,
+   -15.7,
+   -9.6
+  ],
+  "extent_max_mm": [
+   29.8,
+   13.9,
+   8.5
+  ],
+  "plane_normal_world": [
+   -0.32,
+   0.087,
+   0.943
+  ],
+  "plane_tilt_deg_from_view_axis": 19.37056283639577,
+  "plane_fit_rms_mm": 2.2486412156657587,
+  "plane_fit_max_mm": 6.75774675012581,
+  "in_plane_rms_extent_mm": [
+   15.667434890643232,
+   6.446448587573377
+  ],
+  "depth_range_along_plane_normal_mm": [
+   -3.989019262940621,
+   6.75774675012581
+  ],
+  "quadric_curvature_1_per_mm": [
+   -0.02153497757393495,
+   0.024057438353520907
+  ],
+  "quadric_radii_mm": [
+   -46.43608272015843,
+   41.567185387950744
+  ],
+  "quadric_fit_rms_mm": 0.573322765337045,
+  "sphere_fit_radius_mm": 32.62345876763968,
+  "sphere_fit_centre_mm": [
+   13.5,
+   4.1,
+   -24.0
+  ],
+  "sphere_fit_rms_mm": 1.3677106758268998,
+  "sphere_fit_max_mm": 4.10471477639819,
+  "triangle_normal_angle_to_mean_deg_p50_p95_max": [
+   23.50461591123168,
+   60.8614997055346,
+   89.33557763480312
+  ]
+ }
+}
