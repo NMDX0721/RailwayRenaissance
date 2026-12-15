@@ -346,6 +346,12 @@ if OUT == "E12E1":                                                        # E1.2
     li = np.where(lower)[0]; Pn[li] = P0[li] + D[li] * wlow[li, None]
     print(f"E1: lower-field weight G0={G0_} G1={G1_}; sources {msrc.sum()}, lower verts {len(li)}, moved by >0.05 mm vs D0: {(np.linalg.norm(Pn[li] - P1[li], axis=1) > 0.05).sum()}")
     np.savez(ROOT + "Library/E11/e1_weights.npz", w=wlow, G=Graw, Gf=Gfin, lower=lower)
+if OUT == "E12F2":                                                        # E1.2-F2: outer-canthus closure refinement (lower lid closed target only), see e12f2/field2.py
+    sys.path.insert(0, "D:/Unity Project/RailwayRenaissance/tools/SuiyueHairV2/e12f2"); import field2
+    dF2, wF2 = field2.delta(P0, T, cls, lower, ids, R["isl"], P1)
+    li = np.where(wF2 > 1e-4)[0]; Pl[li] = P1[li] + dF2[li]; Pn[li] = Pl[li]
+    print(f"F2: lower-lid outer-end refinement moves {len(li)} verts, max {np.linalg.norm(dF2, axis=1).max():.3f} mm {field2.PAR}")
+    np.savez(ROOT + "Library/E11/f2_delta.npz", d=dF2, w=wF2, ids=ids)
 np.savez(ROOT + f"Library/E11/lids_{OUT}.npz", P0=P0, P1=np.where(upper[:, None] | lower[:, None], np.where(lower[:, None] & ~upper[:, None], Pn if OUT == "E12E1" else Pl, Pn), P1), upper=upper, lower=lower, V0=V0, V1=V1, rim_x=lx, rim=rim * s_low, scale=s_low)
 
 # ---------------- export -------------------------------------------------------------------------------------------------
