@@ -338,7 +338,15 @@ if s_low != 1.0:
     Pn[li] = Pl[li]
     for row_ in range(3): V1[row_ * M:(row_ + 1) * M, 1:] += shift(V1[row_ * M:(row_ + 1) * M, 0])
     C1[:, 1:] += CREASE * shift(C1[:, 0])
-np.savez(ROOT + f"Library/E11/lids_{OUT}.npz", P0=P0, P1=np.where(upper[:, None] | lower[:, None], np.where(lower[:, None] & ~upper[:, None], Pl, Pn), P1), upper=upper, lower=lower, V0=V0, V1=V1, rim_x=lx, rim=rim * s_low, scale=s_low)
+if OUT == "E12E1":                                                        # E1.2-E1: lower-lid / cheek displacement field, falls off with skin-surface distance from the lower margin
+    sys.path.insert(0, "D:/Unity Project/RailwayRenaissance/tools/SuiyueHairV2/e12e"); import field
+    G0_, G1_ = 3.0, 32.0
+    msrc = np.zeros(n, bool); msrc[np.unique(T[cls == 3, :3])] = True; msrc &= lower
+    wlow, Graw, Gfin, skin_ = field.weights(P0, T, cls, msrc, G0_, G1_)
+    li = np.where(lower)[0]; Pn[li] = P0[li] + D[li] * wlow[li, None]
+    print(f"E1: lower-field weight G0={G0_} G1={G1_}; sources {msrc.sum()}, lower verts {len(li)}, moved by >0.05 mm vs D0: {(np.linalg.norm(Pn[li] - P1[li], axis=1) > 0.05).sum()}")
+    np.savez(ROOT + "Library/E11/e1_weights.npz", w=wlow, G=Graw, Gf=Gfin, lower=lower)
+np.savez(ROOT + f"Library/E11/lids_{OUT}.npz", P0=P0, P1=np.where(upper[:, None] | lower[:, None], np.where(lower[:, None] & ~upper[:, None], Pn if OUT == "E12E1" else Pl, Pn), P1), upper=upper, lower=lower, V0=V0, V1=V1, rim_x=lx, rim=rim * s_low, scale=s_low)
 
 # ---------------- export -------------------------------------------------------------------------------------------------
 changed = np.where((upper & ((np.linalg.norm(Pn - P1, axis=1) > 1e-3) | (np.linalg.norm(NrmS - N0, axis=1) > 1e-3))) | (lower & (np.linalg.norm(Pn - P1, axis=1) > 1e-3)))[0]
