@@ -1,0 +1,2402 @@
+{
+"method": "temporary in-memory deformation: lateral scale k of lips / skin / lining around the mouth, Mouth_A extrapolated by j; teeth, gums and internal organs are not widened",
+"body_stretch_at_A100": 4.192,
+"allowed_factor": 1.1,
+"width_k": [
+0.8,
+1.0,
+1.2
+],
+"jaw_j": [
+0.75,
+1.0,
+1.1
+],
+"cases": {
+"Baseline_k0.8_j0.75": {
+"cav": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 174
+},
+"teeth_l": {
+"junction_forced": 33,
+"other": 158
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 117
+},
+"gum_l_visible": {
+"junction_forced": 8,
+"other": 116
+}
+},
+"design_lap_gum_base_tris": 32,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 6,
+"flipped_tris": 0,
+"edge_ratio_max": 3.017,
+"edge_ratio_min": 0.773,
+"edges_over_2x": 12,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 0.999,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 98,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+2,
+0,
+0
+],
+"q-45": [
+2,
+0,
+0
+]
+}
+},
+"Baseline_k0.8_j1.0": {
+"cav": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 169
+},
+"teeth_l": {
+"junction_forced": 33,
+"other": 158
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 114
+},
+"gum_l_visible": {
+"junction_forced": 8,
+"other": 118
+}
+},
+"design_lap_gum_base_tris": 32,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 3,
+"flipped_tris": 0,
+"edge_ratio_max": 3.691,
+"edge_ratio_min": 0.763,
+"edges_over_2x": 21,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 96,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+4,
+0,
+0
+]
+}
+},
+"Baseline_k0.8_j1.1": {
+"cav": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 169
+},
+"teeth_l": {
+"junction_forced": 33,
+"other": 158
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 112
+},
+"gum_l_visible": {
+"junction_forced": 8,
+"other": 118
+}
+},
+"design_lap_gum_base_tris": 32,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 5,
+"flipped_tris": 0,
+"edge_ratio_max": 3.961,
+"edge_ratio_min": 0.759,
+"edges_over_2x": 22,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 98,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+2,
+0,
+0
+]
+}
+},
+"Baseline_k1.0_j0.75": {
+"cav": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 75
+},
+"teeth_l": {
+"junction_forced": 28,
+"other": 118
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 79
+},
+"gum_l_visible": {
+"junction_forced": 15,
+"other": 109
+}
+},
+"design_lap_gum_base_tris": 114,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 3.017,
+"edge_ratio_min": 0.851,
+"edges_over_2x": 12,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 0.999,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 98,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+2,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+3,
+0,
+0
+]
+}
+},
+"Baseline_k1.0_j1.0": {
+"cav": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 73
+},
+"teeth_l": {
+"junction_forced": 28,
+"other": 118
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 79
+},
+"gum_l_visible": {
+"junction_forced": 15,
+"other": 109
+}
+},
+"design_lap_gum_base_tris": 109,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 3.691,
+"edge_ratio_min": 0.853,
+"edges_over_2x": 21,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 96,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+5,
+0,
+0
+]
+}
+},
+"Baseline_k1.0_j1.1": {
+"cav": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 73
+},
+"teeth_l": {
+"junction_forced": 28,
+"other": 118
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 78
+},
+"gum_l_visible": {
+"junction_forced": 15,
+"other": 109
+}
+},
+"design_lap_gum_base_tris": 110,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 3.961,
+"edge_ratio_min": 0.859,
+"edges_over_2x": 22,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 98,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+1,
+0,
+0
+]
+}
+},
+"Baseline_k1.2_j0.75": {
+"cav": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 19,
+"other": 26
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 9
+},
+"gum_l_visible": {
+"junction_forced": 11,
+"other": 66
+}
+},
+"design_lap_gum_base_tris": 122,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 4,
+"flipped_tris": 0,
+"edge_ratio_max": 3.017,
+"edge_ratio_min": 0.851,
+"edges_over_2x": 13,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 0.999,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 96,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+2,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+3,
+0,
+0
+]
+}
+},
+"Baseline_k1.2_j1.0": {
+"cav": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 19,
+"other": 26
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 9
+},
+"gum_l_visible": {
+"junction_forced": 11,
+"other": 68
+}
+},
+"design_lap_gum_base_tris": 124,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 5,
+"flipped_tris": 0,
+"edge_ratio_max": 3.691,
+"edge_ratio_min": 0.854,
+"edges_over_2x": 21,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 96,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+2,
+0,
+0
+],
+"q-45": [
+5,
+0,
+0
+]
+}
+},
+"Baseline_k1.2_j1.1": {
+"cav": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 19,
+"other": 26
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 9
+},
+"gum_l_visible": {
+"junction_forced": 11,
+"other": 69
+}
+},
+"design_lap_gum_base_tris": 123,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 2,
+"flipped_tris": 0,
+"edge_ratio_max": 3.961,
+"edge_ratio_min": 0.849,
+"edges_over_2x": 22,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"cav|tongue": {
+"tri_pairs": 98,
+"kind": "baseline_overlap"
+}
+},
+"separation": {},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+1,
+3,
+0
+]
+}
+},
+"Vestibule_k0.8_j0.75": {
+"p_vest": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 155
+},
+"teeth_l": {
+"junction_forced": 94,
+"other": 139
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 76
+},
+"gum_l_visible": {
+"junction_forced": 35,
+"other": 134
+}
+},
+"design_lap_gum_base_tris": 332,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 6,
+"flipped_tris": 24,
+"edge_ratio_max": 4.23,
+"edge_ratio_min": 0.451,
+"edges_over_2x": 27,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 0.999,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 160,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+2,
+0,
+0
+],
+"q-45": [
+2,
+0,
+0
+]
+}
+},
+"Vestibule_k0.8_j1.0": {
+"p_vest": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 146
+},
+"teeth_l": {
+"junction_forced": 94,
+"other": 140
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 76
+},
+"gum_l_visible": {
+"junction_forced": 33,
+"other": 122
+}
+},
+"design_lap_gum_base_tris": 323,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 10,
+"flipped_tris": 44,
+"edge_ratio_max": 5.566,
+"edge_ratio_min": 0.377,
+"edges_over_2x": 46,
+"edges_under_0p4x": 1
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 154,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+4,
+0,
+0
+]
+}
+},
+"Vestibule_k0.8_j1.1": {
+"p_vest": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 148
+},
+"teeth_l": {
+"junction_forced": 94,
+"other": 140
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 76
+},
+"gum_l_visible": {
+"junction_forced": 31,
+"other": 107
+}
+},
+"design_lap_gum_base_tris": 330,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 8,
+"flipped_tris": 54,
+"edge_ratio_max": 6.103,
+"edge_ratio_min": 0.383,
+"edges_over_2x": 62,
+"edges_under_0p4x": 1
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 156,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+2,
+0,
+0
+]
+}
+},
+"Vestibule_k1.0_j0.75": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 76,
+"other": 17
+},
+"gum_l_visible": {
+"junction_forced": 32,
+"other": 8
+}
+},
+"design_lap_gum_base_tris": 87,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 21,
+"edge_ratio_max": 4.245,
+"edge_ratio_min": 0.467,
+"edges_over_2x": 28,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 0.999,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 160,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+2,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+3,
+0,
+0
+]
+}
+},
+"Vestibule_k1.0_j1.0": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 76,
+"other": 17
+},
+"gum_l_visible": {
+"junction_forced": 32,
+"other": 8
+}
+},
+"design_lap_gum_base_tris": 83,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 43,
+"edge_ratio_max": 5.576,
+"edge_ratio_min": 0.399,
+"edges_over_2x": 46,
+"edges_under_0p4x": 1
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 154,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+5,
+0,
+0
+]
+}
+},
+"Vestibule_k1.0_j1.1": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 76,
+"other": 17
+},
+"gum_l_visible": {
+"junction_forced": 32,
+"other": 8
+}
+},
+"design_lap_gum_base_tris": 82,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 52,
+"edge_ratio_max": 6.112,
+"edge_ratio_min": 0.405,
+"edges_over_2x": 61,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 156,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+1,
+0,
+0
+]
+}
+},
+"Vestibule_k1.2_j0.75": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 57,
+"other": 16
+},
+"gum_l_visible": {
+"junction_forced": 29,
+"other": 7
+}
+},
+"design_lap_gum_base_tris": 61,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 9,
+"flipped_tris": 17,
+"edge_ratio_max": 4.263,
+"edge_ratio_min": 0.495,
+"edges_over_2x": 29,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 0.999,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 160,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+2,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+3,
+0,
+0
+]
+}
+},
+"Vestibule_k1.2_j1.0": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 57,
+"other": 16
+},
+"gum_l_visible": {
+"junction_forced": 29,
+"other": 7
+}
+},
+"design_lap_gum_base_tris": 58,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 14,
+"flipped_tris": 41,
+"edge_ratio_max": 5.589,
+"edge_ratio_min": 0.45,
+"edges_over_2x": 49,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 154,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+2,
+0,
+0
+],
+"q-45": [
+5,
+0,
+0
+]
+}
+},
+"Vestibule_k1.2_j1.1": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 57,
+"other": 16
+},
+"gum_l_visible": {
+"junction_forced": 28,
+"other": 7
+}
+},
+"design_lap_gum_base_tris": 56,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 11,
+"flipped_tris": 49,
+"edge_ratio_max": 6.123,
+"edge_ratio_min": 0.463,
+"edges_over_2x": 61,
+"edges_under_0p4x": 0
+},
+"tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|tongue": {
+"tri_pairs": 156,
+"kind": "baseline_overlap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+1,
+0,
+0
+]
+}
+},
+"Full_k0.8_j0.75": {
+"p_vest": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 155
+},
+"teeth_l": {
+"junction_forced": 94,
+"other": 139
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 76
+},
+"gum_l_visible": {
+"junction_forced": 35,
+"other": 134
+}
+},
+"design_lap_gum_base_tris": 332,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 6,
+"flipped_tris": 24,
+"edge_ratio_max": 4.23,
+"edge_ratio_min": 0.451,
+"edges_over_2x": 27,
+"edges_under_0p4x": 0
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.042,
+"edge_ratio_min": 0.929,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.035,
+"edge_ratio_min": 0.795,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.746,
+"edge_ratio_min": 0.948,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 66,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 104,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 219,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 348,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.68,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+2,
+0,
+0
+],
+"q-45": [
+2,
+0,
+0
+]
+}
+},
+"Full_k0.8_j1.0": {
+"p_vest": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 146
+},
+"teeth_l": {
+"junction_forced": 94,
+"other": 140
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 76
+},
+"gum_l_visible": {
+"junction_forced": 33,
+"other": 122
+}
+},
+"design_lap_gum_base_tris": 323,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 10,
+"flipped_tris": 44,
+"edge_ratio_max": 5.566,
+"edge_ratio_min": 0.377,
+"edges_over_2x": 46,
+"edges_under_0p4x": 1
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.058,
+"edge_ratio_min": 0.908,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.047,
+"edge_ratio_min": 0.804,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 2.014,
+"edge_ratio_min": 0.938,
+"edges_over_2x": 1,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 66,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 104,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 209,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 348,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.678,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+4,
+0,
+0
+]
+}
+},
+"Full_k0.8_j1.1": {
+"p_vest": {
+"penetration": {
+"teeth_u": {
+"junction_forced": 0,
+"other": 148
+},
+"teeth_l": {
+"junction_forced": 94,
+"other": 140
+},
+"gum_u_visible": {
+"junction_forced": 0,
+"other": 76
+},
+"gum_l_visible": {
+"junction_forced": 31,
+"other": 107
+}
+},
+"design_lap_gum_base_tris": 330,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 8,
+"flipped_tris": 54,
+"edge_ratio_max": 6.103,
+"edge_ratio_min": 0.383,
+"edges_over_2x": 62,
+"edges_under_0p4x": 1
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.065,
+"edge_ratio_min": 0.9,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.052,
+"edge_ratio_min": 0.79,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 2.122,
+"edge_ratio_min": 0.934,
+"edges_over_2x": 2,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 66,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 104,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 198,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 348,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.677,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+2,
+0,
+0
+]
+}
+},
+"Full_k1.0_j0.75": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 76,
+"other": 17
+},
+"gum_l_visible": {
+"junction_forced": 32,
+"other": 8
+}
+},
+"design_lap_gum_base_tris": 87,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 21,
+"edge_ratio_max": 4.245,
+"edge_ratio_min": 0.467,
+"edges_over_2x": 28,
+"edges_under_0p4x": 0
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.042,
+"edge_ratio_min": 0.929,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.035,
+"edge_ratio_min": 0.795,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.746,
+"edge_ratio_min": 0.948,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 51,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 93,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 179,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 348,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.541,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+3,
+0,
+0
+]
+}
+},
+"Full_k1.0_j1.0": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 76,
+"other": 17
+},
+"gum_l_visible": {
+"junction_forced": 32,
+"other": 8
+}
+},
+"design_lap_gum_base_tris": 83,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 43,
+"edge_ratio_max": 5.576,
+"edge_ratio_min": 0.399,
+"edges_over_2x": 46,
+"edges_under_0p4x": 1
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.058,
+"edge_ratio_min": 0.908,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.047,
+"edge_ratio_min": 0.804,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 2.014,
+"edge_ratio_min": 0.938,
+"edges_over_2x": 1,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 51,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 93,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 170,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 347,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.555,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+5,
+0,
+0
+]
+}
+},
+"Full_k1.0_j1.1": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 76,
+"other": 17
+},
+"gum_l_visible": {
+"junction_forced": 32,
+"other": 8
+}
+},
+"design_lap_gum_base_tris": 82,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 52,
+"edge_ratio_max": 6.112,
+"edge_ratio_min": 0.405,
+"edges_over_2x": 61,
+"edges_under_0p4x": 0
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.065,
+"edge_ratio_min": 0.9,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.052,
+"edge_ratio_min": 0.79,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 2.122,
+"edge_ratio_min": 0.934,
+"edges_over_2x": 2,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 51,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 93,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 170,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 348,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.56,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+1,
+0,
+0
+]
+}
+},
+"Full_k1.2_j0.75": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 57,
+"other": 16
+},
+"gum_l_visible": {
+"junction_forced": 29,
+"other": 7
+}
+},
+"design_lap_gum_base_tris": 61,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 9,
+"flipped_tris": 17,
+"edge_ratio_max": 4.263,
+"edge_ratio_min": 0.495,
+"edges_over_2x": 29,
+"edges_under_0p4x": 0
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.042,
+"edge_ratio_min": 0.929,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.035,
+"edge_ratio_min": 0.795,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.746,
+"edge_ratio_min": 0.948,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 34,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 98,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 154,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 343,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.541,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+2,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+3,
+0,
+0
+]
+}
+},
+"Full_k1.2_j1.0": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 57,
+"other": 16
+},
+"gum_l_visible": {
+"junction_forced": 29,
+"other": 7
+}
+},
+"design_lap_gum_base_tris": 58,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 14,
+"flipped_tris": 41,
+"edge_ratio_max": 5.589,
+"edge_ratio_min": 0.45,
+"edges_over_2x": 49,
+"edges_under_0p4x": 0
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.058,
+"edge_ratio_min": 0.908,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.047,
+"edge_ratio_min": 0.804,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 2.014,
+"edge_ratio_min": 0.938,
+"edges_over_2x": 1,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 34,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 98,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 150,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 343,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.555,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+0,
+0,
+0
+],
+"q45": [
+2,
+0,
+0
+],
+"q-45": [
+5,
+0,
+0
+]
+}
+},
+"Full_k1.2_j1.1": {
+"p_vest": {
+"penetration": {
+"teeth_l": {
+"junction_forced": 57,
+"other": 16
+},
+"gum_l_visible": {
+"junction_forced": 28,
+"other": 7
+}
+},
+"design_lap_gum_base_tris": 56,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 11,
+"flipped_tris": 49,
+"edge_ratio_max": 6.123,
+"edge_ratio_min": 0.463,
+"edges_over_2x": 61,
+"edges_under_0p4x": 0
+},
+"p_palate": {
+"penetration": {},
+"design_lap_gum_base_tris": 47,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_soft": {
+"penetration": {},
+"design_lap_gum_base_tris": 3,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.0,
+"edge_ratio_min": 1.0,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_tongue": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.065,
+"edge_ratio_min": 0.9,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_floor": {
+"penetration": {},
+"design_lap_gum_base_tris": 43,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 1.052,
+"edge_ratio_min": 0.79,
+"edges_over_2x": 0,
+"edges_under_0p4x": 0
+},
+"p_oroph": {
+"penetration": {},
+"design_lap_gum_base_tris": 0,
+"outside_skin_vertices": 0,
+"outside_skin_max_mm": 0.0,
+"skin_crossing_tris_away_from_junction": 0,
+"flipped_tris": 0,
+"edge_ratio_max": 2.122,
+"edge_ratio_min": 0.934,
+"edges_over_2x": 2,
+"edges_under_0p4x": 0
+},
+"between_parts": {
+"p_vest|p_palate": {
+"tri_pairs": 34,
+"kind": "design_lap"
+},
+"p_vest|p_soft": {
+"tri_pairs": 98,
+"kind": "design_lap"
+},
+"p_vest|p_floor": {
+"tri_pairs": 150,
+"kind": "design_lap"
+},
+"p_vest|p_oroph": {
+"tri_pairs": 343,
+"kind": "design_lap"
+},
+"p_palate|p_soft": {
+"tri_pairs": 5,
+"kind": "design_lap"
+},
+"p_soft|p_oroph": {
+"tri_pairs": 54,
+"kind": "design_lap"
+}
+},
+"separation": {
+"lining_to_lip_junction_mm": 0.0,
+"p_palate_seam_to_gum_u_mm": 0.119,
+"p_floor_seam_to_gum_l_mm": 0.299,
+"port_collar_to_lining_mm": 0.56,
+"soft_to_hard_palate_mm": 0.0
+},
+"leak": {
+"front": [
+1,
+0,
+0
+],
+"q45": [
+1,
+0,
+0
+],
+"q-45": [
+1,
+0,
+0
+]
+}
+}
+}
+}

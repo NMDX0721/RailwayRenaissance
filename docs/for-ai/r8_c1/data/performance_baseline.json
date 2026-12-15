@@ -1,0 +1,75 @@
+{
+ "note": "baseline only; proxies carry no LOD and set no budget",
+ "original": {
+  "cav": {
+   "vertices_welded": 1036,
+   "triangles": 2001,
+   "material": "shares body material slot 0",
+   "renderers": 0
+  },
+  "tongue": {
+   "vertices_welded": 266,
+   "triangles": 528,
+   "material": "shares body material slot 0",
+   "renderers": 0
+  }
+ },
+ "proxies": {
+  "p_vest": {
+   "vertices": 4072,
+   "triangles": 8004,
+   "material_slots": 1,
+   "renderers": 1,
+   "blendshapes": 1,
+   "ownership": "transition"
+  },
+  "p_palate": {
+   "vertices": 221,
+   "triangles": 384,
+   "material_slots": 1,
+   "renderers": 1,
+   "blendshapes": 0,
+   "ownership": "fixed"
+  },
+  "p_soft": {
+   "vertices": 119,
+   "triangles": 192,
+   "material_slots": 1,
+   "renderers": 1,
+   "blendshapes": 0,
+   "ownership": "independent"
+  },
+  "p_tongue": {
+   "vertices": 458,
+   "triangles": 912,
+   "material_slots": 1,
+   "renderers": 1,
+   "blendshapes": 1,
+   "ownership": "independent"
+  },
+  "p_floor": {
+   "vertices": 221,
+   "triangles": 384,
+   "material_slots": 1,
+   "renderers": 1,
+   "blendshapes": 1,
+   "ownership": "jaw_attached"
+  },
+  "p_oroph": {
+   "vertices": 96,
+   "triangles": 128,
+   "material_slots": 1,
+   "renderers": 1,
+   "blendshapes": 1,
+   "ownership": "transition"
+  }
+ },
+ "unity_ms_per_frame": "see unity_cost.txt (indicative CPU-side camera.Render + 1 px readback, 1920x1080; the three states differ by less than the run-to-run noise)",
+ "proxy_totals": {
+  "vertices": 5187,
+  "triangles": 10004,
+  "material_slots": 6,
+  "renderers": 6,
+  "blendshapes": 4
+ }
+}
