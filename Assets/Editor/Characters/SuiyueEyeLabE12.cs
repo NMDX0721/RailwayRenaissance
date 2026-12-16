@@ -39,6 +39,8 @@ namespace RailwayRenaissance.Characters.EditorTools
             return new List<E11.Kind> { baseline, Make("A", mesh, null), Make("B", mb, matTint), Make("C", mc, null) };
         }
 
+        internal static void SetFade(float blink) => matTint.SetFloat("_Fade", Fade(blink));
+
         internal static void Pose(params (string n, float w)[] p)
         {
             SuiyueEyeLabAnatomy.Pose(p);

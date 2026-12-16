@@ -105,3 +105,7 @@
 - 图：`boards/pairs_real_render_diff.jpg`、`log_*_60fps.png`、`fps_compare_fix85.jpg`
 - 视频：`boards/{rise35,cancel50,double}_{normal,slow10x}_60fps.mp4`
 - 复现：`bash Library/B3_run2.sh SuiyueEyeLabG2 Run`（任务文件 `Library/E12G2/jobs.txt`），再运行上面各 py。
+
+## 评审裁定补记（E1.2-G3 开工时）
+
+G2c 批准并冻结为实验协调方案，不代表正式运行时验收完成。中段 76–89% 的交叉是**真实新增的几何交叉**；只是在当前材质与已测机位下没有发现明显渲染缺陷，**不能写成几何完全安全**。上文“不构成可见缺陷”应按此理解。
