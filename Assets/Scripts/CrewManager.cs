@@ -236,12 +236,12 @@ public static class CrewManager
             }
         });
 
-        // 张工（张钧）— 45岁机车检修技师，序章 07 加入
+        // 张工（张钧）— 35岁机车检修技师，序章 07 加入
         crew.Add(new CrewMember
         {
             id = "zhanggong",
             name = "张工",
-            age = 45,
+            age = 35,
             role = "mechanic",
             fatigue = 0,
             loyalty = 50,
