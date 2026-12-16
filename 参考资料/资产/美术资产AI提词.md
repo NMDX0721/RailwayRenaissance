@@ -285,7 +285,7 @@ AVOID:
 
 ### 1.3 张工（张钧，`zhanggong`）— 2026-12-13 新版（v2：二次元全身）
 
-> 依据 `参考资料/设定/张工_人物背景与剧情衔接.md`。45 岁女性机车检修技师，东北南下的机务老手。画风与 §1.5 苏星柠、§1.7 灯里母图一致：二次元、全身、白底。
+> 依据 `参考资料/设定/张工_人物背景与剧情衔接.md`。35 岁女性机车检修技师（12-16 由 45 岁改，现有立绘不重画），东北南下的机务老手。画风与 §1.5 苏星柠、§1.7 灯里母图一致：二次元、全身、白底。
 > **避撞**：不用藏青外套（社长林彪悍）、不用鬓角白发（导师）、不拿扳手（星柠）、不用短发（星柠波波头）。改为酒红长辫、卡其连体工装、长嘴油壶。
 > **采用前要改一句台词**：07 S0 张工出场那句写的是「藏青夹克洗得发白」，换装后要改成「卡其工装」。档案 §五 外貌也要同步改，等你确认。
 
@@ -298,7 +298,7 @@ AVOID:
 full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
 vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
 
-CHARACTER: Zhang Jun (张钧, called "张工"), a 45-year-old Chinese veteran locomotive maintenance technician woman drawn as a striking anime "cool big-sister / tough boss lady" type who looks youthful for her age (late 30s look), tall 168cm, strong straight shoulders, confident planted stance.
+CHARACTER: Zhang Jun (张钧, called "张工"), a 35-year-old Chinese veteran locomotive maintenance technician woman drawn as a striking anime "cool big-sister / tough boss lady" type who looks youthful for her age (early 30s look), tall 168cm, strong straight shoulders, confident planted stance.
 
 FACE & HAIR (CRITICAL):
 - Sharp, beautiful mature anime face, light warm skin, cool narrow steel-grey eyes (#6F7F8C) with a level, slightly fierce stare as if checking your work; firm closed mouth, no smile
