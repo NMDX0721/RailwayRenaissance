@@ -1,0 +1,18 @@
+O submesh 0: material 'Suiyue_Toon' asset 'Assets/Models/Characters/Suiyue/Materials/Suiyue_Toon.mat' shader 'RailwayRenaissance/AnimeToon' queue 2000 _Cutoff=0 _UseIris=0 passes: <Unnamed Pass 0> keywords: 
+    _BaseMap 'Suiyue_Meshy_Body_Albedo' 2048x2048 wrap Repeat -> Library/E12H1/tex_O_0_BaseMap.png
+O submesh 1: material 'Suiyue_Eye' asset 'Assets/Models/Characters/Suiyue/Materials/Suiyue_Eye.mat' shader 'RailwayRenaissance/AnimeToon' queue 2000 _Cutoff=0 _UseIris=1 passes: <Unnamed Pass 0> keywords: 
+    _BaseMap 'Suiyue_Eye_Base' 1024x512 wrap Repeat -> Library/E12H1/tex_O_1_BaseMap.png
+    _IrisMap 'Suiyue_Eye_Iris' 1024x512 wrap Clamp -> Library/E12H1/tex_O_1_IrisMap.png
+F2 submesh 0: material 'lab_skin_clean' asset '' shader 'RailwayRenaissance/AnimeToon' queue 2000 _Cutoff=0 _UseIris=0 passes: ForwardLit ShadowCaster DepthOnly DepthNormals keywords: 
+    _BaseMap '' 4096x4096 wrap Repeat -> Library/E12H1/tex_F2_0_BaseMap.png
+F2 submesh 1: material 'Suiyue_Eye' asset 'Assets/Models/Characters/Suiyue/Materials/Suiyue_Eye.mat' shader 'RailwayRenaissance/AnimeToon' queue 2000 _Cutoff=0 _UseIris=1 passes: ForwardLit ShadowCaster DepthOnly DepthNormals keywords: 
+    _BaseMap 'Suiyue_Eye_Base' 1024x512 wrap Repeat -> Library/E12H1/tex_F2_1_BaseMap.png
+    _IrisMap 'Suiyue_Eye_Iris' 1024x512 wrap Clamp -> Library/E12H1/tex_F2_1_IrisMap.png
+F2 submesh 2: material 'lab_ball_E11' asset '' shader 'RailwayRenaissance/AnimeToon' queue 2000 _Cutoff=0 _UseIris=1 passes: ForwardLit ShadowCaster DepthOnly DepthNormals keywords: 
+    _BaseMap '' 1024x512 wrap Clamp -> Library/E12H1/tex_F2_2_BaseMap.png
+    _IrisMap 'Suiyue_Eye_Iris' 1024x512 wrap Clamp -> Library/E12H1/tex_F2_2_IrisMap.png
+F2 submesh 3: material 'lab_band_E11' asset '' shader 'Universal Render Pipeline/Unlit' queue 2000 _Cull=0 _ZWrite=1 _Cutoff=0.5 _Surface=0 _AlphaClip=0 passes: Unlit GBuffer DepthOnly DepthNormalsOnly Meta MotionVectors XRMotionVectors keywords: 
+F2 submesh 4: material 'lab_skin_clean' asset '' shader 'RailwayRenaissance/AnimeToon' queue 2000 _Cutoff=0 _UseIris=0 passes: ForwardLit ShadowCaster DepthOnly DepthNormals keywords: 
+    _BaseMap '' 4096x4096 wrap Repeat -> Library/E12H1/tex_F2_4_BaseMap.png
+F2 submesh 5: material 'lab_crease_fade' asset '' shader 'Hidden/RailwayRenaissance/Lab/E12Multiply' queue 3000 _Fade=1 passes: <Unnamed Pass 0> keywords: 
+    _BaseMap '' 512x128 wrap Clamp -> Library/E12H1/tex_F2_5_BaseMap.png
