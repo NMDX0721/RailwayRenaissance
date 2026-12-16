@@ -1,0 +1,9 @@
+G2c vs pure Blink, real-material Unity renders (600x600): pixels with max channel diff >30, split into near the eye/lash/margin (within 8 px of eyeball, lash band or crease colours in the flat-partition render) and elsewhere (skin)
+B80 rF diff>30 total 1109 near eye/lash 1109 on skin elsewhere 0
+B80 rL45 diff>30 total 1228 near eye/lash 1223 on skin elsewhere 5
+B85 rF diff>30 total 593 near eye/lash 593 on skin elsewhere 0
+B85 rL45 diff>30 total 667 near eye/lash 667 on skin elsewhere 0
+B88 rF diff>30 total 235 near eye/lash 235 on skin elsewhere 0
+B88 rL45 diff>30 total 275 near eye/lash 274 on skin elsewhere 1
+B90 rF diff>30 total 2 near eye/lash 2 on skin elsewhere 0
+B90 rL45 diff>30 total 0 near eye/lash 0 on skin elsewhere 0

@@ -27,3 +27,22 @@ T1–T3：`s(x) = x³(x(6x−15)+10)`；闭眼权重 `100·s(t/闭)`；停留 10
 
 - 现控制器只有 `blinkDuration` 一个参数，做不出停留和不对称曲线，需要改代码。
 - 实测权重约 90 时眼睛已在视觉上闭合（见 e12c）。
+
+## Eye Expression Coordinator 接口规划（E1.2-G2 登记，未实现）
+
+只登记接口，不改正式 `SuiyueFaceController`。验证数据见 `tools/SuiyueHairV2/e12g2/REPORT.md`。
+
+数据流（每帧）：
+
+1. 情绪请求：`SetEmotion` 写入 `targetWeights`（原始请求，不被任何后续阶段改写）。
+2. 情绪平滑：对非 Blink 形态键做 `Lerp(current, target, 1-exp(-8dt))`，结果为平滑值（`currentWeights`，也不被协调结果回写）。
+3. 表情协调（Coordinator）：输入平滑值与当前 Blink 权重，输出最终权重。G2c 规则：`e_final = e_smooth × (1 − smoothstep(0.45, 0.92, blink/100))`。必须在第 2 步之后，否则 125 ms 平滑会比 70 ms 闭眼慢，抑制来不及。
+4. 最终形变输出：`SetBlendShapeWeight` 每个形态键每帧只写一次；上眼睑皮肤、睫毛带、眼皮线使用同一份最终状态。
+
+约定：
+
+- `BlinkPreset`（T0–T3）与协调规则解耦：协调只读 Blink 实际权重，不读预设名、不读情绪名。T0–T3 保持为未来可配置的眨眼节奏，本轮只用 T2。
+- 单次眨眼开始后参数锁定；协调在眨眼期间不改变 Blink 曲线本身。
+- 自动眨眼抑制：现为 `currentEmotion != Happy` 的名称判断。以后建议改成依据实际闭眼程度或眼周形变冲突，本轮不改机制。
+- 未来左右眼应各自独立持有 Blink 权重；使用独立 `Blink_L` / `Blink_R` 时，必须避免与整体 `Blink` 叠加（现控制器两者都从不写入）。
+- 请求值、平滑值、最终值三个量分开记录，调试日志三列并列。
