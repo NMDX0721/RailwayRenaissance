@@ -1195,8 +1195,8 @@ public static class CrewManager
                 shouldFire = true; // 忠诚 < 30：10% 概率离职（非线性阈值下 1.5x → 15%）
             }
 
-            // ===== P5：年龄 > 65 退休（1%/月，以 0.001/日近似） =====
-            if (!shouldFire && member.age > 65 && UnityEngine.Random.value < 0.001f)
+            // ===== P5：年龄 > 75 退休（法定退休 75 岁，见世界观扩展设定 §十五）（1%/月，以 0.001/日近似） =====
+            if (!shouldFire && member.age > 75 && UnityEngine.Random.value < 0.001f)
             {
                 shouldFire = true; // 年龄超限：按退休离职
             }
@@ -1206,7 +1206,7 @@ public static class CrewManager
 
             if (shouldFire)
             {
-                string reason = member.loyalty < 30 ? "忠诚度不足" : "年龄超过65岁";
+                string reason = member.loyalty < 30 ? "忠诚度不足" : "年龄超过75岁";
                 Debug.Log("[CrewManager] 员工 " + member.name + "（" + member.id + "）因" + reason + "已离职。");
                 firedToday.Add(member);
             }
