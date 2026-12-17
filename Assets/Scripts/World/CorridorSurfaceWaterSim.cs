@@ -447,6 +447,7 @@ namespace RailwayRenaissance.World
             ShiftArray(cpuDrain, dx, dz, 0f);
             ShiftArray(cpuDepthA, dx, dz, 0f);
             ShiftArray(cpuWet, dx, dz, CorridorWeatherState.GlobalWetness);
+            RebuildPackedMasks(); // 打包的地形/排水蒙版必须跟着标量数组一起平移，否则新原点下整块内部错位
 
             if (!usingGpu)
             {
@@ -480,6 +481,15 @@ namespace RailwayRenaissance.World
 
             UploadTerrainMask();
             PushShaderGlobals();
+        }
+
+        void RebuildPackedMasks()
+        {
+            for (int i = 0; i < terrainMaskCpu.Length; i++)
+            {
+                terrainMaskCpu[i] = new Color(cpuTerrainH[i], cpuShelter[i], cpuInfil[i], cpuRough[i]);
+                drainMaskCpu[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(cpuDrain[i] * 255f), 0, 255);
+            }
         }
 
         void ShiftArray(float[] buf, int dx, int dz, float fillValue)
@@ -699,7 +709,7 @@ namespace RailwayRenaissance.World
             {
                 readbackCounter = 0;
                 readbackPending = true;
-                AsyncGPUReadback.Request(packedOutRT, 0, TextureFormat.RGBAHalf, OnGpuReadback);
+                AsyncGPUReadback.Request(packedOutRT, 0, TextureFormat.RGBAFloat, OnGpuReadback); // GetData<Color> 按 32 位浮点解码，所以回读格式必须是 RGBAFloat
             }
         }
 

@@ -221,7 +221,7 @@ namespace RailwayRenaissance.World
                 atmosphere.AutoAdvance = !atmosphere.AutoAdvance;
             if (kb != null && kb.f9Key.wasPressedThisFrame)
                 CorridorWeatherController.EnsureInScene().CyclePreset();
-            if (kb != null && kb.f10Key.wasPressedThisFrame)
+            if (kb != null && kb.f5Key.wasPressedThisFrame) // F10 已被 AtoLineLauncher 用作退出 3D 世界
                 CorridorWeatherController.EnsureInScene().ToggleAutoCycle();
 
             if (kb != null && (kb.f8Key.wasPressedThisFrame || (IsFreeFlying && kb.escapeKey.wasPressedThisFrame)))

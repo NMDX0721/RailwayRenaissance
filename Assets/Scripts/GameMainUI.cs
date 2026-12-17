@@ -4718,6 +4718,9 @@ public partial class GameMainUI : MonoBehaviour
         TabletWikiAppUI.ClearVnOrigin();
     }
 
+    /// <summary>平板界面当前是否真的显示在屏幕上（组件启用不等于可见：进 3D 世界后 root 会被藏起来）。</summary>
+    public bool TabletVisible => root != null && root.style.display != DisplayStyle.None;
+
     private void Update()
     {
         if (tabletTasks.Count > 0)
@@ -4730,7 +4733,12 @@ public partial class GameMainUI : MonoBehaviour
             }
         }
         AbortOverlayIfHidden();      // 叠层开着时平板被别的路径藏起来：解除叠层，3D 不再冻结
-        if (root == null || root.style.display == DisplayStyle.None) return;
+        if (root == null || root.style.display == DisplayStyle.None)
+        {
+            // 平板收起（在 3D 世界里走路/开车）时，秒表与倒计时也要继续走，倒计时结束的通知才能发出
+            RailwayRenaissance.UI.Tablet.Apps.TabletSystemToolsAppUI.UpdateStopwatchTick(Time.unscaledDeltaTime);
+            return;
+        }
         TickOverlay();      // 3D 叠层：F 切换窗口/全屏（GameMainUI.Overlay.cs）
 
         if (tabletEdgeGesture.Tick(Time.unscaledTime) == TabletGestureAction.Recents)

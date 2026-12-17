@@ -102,7 +102,8 @@ public sealed class AndroidGamepadRuntime : MonoBehaviour
             AndroidNative.HapticTick();
             return;
         }
-        if (GameMainUI.Instance != null && GameMainUI.Instance.isActiveAndEnabled)
+        // 平板被藏起来（正在 3D 世界里）时不要把返回键交给它，否则会在看不见的平板根下弹出退出确认框
+        if (GameMainUI.Instance != null && GameMainUI.Instance.isActiveAndEnabled && GameMainUI.Instance.TabletVisible)
         {
             GameMainUI.Instance.HandleSystemBackExternal();
             return;
