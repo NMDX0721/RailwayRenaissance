@@ -102,6 +102,7 @@ public static class GameData
 
     public struct DayResult
     {
+        public string OperationsStoryNotice;
         public string EventTitle;
         public string EventDescription;
         public bool GoalCompleted;
@@ -342,6 +343,11 @@ public static class GameData
         Trust += amount;
     }
 
+    public static void AddTrainCondition(int amount)
+    {
+        TrainCondition = Mathf.Clamp(TrainCondition + amount, 0, 100);
+    }
+
     // ===== 车厢扩张（A3） =====
 
     private const int CarUpgradeCost = 100000;
@@ -466,6 +472,11 @@ public static class GameData
         ExpectedPassengers = data.expectedPassengers;
         Day = data.day;
         CarCount = data.carCount > 0 ? data.carCount : 2;
+        OperationsStory.Restore(data.operationsEpisodes, data.operationsChoices,
+            data.firstSandCampaignStarted, data.firstSandResponseSettled);
+        SandRivalManager.RestoreState(data.sandRival, CurrentSeed);
+        OperationsStory.StartFirstSandCampaignIfDue(Day);
+        DayLoopController.RestoreReport(data.lastDayReport, Day);
         PrologueSettled = true;
 
         // T304: 从本地持久化还原或安全默认值（老档向下兼容）
@@ -576,6 +587,8 @@ public static class GameData
 
     public static void ResetState()
     {
+        OperationsStory.Restore(null, null);
+        DayLoopController.RestoreReport(default, 1);
         // 从 GameConfig 读取初始资金
         GameConfig config = GameConfig.Load();
         PrologueSettled = false;
@@ -633,6 +646,8 @@ public static class GameData
     /// </summary>
     public static void ApplyVNExitData(VNExitData data)
     {
+        OperationsStory.Restore(null, null);
+        DayLoopController.RestoreReport(default, 1);
         // 1. 先初始化所有底层子系统（加载种子、沙能、事件等）
         InitializeSubsystems();
         CrewManager.ResetStoryCrew(); // 新开局：李阿姨等剧情入职的员工此时还不在正式名单
@@ -1171,6 +1186,8 @@ public static class GameData
         int startTrust = Trust;
         int startCondition = TrainCondition;
         int startPassengers = ExpectedPassengers;
+        var storyResponse = OperationsStory.SettleFirstSandResponse(startMoney);
+        string storyNotice = storyResponse.Notice;
 
         // 加载难度与游戏配置（G4）
         GameConfig config = GameConfig.Load();
@@ -1257,13 +1274,13 @@ public static class GameData
         CrewManager.AdvanceDay();
 
         // 10. 日净收入 = (日收入 × incomeMultiplier + 订单收入) - (燃料费 + 维护费 + 工资) × costMultiplier + 补贴
-        int totalCosts = Mathf.RoundToInt((fuelCost + maintenanceCost + wageCost) * config.costMultiplier);
+        int totalCosts = Mathf.RoundToInt((fuelCost + maintenanceCost + wageCost) * config.costMultiplier) + storyResponse.Cost;
         int totalRevenueEarned = Mathf.RoundToInt(dailyRevenue * config.incomeMultiplier) + orderIncome;
         int netIncome = totalRevenueEarned - totalCosts + subsidy;
         Money += netIncome;
 
         // 11. 信任变化 = 正常运营+1/天
-        int trustDelta = 1;
+        int trustDelta = 1 + storyResponse.Trust;
 
         // 12. 车况变化 = 维护策略决定（已包含基础日损耗-1）
         int conditionDelta = GetConditionChangeFromMaintenance();
@@ -1467,6 +1484,10 @@ public static class GameData
 
         string tone = BuildDailyTone();
         Day += 1;
+        if (OperationsStory.StartFirstSandCampaignIfDue(Day))
+            storyNotice = "乌金岭：沙能广告车已进镇，打开运营来讯查看详情。";
+        if (!string.IsNullOrEmpty(storyNotice))
+            settlementNotices.Add(storyNotice);
 
         // 区域解锁系统：每日检查，条件满足时自动解锁区域
         WorldGen.RegionUnlockManager.DailyCheck();
@@ -1499,6 +1520,7 @@ public static class GameData
 
         return new DayResult
         {
+            OperationsStoryNotice = storyNotice,
             EventTitle = currentDailyEvent != null ? currentDailyEvent.Title : "无突发事件",
             EventDescription = currentDailyEvent != null ? currentDailyEvent.Description : "今天整体按计划推进，没有额外插曲。",
             GoalCompleted = goalCompleted,
@@ -1810,6 +1832,8 @@ public static class GameData
     public static float MasterVolume { get { EnsureAudioSettings(); return masterVolume; } set { PlayerPrefs.SetFloat("MasterVolume", Mathf.Clamp01(value)); ApplyVolume(); } }
     public static float BGMVolume { get { EnsureAudioSettings(); return bgmVolume; } set { PlayerPrefs.SetFloat("BGMVolume", Mathf.Clamp01(value)); ApplyVolume(); } }
     public static float SFXVolume { get { EnsureAudioSettings(); return sfxVolume; } set { PlayerPrefs.SetFloat("SFXVolume", Mathf.Clamp01(value)); ApplyVolume(); } }
+    // what a sound effect is played at: the master level times the effects level
+    public static float EffectsLevel => MasterVolume * SFXVolume;
     public static float TypewriterVolume { get { EnsureAudioSettings(); return typewriterVolume; } set { PlayerPrefs.SetFloat("TypewriterVolume", Mathf.Clamp01(value)); ApplyVolume(); } }
 
     private static void EnsureAudioSettings()
