@@ -279,7 +279,7 @@ namespace RailwayRenaissance.World
                 v => { if (bridge != null && bridge.Atmosphere != null) bridge.Atmosphere.AutoAdvance = v; });
             autoAdvanceRow = LastBodyChild(drawer);
 
-            drawer.Text(() => TouchOnly ? "动态天气" : "动态天气 (F9 切换 · F5 自动)", InteractTheme.Small, InteractTheme.TextSoft, visible: onTab);
+            drawer.Text(() => TouchOnly ? "动态天气" : "动态天气 (F9 切换 · Shift+F9 自动)", InteractTheme.Small, InteractTheme.TextSoft, visible: onTab);
             var weatherChips = new InteractPanel.Chip[WeatherPresets.Length];
             for (int i = 0; i < WeatherPresets.Length; i++)
             {

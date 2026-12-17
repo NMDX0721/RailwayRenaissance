@@ -219,10 +219,12 @@ namespace RailwayRenaissance.World
             }
             if (kb != null && kb.f7Key.wasPressedThisFrame && atmosphere != null)
                 atmosphere.AutoAdvance = !atmosphere.AutoAdvance;
+            // F9 切换天气档位，Shift+F9 开关自动演进。F10 被 AtoLineLauncher 用作退出 3D 世界，F5 被视角切换占用，所以不再单独占一个功能键
             if (kb != null && kb.f9Key.wasPressedThisFrame)
-                CorridorWeatherController.EnsureInScene().CyclePreset();
-            if (kb != null && kb.f5Key.wasPressedThisFrame) // F10 已被 AtoLineLauncher 用作退出 3D 世界
-                CorridorWeatherController.EnsureInScene().ToggleAutoCycle();
+            {
+                if (kb.shiftKey.isPressed) CorridorWeatherController.EnsureInScene().ToggleAutoCycle();
+                else CorridorWeatherController.EnsureInScene().CyclePreset();
+            }
 
             if (kb != null && (kb.f8Key.wasPressedThisFrame || (IsFreeFlying && kb.escapeKey.wasPressedThisFrame)))
             {

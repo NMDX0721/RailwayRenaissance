@@ -79,7 +79,9 @@ namespace RailwayRenaissance.Cab
         void BuildOverlay()
         {
             if (paneGo != null) return;
-            Shader s = Shader.Find("RailwayRenaissance/CabWindshieldWeather");
+            // 着色器放在 Resources 下，播放器构建才会带上它（Shader.Find 不会保留没有任何引用的着色器）
+            Shader s = Resources.Load<Shader>("Shaders/CabWindshieldWeather");
+            if (s == null) s = Shader.Find("RailwayRenaissance/CabWindshieldWeather");
             if (s == null) return;
 
             paneMat = new Material(s) { name = "WF_CabWindshieldWeatherMat" };

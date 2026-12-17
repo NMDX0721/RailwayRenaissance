@@ -70,6 +70,8 @@ namespace RailwayRenaissance.World
         public int GridRes => gridRes;
         public float CellSize => cellSize;
         public float TotalWaterVolumeM3 { get; private set; }
+        /// <summary>GPU 回读完成次数（评审脚本用它确认读到的是最终步之后的结果）。</summary>
+        public int ReadbackSerial { get; private set; }
         public float MaxDepthM { get; private set; }
         public bool DisableEvapAndInfiltrationForTest { get; set; }
 
@@ -172,6 +174,8 @@ namespace RailwayRenaissance.World
                 pipeFluxScratch = CreateRW(GraphicsFormat.R32G32B32A32_SFloat, FilterMode.Point, "PipeFluxScratch");
                 terrainMaskRT = CreateRW(GraphicsFormat.R32G32B32A32_SFloat, FilterMode.Point, "TerrainMaskRT");
                 packedOutRT = CreateRW(GraphicsFormat.R16G16B16A16_SFloat, FilterMode.Bilinear, "PackedWaterOut");
+                // 新建 RenderTexture 内容未定义：求解器第一步会读到 depthA/pipeFlux/packedOutRT.a，必须先清零
+                foreach (var rt in new[] { depthA, depthB, pipeFlux, pipeFluxScratch, terrainMaskRT, packedOutRT }) ClearRT(rt);
             }
             else
             {
@@ -187,6 +191,15 @@ namespace RailwayRenaissance.World
                     filterMode = FilterMode.Bilinear
                 };
             }
+        }
+
+        static void ClearRT(RenderTexture rt)
+        {
+            if (rt == null) return;
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            GL.Clear(false, true, Color.clear);
+            RenderTexture.active = prev;
         }
 
         RenderTexture CreateRW(GraphicsFormat fmt, FilterMode filter, string rtName)
@@ -713,10 +726,21 @@ namespace RailwayRenaissance.World
             }
         }
 
+        /// <summary>评审用：立刻发起一次回读。返回“ReadbackSerial 达到该值即代表这次回读完成”；已有回读在途则返回 -1，下一帧再试。CPU 路径同步完成，直接返回当前值。</summary>
+        public int RequestReadbackNow()
+        {
+            if (!usingGpu) return ReadbackSerial;
+            if (readbackPending) return -1;
+            readbackPending = true;
+            AsyncGPUReadback.Request(packedOutRT, 0, TextureFormat.RGBAFloat, OnGpuReadback);
+            return ReadbackSerial + 1;
+        }
+
         void OnGpuReadback(AsyncGPUReadbackRequest req)
         {
             readbackPending = false;
             if (req.hasError || !initialized) return;
+            ReadbackSerial++;
             var data = req.GetData<Color>();
             int len = Mathf.Min(data.Length, cpuDepthA.Length);
             double vol = 0;

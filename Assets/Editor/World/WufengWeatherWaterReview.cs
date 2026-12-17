@@ -35,6 +35,8 @@ namespace RailwayRenaissance.World.EditorTools
         static CorridorTerrainStreamer streamer;
         static Camera cam;
         static Vector3 outdoorSpot;
+        static float volBefore;
+        static int readbackTarget = -1, readbackWaitFrames;
 
         static WufengWeatherWaterReview()
         {
@@ -145,9 +147,23 @@ namespace RailwayRenaissance.World.EditorTools
                         // 2. 水物理质量守恒测试（关闭蒸发下渗）
                         water.DisableEvapAndInfiltrationForTest = true;
                         water.InjectWaterDisc(outdoorSpot + new Vector3(1.5f, 0f, 1.5f), 2.8f, 0.085f);
-                        float volBefore = water.TotalWaterVolumeM3;
+                        volBefore = water.TotalWaterVolumeM3;
                         Require(volBefore > 0.05f, $"Expected injected water volume > 0.05, got {volBefore}");
                         water.StepForReview(4.0f);
+                        // GPU 后端的体积由异步回读更新：不能在同一回调里直接读，拆到下一个状态等最终步之后的回读
+                        readbackTarget = -1;
+                        readbackWaitFrames = 0;
+                        step = 101;
+                        break;
+
+                    case 101:
+                    {
+                        if (readbackTarget < 0) readbackTarget = water.RequestReadbackNow();
+                        if (readbackTarget < 0 || water.ReadbackSerial < readbackTarget)
+                        {
+                            if (++readbackWaitFrames > 600) Fail("Timeout waiting for the GPU water readback");
+                            break;
+                        }
                         float volAfter = water.TotalWaterVolumeM3;
                         float relErr = Mathf.Abs(volAfter - volBefore) / Mathf.Max(volBefore, 1e-5f);
                         Require(relErr < 0.05f, $"Water conservation error too high: before={volBefore:F4} after={volAfter:F4} err={relErr:P2}");
@@ -162,6 +178,7 @@ namespace RailwayRenaissance.World.EditorTools
                         step = 2;
                         waitFrames = 18;
                         break;
+                    }
 
                     case 2:
                         AimCamera(outdoorSpot + new Vector3(-3.2f, 1.65f, -3.2f), outdoorSpot + new Vector3(0f, 0.1f, 0.5f));
