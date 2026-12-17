@@ -84,7 +84,7 @@ public static class NF5KSimulationReview
         for(int i=0;i<30000&&m.State.SpeedMps>0;i++)m.Step(u);
         Assert(m.State.SpeedMps==0,"Braking failed to stop");return m.State.PositionM-at;
     }
-    [MenuItem("RailRevival/Cab/Prepare Simulation Backend Review")]
+    [MenuItem("Tools/NF-5K/Prepare Simulation Backend Review")]
     public static void Prepare()
     {
         if(!File.Exists(NF5KDaylightReview.ScenePath))NF5KDaylightReview.Prepare();

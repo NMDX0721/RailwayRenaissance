@@ -10,10 +10,10 @@ public partial class VNManager
     /// <summary>从书签指定的场景/对话位置开始播放脚本。</summary>
     private void StartBookmarkScript(string scriptName, int sceneIndex, int dialogueIndex)
     {
-        StartScriptAt(scriptName, sceneIndex, dialogueIndex);
+        StartScriptAt(scriptName, sceneIndex, dialogueIndex, BookmarkManager.TakeReplayVariables());
     }
 
-    private void StartScriptAt(string scriptName, int sceneIndex, int dialogueIndex)
+    private void StartScriptAt(string scriptName, int sceneIndex, int dialogueIndex, VNVariableState[] snapshot)
     {
         if (string.IsNullOrEmpty(scriptName)) return;
         ClearJumpUndo();
@@ -22,7 +22,6 @@ public partial class VNManager
         if (sceneIndex < 0 || sceneIndex >= currentScript.scenes.Length || dialogueIndex < 0 ||
             dialogueIndex >= (currentScript.scenes[sceneIndex].d?.Length ?? 0))
         {
-            BookmarkManager.TakeReplayVariables();
             StartScript(scriptName);
             return;
         }
@@ -34,11 +33,11 @@ public partial class VNManager
         RefreshBookmarkMarks();
         isScriptRunning = true;
 
-        StoryArchiveProgress.AutoUnlock(scriptName);
+        if (worldBookmark == null) StoryArchiveProgress.AutoUnlock(scriptName);
 
         vnBacklog?.Clear();
         characterSpriteManager?.ClearAll();
-        RestoreVariableState(BookmarkManager.TakeReplayVariables());
+        RestoreVariableState(snapshot);
 
         var scene = currentScript.scenes[Mathf.Min(sceneIndex, currentScript.scenes.Length - 1)];
         if (!string.IsNullOrEmpty(scene.bg))
@@ -94,6 +93,7 @@ public partial class VNManager
     /// <summary>该句已有书签则移除，否则添加（回顾逐句收藏与对话框书签键共用）；无文字提示，由图标变化反馈。</summary>
     private void ToggleBookmarkAt(int sceneIndex, int dialogueIndex)
     {
+        if (ReadingInWorld) return;
         if (currentScript?.scenes == null || string.IsNullOrEmpty(currentScriptName)) return;
         if (sceneIndex < 0 || sceneIndex >= currentScript.scenes.Length) return;
         var existing = BookmarkManager.FindManual(currentScriptName, sceneIndex, dialogueIndex);
@@ -344,6 +344,7 @@ public partial class VNManager
     /// <summary>更新当前话的自动书签位置。</summary>
     private void AutoBookmarkTrack()
     {
+        if (ReadingInWorld) return;
         if (currentScript == null || string.IsNullOrEmpty(currentScriptName)) return;
         var scene = currentScript.scenes[currentSceneIndex];
         if (scene == null || currentDialogueIndex >= scene.d.Length) return;
@@ -390,7 +391,8 @@ public partial class VNManager
     };
 
     private string GetEpisodeTitle(string scriptName) =>
-        !string.IsNullOrEmpty(scriptName) && EpisodeTitles.TryGetValue(scriptName, out var t) ? t : scriptName;
+        !string.IsNullOrEmpty(scriptName) && EpisodeTitles.TryGetValue(scriptName, out var t)
+            ? t : OperationsStory.Find(scriptName)?.Title ?? scriptName;
 
     private int GetEpisodeNumber(string scriptName) =>
         !string.IsNullOrEmpty(scriptName) && EpisodeNumbers.TryGetValue(scriptName, out var n) ? n : 0;

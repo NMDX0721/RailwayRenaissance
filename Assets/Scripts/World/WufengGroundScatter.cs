@@ -377,14 +377,17 @@ namespace RailwayRenaissance.World
         // ---------------------------------------------------------------- 绘制与补格
         void Draw(ScriptableRenderContext context, Camera cam)
         {
+            if (global::GameMainUI.OverlayWorldCovered) return;
             if (!planted || cam.cameraType != CameraType.Game || !WufengAnimeInterior.On) return;
             if (cam == Camera.main) Fill(cam.transform.position);
 
             var eye = cam.transform.position;
             var settings = new RenderParams(material) { camera = cam, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off };
-            foreach (var patch in litter.patches.Values) DrawPatch(ref settings, patch, eye, litter.near, litter.mid);
-            foreach (var patch in forest.patches.Values) DrawPatch(ref settings, patch, eye, forest.near, forest.mid);
-            foreach (var patch in fixedPatches) DrawPatch(ref settings, patch, eye, 25f, 85f);
+            bool cullOffscreen = global::GameMainUI.OverlayActive;
+            if (cullOffscreen) GeometryUtility.CalculateFrustumPlanes(cam, shrubPlanes);
+            foreach (var patch in litter.patches.Values) DrawPatch(ref settings, patch, eye, litter.near, litter.mid, cullOffscreen);
+            foreach (var patch in forest.patches.Values) DrawPatch(ref settings, patch, eye, forest.near, forest.mid, cullOffscreen);
+            foreach (var patch in fixedPatches) DrawPatch(ref settings, patch, eye, 25f, 85f, cullOffscreen);
             DrawShrubs(cam, eye);
             if (treeR6 != null && treeR6.Active) DrawTreesR6(cam);
         }
@@ -403,10 +406,11 @@ namespace RailwayRenaissance.World
                 if (models[i].kind == Kind.Tree && patch.items[i].Length > 0) treeR6.Add(cam, patch.bounds, patch.items[i], models[i].node.inverse);
         }
 
-        void DrawPatch(ref RenderParams settings, Patch patch, Vector3 eye, float near, float mid)
+        void DrawPatch(ref RenderParams settings, Patch patch, Vector3 eye, float near, float mid, bool cullOffscreen)
         {
             float d = Mathf.Sqrt(patch.bounds.SqrDistance(eye));
             int lod = d < near ? 0 : d < mid ? 1 : 2;
+            bool offscreen = cullOffscreen && !GeometryUtility.TestPlanesAABB(shrubPlanes, patch.bounds);
             settings.worldBounds = patch.bounds;
             for (int i = 0; i < models.Count; i++)
             {
@@ -415,11 +419,12 @@ namespace RailwayRenaissance.World
                 if (treeR6 != null && treeR6.Active && models[i].kind == Kind.Tree) continue;     // 乔木改由 WufengTreeR6 绘制
                 if (shrubKit && models[i].kind == Kind.Shrub) continue;        // 新灌木另走跨块合批
                 var mesh = models[i].mesh[lod] != null ? models[i].mesh[lod] : models[i].mesh[0];
-                settings.matProps = models[i].block;
                 var kind = models[i].kind;
+                bool castsShadow = lod < 2 && (kind == Kind.Tree || kind == Kind.Shrub || kind == Kind.Teabush || kind == Kind.Boulder);
+                if (offscreen && !castsShadow) continue;
+                settings.matProps = models[i].block;
                 settings.material = kind == Kind.Boulder && rockKit ? rock : material;
-                settings.shadowCastingMode = lod < 2 && (kind == Kind.Tree || kind == Kind.Shrub || kind == Kind.Teabush || kind == Kind.Boulder)
-                    ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                settings.shadowCastingMode = castsShadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 Graphics.RenderMeshInstanced(settings, mesh, 0, matrices);
             }
         }

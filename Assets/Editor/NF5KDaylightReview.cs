@@ -35,7 +35,7 @@ public static class NF5KDaylightReview
         File.WriteAllText("tools/compile/nf5k_proportions.json",JsonUtility.ToJson(d,true));
         Debug.Log("NF5K_PROPORTIONS_OK: "+JsonUtility.ToJson(d));
     }
-    [MenuItem("RailRevival/Cab/Prepare Daylight Review Scene")]
+    [MenuItem("Tools/NF-5K/Prepare Daylight Review Scene")]
     public static void Prepare()
     {
         EditorSceneManager.OpenScene(Main);

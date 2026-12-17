@@ -42,7 +42,7 @@ namespace RailwayRenaissance.Cab
                 Hurt(Mathf.Max(0f, downwardSpeed - SafeFallSpeed) * .068f);
             }
 
-            void Hurt(float amount) => Vitality = Mathf.Max(MinimumVitality, Vitality - amount);
+            public void Hurt(float amount) => Vitality = Mathf.Max(MinimumVitality, Vitality - amount);
             public void Eat(float amount) => Satiety = Mathf.Clamp01(Satiety + amount);
             public void Rest(float amount) => Vitality = Mathf.Clamp(Vitality + amount, MinimumVitality, 1f);
         }
@@ -100,6 +100,12 @@ namespace RailwayRenaissance.Cab
         public static void Eat(float amount) { Current.Eat(amount); Save(); }
         public static void Rest(float amount) { Current.Rest(amount); Save(); }
         public static void SpendFastRun(float seconds) => Current.SpendFastRun(seconds);
+        public static void SpendWeatherExposure(float seconds, float intensity)
+        {
+            if (seconds <= 0f || intensity <= 0.01f) return;
+            Current.Hurt(seconds * intensity * 0.0028f);
+            Current.Tick(seconds * intensity * 0.35f);
+        }
         public static void Land(float downwardSpeed)
         {
             if (downwardSpeed <= SafeFallSpeed) return;

@@ -52,7 +52,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             }
         }
 
-        [MenuItem("Railway Renaissance/Characters/Build Protagonist")]
+        [MenuItem("RailwayRenaissance/Characters/Build Protagonist")]
         public static void Build()
         {
             ImportModel("Protagonist", false);

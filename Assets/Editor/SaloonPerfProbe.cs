@@ -96,7 +96,7 @@ public static class SaloonPerfProbe
             tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); sw.Stop();
             return sw.Elapsed.TotalMilliseconds / n;
         }
-        void SetLevel(int want) { for (int g = 0; g < 3 && AtoRenderQuality.Level != want; g++) AtoRenderQuality.CycleLevel(); }
+        void SetLevel(int want) => AtoRenderQuality.SetLevel(want);
 
         // 1. Light modes at the PC resolution and the current level.
         var resolutions = new[] { ("PC 2560x1440", 2560, 1440), ("平板 2560x1600", 2560, 1600), ("平板 1920x1200", 1920, 1200) };

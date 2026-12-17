@@ -1292,6 +1292,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 onToggle?.Invoke();
             }) { name = name };
             btn.AddToClassList("shell-keep");
+            btn.AddToClassList("shell-no-pager");
             btn.style.width = 74;
             btn.style.height = 176;
             btn.style.flexShrink = 0;
@@ -1310,6 +1311,16 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             fill.style.backgroundColor = TabletTheme.GlassTileActive;
             btn.Add(fill);
 
+            var pctLabel = CreateLabel(string.Empty, 12, true);
+            pctLabel.AddToClassList("shell-dark");
+            pctLabel.pickingMode = PickingMode.Ignore;
+            pctLabel.style.position = Position.Absolute;
+            pctLabel.style.left = 0; pctLabel.style.right = 0;
+            pctLabel.style.top = 12;
+            pctLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+            pctLabel.style.display = DisplayStyle.None;
+            btn.Add(pctLabel);
+
             var iconLabel = new TabletIconElement(icon, 26f, SliderIconColor(icon, fillValue));
             iconLabel.style.position = Position.Absolute;
             iconLabel.style.left = Length.Percent(50);
@@ -1317,9 +1328,10 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             iconLabel.style.bottom = 16;
             btn.Add(iconLabel);
 
-            // 指针处理：按下就独占指针（外层滚动区、翻页手势都抢不走）；任何一种结束方式（抬起、取消、被抢走）
-            // 都走同一个收尾，状态不会卡在“按着”；位置取屏幕坐标，不受缩放和悬停动画影响
+            // 指针处理：按下即锁住面板重建与横向翻页，纵向 3px 即刻进入无延迟实时跟手拖动
             int activeId = -1;
+            int lastDetent = Mathf.RoundToInt(fillValue * 10f);
+            bool isSpeaker = icon == TabletIconKind.Speaker || icon == TabletIconKind.SpeakerMuted;
 
             void SetFromY(float y)
             {
@@ -1327,7 +1339,18 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 float h = Mathf.Max(1f, wb.height);
                 fillValue = Mathf.Clamp01(1f - (y - wb.yMin) / h);
                 fill.style.height = Length.Percent(fillValue * 100f);
-                iconLabel.IconColor = SliderIconColor(icon, fillValue);
+                if (isSpeaker)
+                    iconLabel.Kind = fillValue <= 0.001f ? TabletIconKind.SpeakerMuted : TabletIconKind.Speaker;
+                iconLabel.IconColor = SliderIconColor(isSpeaker ? TabletIconKind.Speaker : icon, fillValue);
+                pctLabel.style.display = DisplayStyle.Flex;
+                pctLabel.text = $"{Mathf.RoundToInt(fillValue * 100f)}%";
+                pctLabel.style.color = fillValue >= 0.85f ? TabletTheme.InkOnGlass : Color.white;
+                int detent = Mathf.RoundToInt(fillValue * 10f);
+                if (detent != lastDetent)
+                {
+                    lastDetent = detent;
+                    AndroidNative.HapticTick();
+                }
                 onLive?.Invoke(fillValue);
             }
 
@@ -1337,6 +1360,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 int id = activeId;
                 activeId = -1;
                 if (btn.HasPointerCapture(id)) btn.ReleasePointer(id);
+                pctLabel.style.display = DisplayStyle.None;
                 bool wasDragged = dragged;
                 if (wasDragged && commit) onCommit?.Invoke(fillValue);
                 _sliderDragging = false;
@@ -1351,27 +1375,26 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 if (activeId != -1) Finish(false);
                 activeId = e.pointerId;
                 dragged = false; startY = e.position.y;
+                lastDetent = Mathf.RoundToInt(fillValue * 10f);
+                _sliderDragging = true;
                 btn.CapturePointer(e.pointerId);
-                e.StopPropagation();
-            });
+                e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
             btn.RegisterCallback<PointerMoveEvent>(e =>
             {
                 if (e.pointerId != activeId) return;
-                if (!dragged && Mathf.Abs(e.position.y - startY) > 6f)
-                {
+                if (!dragged && Mathf.Abs(e.position.y - startY) > 3f)
                     dragged = true;
-                    _sliderDragging = true;
-                }
                 if (!dragged) return;
                 SetFromY(e.position.y);
-                e.StopPropagation();
-            });
+                e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
             btn.RegisterCallback<PointerUpEvent>(e =>
             {
                 if (e.pointerId != activeId) return;
                 Finish(true);
-                e.StopPropagation();
-            });
+                e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
             btn.RegisterCallback<PointerCancelEvent>(e => { if (e.pointerId == activeId) Finish(true); });
             btn.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.pointerId == activeId) Finish(true); });
             btn.RegisterCallback<DetachFromPanelEvent>(_ => { if (activeId != -1) Finish(false); });

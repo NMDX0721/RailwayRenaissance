@@ -1,0 +1,36 @@
+{
+  "classification": "post-hoc mechanism exploration, 9 viewed cases, no new performance samples",
+  "allPreviousResultsAndFingerprintsIdentical": true,
+  "stageNames": [
+    "0-250m",
+    "250-650m",
+    "650-850m",
+    "850-895m",
+    "895m-arrival"
+  ],
+  "durationsSeconds": {
+    "nominal": [
+      36.24,
+      46.48,
+      24.200000000000003,
+      13.820000000000007,
+      3.4599999999999937
+    ],
+    "low_grip": [
+      38.42,
+      46.459999999999994,
+      24.180000000000007,
+      13.819999999999993,
+      3.5200000000000102
+    ]
+  },
+  "lowGripMinusNominalSeconds": [
+    2.1799999999999997,
+    -0.020000000000003126,
+    -0.01999999999999602,
+    -1.4210854715202004e-14,
+    0.060000000000016485
+  ],
+  "crossingResolutionSeconds": 0.02,
+  "timingCaveat": "crossing is first sampled state at/above boundary, <=20ms quantization each; differences between two durations may accumulate up to 80ms"
+}

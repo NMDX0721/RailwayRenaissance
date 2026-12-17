@@ -1,10 +1,42 @@
 # 铁路复兴：沙能冲击 — 代码地图
 
+2026-12-14 雾峰走廊动态天气、GPU 浅水物理、积雪足迹、实用雨伞与列车联动。`CorridorWeatherController` / `CorridorWeatherState` 维护默认开启的 7 档连续天气演进并注入 `CorridorAtmosphereController`、`WufengLight.hlsl` 与 `WufengWind.hlsl`。`CorridorSurfaceWater.compute` / `CorridorSurfaceWaterSim` 以视点跟随滑动窗口运行 Virtual Pipe Model 浅水方程（PC GPU `256×256` + `AsyncGPUReadback`，移动端降档 CPU `128×128`），输出 `_WufengWaterSimMap` 驱动 `AnimeTerrain` / `AnimeStation` 径流与积水涟漪，启用时接管 `WufengSite` 静态水洼并联动 `CorridorCreekWater`。`CorridorSnowTrailSim` 维护 `_WufengSnowTrailMap` 记录 `CorridorFootstepFluidFX` 采样真实脚骨/五鼠/列车轮轨产生的踩水波纹、湿靴印与可回填雪印。`CorridorUmbrella` 运行时构建长柄伞挂接 `CorridorProtagonist.RightWrist` 经 `WorldActionWheel` 开关，屏蔽降水并阻断隐性淋湿/寒意对 `CrewVitals.SpendWeatherExposure` 的消耗（严禁 HUD 外显）。列车侧由 `CabSimulationDriver.WeatherRailGrip` 接入湿轨粘着并由 `CabWindshieldWeather` 实现前挡雨滴/起霜与极坐标刮雨器。见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+苏星柠的动作情绪由 XingningFace.ForState 选择，SetEmotion 手动覆盖，ResumeActionEmotion 恢复自动。XingningPose 读取 Gesture 驱动上身、颈部和头部侧倾。XingningFace.SetGaze 和 ResumeActionGaze 控制 RRAnimeToon.AmberEyes 的 _XNGaze。Joy、Grin、Question 和 Round 形态由 prepare_xingning.py 生成，XingningSetup 采样连续切换。苏星柠的侧后发偏向由 CharacterSpringBone.BobTip 按发段保留，XingningSetup.CheckDynamics 验证停风、反向和重置。上下件由 tools/character_assets/xingning_garments.py 拆分，XingningFace 同步坐姿，XingningSetup.CheckGarmentRims 核验接缝。苏星柠短发的 16 条发链、耳缘与后颈间距和上身支撑区权重在 tools/character_assets/prepare_xingning.py 中生成。CharacterSpringBone.UpdateBreasts 处理左右联动。XingningSetup.ContactSample 导出动作蒙皮供 tools/character_assets/check_xingning_clearance.py 检查。苏星柠的场景风由 `Assets/Scripts/Characters/XingningWind.cs` 按走廊天气和遮挡采样，`XingningSetup.WindReview` 记录上中下段位移。短发惯性由 `CharacterSpringBone.BobTip` 解算，`MeasureHair` 测量发尾蒙皮偏移，`XingningSetup.CheckDynamics` 复查不同采样率和急停。运行时站姿、跑步摆臂与走跑颈部和视线调整在 `Assets/Scripts/Characters/XingningPose.cs`，由 `XingningSetup` 挂到预制体。默认头姿、肩肘及髋腿权重、坐姿修正、侧后发束走向 `twist` 与发纹采样 `strand_uv` 在 `tools/character_assets/prepare_xingning.py`。`XingningFace` 根据 Sit_Idle 状态混合 Seated 形态，`XingningSetup` 单独配置四条身体弹簧和八条发骨链，`BreastSpring.translationGain` 默认 0.45，星柠胸部使用 0.81、臀部使用 0.49，`MeasureBody` 检查动作与静止位移，`MeasureSurface` 对比同帧蒙皮表面。见 [角色管线](CHARACTER_3D_PIPELINE.md)。
+
+2026-12-12 苏星柠 3D 素体与短发。入口为 `Assets/Prefabs/Characters/Xingning.prefab`，`XingningFace` 控制表情、眨眼与 Talk 节奏口型，`RRAnimeToon.shader` 的可选 `_TOON_LIPS` 分支淡化底图嘴线，头发沿用原始 Meshy 发网和 UV，`XingningSetup` 排除人形眼骨误绑定并检查发根位置，单一 Lips 网格通过 Smile、Frown、Speak 形变，`CharacterSpringBone` 控制短发。重建、九项动作和独立 Play Mode 检查见 [3D 角色管线](CHARACTER_3D_PIPELINE.md)。
+
+2026-12-08 首次运营来讯接入经营效果。 `OperationsStory` 记录乌金岭广告发生及应对结算，`GameData.AdvanceDay` 将宣传支出和信任奖励归入正常账目，`VNSaveSystem` 同槽保存沙能状态和最近日报。见 [每日结算公式](DAILY_SETTLEMENT_FORMULAS.md)。
+
+2026-12-07 序章转运营后篇。 `VNManager.Operations` 在原 3D 走廊上播放运营来讯并返回调用面板，`OperationsStory` 管理运营日期、剧本完成度与选择快照，`VNSaveSystem` 把后篇状态并入运营自动槽。RDA 与雾峰站房日结使用同一来讯入口。见 [序章与运营后篇的过渡](VN_OPERATIONS_TRANSITION.md)。
+
 2026-12-05 3D 世界 Tab 呼出平板（叠层，默认窗口模式，F 切全屏，升起淡入动作）。`GameMainUI.Overlay.cs` 提供 `ShowOverlay`/`HideOverlay`/`ToggleOverlayMode`/`SetOverlayTargetRect`，`AtoLineLauncher` 读 Tab，`InteractPanel.ExternalModal` 让平板开着时 3D 输入冻结、点击不穿透；视角循环由 Tab 改为 Z，车外上车位去掉 Tab。详见 [TABLET_3D_OVERLAY.md](TABLET_3D_OVERLAY.md)。
+
+2026-12-08 3D 平板设备与剧情书签：`GameMainUI.Overlay` 将系统动作挂到玻璃外的游戏交互层；`HeldTablet` 播放对应食指轨迹后调用壳层导航，减少动效时跳过。笔记与归途共用 `TabletBookmarksUI`；`StoryReplayService` 由 `BookmarkManager` 验证跳转坐标，3D 模式借 `VNManager.Operations` 在当前世界打开阅读层并恢复原任务。见 [平板壳层](TABLET_SYSTEM_SHELL.md) 与 [3D 叠层](TABLET_3D_OVERLAY.md)。
+
+2026-12-08 3D 平板开屏。实体键位置与动画由 `HeldTablet` 提供，`GameMainUI.Overlay` 管理手持待机、移动端呼出亮屏以及安全区内的全屏备用操作。`CorridorMobileGamepadInput` 通过 `ToggleOverlayFromTouch` 呼出，锁屏与任务恢复由 `GameMainUI` 管理，播放器音量复用原会话。见 [亮屏与锁屏](TABLET_3D_OVERLAY.md#亮屏与锁屏)。
 
 2026-12-05 手持平板（1b）：`Cab/HeldTablet.cs` 窗口模式下把平板模型抬到眼前，左手托、右手食指点，低头看；第一人称时平板界面经 `GameMainUI.SetOverlaySurface` 画到模型玻璃的 RenderTexture 上，点击射线换算到玻璃 UV。模型脚本 `tools/tablet/build_tablet.py`，导入设置 `Assets/Editor/HeldTabletImport.cs`。见 [TABLET_3D_OVERLAY.md](TABLET_3D_OVERLAY.md)。
 
-交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。车内外的交互逻辑各自负责手腕目标、触发和释放。
+2026-12-05 岁月 Meshy 换版。 `prepare_suiyue_meshy.py` 合成光头素体与独立卷发、修整耳甲并生成七条发丝骨链、抬臂和屈膝形态。 `retouch_suiyue_garment.py` 处理 4K Albedo 的衣边和耳甲。 `SuiyueImportSetup` 切换模型、材质、60 fps Walk 和原库 Run，并绑定 `CharacterSpringBone` 和 `SuiyueLegPoseCorrection`。跑步按支撑相启用脚部 IK，发束叠加按移动速度和步频计算的气流。见[角色资产管线](CHARACTER_3D_PIPELINE.md)。
+
+岁月身体随动沿用 `CharacterSpringBone.ConfigureBodySprings`，胸部和臀部各一对辅助骨。 `SuiyueLegPoseCorrection` 按 Animator 进出 Run 的过渡进度淡入淡出脚部与摆臂 IK。独立 Play Mode 记录四根身体辅助骨的位移和跑停 IK 权重。
+
+岁月 3D 表情由 `prepare_suiyue_meshy.py` 导出形态，`SuiyueFaceController` 执行眨眼、待机变化与表情混合。同脚本为发顶外层发束绑定两条短链，仍由 `CharacterSpringBone` 求解。 `SuiyueImportSetup.BuildAndReview` 记录眨眼、笑容及风和跑动下的发顶响应。
+
+岁月近景通过 `prepare_suiyue_meshy.py` 修整鼻唇、耳部与发束法线，通过 `retouch_suiyue_garment.py` 在 UV 上定位内眼角、鼻翼和唇线。 `RRAnimeToon.shader` 的 Hair Satin 用于岁月发材质，柔化自阴影和方向性高光，最终近景位于 `Library/SuiyueMeshy20261205/FaceHairPolishReview/`。
+
+岁月闭口浅笑由 `prepare_suiyue_meshy.py` 的形态与 `SuiyueFaceController` 的 `Happy` 权重共同控制。`SuiyueImportSetup` 分别配置发顶、额前刘海、鬓发和后发的重力下垂目标。`CharacterSpringBone` 使用世界重力求解，并按头部朝向限制额前双短链的向内摆动。`BuildAndReview` 记录刘海在风和跑步下的摆角，以及零风时的重力下沉。见 [3D 角色制作流程](CHARACTER_3D_PIPELINE.md)。
+
+`prepare_suiyue_meshy.py` 调用 `retouch_suiyue_hair.py` 从原始发色图压低烘焙亮块并强化发丝方向。`RRAnimeToon.shader` 通过发材质的 `Hair Satin` 权重柔化直射和边缘反射，`SuiyueImportSetup` 写入发材质参数。见 [3D 角色制作流程](CHARACTER_3D_PIPELINE.md)。
+
+岁月的手指由 `bind_suiyue_fingers.py` 拟合骨链、蒙皮与手背外侧甲面，`retouch_suiyue_garment.py` 将短甲细节写入原 4K 底色图。`SuiyueHandPose` 混合待机、跑步、挥手与共享指形，按岁月的绑定骨轴校正中指伸展线与拇指对掌。`BuildAndReview` 用随腕骨旋转的手背方向确定对照机位。见 [3D 角色制作流程](CHARACTER_3D_PIPELINE.md)。
+
+`WorldActionWheel` 由 `WufengCorridorTrainBridge` 下车场景挂载，使用 `InteractPanel` 模态屏蔽视角滚轮。`K` 与屏幕入口打开同一轮盘，当前角色的动作继续走走廊角色入口。附近有岁月时，可显式切换到她并调用已有的动画和表情控制。见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+林彪悍的竖中指手势用 `WorldCharacterMotionLibrary` 的逐指时序和拇指局部四元数关键帧，`CorridorProtagonist` 混合局部指骨姿态并驱动屈曲修正形变。`ProtagonistImportSetup` 检查定姿接触、掌指关节体积和伸掌回归，可录制游戏内动作。见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
+
+交互手势从 `WorldCharacterMotionLibrary` 采样逐指弯曲和拇指对掌角，`CorridorProtagonist.SetInteractionHandPose` 把姿势混入指定手的当前动画。左右掌肉辅助骨随拇指根部转动，分担虎口软组织的变形。车内外的交互逻辑各自负责手腕目标、触发和释放。
 
 车外动作共享库由 `WorldCharacterMotionLibrary` 提供。 `WorldTraversal` 用边缘、落脚点和站立胶囊规划空格翻越/攀爬路线，`WufengCorridorTrainBridge` 每帧推进并检查碰撞，`CorridorProtagonist` 根据库采样手脚与躯干的姿势。第一人称由同一角色提供手脚，低头幅度和动作阶段决定相机位置及手部姿势。`CorridorBoarding` 按步行视角显示门柱支撑动作。配置入口和实机检查见[雾峰走廊](WUFENG_3D_CORRIDOR.md)。
 
@@ -15,9 +47,20 @@
 2026-12-02 林彪悍待机与探索状态。`CorridorProtagonist` 保持足底支撑并驱动腰胯左右移重。`CrewBadge` 在原左上角显示饱食度和活力值。`WufengCorridorTrainBridge` 从实际位移和落地触发消耗，`CrewVitals` 将旧精神与生命合并为活力并持续保存饱食，处理透支、饥饿和留 1% 活力的坠落伤害。详见 [雾峰走廊](WUFENG_3D_CORRIDOR.md)。
 
 - 2026-12-05 3D 任务与一天运营（草稿 PR #21）：`Quests/WorldQuests`（任务核心、每日编排）、`World/WorldQuestRunner`（任务点、追踪、选择、流程图；`.Clock` 部分管 3D 天时与长椅快进动效）、`Operations/LineOperations`（时刻表、准点、按里程分段票价 `FareBetween`、站台票款，日结接口见 DAILY_SETTLEMENT_FORMULAS §四之二）、`World/WorldOperations`（站台乘客小人、售票窗口、出站补票、列车到发记录）、`World/TimetableView`（时刻表板界面与小运行图）。内容在 `Resources/Quests/world_quests.json`、`Resources/Operations/timetable.json`；说明见 [WORLD_QUESTS.md](WORLD_QUESTS.md)。
-- 2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施：`build_wufeng_world_kit.py --only-wufeng-station` 重制镂空可进入 `WF_Station_Wufeng.fbx`（调度室/站务大厅/五鼠门洞/室外与爬桌斜坡/五鼠暖窝/五鼠跑轮）；`WufengStationBuilder` 配齐分段防穿模碰撞与锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签接入 `DayLoopController`/`GameData`/`OrderManager`/`CrewManager`/`CrewVitals`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 
-- 2026-12-03 雾峰 3D 走廊 BGM 绑定与音乐 App 注册：`Assets/Resources/bgm/` 落盘 `wf_station_morning.mp3`、《轨缝上的春风》`wf_corridor_cruise.mp3` 与《粉暮与站灯》`wf_dusk_sakura.mp3`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView` 与 `MusicAlbumArtResolver` 完成全量注册；`CorridorBgmController.cs` 升级为等功率 `3.2s` 交叉淡入淡出、行车迟滞防抖、手动跳时即切与断点续播。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+- 2026-12-03 Stage B 第 1 步站房室内新海诚动漫化（已批处理通过）：新增 `Assets/Scripts/World/WufengAnimeInterior.cs`（只读复用列车同款 `AnimeInterior.shader`）；`build_wufeng_world_kit.py` 升级暖白灰泥天顶+木梁、28 边平滑圆锥搪瓷吊灯与室内窗框布帘。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_step1_anime.log`）零报错通过（`STATION_INTERIOR_OK`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-07 沙能飞行器与浮空运输舰 3D 建模（零穿模 + 0721 完整驾驶/生活内饰 + 专属涂装隔离）：Blender 5.2（[build_sand_craft.py](../../tools/world_assets/build_sand_craft.py)）参考 `hangar.png`/`car_interior.png`/`cabin_interior.png` 导出真中空 `WF_SandCraft_Chollima.fbx`（含 0721 驾驶舱与生活舱全套内饰）与 `WF_SandAirship_Cruiser.fbx`；[CorridorSandCraftTraffic.cs](../../Assets/Scripts/World/CorridorSandCraftTraffic.cs) 接入 `Shaders/AnimeStation` 并严守 0721 钴蓝为主角专属（高空 NPC 仅刷民用银红 / 0309 灰 / 军绿巡逻）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-06 安卓手机端触控、全场景手柄与移动端性能预算：新增 [AndroidGamepadRuntime.cs](../../Assets/Scripts/AndroidGamepadRuntime.cs)（息屏常亮、横屏、`60 FPS`、防锁定光标吞触控、`lowMemory` 自动释放与全场景 UI 手柄虚拟光标）、[CorridorMobileGamepadInput.cs](../../Assets/Scripts/World/CorridorMobileGamepadInput.cs)（触控↔手柄热切换、双指捏合缩放、NF-5K 完整驾驶按键、震动反馈）与 [AndroidApkBuild.cs](../../Assets/Editor/AndroidApkBuild.cs)（一键 Android BGM Streaming + `Models/World` & `Resources/bg,characters` ASTC 6x6 + 2D 关 Mipmap 覆写与 Test/Release APK 导出）；[WorldActionWheel.cs](../../Assets/Scripts/World/WorldActionWheel.cs) 补齐手柄操作与触控避让；[CorridorTerrainStreamer.cs](../../Assets/Scripts/World/CorridorTerrainStreamer.cs) 新增移动端 LOD/草距/地形误差降载预算；[LoginManager.cs](../../Assets/Scripts/LoginManager.cs) 与 [TraceLog.cs](../../Assets/Scripts/TraceLog.cs) 补齐移动端路径保护。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-06 3D 站场经营统一收口至 HyperOS 平板 · RDA：`GameMainUI.ShowOverlayRda` 支持 3D 场景内直达 `TabletRDAAppUI` 指定页（3D 叠层下 `"RDA"` 走正式「站台纸本」图形化界面）；`TabletRDAAppUI`「人员」页补齐 5 岗位调派与三渠道招聘；`CorridorStationInteraction` 站房设施 `[E]` 全部接入平板 RDA 并挂接 `OnDayEnded` 次日重置及首次入场 `Tab` 平板引导提示。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-06 2D→3D 经营闭环补齐：`VNManager.TransitionToGameplay` 在 3D 场景可用时将序章终点切至 `"驾驶台"`（进入 `WufengCorridor_V1`）；`GameData` 新增 `AddTrainCondition(int)`；`WufengManagementUI.cs` 扩展至 7 页签，补齐「车库人员」派岗/休假/培训/招聘与新增「小卖部与茶摊」（补给回血/修车/茶摊定性镇情与委托刷新）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-03 Stage B 雾峰站房精细 3D 室内、模拟经营移植、五鼠设施与全线实体 3D 草地（已批处理通过）：`build_wufeng_world_kit.py --only-stage-b` 逐部件精修 `WF_Station_Wufeng.fbx`（调度台/绿罩台灯/转盘电话/策略板/电台/沙发茶几/售票栅栏/五鼠防滑斜坡与奶酪暖窝）并导出 `WF_Grass_Cluster_3D`/`_Tall_3D.fbx`；`WufengWorldMaterials` 修复地形 `RGB24` 哑光与 `512×512` 法线；`WufengCorridorBuilder` 为全线 10 块地形挂载 GPU 实例化实体 3D 草地与路堑岩体露头；`WufengStationBuilder` 配齐分段防穿模碰撞、镂空木制五鼠跑轮与 10 处交互锚点，接入 `CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_stage_b_rgb24.log`）零报错通过（`STATION_INTERIOR_OK anchors=10`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
+
+- 2026-12-06 雾峰 3D 走廊 BGM 绑定与音乐 App 注册：`Assets/Resources/bgm/` 落盘 `wf_station_morning.mp3`、《轨缝上的春风》`wf_corridor_cruise.mp3`、《粉暮与站灯》`wf_dusk_sakura.mp3`、《地沟守夜人》`wf_night_depot.mp3`、《二十厘米的站台》`wf_mouse_scale.mp3`、《茶山午后》`wf_chashan_terrace.mp3`、《溪谷与道尺》`wf_gully_patrol.mp3` 与《欠超高与暗涌》`wf_sand_alert.mp3`（**8/8 全集落盘**），并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView` 与 `MusicAlbumArtResolver` 完成全量注册；`CorridorBgmController.cs` 接入 `SetAlertActive` 告警覆盖、`K8+000` 茶山站与 `K2+100/K3+500/K5+200` 溪谷徒步区段触发、等功率 `3.2s` 交叉淡入淡出、行车迟滞防抖、手动跳时即切与断点续播。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 
 2026-12-02 Meshy 植被多级 LOD（`LOD0/LOD1/LOD2`）与 4K/2K 高保真升级（已批处理通过）：`process_meshy_foliage.py --run` 逐包处理并即时清理临时目录，导出樱花（`320k/65k/38.6k`）、古樟（`240k/143k/138.8k`）、翠绿大树 `WF_Meshy_Lush_Tree`（`240k/55k/52.1k`）、油菜花（`110k/50.2k`）及 `4096` Albedo + `2048` Normal；`WufengCorridorBuilder.SpawnMeshyLodInstance` 挂载 `LODGroup`（`CrossFade` + 仅 `LOD0` 投射阴影 + GPU Instancing）并替换山坡松树位点。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_meshy_lushtree.log`）零报错通过（`WUFENG_WORLD_REVIEW_OK`、`SHOTS_OK count=13`）。详见 [WUFENG_3D_CORRIDOR.md](WUFENG_3D_CORRIDOR.md)。
 
@@ -75,7 +118,7 @@
 
 2026-11-26 紫苏阶段二立绘入库与游戏内绑定：已将 `media_1795692638368_b29f574d.jpg` 归档至 `tools/vn/little_yellow_mice/zisu_stage2_uniform_v1.jpg`，并连通外围及 4 处封闭黑底精确抠净封装为真透明 RGBA PNG `Assets/Resources/characters/zisu_normal.png`（`1024×1088`，`zisu_normal.png.meta` GUID `c84a91d2f5e64b01893c7e12a4d60f2b`）。已完成 `CharacterSpriteManager`（`SpeakerAlias` 映射 `紫苏 / 站务员紫苏 / Zisu` → `zisu`，`PlaceholderTint` 信号紫，`charSlotSize["zisu"] = (300, 319)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog.Characters`（`ArchiveChar_zisu`，支持 `TabletGalleryModel` 相册收录）、`Assets/Resources/Wiki/wiki_articles.json`（新增 `zisu` 百科词条与 `characters/zisu` 头像直连）及 `VN_ASSET_SPEC.md` 同步。
 
-2026-11-26 苏星柠角色定稿入库与 `akari / xingning` 标签清理：已全面清理过时内部标签 `xiaofang` → `akari`（同步重命名 `Assets/Resources/characters/akari_normal.png`）与 `wangxiaodi` → `xingning`；16 岁（`~150 cm`）野生机车棚少女「苏星柠」透明全身主立绘 `Assets/Resources/characters/xingning_normal.png`（`1024×1536` RGBA，浅鼠尾草绿挽袖衬衫＋炭黑九分背带裤＋裤兜红条纹抹布＋左举黄铜六角螺母＆右持红布扳手＋颈前铜护目镜）已抠净边缘杂边入库（另有 4 张备用 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`）。已完成 `CharacterSpriteManager`（`akari (436, 654)` / `xingning (404, 606)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog`、`StoryArchiveProgress`、`CrewManager`、`VNManager`、`ExploreCharacters`、`TabletExploreAppUI`、`WorldSeedData`、`Assets/Resources/Seeds/seed_*.json`、`Wiki/wiki_articles.json`、`prologue_06/07/08`（补齐苏星柠 `15` 处 `"chars"` 舞台站位）全链路同步。
+2026-11-26 苏星柠角色定稿入库与 `akari / xingning` 标签清理：已全面清理过时内部标签 `xiaofang` → `akari`（同步重命名 `Assets/Resources/characters/akari_normal.png`）与 `wangxiaodi` → `xingning`；26 岁（`~150 cm`）野生机车棚少女「苏星柠」透明全身主立绘 `Assets/Resources/characters/xingning_normal.png`（`1024×1536` RGBA，浅鼠尾草绿挽袖衬衫＋炭黑九分背带裤＋裤兜红条纹抹布＋左举黄铜六角螺母＆右持红布扳手＋颈前铜护目镜）已抠净边缘杂边入库（另有 4 张备用 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`）。已完成 `CharacterSpriteManager`（`akari (436, 654)` / `xingning (404, 606)`）、`DialogueBox.GetTermAvatar`、`StoryArchiveCatalog`、`StoryArchiveProgress`、`CrewManager`、`VNManager`、`ExploreCharacters`、`TabletExploreAppUI`、`WorldSeedData`、`Assets/Resources/Seeds/seed_*.json`、`Wiki/wiki_articles.json`、`prologue_06/07/08`（补齐苏星柠 `15` 处 `"chars"` 舞台站位）全链路同步。
 
 2026-11-26 浅川灯里全身立绘正式抠图入库与绑定：`media_1795650874678_bd015e7e.jpg` 经去纯白底与靴底投影后无损居中铺入 `1024×1536`（`2:3`）真透明 RGBA PNG `Assets/Resources/characters/akari_normal.png`（高侧马尾条纹樱花发带＋条纹领结＋深蓝灰细金边短马甲＋左襟哑光铜信号灯胸针＋日文「`当番`」红袖章＋金双线樱花山岭铁道高架桥长袴＋炭灰罗纹袜与黑系带短靴＋挺括手旗）；`CharacterSpriteManager` 新增 `charSlotSize["akari"] = (436, 654)`（按 161cm 比例对齐 193cm 老陈），`DialogueBox.GetTermAvatar` 接入 `浅川灯里 / 灯里 / 小芳` 术语卡头像映射，并在 `prologue_06_team.json` 与 `prologue_08_first_run.json` 浅川灯里对白行补齐 `"chars": [{"name": "浅川灯里", "pos": "center"}]` 舞台站位（同时兼容 `TabletWikiAppUI.LoadPortrait` 与 `TabletGalleryModel` 相册自动收录）。
 
@@ -498,7 +541,9 @@ TitleScreen.cs — 使用 UI Toolkit
   → PanelSettings 在 Resources/UI/TitleScreenPanelSettings.asset
 ```
 
-### 3.9 平板系统架构 (Tablet UI & Apps)
+### 3.9 3D 世界的随身平板 (Tablet UI & Apps)
+
+雾峰走廊经 `AtoLineLauncher` 运行，`HeldTablet` 和 `GameMainUI.Overlay` 提供设备入口与全屏世界绘制门控。平板前台保留可见世界画质，并跳过视野外无投影的地物批次和不可见镜面反射。笔记在任务前台刷新最近一份站房日报，计算器历史随任务引擎恢复。平板根节点提供全局滚动条样式，应用可覆盖。见 [平板壳层](TABLET_SYSTEM_SHELL.md) 与 [3D 叠层](TABLET_3D_OVERLAY.md)。
 
 2026-10-19 核对：下列播放器特性描述仅表示入口或代码存在。云端 Apple/SoundCloud 存在固定示例返回，网易云有模拟歌单兜底，B站有虚构凭据兜底；不能将其视为真实平台功能已验收。音效时间由 GameMainUI.Update 与窗口定时器重复推进的风险待修。详情见 [近期任务复核](dispatch/reports/20261019_codex_recent_tasks_review.md)。
 ```
@@ -530,7 +575,7 @@ GameMainUI.cs (Tablet OS Shell, ~2,000行)
         ├── TabletWikiData.cs          (媒姬百科数据层：合并 Resources/Wiki/wiki_articles.json 手写词条、Terms.json 术语、StoryArchiveCatalog 的章节/场景/CG/音乐目录)
         │     写作规则见 docs/for-ai/WIKI_WRITING_RULES.md（多人对话口吻、三拍结构、事实红线）
         ├── TabletWikiBlocks.cs        (媒姬百科正文块：图表、@draw 代码示意图、@talk 对话块)
-        ├── TabletNotesAppUI.cs        (便签与成就：三栏便签/超级岛语音速记与置顶；人物/列车图鉴已移到媒姬百科)
+        ├── TabletNotesAppUI.cs        (笔记与成就：分类栏、卡片/列表总览、详情、待办勾选、最近日报与超级岛置顶)
         └── TabletSystemToolsAppUI.cs  (系统工具集：Hero气象+水文量规/米家机车IoT遥测与超级岛挂载/文件管理多色分段条/图形拓扑铁道路线图/触觉圆角计算器等)
 ```
 
@@ -862,3 +907,7 @@ MousePawHand 为每根鼠爪手指生成连续双节蒙皮，MouseGrip.PinchGrip
 MousePawHand 按源骨长解算并限制鼠爪肘腕活动，TuanziPawsBuild 在原模肘腕附近平滑骨权重。参见雾峰走廊的第一人称肘腕调校。
 
 TuanziPawsBuild 新增手臂局部邻域平滑、三角面细分和肘部曲面蒙皮。MousePawHand 驱动原骨长与肘部曲面关节，详见雾峰走廊。
+
+苏星柠手部（2026-12-15）由 tools/character_assets/bind_xingning_fingers.py 生成，XingningSetup.Build 写入 XingningHands。WorldActionWheel 调用 XingningHands.Play，WorldCharacterMotionLibrary 共享手势，逐指控制用 SetDigit。播放检查与预览见 CHARACTER_3D_PIPELINE.md。
+
+2026-12-15 雾峰站前街。WufengStreetBuilder.Build 生成建筑和嵌套角色，WufengSite.Steps 调用 WufengStationStreet.Install。StationStreetReview.Batch 检查站台到实训间的步行路径。详见 WUFENG_3D_CORRIDOR.md。

@@ -207,7 +207,7 @@ namespace RailwayRenaissance.Cab
                 roar = AudioClip.Create("GangwayTransit", data.Length, 1, rate, false); roar.SetData(data, 0);
             }
             if (voice == null) { voice = gameObject.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = 0f; voice.volume = .75f; }
-            voice.clip = roar; voice.Play();
+            voice.clip = roar; voice.volume = .75f * GameData.EffectsLevel; voice.Play();
         }
 
         void OnDisable()

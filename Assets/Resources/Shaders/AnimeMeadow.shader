@@ -162,8 +162,8 @@ Shader "RailwayRenaissance/AnimeMeadow"
                 half3 V = SafeNormalize(GetWorldSpaceViewDir(i.positionWS));
                 // light through a blade seen against the sun. A blade drawn wider than it really is (to stay visible) glows far less:
                 // those thin, bright slivers are what shimmers when the camera moves a fraction of a pixel (measured in r04_flicker*)
-                half real = saturate(i.own.z);
-                half through = pow(saturate(dot(V, -sun.direction) * 0.85h + 0.15h), 2.5h) * lerp(0.10h, 1.0h, real * real);
+                half realBlade = saturate(i.own.z);
+                half through = pow(saturate(dot(V, -sun.direction) * 0.85h + 0.15h), 2.5h) * lerp(0.10h, 1.0h, realBlade * realBlade);
                 half reach = smoothstep(0.15h, 0.85h, sun.shadowAttenuation) * WufengSunOn(sun.color);
                 color += albedo * sunColor * half3(1.35h, 1.10h, 0.30h) * through * smoothstep(0.15h, 0.85h, h) * open * reach
                          * lerp(0.90h, 0.35h, solid) * (1.0h - 0.8h * far) * (0.40h + 0.60h * saturate(i.own.z));   // a blade drawn wider than it is gets less glow: that is what flickers

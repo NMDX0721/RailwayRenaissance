@@ -23,6 +23,7 @@ Shader "RailwayRenaissance/WufengShafts"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "WufengLight.hlsl"
 
             float _AnimeStationDay;
             float _ShaftStrength;
@@ -56,6 +57,7 @@ Shader "RailwayRenaissance/WufengShafts"
                     // the shadow map ends in a hard box: ease into open sun before its edges
                     float2 inside = saturate((0.5 - abs(coord.xy - 0.5)) * 8.0);
                     sun = lerp(1.0, sun, inside.x * inside.y * (1.0 - smoothstep(18.0, 34.0, t)));
+                    sun *= lerp(1.0, WufengCloudShade(p), saturate(_WufengStormCloud) * 0.85);
                     float low = exp(-max(p.y - eye.y - 1.0, 0.0) / 5.0);      // the dust that shows a beam hangs low
                     lit += sun * low;
                     dark += (1.0 - sun) * low;
@@ -63,10 +65,11 @@ Shader "RailwayRenaissance/WufengShafts"
                 // lit air shows as a beam only where the same ray also crosses shade (no ratios: they jump at grazing angles)
                 float beams = (lit / Steps) * saturate(dark / Steps * 3.5);
                 float toward = pow(saturate(dot(dir, _MainLightPosition.xyz) * 0.5 + 0.5), 3.0);
-                float amount = beams * (0.045 + 0.16 * toward) * saturate(reach / 24.0)
+                float rainScatter = pow(saturate(dot(dir, _MainLightPosition.xyz)), 4.0) * saturate(_WufengRainIntensity) * saturate(_WufengSunVisibility) * (lit / Steps);
+                float amount = (beams * (0.045 + 0.16 * toward) + rainScatter * 0.085) * saturate(reach / 24.0)
                              * (far > 400.0 ? 0.45 : 1.0);                   // the open sky takes less of the haze
-                half3 warm = _MainLightColor.rgb * half3(1.00, 0.86, 0.55);
-                return half4(warm * amount * _ShaftStrength * saturate(_AnimeStationDay), 0);
+                half3 warm = _MainLightColor.rgb * half3(1.00, 0.898, 0.737);
+                return half4(warm * amount * _ShaftStrength * saturate(_AnimeStationDay) * saturate(_WufengSunVisibility), 0);
             }
             ENDHLSL
         }

@@ -38,6 +38,17 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return Add(path);
         }
 
+        /// <summary>Cross-platform async picture picker (Windows &amp; Android).</summary>
+        public static void AddFromPickerAsync(Action<string> onDone)
+        {
+            if (Files.Count >= MaxPictures) { onDone?.Invoke("最多保存 " + MaxPictures + " 张背景图"); return; }
+            TabletFilePicker.PickImageAsync("选择舞台背景图片", path =>
+            {
+                if (string.IsNullOrEmpty(path)) { onDone?.Invoke(null); return; }
+                onDone?.Invoke(Add(path));
+            });
+        }
+
         public static string Add(string sourcePath)
         {
             try

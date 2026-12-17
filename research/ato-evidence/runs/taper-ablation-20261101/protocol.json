@@ -1,0 +1,46 @@
+{
+  "frozenUtc": "2026-11-01T08:27:43.144173+00:00",
+  "classification": "previously viewed development cases; not holdout",
+  "seeds": [
+    64001,
+    64002
+  ],
+  "scenarios": [
+    "nominal",
+    "weak_wet",
+    "weak_brake",
+    "strong_brake",
+    "downhill",
+    "uphill",
+    "low_grip"
+  ],
+  "modes": [
+    "Smooth",
+    "AirSaving",
+    "Punctual"
+  ],
+  "repeats": 2,
+  "variants": [
+    "baseline",
+    "untapered",
+    "tapered"
+  ],
+  "gain": 0.04,
+  "boundMps": 0.5,
+  "comparison": "untapered vs tapered changes only distance multiplier; baseline contextual",
+  "success": "115<=arrival<=125, abs(error)<=5, no intervention/timeout, zero violation ticks above limit+0.15m/s",
+  "hashes": {
+    "Assets/Scripts/Cab/CabSimulation.cs": "597F6AD2C06DD5A55D20BDA43A7442F53B5167043BF167AD391D5F6586EE120C",
+    "Assets/Scripts/Cab/CabSimulationCodec.cs": "99EFFB7FE1C7DA2CFF6B497FBDB266085B96BF8EC7328BCC3DFB9D491799B4AB",
+    "Assets/Scripts/Cab/Research/AtoRouteTask.cs": "77938C25302179CFBCC1E1DD5BC9A899DBBE2A41D658080529CDB1583AF3807D",
+    "Assets/Scripts/Cab/Research/AtoTrajectoryPlanner.cs": "112C59E3B2CD65B2F634298244B45F2675D17BDEC75A772393FD6BF06896858F",
+    "Assets/Scripts/Cab/Research/CabAtoController.cs": "8D0123DD32C4E146412228DC53B16AC4F27B0A751B5709A355E301EDFA7B446C",
+    "Assets/Scripts/Cab/Research/CabAtoControllerV2.cs": "5614DC59E7DD362ABAD9A6C02407DD9DD4312F7D4ED1071433183E3D235B59CF",
+    "Assets/Scripts/Cab/Research/CabAtoControllerV3.cs": "630412011DBE4FC336C456B78780499ED9056318A9F0BB5750B5143A8D2CCF94",
+    "Runner.cs": "429E3325B3B8DF996525B21140E9FDBD18456FA27437C715C36AC7AFE9763E7A",
+    "taper_ablation.py": "55D7BD36930E3FCF686F33D573DF4338EB4179B5FFBE69DEB1C6E6FDDC71F321",
+    "variants/baseline.cs": "630412011DBE4FC336C456B78780499ED9056318A9F0BB5750B5143A8D2CCF94",
+    "variants/untapered.cs": "9EFDA53EF7D0A98548CD48741DF7C42E0E50D5B1E163D454C5D6238D1663E3E7",
+    "variants/tapered.cs": "4D1B0F1104AE321F819E0D93C9D490B55B87A8F9C7339AFAF499F7B52C784C07"
+  }
+}

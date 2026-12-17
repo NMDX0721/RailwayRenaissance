@@ -1,0 +1,98 @@
+{
+  "baseline": {
+    "Smooth": {
+      "success": 14,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 118.64999999999999,
+      "jerk": 49.3146577238108,
+      "air": 193485.22758984155,
+      "switches": 296.42857142857144
+    },
+    "AirSaving": {
+      "success": 14,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 119.72857142857143,
+      "jerk": 51.05902684638464,
+      "air": 165873.1444663265,
+      "switches": 269.0
+    },
+    "Punctual": {
+      "success": 12,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 122.59285714285714,
+      "jerk": 14.803387438427688,
+      "air": 164155.3140105928,
+      "switches": 299.0
+    }
+  },
+  "untapered": {
+    "Smooth": {
+      "success": 10,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 128.79285714285714,
+      "jerk": 53.55505438019293,
+      "air": 217431.9780944557,
+      "switches": 321.92857142857144
+    },
+    "AirSaving": {
+      "success": 14,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 120.47857142857143,
+      "jerk": 59.66525228071428,
+      "air": 170441.10845728716,
+      "switches": 311.42857142857144
+    },
+    "Punctual": {
+      "success": 3,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 145.21428571428572,
+      "jerk": 22.037009351525633,
+      "air": 199689.38980472172,
+      "switches": 345.2857142857143
+    }
+  },
+  "tapered": {
+    "Smooth": {
+      "success": 14,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 119.37857142857142,
+      "jerk": 57.960335407696455,
+      "air": 196999.06779068965,
+      "switches": 305.7142857142857
+    },
+    "AirSaving": {
+      "success": 14,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 120.44285714285715,
+      "jerk": 59.537346457947585,
+      "air": 170989.4943243998,
+      "switches": 310.7142857142857
+    },
+    "Punctual": {
+      "success": 12,
+      "cases": 14,
+      "interventions": 0,
+      "overspeedCases": 0,
+      "arrival": 122.9,
+      "jerk": 14.965200415525599,
+      "air": 167767.43724848446,
+      "switches": 305.2857142857143
+    }
+  }
+}

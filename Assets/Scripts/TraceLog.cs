@@ -14,7 +14,12 @@ public static class TraceLog
     {
         try
         {
-            string path = System.IO.Path.Combine(Application.dataPath, "../Logs/exit_trace.log");
+            string path = Application.isMobilePlatform
+                ? System.IO.Path.Combine(Application.persistentDataPath, "Logs/exit_trace.log")
+                : System.IO.Path.Combine(Application.dataPath, "../Logs/exit_trace.log");
+            string dir = System.IO.Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir) && !System.IO.Directory.Exists(dir))
+                System.IO.Directory.CreateDirectory(dir);
             lock (_lock)
             {
                 System.IO.File.AppendAllText(path, DateTime.Now.ToString("HH:mm:ss.fff") + " " + msg + "\n");

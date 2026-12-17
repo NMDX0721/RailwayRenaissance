@@ -11,7 +11,7 @@ public static class WalkMapBuild
     const float Shin = .12f, Chest = 1.1f, Step = .015f;
     const float FromY = .035f, ToY = 2.2f;      // the volume starts just above the floor: carpet and sills are stepped over
 
-    [MenuItem("Railway/Cab/Build Walk Map")]
+    [MenuItem("Tools/NF-5K/Build Walk Map")]
     public static void Run()
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + AtoLineLauncher.PrimarySceneName + ".unity", OpenSceneMode.Single);

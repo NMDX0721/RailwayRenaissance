@@ -57,6 +57,18 @@ Shader "RailwayRenaissance/AnimeTerrain"
             float4 _WufengEcoRect;
             float _WufengEcoOn, _WufengContactScale;
 
+            TEXTURE2D(_WufengWaterSimMap);
+            TEXTURE2D(_WufengDrainMask);
+            float4 _WufengWaterSimRect;
+            float _WufengWaterSimOn;
+
+            TEXTURE2D(_WufengSnowTrailMap);
+            float4 _WufengSnowTrailRect;
+            float _WufengSnowTrailOn;
+
+            TEXTURE2D(_WufengPlanarReflTex);
+            float _WufengPlanarReflOn;
+
             // 1 while the pattern spans several pixels, fading to nothing before it can shimmer; scale is cells per metre
             half Resolved(float px, float scale) { return saturate(1.7 - px * scale * 2.2); }
 
@@ -326,25 +338,105 @@ Shader "RailwayRenaissance/AnimeTerrain"
                     albedo = lerp(albedo, lerp(open, forest, stand), woods);
                 }
 
-                // standing water and the dark wet earth around it
-                half water = 0.0h, wet = 0.0h, rim = 0.0h;
-                for (int p = 0; p < (int)_WufengPuddleCount; p++)
+                // 4 阶段渐进湿润 + 微地形低洼先聚水洼 + 达阈值后出现水痕 + 铁路排水侧沟
+                half water = 0.0h, wet = 0.0h, rim = 0.0h, ditch = 0.0h;
+                float2 flowVel = float2(0, 0);
+                float simDepth = 0.0;
+                float poolDepth = 0.0;
+                if (_WufengWaterSimOn > 0.5)
                 {
-                    float4 pool = _WufengPuddles[p];
-                    float away = distance(xz, pool.xy);
-                    if (away > pool.z * 2.2) continue;
-                    float reach = pool.z * (1.0 + (WufengWindNoise(xz * 1.9 + pool.w) - 0.5) * 0.75 + (WufengWindNoise(xz * 0.8 + pool.w) - 0.5) * 0.6);
-                    float q = away / max(reach, 0.05);
-                    water = max(water, smoothstep(1.0, 0.955, q) * smoothstep(0.90h, 0.97h, N.y));
-                    wet = max(wet, smoothstep(1.55, 1.02, q));
-                    rim = max(rim, smoothstep(0.07, 0.0, abs(q - 0.985)));
+                    float2 wuv = (xz - _WufengWaterSimRect.xy) * _WufengWaterSimRect.zw;
+                    if (wuv.x >= 0.0 && wuv.x <= 1.0 && wuv.y >= 0.0 && wuv.y <= 1.0)
+                    {
+                        float4 ws = SAMPLE_TEXTURE2D(_WufengWaterSimMap, sampler_WufengEcoMap, wuv);
+                        ditch = (half)SAMPLE_TEXTURE2D(_WufengDrainMask, sampler_WufengEcoMap, wuv).r;
+                        simDepth = ws.r;
+                        flowVel = (ws.gb - 0.5) * 8.0;
+                        // 多尺度微地形凹凸：高起土坡保持湿土，低洼小坑先积水；排水沟底无需微凸门槛
+                        float microH = (WufengWindNoise(xz * 0.42 + 13.1) * 0.55 + WufengWindNoise(xz * 1.45 + 5.7) * 0.30 + WufengWindNoise(xz * 3.8 + 19.3) * 0.15) * (1.0 - (float)ditch);
+                        poolDepth = max(0.0, simDepth - microH * 0.015);
+                        // 严格限制积水坡度：仅 <12° (N.y > 0.972) 的平坦/低洼处才可积成水洼，山坡绝不出现蓝水镜；排水沟内放宽坡度显示流水
+                        half flatMask = max(smoothstep(0.972h, 0.994h, N.y), smoothstep(0.25h, 0.65h, ditch));
+                        water = smoothstep(0.0010, 0.0085, poolDepth) * flatMask;
+                        wet = max((half)ws.a * 0.85h, smoothstep(0.0002, 0.003, simDepth));
+                        rim = smoothstep(0.0028, 0.0004, abs(poolDepth - 0.0018)) * step(0.0002, simDepth) * flatMask;
+                    }
                 }
-                albedo *= lerp(half3(1, 1, 1), half3(0.56h, 0.55h, 0.62h), wet);
+                else
+                {
+                    for (int p = 0; p < (int)_WufengPuddleCount; p++)
+                    {
+                        float4 pool = _WufengPuddles[p];
+                        float away = distance(xz, pool.xy);
+                        if (away > pool.z * 2.2) continue;
+                        float reach = pool.z * (1.0 + (WufengWindNoise(xz * 1.9 + pool.w) - 0.5) * 0.75 + (WufengWindNoise(xz * 0.8 + pool.w) - 0.5) * 0.6);
+                        float q = away / max(reach, 0.05);
+                        water = max(water, smoothstep(1.0, 0.955, q) * smoothstep(0.90h, 0.97h, N.y));
+                        wet = max(wet, smoothstep(1.55, 1.02, q));
+                        rim = max(rim, smoothstep(0.07, 0.0, abs(q - 0.985)));
+                    }
+                }
 
-                if (dist < 140.0) N = WufengUneven(N, xz, (1.0 - smoothstep(40.0, 140.0, dist)) * 0.7);
+                // Stage 1: 初雨细腻微点斑（高频细密雨滴落点，避免粗大斑驳）
+                half rainSpot = 0.0h;
+                if (_WufengWetness > 0.01 && _WufengWetness < 0.65 && dist < 35.0)
+                {
+                    float2 spGrid = xz * 14.0;
+                    float2 spCell = floor(spGrid);
+                    float2 spFrac = frac(spGrid) - 0.5 - (float2(WufengWindHash(spCell + 4.1), WufengWindHash(spCell + 9.2)) - 0.5) * 0.48;
+                    float spR = 0.10 + 0.28 * saturate(_WufengWetness * 1.8);
+                    float hasSpot = step(lerp(0.88, 0.12, saturate(_WufengWetness * 1.8)), WufengWindHash(spCell));
+                    rainSpot = (1.0h - smoothstep(spR * 0.45, spR, length(spFrac))) * hasSpot * (1.0h - smoothstep(18.0h, 35.0h, dist));
+                }
+
+                // 湿润与积雪、以及实时脚印与湿靴印
+                half snowCover = 0.0h;
+                half4 snowTrail = half4(0, 0, 0, 0);
+                if (_WufengSnowTrailOn > 0.5)
+                {
+                    float2 suv = (xz - _WufengSnowTrailRect.xy) * _WufengSnowTrailRect.zw;
+                    if (suv.x >= 0.0 && suv.x <= 1.0 && suv.y >= 0.0 && suv.y <= 1.0)
+                        snowTrail = SAMPLE_TEXTURE2D(_WufengSnowTrailMap, sampler_WufengEcoMap, suv);
+                }
+                wet = max(wet, max(max((half)_WufengWetness * 0.55h, rainSpot * 0.32h), snowTrail.b * 0.80h));
+                // 铁路路基混凝土/浆砌石排水侧沟：沟沿微亮混凝土边 + 沟底暗青石板
+                if (ditch > 0.02h)
+                {
+                    half ditchWall = smoothstep(0.05h, 0.45h, ditch) * (1.0h - smoothstep(0.55h, 0.92h, ditch));
+                    half3 concreteCol = lerp(half3(0.46h, 0.49h, 0.52h), half3(0.30h, 0.33h, 0.36h), smoothstep(0.35h, 0.85h, ditch));
+                    concreteCol *= 1.0h + ditchWall * 0.22h;
+                    albedo = lerp(albedo, concreteCol, smoothstep(0.04h, 0.40h, ditch) * (1.0h - snowCover * 0.65h));
+                }
+
+                // 新海诚雨中质感：小雨克制微润，大雨才深润积水，保留丰富绿青色彩
+                half alLuma = dot(albedo, half3(0.2126h, 0.7152h, 0.0722h));
+                half3 vividEarth = max(lerp(alLuma.xxx, albedo, 1.18h), 0.0h);
+                half depthDarken = saturate(wet * 0.44h + (half)(poolDepth * 10.0));
+                albedo = lerp(albedo, vividEarth * half3(0.64h, 0.74h, 0.83h), depthDarken);
+
+                float snowAmt = saturate(_WufengSnowAmount);
+                if (snowAmt > 0.005)
+                {
+                    float sPatch = WufengWindNoise(xz * 0.19 + 3.1) * 0.65 + WufengWindNoise(xz * 0.95 + 11.7) * 0.35;
+                    float upSlope = smoothstep(0.40, 0.78, N.y);
+                    float thresh = lerp(1.08, 0.14, snowAmt);
+                    snowCover = (half)saturate(smoothstep(thresh - 0.15, thresh + 0.14, upSlope + (sPatch - 0.5) * 0.36));
+                    snowCover *= (1.0h - water * 0.92h);
+                    // 秒速5厘米式 2 阶淡紫蓝雪影 -> 象牙白雪面，脚印为清透冷蓝紫凹陷
+                    half indent = snowTrail.r * snowCover;
+                    half mound = snowTrail.g * snowCover;
+                    half3 snowCol = lerp(half3(0.76h, 0.84h, 0.96h), half3(0.97h, 0.99h, 1.00h), smoothstep(0.32h, 0.68h, (half)sPatch));
+                    snowCol = lerp(snowCol, half3(0.50h, 0.61h, 0.84h), indent * 0.88h);
+                    snowCol *= 1.0h + mound * 0.14h;
+                    albedo = lerp(albedo, snowCol, snowCover * (1.0h - indent * 0.25h));
+                }
+
+                // 地表变湿时水膜填平干土微孔，衰减粗糙粒感与起伏
+                float wetSmooth = 1.0 - saturate((float)wet) * 0.68;
+                if (dist < 140.0) N = WufengUneven(N, xz, (1.0 - smoothstep(40.0, 140.0, dist)) * 0.7 * wetSmooth);
                 // crumbled earth near the eye: small humps, lighter on the side toward the sun. Only a gentle change of tone: bending
                 // the normal instead would tip whole humps into shade on slopes the sun just grazes, as dark freckles
-                float crumb = (1.0 - smoothstep(7.0, 30.0, dist)) * (1.0 - w.a) * (1.0 - water);
+                float crumb = (1.0 - smoothstep(7.0, 30.0, dist)) * (1.0 - w.a) * (1.0 - water) * wetSmooth;
                 if (crumb > 0.001)
                 {
                     float2 e = float2(0.045, 0.0);
@@ -355,7 +447,7 @@ Shader "RailwayRenaissance/AnimeTerrain"
                     albedo *= 1.0 + clamp(tilt * 3.0, -1.0, 1.0) * 0.13 * crumb;
                 }
                 // the same for grain-sized relief, a few centimetres across
-                float fine = Resolved(px, 24.0) * (1.0 - w.a) * (1.0 - water);
+                float fine = Resolved(px, 24.0) * (1.0 - w.a) * (1.0 - water) * wetSmooth;
                 if (fine > 0.001)
                 {
                     float2 e = float2(0.012, 0.0), sunward = normalize(_MainLightPosition.xz + 0.001);
@@ -379,24 +471,82 @@ Shader "RailwayRenaissance/AnimeTerrain"
                 // damp earth is smoother than dust and takes a faint sheen toward the light
                 {
                     float3 H = normalize(normalize(_WorldSpaceCameraPos - pos) + sun.direction);
-                    color += sun.color * pow(saturate(dot(N, H)), 18.0) * damp * (1.0h - w.a) * 0.045h * lit * day;
+                    half dampSheen = max(damp, wet * 0.85h) * (1.0h - snowCover);
+                    color += sun.color * pow(saturate(dot(N, H)), 24.0) * dampSheen * (1.0h - w.a * 0.4h) * 0.065h * lit * day;
                 }
 
-                // the sky and its clouds lie in the water
+                // Stage 3: 只有当蓄水/径流到达一定阈值后才在微沟槽出现顺坡流动水痕
+                float flowSpeed = length(flowVel);
+                if (flowSpeed > 0.055 && simDepth > 0.0028 && snowCover < 0.35h)
+                {
+                    float2 fdir = flowVel / max(flowSpeed, 1e-4);
+                    float phase0 = frac(_Time.y * 0.85);
+                    float phase1 = frac(_Time.y * 0.85 + 0.5);
+                    float blend = abs(phase0 * 2.0 - 1.0);
+                    float streak0 = WufengWindNoise(xz * 4.4 - fdir * phase0 * 3.4);
+                    float streak1 = WufengWindNoise(xz * 4.4 - fdir * phase1 * 3.4);
+                    float streak = lerp(streak0, streak1, blend);
+                    float flowVis = smoothstep(0.055, 0.32, flowSpeed) * smoothstep(0.0028, 0.0075, simDepth) * (1.0 - water * 0.6);
+                    color += half3(0.65h, 0.74h, 0.86h) * smoothstep(0.54, 0.84, streak) * flowVis * 0.16h * (0.45h + 0.55h * day);
+                }
+
+                // Stage 4: 言叶之庭式清透水洼（实时平面倒影列车砖墙云霞 + 竖向波纹拉伸 + 暖金日光波光带 + 双圈细脆涟漪）
                 if (water > 0.001h)
                 {
                     float3 V = normalize(_WorldSpaceCameraPos - pos);
-                    float2 ripple = (float2(WufengWindNoise(xz * 3.1 + _Time.y * 0.35), WufengWindNoise(xz * 3.1 + 7.7 - _Time.y * 0.3)) - 0.5) * 0.035;
-                    float3 R = normalize(float3(-V.x + ripple.x, max(V.y, 0.04), -V.z + ripple.y));
+                    float2 ripple = (float2(WufengWindNoise(xz * 3.5 + _Time.y * 0.35 - flowVel * _Time.y * 0.4),
+                                            WufengWindNoise(xz * 3.5 + 7.7 - _Time.y * 0.3 - flowVel * _Time.y * 0.4)) - 0.5) * 0.028;
+
+                    half ringHighlight = 0.0h;
+                    if (_WufengRainIntensity > 0.03 && dist < 38.0)
+                    {
+                        float2 rGrid = xz * 2.8;
+                        float2 rCell = floor(rGrid);
+                        float rnd = WufengWindHash(rCell);
+                        float2 rndOff = (float2(WufengWindHash(rCell + 13.7), WufengWindHash(rCell + 29.3)) - 0.5) * 0.52;
+                        float2 rFrac = frac(rGrid) - 0.5 - rndOff;
+                        float age = frac(_Time.y * 1.65 + rnd * 6.28);
+                        float ringDist = length(rFrac) - age * 0.40;
+                        // 言叶之庭式双圈细脆同心银白亮丝（外圈主环 + 内圈副环）
+                        float outerRing = smoothstep(0.028, 0.004, abs(ringDist));
+                        float innerRing = smoothstep(0.022, 0.004, abs(ringDist + 0.065)) * 0.52;
+                        float crispRing = (outerRing + innerRing) * (1.0 - age) * step(0.32, rnd);
+                        float2 gradDir = normalize(rFrac + 1e-4);
+                        ripple += gradDir * crispRing * 0.055 * _WufengRainIntensity * (1.0 - smoothstep(14.0, 38.0, dist));
+                        ringHighlight = (half)(crispRing * 0.85 * _WufengRainIntensity * (1.0 - smoothstep(12.0, 32.0, dist)));
+                    }
+
+                    float3 waterN = normalize(float3(ripple.x * 1.6, 1.0, ripple.y * 1.6));
+                    float ndotv = saturate(dot(waterN, V));
+                    float fresnel = 0.06 + 0.94 * pow(1.0 - ndotv, 3.6);
+                    float reflWeight = saturate(fresnel * 0.84 + 0.14) * smoothstep(0.0, 0.004, max(poolDepth, 0.002));
+
+                    float3 R = reflect(-V, waterN);
+                    R.y = max(R.y, 0.04);
                     float2 sky2 = R.xz / (R.y + 0.22) * 1.7;
-                    half cloud = WufengBrush(sky2 + 3.0, 0.58);
-                    half3 mirror = lerp(half3(0.70h, 0.83h, 0.97h), half3(0.20h, 0.43h, 0.84h), saturate(R.y * 1.5h));
-                    mirror = lerp(mirror, half3(0.97h, 0.97h, 1.0h), cloud * 0.9h);
-                    mirror = lerp(half3(0.13h, 0.13h, 0.15h), mirror * (0.62h + 0.38h * smoothstep(0.1h, 0.8h, sun.shadowAttenuation)), 0.86h);
-                    mirror *= lerp(0.18h, 1.0h, day);
-                    color = lerp(color, mirror, water);
+                    half cloud = WufengBrush(sky2 + 3.0, 0.58) * (1.0h - saturate((half)_WufengRainIntensity * 0.72h));
+                    half3 skyBase = lerp(_WufengAirColor.rgb * 1.15h, half3(0.56h, 0.74h, 0.94h), saturate(R.y * 1.4h));
+                    half3 mirror = lerp(skyBase, half3(0.88h, 0.92h, 0.96h), cloud * 0.55h);
+                    mirror *= lerp(0.28h, 0.96h, day) * (0.72h + 0.28h * smoothstep(0.1h, 0.8h, sun.shadowAttenuation));
+
+                    // 若平面反射相机启用，采样真实倒影（竖向各向异性波纹拉伸，完美倒映列车、樱花窗、红砖墙与主角）
+                    if (_WufengPlanarReflOn > 0.5)
+                    {
+                        float2 reflUV = saturate(data.normalizedScreenSpaceUV + float2(ripple.x * 0.35, ripple.y * 1.15) * 0.45);
+                        half3 planarCol = SAMPLE_TEXTURE2D(_WufengPlanarReflTex, sampler_WufengEcoMap, reflUV).rgb;
+                        mirror = lerp(mirror, planarCol, 0.90h);
+                    }
+
+                    // 云隙暖金日光波光带（Sun Specular Path）
+                    float3 Hw = normalize(sun.direction + V);
+                    half sunGlint = pow(saturate(dot(waterN, Hw)), 72.0h) * smoothstep(0.15h, 0.85h, sun.shadowAttenuation) * day;
+                    mirror += sun.color * half3(1.10h, 0.95h, 0.76h) * sunGlint * 0.85h;
+                    mirror += half3(0.94h, 0.98h, 1.00h) * ringHighlight * 0.30h;
+
+                    half3 underWater = color * lerp(half3(1, 1, 1), half3(0.64h, 0.80h, 0.86h), saturate((half)(poolDepth * 16.0)));
+                    color = lerp(underWater, mirror, water * (half)reflWeight);
                 }
-                color += half3(0.75h, 0.82h, 0.95h) * rim * 0.22h * day * (0.4h + 0.6h * lit);
+                color += half3(0.68h, 0.82h, 0.94h) * rim * 0.08h * day;
 
                 // distance turns the land blue and pale, farthest ridges the most
                 color = WufengAir(color, dist, unity_FogColor.rgb, day);

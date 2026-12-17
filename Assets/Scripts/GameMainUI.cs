@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.UIElements;
 using RailwayRenaissance.UI.Tablet;
+using RailwayRenaissance.UI.Tablet.Account;
 using RailwayRenaissance.UI.Tablet.Apps;
 using RailwayRenaissance.UI.Tablet.SystemShell;
 using UI.Tablet.Rendering;
@@ -106,21 +107,22 @@ public partial class GameMainUI : MonoBehaviour
 
     /// <summary>超级岛激活且未展开时，岛盖在日期的位置，日期淡出；展开成居中大岛或没有岛时日期可见。</summary>
     private bool statusDateWasExpanded;
+    private bool? statusDateCovered;
     private void UpdateStatusDateCover()
     {
         if (statusDate == null) return;
         bool covered = SuperIsland != null
             && SuperIsland.PrimaryType != RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.IslandAppType.None
             && !SuperIsland.IsExpanded;
-        statusDate.style.display = DisplayStyle.Flex;
+        bool wasExpanded = statusDateWasExpanded;
+        statusDateWasExpanded = SuperIsland != null && SuperIsland.IsExpanded;
+        if (statusDateCovered == covered) return;
+        statusDateCovered = covered;
         // 盖上：日期先淡出（岛稍后浮现）；揭开：岛先淡出，日期稍后回来
         // 三种过渡：岛出现（日期立刻淡出）；岛展开（卡片飞出，日期稍后回来）；卡片收回岛（日期在卡片快到位时才淡出）
-        bool expandedNow = SuperIsland != null && SuperIsland.IsExpanded;
-        int dateDelay = covered ? (statusDateWasExpanded ? 120 : 0) : 140;
-        statusDateWasExpanded = expandedNow;
+        int dateDelay = covered ? (wasExpanded ? 120 : 0) : 140;
         statusDate.style.transitionDelay = new List<TimeValue> { new TimeValue(RailwayRenaissance.UI.Tablet.TabletTheme.MotionMs(dateDelay), TimeUnit.Millisecond) };
         statusDate.style.opacity = covered ? 0f : 1f;
-        if (SuperIsland != null) SuperIsland.SetPillMinWidth(statusDate.layout.width);
     }
 
     private void RefreshBatteryColors()
@@ -148,10 +150,6 @@ public partial class GameMainUI : MonoBehaviour
             statusBattFill.style.width = Length.Percent(Mathf.Clamp(statusBattPct, 0, 100));
         }
         if (statusBattNub != null) statusBattNub.style.backgroundColor = statusBattPct >= 99 ? fill : new Color(track.r, track.g, track.b, Mathf.Min(1f, track.a + 0.18f));
-        if (statusBattBox != null)
-        {   // 药丸 + 凸起合成一个电池：右侧圆角收小，和凸起接成一体
-            statusBattBox.style.borderTopRightRadius = statusBattBox.style.borderBottomRightRadius = 4;
-        }
         if (statusBatt != null) statusBatt.style.color = (statusBattCharging ? onTrack : (statusBattPct >= 48 || low) ? onFill : onTrack);
     }
 
@@ -255,10 +253,11 @@ public partial class GameMainUI : MonoBehaviour
             if (Instance.statusClock != null) Instance.statusClock.text = now;
         }
         // 每次进入从锁屏开始（首次进入体验扫脸）
-        if (Instance.lockScreen != null && !Instance.unlocked)
-            Instance.lockScreen.style.display = DisplayStyle.Flex;
+        if (Instance.lockScreen != null && !Instance.unlocked &&
+            Instance.root.style.display == DisplayStyle.None)
+            Instance.ShowLockScreen();
         Instance.root.style.display = DisplayStyle.Flex;
-        if (Instance.activeTabletTask?.Root != null)
+        if (Instance.unlocked && Instance.activeTabletTask?.Root != null)
         {
             Instance.RefreshProgressDependentTask(Instance.activeTabletTask);
             NotifyTaskLifecycle(() => Instance.activeTabletTask.Lifecycle.OnForeground(Instance.activeTabletTask.Root));
@@ -269,9 +268,12 @@ public partial class GameMainUI : MonoBehaviour
 
     public void Hide()
     {
+        TabletXiaomiSignIn.Dismiss();
         ClearVnTipsOrigin();
-        if (activeTabletTask?.Root != null)
+        if (unlocked && activeTabletTask?.Root != null)
             NotifyTaskLifecycle(() => activeTabletTask.Lifecycle.OnBackground(activeTabletTask.Root));
+        ++wakeVersion;
+        faceScanning = faceReady = unlockRequested = false;
         ResetSystemGesture();
         CancelTabletRebind();
         tabletShellState.ClosePanel();
@@ -282,6 +284,13 @@ public partial class GameMainUI : MonoBehaviour
 
     private void OnDisable()
     {
+        if (Instance == this)
+        {
+            RestoreOverlayWorldCamera();
+            overlayChrome?.RemoveFromHierarchy();
+            hardwareChrome?.RemoveFromHierarchy();
+            RailwayRenaissance.UI.Interact.InteractPanel.SetTabletRailHidden(false);
+        }
         if (activeTabletTask?.Root != null)
             NotifyTaskLifecycle(() => activeTabletTask.Lifecycle.OnBackground(activeTabletTask.Root));
         ResetSystemGesture();
@@ -485,151 +494,110 @@ public partial class GameMainUI : MonoBehaviour
         uiDoc.panelSettings = panelSettings;
         uiDoc.visualTreeAsset = null;
         root = uiDoc.rootVisualElement;
+        TabletChineseInputRules.Attach(root);
+        var scrollStyle = Resources.Load<StyleSheet>("UI/TabletScrollbars");
+        if (scrollStyle != null) root.styleSheets.Add(scrollStyle);
         if (TraceLog.ConsoleVerbose) Debug.Log("[GameMainUI] BuildDocument: root=" + (root != null));
         root.style.display = DisplayStyle.None;
     }
 
-    // ============ 锁屏（澎湃OS/HyperOS 风格） ============
-    // ============ 锁屏（澎湃OS/HyperOS 水乡质感锁屏） ============
+    private VisualElement lockArtwork, lockContent, lockFace, lockPointerIcon, lockPowerHint;
+    private Label lockHint;
+    private bool hardwareOpened, screenOff, faceScanning, faceReady, unlockRequested;
+    private int wakeVersion;
+    private float lockDownY;
+    private int lockPointerId = -1;
+
     private void BuildLockScreen()
     {
-        lockScreen = new VisualElement { name = "tablet-lock" };
-        lockScreen.style.position = Position.Absolute;
-        lockScreen.style.top = 0; lockScreen.style.left = 0;
-        lockScreen.style.right = 0; lockScreen.style.bottom = 0;
+        lockScreen = LockFill(new VisualElement { name = "tablet-lock" });
         lockScreen.pickingMode = PickingMode.Position;
-        lockScreen.style.flexDirection = FlexDirection.Column;
+        lockScreen.focusable = true;
+        lockScreen.style.backgroundColor = new Color(.010f, .014f, .020f);
         root.Add(lockScreen);
 
-        // 江南水乡风景壁纸（真实背景图底图 + 深色半透明玻璃滤镜）
-        var wallpaper = new VisualElement();
-        wallpaper.style.position = Position.Absolute;
-        wallpaper.style.top = 0; wallpaper.style.left = 0;
-        wallpaper.style.right = 0; wallpaper.style.bottom = 0;
-        lockScreen.Add(wallpaper);
+        const string resource = "Wallpapers/wufeng_lock_blue_hour";
+        var wallpaper = Resources.Load<Texture2D>(resource) ??
+            Resources.Load<Texture2D>("Wallpapers/wufeng_first_snow");
+        lockArtwork = LockFill(new Image { name = "tablet-lock-art", image = wallpaper, scaleMode = ScaleMode.ScaleAndCrop });
+        lockScreen.Add(lockArtwork);
+        var dim = LockFill(new VisualElement { name = "tablet-lock-wallpaper-dim" });
+        lockScreen.Add(dim);
 
-        var bgSp = Resources.Load<Sprite>("bg/songqiao_station");
-        if (bgSp != null)
-        {
-            var bgImg = new Image { sprite = bgSp };
-            bgImg.style.position = Position.Absolute;
-            bgImg.style.top = 0; bgImg.style.left = 0; bgImg.style.right = 0; bgImg.style.bottom = 0;
-            bgImg.scaleMode = ScaleMode.ScaleAndCrop;
-            wallpaper.Add(bgImg);
+        lockContent = LockFill(new VisualElement { name = "tablet-lock-content" });
+        lockContent.style.alignItems = Align.Center;
+        lockContent.style.paddingTop = Length.Percent(5.1f);
+        lockContent.style.paddingBottom = 32;
+        lockScreen.Add(lockContent);
 
-            // 半透明水乡深色薄暮遮罩
-            var overlay = new VisualElement();
-            overlay.style.position = Position.Absolute;
-            overlay.style.top = 0; overlay.style.left = 0; overlay.style.right = 0; overlay.style.bottom = 0;
-            overlay.style.backgroundColor = new Color(0.04f, 0.07f, 0.12f, 0.52f);
-            wallpaper.Add(overlay);
-        }
-        else
-        {
-            wallpaper.style.backgroundImage = new StyleBackground(GradientBackground());
-        }
-        var dim = new VisualElement { name = "tablet-lock-wallpaper-dim", pickingMode = PickingMode.Ignore };
-        dim.style.position = Position.Absolute;
-        dim.style.left = 0; dim.style.right = 0; dim.style.top = 0; dim.style.bottom = 0;
-        wallpaper.Add(dim);
-
-        // 上部留白 → 居中 HyperOS 96px 大时钟
-        var spacerTop = new VisualElement();
-        spacerTop.style.height = new Length(14, LengthUnit.Percent);
-        lockScreen.Add(spacerTop);
-
-        var clock = new Label(System.DateTime.Now.ToString("HH:mm"));
-        clock.name = "lock-clock";
-        clock.style.fontSize = 96;
-        clock.style.unityFontStyleAndWeight = FontStyle.Bold;
-        clock.style.color = Color.white;
-        clock.style.unityFontDefinition = Fd();
-        clock.style.unityTextAlign = TextAnchor.MiddleCenter;
-        lockScreen.Add(clock);
-
-        // 半透明日期与运营信息卡片
-        var dateCard = new VisualElement();
-        dateCard.style.alignSelf = Align.Center;
-        dateCard.style.backgroundColor = new Color(0f, 0f, 0f, 0.38f);
-        dateCard.style.borderTopLeftRadius = 14; dateCard.style.borderTopRightRadius = 14;
-        dateCard.style.borderBottomLeftRadius = 14; dateCard.style.borderBottomRightRadius = 14;
-        dateCard.style.paddingLeft = 18; dateCard.style.paddingRight = 18;
-        dateCard.style.paddingTop = 6; dateCard.style.paddingBottom = 6;
-        dateCard.style.marginTop = 6;
-        dateCard.style.alignItems = Align.Center;
-        lockScreen.Add(dateCard);
-
-        var sNow = RailwayRenaissance.UI.Tablet.TabletDateTime.Now;
-        var dateLine = new Label($"{sNow.Month}月{sNow.Day}日 {RailwayRenaissance.UI.Tablet.TabletDateTime.WeekdayLong(sNow)} · 主体历 {RailwayRenaissance.UI.Tablet.TabletDateTime.EraYear} 年（运营第 {GameData.Day} 天）");
-        dateLine.name = "lock-date";
-        dateLine.style.fontSize = 14;
-        dateLine.style.color = new Color(1f, 1f, 1f, 0.88f);
-        dateLine.style.unityFontDefinition = Fd();
-        dateCard.Add(dateLine);
-
-        var wxNow = RailwayRenaissance.UI.Tablet.TabletWeather.Now;
-        var weather = new Label($"雾峰村站 · {wxNow.Condition} {wxNow.Now}°C  ·  沙能运行正常") { name = "lock-weather" };
-        weather.style.fontSize = 12;
-        weather.style.color = new Color(0.85f, 0.92f, 1f, 0.65f);
-        weather.style.unityFontDefinition = Fd();
-        weather.style.marginTop = 2;
-        dateCard.Add(weather);
-
-        var spacerMid = new VisualElement();
-        spacerMid.style.flexGrow = 1;
-        lockScreen.Add(spacerMid);
-
-        // 扫脸认证指示圈
-        var face = new VisualElement { name = "face-frame" };
-        face.style.width = 60; face.style.height = 60;
-        face.style.borderTopWidth = 1.5f; face.style.borderBottomWidth = 1.5f;
-        face.style.borderLeftWidth = 1.5f; face.style.borderRightWidth = 1.5f;
-        var faceC = new Color(0.85f, 0.92f, 1f, 0.5f);
-        face.style.borderTopColor = faceC; face.style.borderBottomColor = faceC;
-        face.style.borderLeftColor = faceC; face.style.borderRightColor = faceC;
-        face.style.borderTopLeftRadius = 30; face.style.borderTopRightRadius = 30;
-        face.style.borderBottomLeftRadius = 30; face.style.borderBottomRightRadius = 30;
-        face.style.backgroundColor = new Color(1f, 1f, 1f, 0.08f);
+        var face = new VisualElement { name = "face-frame", pickingMode = PickingMode.Ignore };
+        face.style.position = Position.Relative;
+        face.style.width = face.style.height = 48;
         face.style.alignItems = Align.Center;
         face.style.justifyContent = Justify.Center;
-        face.style.alignSelf = Align.Center;
-        lockScreen.Add(face);
+        lockContent.Add(face);
+        lockFace = LockFill(new VisualElement { name = "tablet-face-halo" });
+        lockFace.style.borderTopLeftRadius = lockFace.style.borderTopRightRadius =
+            lockFace.style.borderBottomLeftRadius = lockFace.style.borderBottomRightRadius = 24;
+        lockFace.style.borderTopWidth = lockFace.style.borderBottomWidth =
+            lockFace.style.borderLeftWidth = lockFace.style.borderRightWidth = 1.5f;
+        lockFace.style.borderTopColor = lockFace.style.borderBottomColor =
+            lockFace.style.borderLeftColor = lockFace.style.borderRightColor = new Color(.72f, .87f, 1f, .8f);
+        face.Add(lockFace);
+        lockPointerIcon = new VisualElement { pickingMode = PickingMode.Ignore };
+        face.Add(lockPointerIcon);
 
-        var beam = new Label("◎");
-        beam.name = "face-beam";
-        beam.style.fontSize = 24;
-        beam.style.color = new Color(0.85f, 0.95f, 1f, 0.85f);
-        beam.style.unityFontDefinition = Fd();
-        face.Add(beam);
+        var date = LockLabel("lock-date", 18, new Color(.90f, .94f, 1f));
+        date.style.marginTop = 13;
+        lockContent.Add(date);
+        var clock = LockLabel("lock-clock", 110, Color.white);
+        clock.style.unityFontStyleAndWeight = FontStyle.Bold;
+        clock.style.marginTop = -8;
+        lockContent.Add(clock);
 
-        var hint = new Label("轻触屏幕或按空格解锁");
-        hint.style.fontSize = 13;
-        hint.style.color = new Color(1f, 1f, 1f, 0.65f);
-        hint.style.unityFontDefinition = Fd();
-        hint.style.marginTop = 12;
-        hint.style.alignSelf = Align.Center;
-        lockScreen.Add(hint);
+        var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
+        spacer.style.flexGrow = 1;
+        lockContent.Add(spacer);
+        lockHint = LockLabel("lock-hint", 16, new Color(.94f, .96f, 1f));
+        lockContent.Add(lockHint);
+        var handle = new VisualElement { pickingMode = PickingMode.Ignore };
+        handle.style.width = 84;
+        handle.style.height = 3;
+        handle.style.marginTop = 12;
+        handle.style.backgroundColor = new Color(.92f, .95f, 1f, .75f);
+        handle.style.borderTopLeftRadius = handle.style.borderTopRightRadius =
+            handle.style.borderBottomLeftRadius = handle.style.borderBottomRightRadius = 2;
+        lockContent.Add(handle);
 
-        var spacerBot = new VisualElement();
-        spacerBot.style.height = 48;
-        lockScreen.Add(spacerBot);
+        lockPowerHint = LockLabel("lock-power-hint", 15, new Color(.62f, .67f, .74f));
+        lockPowerHint.style.position = Position.Absolute;
+        lockPowerHint.style.left = lockPowerHint.style.right = 0;
+        lockPowerHint.style.bottom = 34;
+        lockScreen.Add(lockPowerHint);
 
-        var ver = new Label("澎湃OS 32 · DPRK Edition");
-        ver.style.position = Position.Absolute;
-        ver.style.bottom = 14;
-        ver.style.left = 0; ver.style.right = 0;
-        ver.style.fontSize = 12;
-        ver.style.color = new Color(1f, 1f, 1f, 0.35f);
-        ver.style.unityTextAlign = TextAnchor.MiddleCenter;
-        ver.style.unityFontDefinition = Fd();
-        lockScreen.Add(ver);
-
-        lockScreen.RegisterCallback<ClickEvent>(e => Unlock());
+        lockScreen.RegisterCallback<PointerDownEvent>(e =>
+        {
+            if (e.button != 0) return;
+            lockPointerId = e.pointerId;
+            lockDownY = e.position.y;
+        });
+        lockScreen.RegisterCallback<PointerUpEvent>(e =>
+        {
+            if (e.pointerId != lockPointerId) return;
+            lockPointerId = -1;
+            if (lockDownY - e.position.y > 32) Unlock();
+        });
+        lockScreen.RegisterCallback<PointerCancelEvent>(_ => lockPointerId = -1);
+        lockScreen.RegisterCallback<ClickEvent>(_ =>
+        {
+            if (screenOff && !HasProjectedPowerKey) PressTabletPower();
+            else Unlock();
+        });
         root.RegisterCallback<KeyDownEvent>(evt =>
         {
             if (recentTasksOverlay != null && recentsOpen)
             {
-                if (evt.keyCode == KeyCode.Escape) { CloseRecentTasks(); evt.StopImmediatePropagation(); return; }
+                if (evt.keyCode == KeyCode.Escape) { rebindConsumedFrame = Time.frameCount; CloseRecentTasks(); evt.StopImmediatePropagation(); return; }
                 if (!(evt.target is VisualElement focused) || !recentTasksOverlay.Contains(focused))
                     evt.StopImmediatePropagation();
                 return;
@@ -651,6 +619,12 @@ public partial class GameMainUI : MonoBehaviour
                 evt.StopImmediatePropagation();
                 return;
             }
+            if (evt.keyCode == KeyCode.Escape && TabletXiaomiSignIn.HandleBack())
+            {
+                rebindConsumedFrame = Time.frameCount;
+                evt.StopImmediatePropagation();
+                return;
+            }
             if (TabletSettingsAppUI.TabletRebindAction != null && evt.keyCode != KeyCode.None)
             {
                 var callback = TabletSettingsAppUI.TabletRebindAction;
@@ -667,16 +641,18 @@ public partial class GameMainUI : MonoBehaviour
                 Unlock();
                 evt.StopPropagation();
             }
-            else if (evt.keyCode == KeyCode.Escape && !dispatchingSystemBack &&
+            else if (unlocked && evt.keyCode == KeyCode.Escape && !dispatchingSystemBack &&
                      TabletSettingsAppUI.TabletRebindAction == null)
             {
                 if (recentTasksOverlay != null && recentsOpen)
                 {
+                    rebindConsumedFrame = Time.frameCount;
                     CloseRecentTasks();
                     evt.StopPropagation();
                 }
                 else if (activeTabletTask != null)
                 {
+                    rebindConsumedFrame = Time.frameCount;
                     if (!ReturnToPreviousTabletPage()) ReturnToTabletHome();
                     evt.StopPropagation();
                 }
@@ -706,81 +682,160 @@ public partial class GameMainUI : MonoBehaviour
         }, TrickleDown.TrickleDown);
     }
 
-    /// <summary>锁屏壁纸：深蓝黑纵向渐变（近似 HyperOS 冷调）。</summary>
-    private static Texture2D GradientBackground()
+    private static VisualElement LockFill(VisualElement element)
     {
-        const int w = 8, h = 64;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        var top = new Color(0.10f, 0.14f, 0.28f, 1f);
-        var mid = new Color(0.06f, 0.08f, 0.16f, 1f);
-        var bot = new Color(0.03f, 0.04f, 0.08f, 1f);
-        var px = new Color[w * h];
-        for (int y = 0; y < h; y++)
-        {
-            float u = y / (float)(h - 1);
-            Color c = u < 0.5f ? Color.Lerp(top, mid, u * 2f) : Color.Lerp(mid, bot, (u - 0.5f) * 2f);
-            for (int x = 0; x < w; x++) px[y * w + x] = c;
-        }
-        tex.SetPixels(px);
-        tex.Apply();
-        return tex;
+        element.style.position = Position.Absolute;
+        element.style.top = element.style.bottom = element.style.left = element.style.right = 0;
+        element.pickingMode = PickingMode.Ignore;
+        return element;
+    }
+
+    private Label LockLabel(string name, int size, Color color)
+    {
+        var label = new Label { name = name, pickingMode = PickingMode.Ignore };
+        label.style.unityFontDefinition = Fd();
+        label.style.unityTextAlign = TextAnchor.MiddleCenter;
+        label.style.fontSize = size;
+        label.style.color = color;
+        label.style.textShadow = new TextShadow { offset = new Vector2(0, 1), blurRadius = 4, color = new Color(0, 0, 0, .46f) };
+        return label;
     }
 
     private void ShowLockScreen()
     {
+        TabletXiaomiSignIn.Dismiss();
+        ++wakeVersion;
+        faceScanning = faceReady = unlockRequested = false;
         ResetSystemGesture();
+        CancelTabletRebind();
+        CloseRecentTasks();
+        tabletShellState.ClosePanel();
         unlocked = false;
-        if (blurCaptureCoroutine != null) { StopCoroutine(blurCaptureCoroutine); blurCaptureCoroutine = null; }
-        ReturnToTabletHome();
         tabletShellView?.SetVisible(false);
-        // 显示即同步时钟（首次加载时 tick 尚未启动的窗口期）
-        var now = System.DateTime.Now.ToString("HH:mm");
-        var lc = lockScreen?.Q<Label>("lock-clock");
-        if (lc != null) lc.text = now;
-        if (statusClock != null) statusClock.text = now;
-        var lockWx = lockScreen?.Q<Label>("lock-weather");
-        if (lockWx != null)
-        {
-            var wr = RailwayRenaissance.UI.Tablet.TabletWeather.Now;
-            lockWx.text = $"雾峰村站 · {wr.Condition} {wr.Now}°C  ·  沙能运行正常";
-        }
-        lockScreen.style.display = DisplayStyle.Flex;
-        // Phase1（预热/退出关键路径）时 desktop 尚未构建——它创建时本就默认 None，跳过即可
         if (desktop != null) desktop.style.display = DisplayStyle.None;
+        if (activeTabletTask?.Root != null) activeTabletTask.Root.style.display = DisplayStyle.None;
+        lockScreen.style.transitionDuration = new List<TimeValue> { new TimeValue(0) };
+        lockArtwork.style.transitionDuration = new List<TimeValue> { new TimeValue(0) };
+        lockArtwork.style.opacity = 1;
+        lockScreen.style.opacity = 1;
+        lockScreen.style.translate = new Translate(0, 0);
+        lockScreen.style.display = DisplayStyle.Flex;
+        lockScreen.pickingMode = PickingMode.Position;
+        lockScreen.BringToFront();
+        lockArtwork.style.display = lockContent.style.display = screenOff ? DisplayStyle.None : DisplayStyle.Flex;
+        lockScreen.Q("tablet-lock-wallpaper-dim").style.display = screenOff ? DisplayStyle.None : DisplayStyle.Flex;
+        lockPowerHint.style.display = screenOff ? DisplayStyle.Flex : DisplayStyle.None;
+        ((Label)lockPowerHint).text = HasProjectedPowerKey ? "点击侧键亮屏" : "轻触亮屏";
+        var now = TabletDateTime.Now;
+        lockScreen.Q<Label>("lock-clock").text = System.DateTime.Now.ToString("HH:mm");
+        lockScreen.Q<Label>("lock-date").text = $"{now.Month}月{now.Day}日 · {TabletDateTime.WeekdayLong(now)}";
+        lockHint.text = "轻触或上滑";
+        ShowLockGlyph(TabletIconKind.Lock);
+        lockFace.style.opacity = 0;
+        lockFace.style.scale = new Scale(Vector3.one);
+        RefreshNavigationMode();
+        RefreshOverlayChrome();
+    }
+
+    private void ShowLockGlyph(TabletIconKind glyph)
+    {
+        lockPointerIcon.Clear();
+        lockPointerIcon.Add(new TabletIconElement(glyph, 24, new Color(.94f, .97f, 1f)) { pickingMode = PickingMode.Ignore });
+    }
+
+    private void PressTabletPower()
+    {
+        if (!overlayActive || overlayAnimating) return;
+        RailwayRenaissance.Cab.HeldTablet.PressKey(0);
+        if (!screenOff && unlocked && activeTabletTask?.Root != null)
+            NotifyTaskLifecycle(() => activeTabletTask.Lifecycle.OnBackground(activeTabletTask.Root));
+        screenOff = !screenOff;
+        ShowLockScreen();
+        if (!screenOff)
+        {
+            if (PresentationPreferences?.ReduceMotion != true)
+            {
+                lockArtwork.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+                lockArtwork.style.transitionDuration = new List<TimeValue> { new TimeValue(200, TimeUnit.Millisecond) };
+                lockArtwork.style.opacity = 0;
+                int version = wakeVersion;
+                lockArtwork.schedule.Execute(() => { if (version == wakeVersion) lockArtwork.style.opacity = 1; }).ExecuteLater(16);
+            }
+            lockScreen.Focus();
+            StartTabletFaceScan();
+        }
     }
 
     private void Unlock()
     {
-        if (unlocked) return;
+        if (unlocked || screenOff) return;
+        unlockRequested = true;
+        if (faceReady) FinishTabletUnlock(true);
+        else if (!faceScanning) StartTabletFaceScan();
+    }
+
+    private void StartTabletFaceScan()
+    {
+        if (screenOff || unlocked || faceScanning || faceReady) return;
+        faceScanning = true;
+        int version = wakeVersion;
+        bool reduced = PresentationPreferences?.ReduceMotion == true;
+        int duration = reduced ? 0 : 430;
+        lockHint.text = "正在识别人脸";
+        ShowLockGlyph(TabletIconKind.FaceId);
+        lockFace.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale"), new StylePropertyName("opacity") };
+        lockFace.style.transitionDuration = new List<TimeValue> { new TimeValue(duration, TimeUnit.Millisecond) };
+        lockFace.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCubic) };
+        lockFace.style.opacity = .89f;
+        lockFace.style.scale = new Scale(Vector3.one * 1.16f);
+        void Complete()
+        {
+            if (version != wakeVersion || screenOff || !faceScanning || root.style.display == DisplayStyle.None) return;
+            faceScanning = false;
+            faceReady = true;
+            ShowLockGlyph(TabletIconKind.Check);
+            lockFace.style.opacity = .26f;
+            lockFace.style.scale = new Scale(Vector3.one);
+            lockHint.text = "轻触或上滑进入";
+            if (unlockRequested) FinishTabletUnlock(true);
+        }
+        if (duration == 0) Complete();
+        else lockScreen.schedule.Execute(Complete).ExecuteLater(duration);
+    }
+
+    private void FinishTabletUnlock(bool animate)
+    {
+        ++wakeVersion;
+        screenOff = faceScanning = faceReady = unlockRequested = false;
         unlocked = true;
-        NudgeAccountSignIn();
-        if (PresentationPreferences != null && PresentationPreferences.ReduceMotion)
+        EnsureDesktopBuiltSync();
+        desktop.style.display = activeTabletTask == null ? DisplayStyle.Flex : DisplayStyle.None;
+        desktop.style.opacity = 1;
+        if (activeTabletTask?.Root != null)
         {
-            lockScreen.style.display = DisplayStyle.None;
-            desktop.style.display = DisplayStyle.Flex;
-            desktop.style.opacity = 1;
-            tabletShellView?.SetVisible(true);
-            return;
+            activeTabletTask.Root.style.display = DisplayStyle.Flex;
+            if (animate) NotifyTaskLifecycle(() => activeTabletTask.Lifecycle.OnForeground(activeTabletTask.Root));
         }
-        // 光带扫一遍 → 桌面淡入
-        var beam = lockScreen.Q<Label>("face-beam");
-        if (beam != null)
+        tabletShellView?.SetVisible(true);
+        RefreshNavigationMode();
+        RefreshOverlayChrome();
+        int version = wakeVersion;
+        if (!animate || PresentationPreferences?.ReduceMotion == true)
+            lockScreen.style.display = DisplayStyle.None;
+        else
         {
-            beam.schedule.Execute(() =>
+            lockScreen.pickingMode = PickingMode.Ignore;
+            lockScreen.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate") };
+            lockScreen.style.transitionDuration = new List<TimeValue> { new TimeValue(220, TimeUnit.Millisecond) };
+            lockScreen.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCubic) };
+            lockScreen.style.opacity = 0;
+            lockScreen.style.translate = new Translate(0, -18);
+            lockScreen.schedule.Execute(() =>
             {
-                beam.style.top = new Length(70, LengthUnit.Percent);
-                beam.style.opacity = 0;
-            }).ExecuteLater(30);
+                if (version == wakeVersion) lockScreen.style.display = DisplayStyle.None;
+            }).ExecuteLater(230);
         }
-        lockScreen.schedule.Execute(() =>
-        {
-            lockScreen.style.display = DisplayStyle.None;
-            desktop.style.display = DisplayStyle.Flex;
-            tabletShellView?.SetVisible(true);
-            desktop.style.opacity = 0;
-            desktop.schedule.Execute(() => { desktop.style.opacity = 1; }).ExecuteLater(10);
-        }).ExecuteLater(420);
+        if (animate) NudgeAccountSignIn();
     }
 
     // ============ 桌面 ============
@@ -809,11 +864,8 @@ public partial class GameMainUI : MonoBehaviour
     private VisualElement pageDot0;
     private VisualElement pageDot1;
     private VisualElement folderOverlay;
-    private bool isDesktopDragging = false;
     private static readonly string[] DockMainApps = { "米家", "岁月 · AI对话", "媒姬百科", "浏览器", "安全中心", "笔记", "相册" };   // 互联/岁月/搜索 + 浏览器/VPN/笔记/相册，没有的用现有应用平替
     private VisualElement dockRecentBox, dockRecentDivider;
-    private Vector2 desktopDragStartPos;
-    private float desktopDragDeltaX = 0f;
     private static readonly string[] MasterAllApps = {
         "RDA", "归途", "媒姬百科", "相册", "音乐", "铁路",
         "驾驶台", "笔记", "设置", "浏览器", "安全中心", "米家",
@@ -821,15 +873,32 @@ public partial class GameMainUI : MonoBehaviour
         "时钟", "日历", "天气", "计算器", "文件管理"
     };
     /// <summary>桌面全部应用名（设置里的应用列表用，只读）。</summary>
-    public static IReadOnlyList<string> TabletAppNames => MasterAllApps;
+    public static IReadOnlyList<string> TabletAppNames => AvailableTabletApps();
+
+    private static string[] AvailableTabletApps()
+    {
+        var apps = new List<string>(MasterAllApps);
+        apps.AddRange(TabletArirangStoreUI.InstalledApps());
+        return apps.ToArray();
+    }
+
+    internal static void RefreshArirangAppIcons(string removedApp)
+    {
+        if (Instance == null) return;
+        if (removedApp != null) Instance.CloseTabletTask(removedApp);
+        if (Instance.desktopPage1 == null) return;
+        TabletDesktopLayout.Configure(Page0SelectedApps, AvailableTabletApps(), DockMainApps);
+        TabletDesktopLayout.EnsureLoaded();
+        Instance.RebuildDesktopIcons();
+    }
 
     /// <summary>与桌面一致的应用图标方块；平板桌面尚未创建时返回 null。</summary>
     public static VisualElement BuildTabletAppIconTile(string name, float size)
         => Instance != null ? Instance.BuildIconTile(name, size, size * 0.3f, Mathf.RoundToInt(size * 0.53f)) : null;
 
     private static readonly string[] Page0SelectedApps = {
-        "相册", "音乐", "驾驶台", "媒姬百科", "米家", "地图",
-        "铁路", "浏览器", "安全中心", "设置", "文件管理", "应用商店"
+        "音乐", "驾驶台", "地图", "铁路", "设置", "文件管理",
+        "应用商店", "时钟", "日历", "天气", "计算器", "米聊"
     };
 
     // ============ 岁月AI投影 ============
@@ -1037,6 +1106,9 @@ public partial class GameMainUI : MonoBehaviour
         // 小米澎湃OS (HyperOS Pad) 超级岛：位于状态栏左侧，紧随时间右侧
         SuperIsland = new RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland(root, appName => LaunchApp(appName), dateSlot);
         SuperIsland.VisualStateChanged += UpdateStatusDateCover;
+        statusDate.RegisterCallback<GeometryChangedEvent>(evt => SuperIsland.SetPillMinWidth(evt.newRect.width));
+        statusDateCovered = null;
+        UpdateStatusDateCover();
         // 把手下滑 = 呼出小窗。本系统还没有浮动小窗（任务模型是单前台应用），先退回“全屏打开该应用”并如实提示
         SuperIsland.FloatRequested = session =>
         {
@@ -1094,25 +1166,24 @@ public partial class GameMainUI : MonoBehaviour
         try { battPct = GetDeviceBatteryPercent(); }
         catch (System.Exception ex) { TraceLog.L("[GameMainUI] Desktop: battery EX " + ex.Message); }
         TraceLog.L("[GameMainUI] Desktop: battery ok pct=" + battPct);
-        // 电量徽标（对照参考图）：圆角实心块 + 电量数字；充电时数字左侧显示绿色闪电
-        statusBattBolt = new RailwayRenaissance.UI.Tablet.TabletIconElement(RailwayRenaissance.UI.Tablet.TabletIconKind.Bolt, 16, BatteryChargeColor) { pickingMode = PickingMode.Ignore };
+        // 电量徽标：17px 高与同排 VPN/Wi-Fi 图标视觉齐平，对称圆角 + 右侧电极凸起
+        statusBattBolt = new RailwayRenaissance.UI.Tablet.TabletIconElement(RailwayRenaissance.UI.Tablet.TabletIconKind.Bolt, 14, BatteryChargeColor) { pickingMode = PickingMode.Ignore };
         statusBattBolt.style.marginLeft = 3;
         statusBattBolt.style.display = DisplayStyle.None;
         statusBattBox = new VisualElement { name = "tablet-status-battery-box" };
-        statusBattBox.style.minWidth = 40; statusBattBox.style.height = 23;
-        statusBattBox.style.paddingLeft = 7; statusBattBox.style.paddingRight = 7;
-        statusBattBox.style.borderTopLeftRadius = statusBattBox.style.borderTopRightRadius = 8;
-        statusBattBox.style.borderBottomLeftRadius = statusBattBox.style.borderBottomRightRadius = 8;
+        statusBattBox.style.minWidth = 34; statusBattBox.style.height = 17;
+        statusBattBox.style.paddingLeft = 5; statusBattBox.style.paddingRight = 5;
+        statusBattBox.style.borderTopLeftRadius = statusBattBox.style.borderTopRightRadius = 5;
+        statusBattBox.style.borderBottomLeftRadius = statusBattBox.style.borderBottomRightRadius = 5;
         statusBattBox.style.justifyContent = Justify.Center;
         statusBattBox.style.alignItems = Align.Center;
         statusBattBox.style.overflow = Overflow.Hidden;
-        statusBattBox.style.minWidth = 44; statusBattBox.style.height = 24;
         statusBattFill = new VisualElement { name = "tablet-status-battery-fill", pickingMode = PickingMode.Ignore };
         statusBattFill.style.position = Position.Absolute;
         statusBattFill.style.left = 0; statusBattFill.style.top = 0; statusBattFill.style.bottom = 0;
         statusBattBox.Add(statusBattFill);
         var batt = new Label(FormatBattBadge(battPct)) { name = "tablet-status-battery" };
-        batt.style.fontSize = RailwayRenaissance.UI.Tablet.TabletType.StatusText - 2;
+        batt.style.fontSize = 11;
         batt.style.unityFontDefinition = Fd();
         batt.style.unityFontStyleAndWeight = FontStyle.Bold;
         batt.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -1123,8 +1194,8 @@ public partial class GameMainUI : MonoBehaviour
         statusBattBox.Add(batt);
         rightInfo.Add(statusBattBox);
         statusBattNub = new VisualElement { name = "tablet-status-battery-nub", pickingMode = PickingMode.Ignore };
-        statusBattNub.style.width = 3; statusBattNub.style.height = 10; statusBattNub.style.marginLeft = 0;
-        statusBattNub.style.borderTopRightRadius = statusBattNub.style.borderBottomRightRadius = 2;
+        statusBattNub.style.width = 2.5f; statusBattNub.style.height = 7; statusBattNub.style.marginLeft = 1.5f;
+        statusBattNub.style.borderTopRightRadius = statusBattNub.style.borderBottomRightRadius = 1.5f;
         rightInfo.Add(statusBattNub);
         rightInfo.Add(statusBattBolt);
         ApplyBatteryBadge(battPct); // 首次构建就按真实电量与充电状态着色、显示闪电
@@ -1148,78 +1219,94 @@ public partial class GameMainUI : MonoBehaviour
         pagesRoot.style.overflow = Overflow.Hidden;
         desktop.Add(pagesRoot);
 
-        // 注册指针拖拽横滑翻页（对齐 HyperOS 交互体验：横向位移超 60px 翻页，松手未过阈值弹回）
-        // 关键修复：PointerDown 仅记录起点，位移超过 8px 才 CapturePointer，彻底避免截断子元素 ClickEvent
-        bool desktopPointerCaptured = false;
+        const float swipeThreshold = 8f;
+        int pagerPointer = -1;
+        bool ownsSwipe = false;
+        Vector2 start = default;
+        float dragOrigin = 0f, velocity = 0f, lastX = 0f, lastTime = 0f;
+
         pagesRoot.RegisterCallback<PointerDownEvent>(evt =>
         {
-            if (evt.button == 0)
-            {
-                isDesktopDragging = true;
-                desktopPointerCaptured = false;
-                desktopDragStartPos = evt.position;
-                desktopDragDeltaX = 0f;
-                desktopPagerVelocity = 0f;
-                desktopPagerLastX = evt.position.x; desktopPagerLastT = Time.unscaledTime;
-            }
+            if (evt.button != 0 || pagerPointer != -1 || desktopDrag?.Active == true) return;
+            pagerPointer = evt.pointerId;
+            start = pagesRoot.WorldToLocal(evt.position);
+            lastX = start.x;
+            lastTime = Time.unscaledTime;
+            velocity = 0f;
         });
 
         pagesRoot.RegisterCallback<PointerMoveEvent>(evt =>
         {
-            if (!isDesktopDragging) return;
-            desktopDragDeltaX = evt.position.x - desktopDragStartPos.x;
-            if (!desktopPointerCaptured && Mathf.Abs(desktopDragDeltaX) > 8f)
+            if (evt.pointerId != pagerPointer) return;
+            Vector2 position = pagesRoot.WorldToLocal(evt.position);
+            Vector2 delta = position - start;
+            if (!ownsSwipe)
             {
-                desktopPointerCaptured = true;
-                desktopDragStartPos = evt.position;   // 从抓住的这一刻起算，页面不会先跳一下
-                desktopDragDeltaX = 0f;
+                if (desktopDrag?.Active == true || Mathf.Abs(delta.y) > Mathf.Max(swipeThreshold, Mathf.Abs(delta.x)))
+                {
+                    pagerPointer = -1;
+                    return;
+                }
+                if (Mathf.Abs(delta.x) < swipeThreshold) return;
                 desktopPagerAnim?.Pause();
+                dragOrigin = desktopPagerP;
+                ownsSwipe = true;
                 pagesRoot.CapturePointer(evt.pointerId);
             }
-            if (!desktopPointerCaptured) return;
-            // 速度：最近一小段时间内的平均水平速度（px/s）
+
             float now = Time.unscaledTime;
-            float dt = Mathf.Max(0.016f, now - desktopPagerLastT);
-            desktopPagerVelocity = Mathf.Lerp(desktopPagerVelocity, (evt.position.x - desktopPagerLastX) / dt, 0.5f);
-            desktopPagerLastX = evt.position.x; desktopPagerLastT = now;
-            // 页面跟着手指走：进度 = 当前页 - 位移/页宽；到头时带橡皮筋阻尼
-            float w = Mathf.Max(1f, pagesRoot.resolvedStyle.width);
-            float p = currentDesktopPage - desktopDragDeltaX / w;
-            if (p < 0f) p = p * 0.3f;
-            else if (p > 1f) p = 1f + (p - 1f) * 0.3f;
-            ApplyDesktopPager(p);
+            float elapsed = now - lastTime;
+            if (elapsed > 0f)
+            {
+                float sample = (position.x - lastX) / Mathf.Max(0.008f, elapsed);
+                velocity = elapsed > 0.12f ? 0f : Mathf.Lerp(velocity, sample, 0.55f);
+                lastTime = now;
+                lastX = position.x;
+            }
+
+            float progress = dragOrigin - delta.x / Mathf.Max(1f, pagesRoot.layout.width);
+            float edge = Mathf.Clamp01(progress);
+            ApplyDesktopPager(edge + (progress - edge) * 0.3f);
+            evt.StopPropagation();
         });
 
-        System.Action<IPointerEvent> finishDrag = (evt) =>
+        void FinishSwipe(int pointerId, bool commit, float releaseX)
         {
-            if (!isDesktopDragging) return;
-            isDesktopDragging = false;
-            bool wasDragging = desktopPointerCaptured;
-            if (desktopPointerCaptured && pagesRoot.HasPointerCapture(evt.pointerId))
-            {
-                pagesRoot.ReleasePointer(evt.pointerId);
-            }
-            desktopPointerCaptured = false;
-            if (!wasDragging) return;
+            if (pointerId != pagerPointer) return;
+            pagerPointer = -1;
+            if (!ownsSwipe) return;
+            ownsSwipe = false;
+            if (pagesRoot.HasPointerCapture(pointerId)) pagesRoot.ReleasePointer(pointerId);
 
-            // 位移过 1/4 页宽，或甩动速度够快，就翻页；否则回弹
-            float w = Mathf.Max(1f, pagesRoot.resolvedStyle.width);
             int target = currentDesktopPage;
-            if ((desktopDragDeltaX < -w * 0.25f || desktopPagerVelocity < -600f) && currentDesktopPage == 0) target = 1;
-            else if ((desktopDragDeltaX > w * 0.25f || desktopPagerVelocity > 600f) && currentDesktopPage == 1) target = 0;
+            if (commit)
+            {
+                float width = Mathf.Max(1f, pagesRoot.layout.width);
+                float progress = dragOrigin - (releaseX - start.x) / width;
+                bool flick = Time.unscaledTime - lastTime < 0.09f && Mathf.Abs(velocity) >= 600f;
+                if (flick) target = velocity < 0f ? 1 : 0;
+                else
+                {
+                    float threshold = dragOrigin <= 0.01f ? 0.25f : dragOrigin >= 0.99f ? 0.75f : 0.5f;
+                    target = progress >= threshold ? 1 : 0;
+                }
+            }
             SwitchDesktopPage(target);
-        };
+        }
 
-        pagesRoot.RegisterCallback<PointerUpEvent>(evt => finishDrag(evt));
-        pagesRoot.RegisterCallback<PointerCancelEvent>(evt => finishDrag(evt));
+        pagesRoot.RegisterCallback<PointerUpEvent>(evt =>
+        {
+            if (evt.pointerId == pagerPointer && ownsSwipe) evt.StopPropagation();
+            FinishSwipe(evt.pointerId, true, pagesRoot.WorldToLocal(evt.position).x);
+        });
+        pagesRoot.RegisterCallback<PointerCancelEvent>(evt => FinishSwipe(evt.pointerId, false, 0f));
         pagesRoot.RegisterCallback<PointerCaptureOutEvent>(evt =>
         {
-            if (isDesktopDragging)
-            {
-                isDesktopDragging = false;
-                desktopPointerCaptured = false;
-                SwitchDesktopPage(currentDesktopPage);
-            }
+            if (evt.target == pagesRoot) FinishSwipe(evt.pointerId, false, 0f);
+        });
+        pagesRoot.RegisterCallback<PointerLeaveEvent>(evt =>
+        {
+            if (!ownsSwipe && evt.target == pagesRoot) FinishSwipe(evt.pointerId, false, 0f);
         });
 
         // 仅在明确横向滚轮分量时辅助切页，上下纵向滚轮不再横向切页
@@ -1233,7 +1320,7 @@ public partial class GameMainUI : MonoBehaviour
         });
 
         // Page 0: 小组件与常用应用页
-        desktopPage0 = new VisualElement { name = "desktop-page-0" };
+        desktopPage0 = new VisualElement { name = "desktop-page-0", usageHints = UsageHints.DynamicTransform };
         desktopPage0.style.position = Position.Absolute;
         desktopPage0.style.top = 0; desktopPage0.style.left = 0; desktopPage0.style.right = 0; desktopPage0.style.bottom = 0;
         desktopPage0.style.flexDirection = FlexDirection.Column;
@@ -1244,13 +1331,13 @@ public partial class GameMainUI : MonoBehaviour
         pagesRoot.Add(desktopPage0);
 
         // Page 1: 全量应用网格页
-        desktopPage1 = new VisualElement { name = "desktop-page-1" };
+        desktopPage1 = new VisualElement { name = "desktop-page-1", usageHints = UsageHints.DynamicTransform };
         desktopPage1.style.position = Position.Absolute;
         desktopPage1.style.top = 0; desktopPage1.style.left = 0; desktopPage1.style.right = 0; desktopPage1.style.bottom = 0;
         desktopPage1.style.flexDirection = FlexDirection.Column;
         desktopPage1.style.justifyContent = Justify.Center;
         desktopPage1.style.alignItems = Align.Center;
-        desktopPage1.style.translate = new Translate(100000f, 0);   // 先停在屏外（保持 Flex，首次翻页不再重排版）
+        desktopPage1.style.translate = new Translate(Length.Percent(100f), 0);
         pagesRoot.Add(desktopPage1);
 
         // 构建 Page 0
@@ -1286,7 +1373,7 @@ public partial class GameMainUI : MonoBehaviour
         indicatorRow.Add(pageDot1);
 
         // ---- 底部任务栏（悬浮毛玻璃胶囊Dock） ----
-        var dock = new VisualElement();
+        var dock = new VisualElement { name = "tablet-desktop-dock" };
         dock.style.height = 82;
         dock.style.flexDirection = FlexDirection.Row;
         dock.style.justifyContent = Justify.Center;
@@ -1329,65 +1416,54 @@ public partial class GameMainUI : MonoBehaviour
         BuildSuiyueWidget();
     }
 
-    // 桌面翻页：两页并排，进度 0..1，页面按进度平移；松手后用缓出曲线滑到目标页，而不是瞬间跳过去
     private float desktopPagerP;
-    private float desktopPagerLastX, desktopPagerLastT, desktopPagerVelocity;
     private IVisualElementScheduledItem desktopPagerAnim;
 
-    private void ApplyDesktopPager(float p)
+    private void ApplyDesktopPager(float progress)
     {
-        desktopPagerP = p;
-        var pagesRoot = desktopPage0?.parent;
-        float w = pagesRoot != null ? pagesRoot.resolvedStyle.width : 0f;
-        if (float.IsNaN(w) || w < 1f) w = 1f;
-        // 两页一直保持 Flex，只改位移（位移不触发重绘）；用 display/opacity 会在翻页第一帧重排版、重画整页，造成卡一下
+        desktopPagerP = progress;
         if (desktopPage0 != null)
-        {
-            desktopPage0.style.display = DisplayStyle.Flex;
-            desktopPage0.style.translate = new Translate(-p * w, 0);
-        }
+            desktopPage0.style.translate = new Translate(Length.Percent(-progress * 100f), 0);
         if (desktopPage1 != null)
-        {
-            desktopPage1.style.display = DisplayStyle.Flex;
-            desktopPage1.style.translate = new Translate((1f - p) * w, 0);
-        }
+            desktopPage1.style.translate = new Translate(Length.Percent((1f - progress) * 100f), 0);
     }
 
     private void SwitchDesktopPage(int pageIndex)
     {
-        currentDesktopPage = Mathf.Clamp(pageIndex, 0, 1);
-        if (pageDot0 != null)
+        int target = Mathf.Clamp(pageIndex, 0, 1);
+        if (target != currentDesktopPage)
         {
-            pageDot0.style.width = (currentDesktopPage == 0) ? 20 : 6;
-            pageDot0.style.backgroundColor = (currentDesktopPage == 0) ? Color.white : new Color(1f, 1f, 1f, 0.4f);
+            currentDesktopPage = target;
+            pageDot0.style.width = target == 0 ? 20 : 6;
+            pageDot1.style.width = target == 1 ? 20 : 6;
+            Color inactive = new Color(1f, 1f, 1f, 0.4f);
+            pageDot0.style.backgroundColor = target == 0 ? Color.white : inactive;
+            pageDot1.style.backgroundColor = target == 1 ? Color.white : inactive;
         }
-        if (pageDot1 != null)
-        {
-            pageDot1.style.width = (currentDesktopPage == 1) ? 20 : 6;
-            pageDot1.style.backgroundColor = (currentDesktopPage == 1) ? Color.white : new Color(1f, 1f, 1f, 0.4f);
-        }
+
         desktopPagerAnim?.Pause();
-        float from = desktopPagerP, to = currentDesktopPage;
-        int ms = RailwayRenaissance.UI.Tablet.TabletTheme.MotionMs(300);
-        var host = desktopPage0;
-        if (host == null || ms <= 0 || Mathf.Abs(from - to) < 0.002f || host.panel == null)
+        float from = desktopPagerP;
+        float distance = Mathf.Abs(from - target);
+        int duration = TabletTheme.MotionMs(Mathf.RoundToInt(Mathf.Lerp(110f, 245f, Mathf.Clamp01(distance))));
+        if (desktopPage0?.panel == null || duration == 0 || distance < 0.002f)
         {
-            ApplyDesktopPager(to);
+            ApplyDesktopPager(target);
             return;
         }
+
         float start = Time.unscaledTime;
-        desktopPagerAnim = host.schedule.Execute(() =>
+        desktopPagerAnim = desktopPage0.schedule.Execute(() =>
         {
-            float t = Mathf.Clamp01((Time.unscaledTime - start) * 1000f / ms);
-            float e = 1f - Mathf.Pow(1f - t, 3f);   // 缓出
-            ApplyDesktopPager(Mathf.LerpUnclamped(from, to, e));
-            if (t >= 1f) desktopPagerAnim?.Pause();
-        }).Every(8).Until(() => Mathf.Abs(desktopPagerP - to) < 0.0005f);
+            float t = Mathf.Clamp01((Time.unscaledTime - start) * 1000f / duration);
+            float remaining = 1f - t;
+            ApplyDesktopPager(Mathf.LerpUnclamped(from, target, 1f - remaining * remaining * remaining));
+            if (t >= 1f) desktopPagerAnim.Pause();
+        }).Every(0);
     }
 
     private void BuildDesktopPage0()
     {
-        RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopLayout.Configure(Page0SelectedApps, MasterAllApps);
+        RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopLayout.Configure(Page0SelectedApps, AvailableTabletApps(), DockMainApps);
         RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopLayout.EnsureLoaded();
         page0SlotEls.Clear();
         // 严格按参考截图的栅格：6 列 × 4 行，列距 = 行距 = p。小组件占 0.8p 的方块（或 1.8p 的大块），
@@ -1505,6 +1581,7 @@ public partial class GameMainUI : MonoBehaviour
     // ============ 桌面图标排布（可拖动）============
     private readonly List<VisualElement> page0SlotEls = new List<VisualElement>();
     private readonly List<VisualElement> page1CellEls = new List<VisualElement>();
+    private readonly List<TabletDesktopDrag.Slot> desktopDropSlots = new List<TabletDesktopDrag.Slot>();
     private VisualElement page1GridEl, folderGridEl, folderBlockEl;
     private RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopDrag desktopDrag;
 
@@ -1514,8 +1591,7 @@ public partial class GameMainUI : MonoBehaviour
         desktopDrag = new RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopDrag(desktop,
             n => BuildIconTile(n, 60f, 18f, 32),
             GetDesktopDropSlots, OnDesktopIconDropped,
-            dir => SwitchDesktopPage(currentDesktopPage + dir),
-            active => { if (active) isDesktopDragging = false; });
+            dir => SwitchDesktopPage(currentDesktopPage + dir), onActive: null);
         RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopLayout.Changed -= OnDesktopLayoutChanged;
         RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopLayout.Changed += OnDesktopLayoutChanged;
     }
@@ -1535,7 +1611,7 @@ public partial class GameMainUI : MonoBehaviour
         page1GridEl.Clear();
         page1CellEls.Clear();
         var apps = RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopLayout.Page1;
-        int cols = 5;
+        int cols = apps.Count > 20 ? 6 : 5;
         int rows = Mathf.CeilToInt((float)apps.Count / cols);
         for (int r = 0; r < rows; r++)
         {
@@ -1548,6 +1624,11 @@ public partial class GameMainUI : MonoBehaviour
                 int idx = r * cols + c;
                 if (idx >= apps.Count) continue;
                 var cell = MakeDesktopCell(apps[idx]);
+                if (cols == 6)
+                {
+                    cell.style.marginLeft = cell.style.marginRight = 5;
+                    cell.style.marginTop = cell.style.marginBottom = 5;
+                }
                 row.Add(cell);
                 appIcons.Add(cell);
                 page1CellEls.Add(cell);
@@ -1600,7 +1681,8 @@ public partial class GameMainUI : MonoBehaviour
 
     private List<RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopDrag.Slot> GetDesktopDropSlots(bool fromFolder)
     {
-        var list = new List<RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopDrag.Slot>();
+        var list = desktopDropSlots;
+        list.Clear();
         var kinds = RailwayRenaissance.UI.Tablet.SystemShell.TabletDesktopDrag.SlotKind.Page0;
         if (fromFolder)
         {
@@ -1707,7 +1789,8 @@ public partial class GameMainUI : MonoBehaviour
         dateLbl.pickingMode = PickingMode.Ignore;
         dial.Add(dateLbl);
 
-        dial.Add(new RailwayRenaissance.UI.Tablet.TabletAnalogClock());
+        dial.Add(new TabletAnalogClock(() => unlocked && root.resolvedStyle.display == DisplayStyle.Flex &&
+            desktop.resolvedStyle.display == DisplayStyle.Flex && desktopPagerP < 1f));
         w.Add(dial);
 
         w.RegisterCallback<PointerEnterEvent>(_ => w.style.scale = new Scale(new Vector2(1.04f, 1.04f)));
@@ -2062,7 +2145,7 @@ public partial class GameMainUI : MonoBehaviour
 
     private VisualElement BuildDockIcon(string name)
     {
-        var box = new VisualElement();
+        var box = new VisualElement { userData = name };
         box.style.marginLeft = 6; box.style.marginRight = 6;
         box.style.alignItems = Align.Center;
         box.style.justifyContent = Justify.Center;
@@ -2325,7 +2408,7 @@ public partial class GameMainUI : MonoBehaviour
     private sealed class NotesTabletTaskLifecycle : ITabletTaskLifecycle
     {
         public void OnViewCreated(VisualElement view, bool restored) { }
-        public void OnForeground(VisualElement view) { }
+        public void OnForeground(VisualElement view) => TabletNotesAppUI.RefreshDayReport(view);
         public void OnBackground(VisualElement view) { }
         public void OnViewReclaimed(VisualElement view) => TabletNotesAppUI.ReleaseTaskView(view);
         public void OnClosed(VisualElement view) => TabletNotesAppUI.ReleaseTaskView(view);
@@ -2584,6 +2667,11 @@ public partial class GameMainUI : MonoBehaviour
             tile.style.backgroundColor = RailwayRenaissance.UI.Tablet.TabletMediaMascot.Paper;
             tile.style.overflow = Overflow.Hidden;
             tile.Add(new RailwayRenaissance.UI.Tablet.TabletMediaMascot(size, false));
+        }
+        else if (TabletArirangStoreUI.TryGetIcon(name, out var storeIcon, out var storeColor))
+        {
+            tile.style.backgroundColor = storeColor;
+            tile.Add(new TabletIconElement(storeIcon, size * 0.56f, Color.white));
         }
         else if (vector.HasValue)
         {
@@ -2868,8 +2956,12 @@ public partial class GameMainUI : MonoBehaviour
         return null;
     }
 
+    private float lastReturnedHomeAt = -10f;
+
     private void ReturnToTabletHome()
     {
+        TabletXiaomiSignIn.Dismiss();
+        if (activeTabletTask != null) lastReturnedHomeAt = Time.unscaledTime;
         // 从 VN 术语小卡进入百科：退出百科直接回到 VN
         bool backToVn = tipsOpenedFromVN;
         ClearVnTipsOrigin();
@@ -2889,57 +2981,151 @@ public partial class GameMainUI : MonoBehaviour
         desktopInkLight = -1; // 回到桌面：按壁纸重新取字色
         ApplyStatusBarForApp(false);
         if (desktop != null) desktop.style.display = DisplayStyle.Flex;
-        bool useGesturesHome = PresentationPreferences == null || PresentationPreferences.NavigationMode == RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.Gestures;
-        if (useGesturesHome)
-        {
-            if (systemNavigationBar != null) systemNavigationBar.style.display = DisplayStyle.None;
-            if (navHint != null) navHint.style.display = DisplayStyle.None;
-        }
-        else
-        {
-            if (navHint != null) navHint.style.display = DisplayStyle.None;
-            if (systemNavigationBar != null)
-            {
-                systemNavigationBar.style.display = DisplayStyle.Flex;
-                systemNavigationBar.style.translate = new Translate(0, 0);
-                systemNavigationBar.pickingMode = PickingMode.Position;
-                systemNavigationBar.BringToFront();
-            }
-        }
+        RefreshNavigationMode();
         if (backToVn) Hide();
     }
 
-    /// <summary>回桌面：应用略微缩小并淡出，桌面同时在下方显现；动画结束再真正隐藏，重新打开时复位。</summary>
+    /// <summary>回桌面：参照最新版澎湃 OS，圆角卡片向桌面对应图标收拢并淡出，桌面同步微距景深回弹。</summary>
     private void PlayAppLeaveAnimation(TabletTaskSession task)
     {
         var layer = task.Root;
-        int ms = RailwayRenaissance.UI.Tablet.TabletTheme.MotionMs(200);
+        int ms = RailwayRenaissance.UI.Tablet.TabletTheme.MotionMs(280);
         bool fromDrag = leaveFromDrag; leaveFromDrag = false;
         if (ms <= 0) { ResetAppLayerTransform(layer); layer.style.display = DisplayStyle.None; return; }
+
+        PlayDesktopReturnSpring(ms);
+
         layer.pickingMode = PickingMode.Ignore;
-        layer.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("scale"), new StylePropertyName("translate") };
-        layer.style.transitionDuration = new List<TimeValue> { new TimeValue(fromDrag ? ms : ms, TimeUnit.Millisecond) };
-        layer.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(fromDrag ? EasingMode.EaseOut : EasingMode.EaseIn) };
-        layer.style.opacity = 0f;
-        // 拖着手势线离开：从当前缩小的姿态继续缩小上飘；按键回桌面：原来的轻微缩小淡出
-        if (fromDrag)
+        layer.style.overflow = Overflow.Hidden;
+        int fadeMs = Mathf.Max(120, ms - 70);
+        int fadeDelay = Mathf.Min(55, ms / 4);
+        layer.style.transitionProperty = new List<StylePropertyName>
         {
-            layer.style.scale = new Scale(new Vector3(0.6f, 0.6f, 1f));
-            layer.style.translate = new Translate(0, -90f);
+            new StylePropertyName("opacity"),
+            new StylePropertyName("scale"),
+            new StylePropertyName("translate"),
+            new StylePropertyName("border-top-left-radius"),
+            new StylePropertyName("border-top-right-radius"),
+            new StylePropertyName("border-bottom-left-radius"),
+            new StylePropertyName("border-bottom-right-radius")
+        };
+        layer.style.transitionDuration = new List<TimeValue>
+        {
+            new TimeValue(fadeMs, TimeUnit.Millisecond),
+            new TimeValue(ms, TimeUnit.Millisecond),
+            new TimeValue(ms, TimeUnit.Millisecond),
+            new TimeValue(ms, TimeUnit.Millisecond),
+            new TimeValue(ms, TimeUnit.Millisecond),
+            new TimeValue(ms, TimeUnit.Millisecond),
+            new TimeValue(ms, TimeUnit.Millisecond)
+        };
+        layer.style.transitionDelay = new List<TimeValue>
+        {
+            new TimeValue(fadeDelay, TimeUnit.Millisecond),
+            new TimeValue(0, TimeUnit.Millisecond),
+            new TimeValue(0, TimeUnit.Millisecond),
+            new TimeValue(0, TimeUnit.Millisecond),
+            new TimeValue(0, TimeUnit.Millisecond),
+            new TimeValue(0, TimeUnit.Millisecond),
+            new TimeValue(0, TimeUnit.Millisecond)
+        };
+        layer.style.transitionTimingFunction = new List<EasingFunction>
+        {
+            new EasingFunction(EasingMode.EaseInOut),
+            new EasingFunction(EasingMode.EaseOutCubic),
+            new EasingFunction(EasingMode.EaseOutCubic),
+            new EasingFunction(EasingMode.EaseOutCubic),
+            new EasingFunction(EasingMode.EaseOutCubic),
+            new EasingFunction(EasingMode.EaseOutCubic),
+            new EasingFunction(EasingMode.EaseOutCubic)
+        };
+
+        layer.style.opacity = 0f;
+        layer.style.borderTopLeftRadius = layer.style.borderTopRightRadius = 42f;
+        layer.style.borderBottomLeftRadius = layer.style.borderBottomRightRadius = 42f;
+
+        if (TryFindAppIconCenter(task.AppId, out Vector2 iconOffset))
+        {
+            layer.style.scale = new Scale(new Vector3(0.28f, 0.28f, 1f));
+            layer.style.translate = new Translate(iconOffset.x * 0.65f, iconOffset.y * 0.65f);
         }
-        else layer.style.scale = new Scale(new Vector3(0.94f, 0.94f, 1f));
+        else if (fromDrag)
+        {
+            layer.style.scale = new Scale(new Vector3(0.52f, 0.52f, 1f));
+            layer.style.translate = new Translate(0, -96f);
+        }
+        else
+        {
+            layer.style.scale = new Scale(new Vector3(0.78f, 0.78f, 1f));
+            layer.style.translate = new Translate(0, -36f);
+        }
+
         layer.schedule.Execute(() =>
         {
             if (activeTabletTask == task) return;   // 期间又切回了这个应用
             layer.style.display = DisplayStyle.None;
             layer.pickingMode = PickingMode.Position;
             ResetAppLayerTransform(layer);
-        }).ExecuteLater(ms + 30);
+        }).ExecuteLater(ms + 40);
+    }
+
+    private void PlayDesktopReturnSpring(int ms)
+    {
+        if (desktop == null) return;
+        desktop.style.transitionDuration = new List<TimeValue> { new TimeValue(0, TimeUnit.Millisecond) };
+        desktop.style.transitionDelay = new List<TimeValue> { new TimeValue(0, TimeUnit.Millisecond) };
+        desktop.style.scale = new Scale(new Vector3(0.96f, 0.96f, 1f));
+        desktop.schedule.Execute(() =>
+        {
+            if (desktop == null) return;
+            desktop.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale") };
+            desktop.style.transitionDuration = new List<TimeValue> { new TimeValue(ms, TimeUnit.Millisecond) };
+            desktop.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCubic) };
+            desktop.style.scale = new Scale(Vector3.one);
+        }).StartingIn(16);
+    }
+
+    private bool TryFindAppIconCenter(string appId, out Vector2 centerOffsetFromRoot)
+    {
+        centerOffsetFromRoot = Vector2.zero;
+        if (string.IsNullOrEmpty(appId) || root == null) return false;
+        Vector2 rootCenter = root.worldBound.center;
+
+        for (int i = 0; i < appIcons.Count; i++)
+        {
+            var icon = appIcons[i];
+            if (icon == null || icon.panel == null || icon.resolvedStyle.display == DisplayStyle.None) continue;
+            if (icon.worldBound.width <= 4f) continue;
+            if ((icon.userData as string) == appId || icon.Q<Label>()?.text == appId)
+            {
+                centerOffsetFromRoot = icon.worldBound.center - rootCenter;
+                return true;
+            }
+        }
+
+        var dock = desktop?.Q("tablet-desktop-dock");
+        if (dock != null)
+        {
+            foreach (var child in dock.Children())
+            {
+                if (child == null || child.panel == null || child.resolvedStyle.display == DisplayStyle.None) continue;
+                if ((child.userData as string) == appId && child.worldBound.width > 4f)
+                {
+                    centerOffsetFromRoot = child.worldBound.center - rootCenter;
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static void ResetAppLayerTransform(VisualElement layer)
     {
+        layer.style.transitionDuration = new List<TimeValue> { new TimeValue(0, TimeUnit.Millisecond) };
+        layer.style.transitionDelay = new List<TimeValue> { new TimeValue(0, TimeUnit.Millisecond) };
+        layer.style.scale = new Scale(Vector3.one);
         layer.style.translate = new Translate(0, 0);
+        layer.style.opacity = 1f;
         layer.style.borderTopLeftRadius = layer.style.borderTopRightRadius = 0;
         layer.style.borderBottomLeftRadius = layer.style.borderBottomRightRadius = 0;
     }
@@ -2970,6 +3156,7 @@ public partial class GameMainUI : MonoBehaviour
     private void ActivateTabletTask(TabletTaskSession task)
     {
         if (task == null) return;
+        if (activeTabletTask != task) TabletXiaomiSignIn.Dismiss();
         ResetSystemGesture();
         if (activeTabletTask != task) CancelTabletRebind();
         if (activeTabletTask?.Root != null)
@@ -3028,23 +3215,8 @@ public partial class GameMainUI : MonoBehaviour
         ApplyStatusBarForApp(task.StatusBarOnLight); // 复用已有任务时不会重建窗口，状态栏字色要按该应用重设
         NotifyTaskLifecycle(() => task.Lifecycle.OnForeground(task.Root));
         desktop.style.display = DisplayStyle.Flex;
-        bool useGesturesApp = PresentationPreferences == null || PresentationPreferences.NavigationMode == RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.Gestures;
-        if (useGesturesApp)
-        {
-            if (systemNavigationBar != null) systemNavigationBar.style.display = DisplayStyle.None;
-            if (navHint != null) { navHint.style.display = NavHintDisplay(true); navHint.BringToFront(); }
-        }
-        else
-        {
-            if (navHint != null) navHint.style.display = DisplayStyle.None;
-            if (systemNavigationBar != null)
-            {
-                systemNavigationBar.style.display = DisplayStyle.Flex;
-                systemNavigationBar.style.translate = new Translate(0, 0);
-                systemNavigationBar.pickingMode = PickingMode.Position;
-                systemNavigationBar.BringToFront();
-            }
-        }
+        RefreshNavigationMode();
+
         Focusable lastFocus = task.LastFocusedElement;
         if (lastFocus is VisualElement focusedElement && task.Root.Contains(focusedElement))
             task.Root.schedule.Execute(() => focusedElement.Focus()).ExecuteLater(0);
@@ -3066,6 +3238,7 @@ public partial class GameMainUI : MonoBehaviour
 
     private void OpenRecentTasks()
     {
+        TabletXiaomiSignIn.Dismiss();
         if (tabletTasks.Count == 0 || recentTasksOverlay == null || recentsOpen) return;
         CancelTabletRebind();
         tabletShellState.ClosePanel();
@@ -3266,13 +3439,21 @@ public partial class GameMainUI : MonoBehaviour
         CloseRecentTasks();
     }
 
+    public void HandleSystemBackExternal() => RequestSystemBack();
+
     private void RequestSystemBack()
     {
         if (RailwayRenaissance.UI.Tablet.SystemShell.TabletConfirmDialog.HandleBack()) return;
-        if (tabletShellState.ClosePanel()) return;
+        if (TabletXiaomiSignIn.HandleBack()) return;
         // 注册向导盖在平板上时，返回键只作用于向导（退一页或取消），不落到下面的应用
         var setupWizard = RailwayRenaissance.UI.Tablet.Account.TabletSetupWizard.Active;
         if (setupWizard != null && setupWizard.HandleBack()) return;
+        if (!unlocked)
+        {
+            if (overlayActive) HideOverlay();
+            return;
+        }
+        if (tabletShellState.ClosePanel()) return;
         if (CancelTabletRebind()) return;
         if (recentTasksOverlay != null && recentsOpen)
         {
@@ -3283,8 +3464,8 @@ public partial class GameMainUI : MonoBehaviour
         {
             // 3D 世界里呼出的平板：在桌面上再按返回就收起平板，回到世界
             if (overlayActive) { HideOverlay(); return; }
-            // 在桌面上按 Esc：先问一声是否退出游戏
-            if (unlocked) ConfirmQuitFromDesktop();
+            // 在桌面上按 Esc：先问一声是否退出游戏（刚从 App 退回桌面 0.35s 内不误触）
+            if (unlocked && Time.unscaledTime - lastReturnedHomeAt > 0.35f) ConfirmQuitFromDesktop();
             return;
         }
 
@@ -3309,7 +3490,13 @@ public partial class GameMainUI : MonoBehaviour
                 dispatchingSystemBack = false;
             }
         }
-        if (!handled && !ReturnToPreviousTabletPage()) ReturnToTabletHome();
+        if (handled) return;
+        if (activeTabletTask?.Root?.Q(className: "tablet-local-back")?.userData is System.Action localBack)
+        {
+            localBack();
+            return;
+        }
+        if (!ReturnToPreviousTabletPage()) ReturnToTabletHome();
     }
 
     private void ConfirmQuitFromDesktop()
@@ -3342,28 +3529,36 @@ public partial class GameMainUI : MonoBehaviour
 
     private void OnSystemPointerDown(PointerDownEvent evt)
     {
-        if (unlocked && IsMouseGestureEvent(evt) && evt.button <= 0 && root?.panel != null)
+        bool wizardActive = RailwayRenaissance.UI.Tablet.Account.TabletSetupWizard.Active != null;
+        if (!unlocked && !wizardActive) return;
+        if (IsMouseGestureEvent(evt))
         {
-            if (evt.position.y <= MouseGestureTopZone ||
-                evt.position.y >= root.panel.visualTree.layout.height - TabletEdgeGesture.BottomEdgeZone)
+            if (!unlocked || (overlayActive && evt.position.y > MouseGestureTopZone)) return;
+            if (evt.button <= 0 && root?.panel != null)
             {
-                float mw = root.panel.visualTree.layout.width;
-                float mh = root.panel.visualTree.layout.height;
-                tabletEdgeGesture.Begin(evt.pointerId, evt.position, mw, mh, TabletEdgeGesture.BottomEdgeZone,
-                    IsDirectManipulationTarget(evt.target), 1);
+                if (evt.position.y <= MouseGestureTopZone ||
+                    evt.position.y >= root.panel.visualTree.layout.height - TabletEdgeGesture.BottomEdgeZone)
+                {
+                    float mw = root.panel.visualTree.layout.width;
+                    float mh = root.panel.visualTree.layout.height;
+                    tabletEdgeGesture.Begin(evt.pointerId, evt.position, mw, mh, TabletEdgeGesture.BottomEdgeZone,
+                        IsDirectManipulationTarget(evt.target), 1);
+                }
             }
             return;
         }
-        if (!unlocked || evt.pointerType != "touch" || root?.panel == null) return;
+        if (evt.pointerType != "touch" || root?.panel == null) return;
         activeTouchPointers.Add(evt.pointerId);
         if (activeTouchPointers.Count > 1)
         {
             tabletEdgeGesture.Reset();
+            HideEdgeBackVisual();
             return;
         }
-        Vector2 point = evt.position;
-        float width = root.panel.visualTree.layout.width;
-        float height = root.panel.visualTree.layout.height;
+        Rect wb = root.worldBound;
+        Vector2 point = (Vector2)evt.position - wb.position;
+        float width = wb.width > 1f ? wb.width : root.panel.visualTree.layout.width;
+        float height = wb.height > 1f ? wb.height : root.panel.visualTree.layout.height;
         tabletEdgeGesture.Begin(evt.pointerId, point, width, height, TabletEdgeGesture.BottomEdgeZone,
             IsDirectManipulationTarget(evt.target), activeTouchPointers.Count);
     }
@@ -3387,10 +3582,13 @@ public partial class GameMainUI : MonoBehaviour
         if (activeTouchPointers.Count > 1)
         {
             tabletEdgeGesture.Reset();
+            HideEdgeBackVisual();
             return;
         }
-        tabletEdgeGesture.Move(evt.pointerId, evt.position, Time.unscaledTime);
+        Vector2 point = root != null ? (Vector2)evt.position - root.worldBound.position : (Vector2)evt.position;
+        tabletEdgeGesture.Move(evt.pointerId, point, Time.unscaledTime);
         UpdateHomeSwipeVisual();
+        UpdateEdgeBackVisual();
     }
 
     // 底边手势线跟手：应用随上滑距离缩小、上移、圆角渐显；松手回桌面则接着走离开动画，否则弹回
@@ -3437,13 +3635,89 @@ public partial class GameMainUI : MonoBehaviour
         }).ExecuteLater(ms + 20);
     }
 
+    private VisualElement edgeBackIndicator;
+    private Label edgeBackLabel;
+    private bool edgeBackHapticFired;
+
+    private void UpdateEdgeBackVisual()
+    {
+        if (root == null) return;
+        if (!tabletEdgeGesture.IsBackDrag)
+        {
+            HideEdgeBackVisual();
+            return;
+        }
+
+        if (edgeBackIndicator == null)
+        {
+            edgeBackIndicator = new VisualElement { name = "tablet-edge-back-pill" };
+            edgeBackIndicator.pickingMode = PickingMode.Ignore;
+            edgeBackIndicator.style.position = Position.Absolute;
+            edgeBackIndicator.style.width = 36;
+            edgeBackIndicator.style.height = 56;
+            edgeBackIndicator.style.justifyContent = Justify.Center;
+            edgeBackIndicator.style.alignItems = Align.Center;
+            edgeBackIndicator.style.borderTopLeftRadius = edgeBackIndicator.style.borderTopRightRadius = 18;
+            edgeBackIndicator.style.borderBottomLeftRadius = edgeBackIndicator.style.borderBottomRightRadius = 18;
+            edgeBackLabel = new Label("‹");
+            edgeBackLabel.pickingMode = PickingMode.Ignore;
+            edgeBackLabel.style.fontSize = 24;
+            edgeBackLabel.style.color = Color.white;
+            edgeBackLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+            edgeBackIndicator.Add(edgeBackLabel);
+            root.Add(edgeBackIndicator);
+        }
+
+        edgeBackIndicator.BringToFront();
+        edgeBackIndicator.style.display = DisplayStyle.Flex;
+        float p = tabletEdgeGesture.BackProgress;
+        bool fromLeft = tabletEdgeGesture.BackFromLeft;
+        edgeBackLabel.text = fromLeft ? "‹" : "›";
+        float inset = -14f + p * 22f;
+        if (fromLeft)
+        {
+            edgeBackIndicator.style.left = inset;
+            edgeBackIndicator.style.right = StyleKeyword.Auto;
+        }
+        else
+        {
+            edgeBackIndicator.style.right = inset;
+            edgeBackIndicator.style.left = StyleKeyword.Auto;
+        }
+        float maxH = root.worldBound.height > 1f ? root.worldBound.height : 800f;
+        edgeBackIndicator.style.top = Mathf.Clamp(tabletEdgeGesture.BackAnchorY - 28f, 48f, maxH - 104f);
+        edgeBackIndicator.style.backgroundColor = p >= 1f
+            ? new Color(0.16f, 0.56f, 0.96f, 0.92f)
+            : new Color(0.08f, 0.10f, 0.16f, 0.78f);
+        if (p >= 1f && !edgeBackHapticFired)
+        {
+            edgeBackHapticFired = true;
+            AndroidNative.HapticTick();
+        }
+        else if (p < 0.85f)
+        {
+            edgeBackHapticFired = false;
+        }
+    }
+
+    private void HideEdgeBackVisual()
+    {
+        edgeBackHapticFired = false;
+        if (edgeBackIndicator != null)
+            edgeBackIndicator.style.display = DisplayStyle.None;
+    }
+
     private void OnSystemPointerUp(PointerUpEvent evt)
     {
         if (IsMouseGestureEvent(evt) && !(tabletEdgeGesture.HasActiveGesture && tabletEdgeGesture.ActivePointerId == evt.pointerId))
             return;
         if (evt.pointerType != "touch" && !IsMouseGestureEvent(evt)) return;
         activeTouchPointers.Remove(evt.pointerId);
-        TabletGestureAction action = tabletEdgeGesture.End(evt.pointerId, evt.position);
+        Vector2 point = !IsMouseGestureEvent(evt) && root != null
+            ? (Vector2)evt.position - root.worldBound.position
+            : (Vector2)evt.position;
+        TabletGestureAction action = tabletEdgeGesture.End(evt.pointerId, point);
+        HideEdgeBackVisual();
         EndHomeSwipeVisual(action == TabletGestureAction.Home);
         switch (action)
         {
@@ -3511,6 +3785,7 @@ public partial class GameMainUI : MonoBehaviour
     {
         activeTouchPointers.Clear();
         tabletEdgeGesture.Reset();
+        HideEdgeBackVisual();
     }
 
     private void OnApplicationFocus(bool hasFocus)
@@ -3531,7 +3806,7 @@ public partial class GameMainUI : MonoBehaviour
         systemNavigationBar.style.translate = new Translate(0, 0);
         systemNavigationBar.pickingMode = PickingMode.Position;
         systemNavigationBar.BringToFront();
-        if (PresentationPreferences?.NavigationMode == RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.ThreeButton) return;
+        if (IsThreeButtonNav) return;
         if (navHint != null) navHint.style.opacity = 0f;
         navFadeSchedule = systemNavigationBar.schedule.Execute(() =>
         {
@@ -3542,7 +3817,7 @@ public partial class GameMainUI : MonoBehaviour
     private void HideTabletNavigationBar()
     {
         if (systemNavigationBar == null) return;
-        if (PresentationPreferences?.NavigationMode == RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.ThreeButton)
+        if (IsThreeButtonNav)
         {
             systemNavigationBar.style.translate = new Translate(0, 0);
             systemNavigationBar.pickingMode = PickingMode.Position;
@@ -3638,23 +3913,6 @@ public partial class GameMainUI : MonoBehaviour
         RailwayRenaissance.UI.Tablet.TabletTheme.Apply(p.Accent, p.HighContrast, p.ReduceMotion);
         tabletShellView?.ApplyPresentation(RailwayRenaissance.UI.Tablet.TabletTheme.Accent, p.HighContrast);
         if (p.ReduceMotion && desktop != null) desktop.style.opacity = 1;
-        bool useGesturesMode = p == null || p.NavigationMode == RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.Gestures;
-        if (useGesturesMode)
-        {
-            if (systemNavigationBar != null) systemNavigationBar.style.display = DisplayStyle.None;
-            if (navHint != null) navHint.style.display = NavHintDisplay(activeTabletTask != null);
-        }
-        else
-        {
-            if (navHint != null) navHint.style.display = DisplayStyle.None;
-            if (systemNavigationBar != null)
-            {
-                systemNavigationBar.style.display = DisplayStyle.Flex;
-                systemNavigationBar.style.translate = new Translate(0, 0);
-                systemNavigationBar.pickingMode = PickingMode.Position;
-                systemNavigationBar.BringToFront();
-            }
-        }
         ApplyNavigationExtras();
     }
 
@@ -3711,8 +3969,46 @@ public partial class GameMainUI : MonoBehaviour
     private DisplayStyle NavHintDisplay(bool want)
         => want && !RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationOptions.HideIndicator ? DisplayStyle.Flex : DisplayStyle.None;
 
-    private bool IsThreeButtonNav => PresentationPreferences != null
-        && PresentationPreferences.NavigationMode == RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.ThreeButton;
+    private bool IsThreeButtonNav => !overlayActive && PresentationPreferences?.NavigationMode ==
+        RailwayRenaissance.UI.Tablet.SystemShell.TabletNavigationMode.ThreeButton;
+
+    private void RefreshNavigationMode()
+    {
+        if (systemNavigationBar == null) return;
+        navFadeSchedule?.Pause();
+        bool showButtons = unlocked && IsThreeButtonNav;
+        systemNavigationBar.style.display = showButtons ? DisplayStyle.Flex : DisplayStyle.None;
+        systemNavigationBar.style.translate = new Translate(0, showButtons ? new Length(0) : Length.Percent(100));
+        systemNavigationBar.pickingMode = showButtons ? PickingMode.Position : PickingMode.Ignore;
+        if (showButtons) systemNavigationBar.BringToFront();
+        if (navHint != null)
+        {
+            navHint.style.opacity = 1;
+            navHint.style.display = NavHintDisplay(unlocked && !overlayActive && !showButtons && activeTabletTask != null);
+        }
+        var dock = desktop?.Q("tablet-desktop-dock");
+        if (dock != null) dock.style.marginBottom = 14 + (overlayActive && !Windowed ? SystemNavBarHeight : 0);
+        ApplyNavigationInsets();
+    }
+
+    private float TabletContentBottomInset => IsThreeButtonNav || (overlayActive && !Windowed) ? SystemNavBarHeight : 0;
+
+    private void ApplyNavigationInsets()
+    {
+        float bottom = TabletContentBottomInset;
+        foreach (TabletTaskSession task in tabletTasks)
+        {
+            var appBack = task.Root?.Q(className: "tablet-shell-app-back");
+            if (appBack != null) appBack.style.display = overlayActive ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+        foreach (TabletTaskSession task in tabletTasks)
+        {
+            var taskWin = task.Root?.Q("app-fullscreen-window") ?? task.Root?.Q("app-fullscreen-music");
+            if (taskWin != null) taskWin.style.paddingBottom = bottom;
+        }
+        var win = appLayer?.Q("app-fullscreen-window") ?? appLayer?.Q("app-fullscreen-music");
+        if (win != null) win.style.paddingBottom = bottom;
+    }
 
     /// <summary>导航的附加选项落地：指示条显隐、三键镜像、三键常驻时应用内容让出导航条。</summary>
     private void ApplyNavigationExtras()
@@ -3729,15 +4025,7 @@ public partial class GameMainUI : MonoBehaviour
                 else { systemNavigationBar.Add(back); systemNavigationBar.Add(home); systemNavigationBar.Add(recents); }
             }
         }
-        if (navHint != null) navHint.style.display = NavHintDisplay(!IsThreeButtonNav && activeTabletTask != null);
-        float bottom = IsThreeButtonNav ? SystemNavBarHeight : 0;
-        foreach (TabletTaskSession task in tabletTasks)
-        {
-            var taskWin = task.Root?.Q("app-fullscreen-window");
-            if (taskWin != null) taskWin.style.paddingBottom = bottom;
-        }
-        var win = appLayer?.Q("app-fullscreen-window");
-        if (win != null) win.style.paddingBottom = bottom;
+        RefreshNavigationMode();
     }
 
     private void OnShellStateChanged()
@@ -3909,6 +4197,22 @@ public partial class GameMainUI : MonoBehaviour
             return null;
         }
 
+        if (SystemInfo.graphicsUVStartsAtTop)
+        {
+            RenderTexture prevActive = RenderTexture.active;
+            RenderTexture flipped = RenderTexture.GetTemporary(Mathf.Max(16, w / 2), Mathf.Max(16, h / 2), 0, RenderTextureFormat.ARGB32);
+            try
+            {
+                Graphics.Blit(blurCaptureRT, flipped, new Vector2(1f, -1f), new Vector2(0f, 1f));
+                return blurService.Process(flipped);
+            }
+            finally
+            {
+                RenderTexture.active = prevActive;
+                RenderTexture.ReleaseTemporary(flipped);
+            }
+        }
+
         return blurService.Process(blurCaptureRT);
     }
 
@@ -3930,9 +4234,10 @@ public partial class GameMainUI : MonoBehaviour
         win.style.position = Position.Absolute;
         win.style.top = 0; win.style.left = 0; win.style.right = 0; win.style.bottom = 0;
         win.style.paddingTop = RailwayRenaissance.UI.Tablet.TabletTheme.StatusBarHeight + RailwayRenaissance.UI.Tablet.TabletTheme.SafeInsetTop; // 状态栏叠在窗口之上，窗口自己留出顶部
-        win.style.paddingBottom = IsThreeButtonNav ? SystemNavBarHeight : 0;   // 三键导航条常驻，内容让出一条；手势模式内容铺到底
+        win.style.paddingBottom = TabletContentBottomInset;   // 三键导航条常驻，内容让出一条；手势模式内容铺到底
         // 默认浅色窗口，与 HyperOS 应用一致；少数深色界面的应用保留深色窗口
-        bool darkApp = appTitle == "五线态势" || appTitle == "巡线" || appTitle == "RDA" || appTitle == "岁月 · AI对话" || appTitle == "驾驶台";
+        bool rdaIn3D = appTitle == "RDA" && (RailwayRenaissance.Cab.AtoLineLauncher.Running || overlayActive);
+        bool darkApp = appTitle == "五线态势" || appTitle == "巡线" || (appTitle == "RDA" && !rdaIn3D) || appTitle == "岁月 · AI对话" || appTitle == "驾驶台";
         var winBg = darkApp ? new Color(0.08f, 0.09f, 0.11f, 1f) : new Color(0.97f, 0.97f, 0.98f, 1f);
         var barBg = darkApp ? new Color(0.07f, 0.08f, 0.10f, 0.96f) : new Color(0.97f, 0.97f, 0.98f, 1f);
         var barLine = darkApp ? new Color(0.24f, 0.22f, 0.18f, 0.5f) : new Color(0f, 0f, 0f, 0.07f);
@@ -3946,7 +4251,7 @@ public partial class GameMainUI : MonoBehaviour
         win.style.flexDirection = FlexDirection.Column;
         appLayer.Add(win);
 
-        // 统一应用顶栏：圆形返回键 + 标题（+ 副标题）。退出靠返回键与全面屏手势，不再摆“✕”和“返回桌面”文字按钮。
+        // 3D 平板退出走游戏操作层，应用可为子页面保留自己的返回入口。
         var appBar = RailwayRenaissance.UI.Tablet.TabletAppBar.Build(new RailwayRenaissance.UI.Tablet.TabletAppBarSpec
         {
             Title = appTitle,
@@ -3954,8 +4259,18 @@ public partial class GameMainUI : MonoBehaviour
             Dark = darkApp,
             OnBack = () => { if (onBack != null) onBack(); else ReturnToTabletHome(); }
         });
-        bool ownHeader = appTitle == "设置" || appTitle == "媒姬百科" || appTitle == "巡线" || appTitle == "RDA" || appTitle == "相册";
-        if (!ownHeader) win.Add(appBar);   // 设置、媒姬百科自带标题区，不再叠一条老顶栏（媒姬百科参照音乐，无顶部返回键，退出走手势条）
+        bool ownHeader = appTitle == "设置" || appTitle == "媒姬百科" || appTitle == "巡线" ||
+            (appTitle == "RDA" && !rdaIn3D) || appTitle == "相册" || appTitle == "阿里郎商店" || appTitle == "白头疫苗";
+        if (!ownHeader)
+        {
+            if (onBack == null || appTitle == "笔记")
+            {
+                var shellBack = appBar.Q<Button>("tablet-app-back");
+                shellBack.AddToClassList("tablet-shell-app-back");
+                shellBack.style.display = overlayActive ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            win.Add(appBar);
+        }
         if (appTitle == "媒姬百科") win.style.backgroundColor = new Color(0.949f, 0.957f, 0.953f, 1f);   // 与百科浅底同色，状态栏与标题区连成一片
 
         // 主体内容区（供具体 App 渲染）
@@ -3969,7 +4284,14 @@ public partial class GameMainUI : MonoBehaviour
         content.schedule.Execute(() => PadScrollEnds(content)).ExecuteLater(0);
 
         if (appTitle == "媒姬百科") content.style.paddingTop = 0;
-        if (appTitle == "巡线" || appTitle == "RDA")
+        if (appTitle == "阿里郎商店")
+        {
+            win.style.backgroundColor = TabletArirangStoreUI.Paper;
+            content.style.paddingTop = content.style.paddingLeft = content.style.paddingRight = 0;
+        }
+        if (appTitle == "白头疫苗")
+            content.style.paddingTop = content.style.paddingLeft = content.style.paddingRight = 0;
+        if (appTitle == "巡线" || (appTitle == "RDA" && !rdaIn3D))
         {
             // 探索场景全屏铺满：无顶栏、无黑边，状态栏直接叠在地图上
             win.style.paddingTop = 0;
@@ -4027,12 +4349,12 @@ public partial class GameMainUI : MonoBehaviour
         "时钟" => "阿里郎高精度授时",
         "日历" => "主体历与公历",
         "天气" => "气象水文监视",
-        "计算器" => "客货运计价工具",
+        "计算器" => "四则计算与最近结果",
         "米家" => "0721机车遥测网关",
         "安全中心" => "内网防火墙",
         "浏览器" => "光明内网浏览",
         "应用商店" => "阿里郎应用市场",
-        "阿里郎商店" => "国营物资订购",
+        "阿里郎商店" => "光明内网核准发行",
         "未来网" => "科教内网",
         "白头疫苗" => "终端防御软件",
         "文件管理" => "存储卷与日志",
@@ -4043,6 +4365,7 @@ public partial class GameMainUI : MonoBehaviour
     private void LaunchApp(string name)
     {
         if (name == "巡线") name = "RDA";
+        if (TabletArirangStoreUI.IsStoreApp(name, out bool installed) && !installed) name = "阿里郎商店";
         if (name == "驾驶台")
         {
             ReturnToTabletHome();
@@ -4057,7 +4380,8 @@ public partial class GameMainUI : MonoBehaviour
             if (name == "音乐") task.Lifecycle = new MusicTabletTaskLifecycle();
             if (name == "笔记") task.Lifecycle = new NotesTabletTaskLifecycle();
             if (name == "媒姬百科") task.Lifecycle = new WikiTabletTaskLifecycle();
-            if (name == "RDA") task.Lifecycle = new ExploreTabletTaskLifecycle();
+            if (name == "RDA" && !(RailwayRenaissance.Cab.AtoLineLauncher.Running || overlayActive))
+                task.Lifecycle = new ExploreTabletTaskLifecycle();
             tabletTasks.Add(task);
         }
 
@@ -4086,12 +4410,19 @@ public partial class GameMainUI : MonoBehaviour
             return;
         }
 
-        var win = BuildFullScreenAppContainer(name, AppSubtitle(name));
+        System.Action onBack = null;
+        if (name == "笔记")
+            onBack = () => { if (!TabletNotesAppUI.ReturnToOverview(activeTabletTask?.Root)) ReturnToTabletHome(); };
+        var win = BuildFullScreenAppContainer(name, AppSubtitle(name), onBack);
+        if (TabletArirangStoreUI.TryBuildInstalledApp(name, win, () => LaunchApp("阿里郎商店"))) return;
 
         switch (name)
         {
             case "五线态势": RailwayRenaissance.UI.TabletTrendDashboardUI.Build(win); break;
-            case "RDA": BuildExploreApp(win); break;
+            case "RDA":
+                if (RailwayRenaissance.Cab.AtoLineLauncher.Running || overlayActive) BuildRDAApp(win);
+                else BuildExploreApp(win);
+                break;
             case "归途": BuildReturnJourneyApp(win); break;
             case "媒姬百科": BuildWikiApp(win); break;
             case "岁月 · AI对话": BuildSuiyueDialogue(win); break;
@@ -4192,11 +4523,8 @@ public partial class GameMainUI : MonoBehaviour
         Show();
         if (Instance == null) return;
         Instance.EnsureDesktopBuiltSync();
-        Instance.unlocked = true;
-        if (Instance.lockScreen != null) Instance.lockScreen.style.display = DisplayStyle.None;
-        if (Instance.desktop != null) Instance.desktop.style.display = DisplayStyle.Flex;
         Instance.root.style.display = DisplayStyle.Flex;
-        Instance.tabletShellView?.SetVisible(true);
+        Instance.FinishTabletUnlock(false);
         Instance.LaunchApp(appName);
     }
 
@@ -4221,11 +4549,13 @@ public partial class GameMainUI : MonoBehaviour
         }
         Instance.EnsureDesktopBuiltSync();
         // 百科直达：不走锁屏，直接进桌面态
-        Instance.unlocked = true;
-        if (Instance.lockScreen != null) Instance.lockScreen.style.display = DisplayStyle.None;
-        if (Instance.desktop != null) Instance.desktop.style.display = DisplayStyle.Flex;
         Instance.root.style.display = DisplayStyle.Flex;
-        Instance.tabletShellView?.SetVisible(true);
+        Instance.FinishTabletUnlock(false);
+        if (VNManager.WorldReadingActive && Instance.uiDoc?.panelSettings != null)
+        {
+            Instance.vnTipsPanelSort ??= Instance.uiDoc.panelSettings.sortingOrder;
+            Instance.uiDoc.panelSettings.sortingOrder = Mathf.Max(121f, Instance.vnTipsPanelSort.Value);
+        }
         Instance.tipsOpenedFromVN = true;
         TabletWikiAppUI.OpenFromVN(termId, () => { if (Instance != null) Instance.ReturnToTabletHome(); });
         Instance.LaunchApp("媒姬百科");
@@ -4313,7 +4643,7 @@ public partial class GameMainUI : MonoBehaviour
     private void BuildSecurityApp(VisualElement win) => TabletSystemToolsAppUI.BuildSecurityApp(win);
     private void BuildBrowserApp(VisualElement win) => TabletSystemToolsAppUI.BuildBrowserApp(win);
     private void BuildAppStoreApp(VisualElement win) => TabletSystemToolsAppUI.BuildAppStoreApp(win);
-    private void BuildArirangStoreApp(VisualElement win) => TabletSystemToolsAppUI.BuildArirangStoreApp(win);
+    private void BuildArirangStoreApp(VisualElement win) => TabletSystemToolsAppUI.BuildArirangStoreApp(win, LaunchApp);
     private void BuildMiraeNetApp(VisualElement win) => TabletSystemToolsAppUI.BuildMiraeNetApp(win);
     private void BuildSiliVaccineApp(VisualElement win) => TabletSystemToolsAppUI.BuildSiliVaccineApp(win);
     private void BuildFileManagerApp(VisualElement win) => TabletSystemToolsAppUI.BuildFileManagerApp(win);
@@ -4359,6 +4689,7 @@ public partial class GameMainUI : MonoBehaviour
     }
 
     private bool tipsOpenedFromVN;
+    private float? vnTipsPanelSort;
     private int vnTipsClosedFrame = -1;
 
     internal static bool VnTipsBlockStory => Instance != null &&
@@ -4370,6 +4701,9 @@ public partial class GameMainUI : MonoBehaviour
     {
         if (!tipsOpenedFromVN) return;
         tipsOpenedFromVN = false;
+        if (vnTipsPanelSort.HasValue && uiDoc?.panelSettings != null)
+            uiDoc.panelSettings.sortingOrder = vnTipsPanelSort.Value;
+        vnTipsPanelSort = null;
         vnTipsClosedFrame = Time.frameCount;
         TabletWikiAppUI.ClearVnOrigin();
     }
@@ -4480,8 +4814,12 @@ public partial class GameMainUI : MonoBehaviour
         // 驱动小米超级岛 (Super Island) 心跳与多 App 状态同步
         if (SuperIsland != null)
         {
+            if (Time.unscaledTime >= nextIslandSync)
+            {
+                nextIslandSync = Time.unscaledTime + 0.1f;
+                SyncSuperIslandSessions();
+            }
             SuperIsland.Tick();
-            SyncSuperIslandSessions();
         }
 
         // 驱动全局常驻随身听 Mini 胶囊旋转与曲名同步
@@ -4495,6 +4833,7 @@ public partial class GameMainUI : MonoBehaviour
     private RailwayRenaissance.UI.Tablet.Apps.MusicIconHelper.FloatingCapsuleHandle hudMusicCapsule;
     private string lastHudTrackTitle = "";
     private bool lastHudIsPlaying = false;
+    private float nextIslandSync;
 
     private void SyncSuperIslandSessions()
     {

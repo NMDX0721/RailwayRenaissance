@@ -220,7 +220,7 @@ namespace RailwayRenaissance.UI.Tablet.Account
         {
             get
             {
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_ANDROID
                 return true;
 #else
                 return false;
@@ -263,6 +263,53 @@ namespace RailwayRenaissance.UI.Tablet.Account
         [DllImport("user32.dll")]
         private static extern IntPtr GetActiveWindow();
 #endif
+
+        private static Action<string> s_pendingPickCallback;
+
+        private sealed class TabletFilePickerReceiver : MonoBehaviour
+        {
+            public void OnImagePicked(string path)
+            {
+                var cb = s_pendingPickCallback;
+                s_pendingPickCallback = null;
+                cb?.Invoke(string.IsNullOrEmpty(path) ? null : path);
+            }
+        }
+
+        private static void EnsureAndroidReceiver()
+        {
+            const string goName = "TabletFilePickerReceiver";
+            if (GameObject.Find(goName) != null) return;
+            var go = new GameObject(goName);
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            go.hideFlags = HideFlags.HideInHierarchy;
+            go.AddComponent<TabletFilePickerReceiver>();
+        }
+
+        /// <summary>异步弹出系统选图窗口（Windows 与 Android 均支持）；取消或失败回调传入 null。</summary>
+        public static void PickImageAsync(string title, Action<string> onPicked)
+        {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            onPicked?.Invoke(PickImage(title));
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                EnsureAndroidReceiver();
+                s_pendingPickCallback = onPicked;
+                using var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+                using var bridge = new AndroidJavaClass("com.railwayrenaissance.picker.TabletImagePickerBridge");
+                bridge.CallStatic("pickImage", activity, "TabletFilePickerReceiver", "OnImagePicked");
+            }
+            catch (Exception)
+            {
+                s_pendingPickCallback = null;
+                onPicked?.Invoke(null);
+            }
+#else
+            onPicked?.Invoke(null);
+#endif
+        }
 
         /// <summary>弹出系统窗口选一张图片；取消或失败返回 null。会阻塞到窗口关闭。</summary>
         public static string PickImage(string title)

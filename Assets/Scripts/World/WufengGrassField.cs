@@ -90,6 +90,14 @@ namespace RailwayRenaissance.World
 
         static void Install(Scene scene, LoadSceneMode mode)
         {
+            if (WufengSite.Gentle)
+            {
+                // from the tablet: the same steps over several frames, with a bar on screen
+                var host = new GameObject("WufengSiteBuilder");
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(host, scene);
+                host.AddComponent<SiteBuilder>().Begin(scene);
+                return;
+            }
             WufengSite.Prepare(scene);                       // 占位图与地形起伏：先于所有栽种
             Plant(scene);
         }
@@ -102,6 +110,19 @@ namespace RailwayRenaissance.World
                     if (s.GetComponent<WufengGroundScatter>() == null) s.gameObject.AddComponent<WufengGroundScatter>();
                     if (s.GetComponent<WufengGrassField>() == null) s.gameObject.AddComponent<WufengGrassField>();
                 }
+        }
+
+        sealed class SiteBuilder : MonoBehaviour
+        {
+            public void Begin(Scene scene) { WufengSite.MarkBuilding(); StartCoroutine(Run(scene)); }
+            System.Collections.IEnumerator Run(Scene scene)
+            {
+                yield return null;                           // the card is drawn once before the work starts
+                var steps = WufengSite.Steps(scene, true);
+                while (steps.MoveNext()) yield return null;
+                if (scene.isLoaded) Plant(scene);
+                Destroy(gameObject);
+            }
         }
 
         void OnEnable()
@@ -190,6 +211,7 @@ namespace RailwayRenaissance.World
 
         void Draw(ScriptableRenderContext context, Camera cam)
         {
+            if (global::GameMainUI.OverlayWorldCovered) return;
             if (material == null || models.Count == 0 || cam.cameraType != CameraType.Game || !WufengAnimeInterior.On) return;
             if (cam == Camera.main) { Fill(cam.transform.position); WufengSite.ShowPuddles(cam.transform.position); }
 

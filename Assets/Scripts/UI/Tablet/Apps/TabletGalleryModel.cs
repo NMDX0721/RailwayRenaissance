@@ -144,7 +144,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             return StoryArchiveCatalog.Characters.Where(c => ids.Contains(c.id) && CharacterUnlocked(c.id)).ToList();
         }
 
-        /// <summary>插画（Q 版 / 表情包风）：放进 Resources/illustrations 即自动出现；目前还没有正式资源，相册里先留好位置。</summary>
+        /// <summary>相册插画由 Resources/illustrations 自动收录，资源文件名用作展示标题。</summary>
         public static List<GalleryItem> Illustrations()
         {
             var list = new List<GalleryItem>();

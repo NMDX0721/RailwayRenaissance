@@ -70,7 +70,7 @@ namespace RailwayRenaissance.Cab
         void Knock(float loud)
         {
             Sources();
-            knock.PlayOneShot(clunk, loud);
+            knock.PlayOneShot(clunk, loud * GameData.EffectsLevel);
             CabMotionFx.Jolt(.08f);
         }
 
@@ -130,7 +130,7 @@ namespace RailwayRenaissance.Cab
             Sources();
             void Loop(AudioSource a, float volume, float pitch)
             {
-                a.volume = volume; a.pitch = pitch;
+                a.volume = volume * GameData.EffectsLevel; a.pitch = pitch;
                 if (volume > .01f && !a.isPlaying) a.Play(); else if (volume <= .01f && a.isPlaying) a.Stop();
             }
             Loop(whine, spin * .6f, .8f + spin * .6f);

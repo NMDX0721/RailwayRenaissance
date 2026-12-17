@@ -16,6 +16,9 @@ namespace RailwayRenaissance.Cab
         public float clipOffset = .004f;
         static readonly int Tex = Shader.PropertyToID("_ReflectionTex"), Has = Shader.PropertyToID("_HasReflection");
         Camera cam; RenderTexture rt; MaterialPropertyBlock block; static bool busy;
+        static readonly Plane[] overlayFrustum = new Plane[6];
+        static Camera frustumCamera;
+        static int frustumFrame = -1;
         void OnEnable() { RenderPipelineManager.beginCameraRendering += OnBegin; }
         void OnDisable()
         {
@@ -26,11 +29,21 @@ namespace RailwayRenaissance.Cab
         }
         void OnBegin(ScriptableRenderContext ctx, Camera src)
         {
-            if (busy || plane == null || glass == null) return;
+            if (busy || global::GameMainUI.OverlayWorldCovered || plane == null || glass == null) return;
             if (src == cam || src.cameraType == CameraType.Reflection || src.cameraType == CameraType.Preview) return;
             var n = plane.forward; var p = plane.position;
             float side = Vector3.Dot(src.transform.position - p, n);
             if (side <= .02f || (src.transform.position - p).sqrMagnitude > maxDistance * maxDistance) return;
+            if (global::GameMainUI.OverlayActive && src.cameraType == CameraType.Game)
+            {
+                if (frustumCamera != src || frustumFrame != Time.frameCount)
+                {
+                    GeometryUtility.CalculateFrustumPlanes(src, overlayFrustum);
+                    frustumCamera = src;
+                    frustumFrame = Time.frameCount;
+                }
+                if (!GeometryUtility.TestPlanesAABB(overlayFrustum, glass.bounds)) return;
+            }
             int w = Mathf.RoundToInt(height * src.aspect);
             if (rt == null || rt.height != height || rt.width != w)
             {

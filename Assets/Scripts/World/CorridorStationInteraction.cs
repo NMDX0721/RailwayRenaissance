@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using RailwayRenaissance.Cab;
 using RailwayRenaissance.Quests;
 using RailwayRenaissance.UI.Interact;
+using RailwayRenaissance.UI.Tablet.Apps;
 
 namespace RailwayRenaissance.World
 {
@@ -25,6 +26,7 @@ namespace RailwayRenaissance.World
         string lastPromptId, lastPromptKey;
         CabContextInteraction cabInput;
         static bool anchorsDirty;
+        public static string NearbyAnchorTitle { get; private set; }
 
         // every anchor use, after it has been reported to the quests (the quest runner listens for its own spots)
         public static event System.Action<CorridorInteractableAnchor> AnchorUsed;
@@ -36,15 +38,42 @@ namespace RailwayRenaissance.World
         {
             bridge = GetComponent<WufengCorridorTrainBridge>();
             if (GetComponent<WorldQuestRunner>() == null) gameObject.AddComponent<WorldQuestRunner>();
+            TabletRDAAppUI.OnDayEnded += HandleRdaDayEnded;
+        }
+
+        void Start()
+        {
+            if (PlayerPrefs.GetInt("Wufeng.TabletHintShown.v1", 0) == 0)
+            {
+                PlayerPrefs.SetInt("Wufeng.TabletHintShown.v1", 1);
+                PlayerPrefs.Save();
+                ShowQuickNotice("Xiaomi Pad 36 Ultra 已就绪",
+                    CorridorMobileGamepadInput.IsTouchOnlyMode
+                        ? "点顶部「平板」随时抬起平板：打开 RDA 经营调度、音乐原声与归途档案；靠近站房设施点按「交互」即可直达对应页面。"
+                        : "按 Tab 随时抬起平板：打开 RDA 经营调度、音乐原声与归途档案；靠近站房设施按 E 可直达对应页面。");
+            }
         }
 
         void OnDisable() => CloseAll();
-        void OnDestroy() => CloseAll();
+        void OnDestroy()
+        {
+            TabletRDAAppUI.OnDayEnded -= HandleRdaDayEnded;
+            CloseAll();
+        }
+
+        void HandleRdaDayEnded()
+        {
+            CrewVitals.Rest(1.0f);
+            CrewVitals.Eat(0.25f);
+            var atmos = CorridorAtmosphereController.Current ?? FindAnyObjectByType<CorridorAtmosphereController>();
+            if (atmos != null) atmos.SetHour(7.5f);
+        }
 
         void CloseAll()
         {
             ClearPrompt();
             ClearToast();
+            NearbyAnchorTitle = null;
             WufengManagementUI.Close();      // its panel is modal and lives on the shared layer: left open it outlives the scene
         }
 
@@ -81,9 +110,11 @@ namespace RailwayRenaissance.World
             nearestAnchor = FindNearestAnchor();
             if (nearestAnchor == null)
             {
+                NearbyAnchorTitle = null;
                 ClearPrompt();
                 return;
             }
+            NearbyAnchorTitle = nearestAnchor.title;
 
             ShowPrompt(nearestAnchor);
             promptHint?.Refresh();
@@ -102,6 +133,7 @@ namespace RailwayRenaissance.World
 
         bool Pressed()
         {
+            if (CorridorMobileGamepadInput.ConsumeInteractPressed()) return true;
             var cab = Bound();
             if (cab != null) return cab.PrimaryPressed;
             var kb = Keyboard.current;
@@ -138,13 +170,19 @@ namespace RailwayRenaissance.World
         void ShowPrompt(CorridorInteractableAnchor a)
         {
             var cab = Bound();
-            string key = cab != null ? cab.PrimaryLabel : "E";
+            string key = CorridorMobileGamepadInput.IsGamepadActive
+                ? "X"
+                : (CorridorMobileGamepadInput.IsTouchOnlyMode
+                    ? "点按交互"
+                    : (cab != null ? cab.PrimaryLabel : "E"));
             if (lastPromptId == a.anchorId && lastPromptKey == key && promptHint != null && promptHint.Alive) return;
             ClearPrompt();
             lastPromptId = a.anchorId;
             lastPromptKey = key;
             promptHint = new InteractPanel(PanelDock.BottomCenter, 420f, $"[{key}] {a.title}", margin: 78f).Passive();
-            string sub = a.subtitle;
+            string sub = a.subtitle ?? "";
+            if (CorridorMobileGamepadInput.IsTouchOnlyMode)
+                sub = sub.Replace("按 E ", "点按「交互」").Replace("按E", "点按「交互」");
             promptHint.Text(() => sub, InteractTheme.Small);
             promptHint.Refresh();
         }
@@ -154,6 +192,7 @@ namespace RailwayRenaissance.World
             promptHint?.Remove();
             promptHint = null;
             lastPromptId = null;
+            NearbyAnchorTitle = null;
         }
 
         void ClearToast()
@@ -196,23 +235,30 @@ namespace RailwayRenaissance.World
             switch (a.kind)
             {
                 case CorridorAnchorKind.DispatchDesk:
-                    WufengManagementUI.Open(0, "已接入雾峰站行车调度台");
+                    if (!GameMainUI.ShowOverlayRda(1, 0, false, "平板 RDA · 发车方案"))
+                        WufengManagementUI.Open(0, "已接入雾峰站行车调度台");
                     break;
                 case CorridorAnchorKind.StrategyBoard:
-                    WufengManagementUI.Open(1, "已翻开站务四维经营策略板");
+                    if (!GameMainUI.ShowOverlayRda(1, 1, false, "平板 RDA · 经营策略"))
+                        WufengManagementUI.Open(1, "已翻开站务四维经营策略板");
                     break;
                 case CorridorAnchorKind.OrderBoard:
-                    WufengManagementUI.Open(2, "已查看站务大厅委托公告板");
+                    if (!GameMainUI.ShowOverlayRda(3, 0, false, "平板 RDA · 在办订单"))
+                        WufengManagementUI.Open(2, "已查看站务大厅委托公告板");
                     break;
                 case CorridorAnchorKind.DepotShed:
-                    WufengManagementUI.Open(3, "已调阅老陈地沟车库与班组名册");
+                    if (!GameMainUI.ShowOverlayRda(2, 0, false, "平板 RDA · 车库与班组人员"))
+                        WufengManagementUI.Open(3, "已调阅老陈地沟车库与班组名册");
                     break;
                 case CorridorAnchorKind.TicketCounter:
                 case CorridorAnchorKind.ShortwaveRadio:
-                    WufengManagementUI.Open(4, $"已接入「{a.title}」");
+                    if (!GameMainUI.ShowOverlayRda(4, 0, false, $"平板 RDA · {a.title}"))
+                        WufengManagementUI.Open(4, $"已接入「{a.title}」");
                     break;
                 case CorridorAnchorKind.RestSofa:
-                    WufengManagementUI.Open(5, "在值班沙发歇脚或结算今日");
+                    CrewVitals.Rest(0.35f);
+                    if (!GameMainUI.ShowOverlayRda(0, 1, false, "在沙发小憩片刻（活力 +35%），右下角可「结束一天」"))
+                        WufengManagementUI.Open(5, "在值班沙发歇脚或结算今日");
                     break;
                 case CorridorAnchorKind.MouseNest:
                     CrewVitals.Rest(0.45f);

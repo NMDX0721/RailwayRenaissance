@@ -25,98 +25,19 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     public static void SetToastHandler(Action<string> showToast)
     {
         s_showToast = showToast;
+        TabletClockAppUI.SetToastHandler(showToast);
     }
 
-    public static bool IsStopwatchRunning => s_isStopwatchRunning;
-    private static bool s_isStopwatchRunning = false;
-    private static float s_stopwatchElapsed = 0f;
+    public static bool IsStopwatchRunning => TabletClockAppUI.IsStopwatchRunning;
 
-    public static void ToggleStopwatch()
-    {
-        s_isStopwatchRunning = !s_isStopwatchRunning;
-        if (s_isStopwatchRunning)
-        {
-            RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.Instance?.RegisterSession(new RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.IslandSession
-            {
-                AppType = RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.IslandAppType.Timer,
-                Priority = 60,
-                Title = "区间行车测时秒表",
-                Subtitle = "雾峰至茶山单程区间时分",
-                Metric = FormatTime(s_stopwatchElapsed),
-                AccentColor = new Color(0.35f, 0.75f, 1f, 1f),
-                OnPrimaryAction = () => ToggleStopwatch(),
-                OnSecondaryAction = () => ResetStopwatch()
-            });
-            ShowToast("秒表已在小米超级岛置顶启动");
-        }
-        else
-        {
-            RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.Instance?.RemoveSession(RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.IslandAppType.Timer);
-            ShowToast("秒表已暂停");
-        }
-    }
+    public static void ToggleStopwatch() => TabletClockAppUI.ToggleStopwatch();
 
-    public static void ResetStopwatch()
-    {
-        s_stopwatchElapsed = 0f;
-        RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.Instance?.UpdateSession(RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.IslandAppType.Timer, s =>
-        {
-            s.Metric = "00:00";
-        });
-        ShowToast("秒表已归零");
-    }
+    public static void ResetStopwatch() => TabletClockAppUI.ResetStopwatch();
 
-    public static void UpdateStopwatchTick(float dt)
-    {
-        if (!s_isStopwatchRunning) return;
-        s_stopwatchElapsed += dt;
-        RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.Instance?.UpdateSession(RailwayRenaissance.UI.Tablet.SystemShell.TabletSuperIsland.IslandAppType.Timer, s =>
-        {
-            s.Metric = FormatTime(s_stopwatchElapsed);
-        });
-    }
-
-    private static string FormatTime(float sec)
-    {
-        int s = (int)sec;
-        return string.Format("{0:D2}:{1:D2}", s / 60, s % 60);
-    }
+    public static void UpdateStopwatchTick(float dt) => TabletClockAppUI.TickBackground(dt);
 
     // ============ App: 时钟 ============
-    public static void BuildClockApp(VisualElement win)
-    {
-        var body = BuildAppBody(win, "时钟", "阿里郎高精度授时中心 · 运行授时服务");
-
-        // 大表盘卡片
-        var clockCard = BuildAppCard();
-        clockCard.style.alignItems = Align.Center;
-        clockCard.style.paddingTop = 24; clockCard.style.paddingBottom = 24;
-
-        var time = new Label(System.DateTime.Now.ToString("HH:mm:ss"));
-        time.style.fontSize = 54; time.style.color = InkPrimary;
-        time.style.unityFontStyleAndWeight = FontStyle.Bold;
-        time.style.unityFontDefinition = Fd();
-        clockCard.Add(time);
-
-        var sDate = RailwayRenaissance.UI.Tablet.TabletDateTime.Now;
-        var date = new Label($"运营第 {GameData.Day} 天 · 主体历 {RailwayRenaissance.UI.Tablet.TabletDateTime.EraYear} 年 {sDate.Month} 月 {sDate.Day} 日");
-        date.style.fontSize = 14; date.style.color = AccentSystem;
-        date.style.unityFontDefinition = Fd(); date.style.marginTop = 8;
-        clockCard.Add(date);
-        body.Add(clockCard);
-
-        // 分组卡片：功能Tab（闹钟/世界时钟/秒表/倒计时）
-        var funcCard = BuildAppCard("时钟功能");
-        funcCard.Add(BuildLightRow("晨间出车早擎闹钟", "已设定 05:30（工作日）", () =>
-        {
-            var ch = new RailwayRenaissance.UI.Tablet.SystemShell.TabletNotifyChannel { Id = "clock", AppId = "时钟", AppName = "时钟", Name = "闹钟与计时", Icon = RailwayRenaissance.UI.Tablet.TabletIconKind.Clock };
-            RailwayRenaissance.UI.Tablet.SystemShell.TabletNotify.RegisterChannel(ch);
-            RailwayRenaissance.UI.Tablet.SystemShell.TabletNotify.Post("clock", "闹钟已同步", "早擎闹钟 05:30（工作日）已同步到先民排班系统");
-        }));
-        funcCard.Add(BuildLightRow("平壤内网主时钟同步", "偏移量 +0.002s · 阿里郎1号卫星校准", () => ShowToast("授时服务器连接稳定")));
-        funcCard.Add(BuildLightRow("运行耗时秒表", "用于测定雾峰站至茶山站实际单程区间时分", () => ToggleStopwatch()));
-        body.Add(funcCard);
-    }
+    public static void BuildClockApp(VisualElement win) => TabletClockAppUI.BuildClockApp(win);
 
     // ============ App: 日历 ============
     public static void BuildCalendarApp(VisualElement win)
@@ -366,7 +287,50 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         public bool HasError => _hasError;
         public string ErrorMessage => _errorMessage;
 
+        private readonly List<(string expression, string result)> history = new();
+        public IReadOnlyList<(string expression, string result)> History => history;
+        public bool ShowConverter { get; set; }
+        public bool ShowHistory { get; set; }
+        public int ConverterCategory { get; set; }
+        public string ConverterInput { get; set; } = "1";
+        public int HistoryVersion { get; private set; }
+
         public event Action OnStateChanged;
+
+        private void RecordResult()
+        {
+            history.Insert(0, (ExpressionText, _currentEntry));
+            if (history.Count > 8) history.RemoveAt(history.Count - 1);
+            HistoryVersion++;
+        }
+
+        public void ClearHistory()
+        {
+            history.Clear();
+            HistoryVersion++;
+            OnStateChanged?.Invoke();
+        }
+
+        public void ApplyUnary(Func<decimal, decimal> transform)
+        {
+            if (_hasError) return;
+            if (!decimal.TryParse(_currentEntry, NumberStyles.Float, CultureInfo.InvariantCulture, out var current))
+            {
+                SetError("输入错误");
+                return;
+            }
+            try
+            {
+                string result = FormatDecimal(transform(current));
+                if (_hasEvaluated) ClearInternal();
+                _currentEntry = result;
+                _isEnteringNumber = true;
+                OnStateChanged?.Invoke();
+            }
+            catch (DivideByZeroException) { SetError("除数不能为0"); }
+            catch (OverflowException) { SetError("结果超出范围"); }
+            catch (ArgumentOutOfRangeException) { SetError("无实数结果"); }
+        }
 
         public void InputDigit(int digit)
         {
@@ -577,6 +541,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                         decimal res = ApplyOp(current, _lastRepeatedOp, _lastRepeatedOperand);
                         ExpressionText = $"{FormatDecimal(current)} {_lastRepeatedOp} {FormatDecimal(_lastRepeatedOperand)} =";
                         _currentEntry = FormatDecimal(res);
+                        RecordResult();
                         OnStateChanged?.Invoke();
                     }
                     catch (DivideByZeroException)
@@ -627,6 +592,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             {
                 _currentEntry = FormatDecimal(result);
                 _hasEvaluated = true;
+                RecordResult();
                 _numbers.Clear();
                 _operators.Clear();
             }
@@ -786,34 +752,78 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     // ============ App: 计算器 ============
     public static void BuildCalculatorApp(VisualElement win, TabletCalculatorEngine engine = null)
     {
-        var body = BuildAppBody(win, "计算器", "基础四则运算");
+        engine ??= new TabletCalculatorEngine();
+        var body = BuildAppBody(win, null);
+        if (body is ScrollView page) page.verticalScrollerVisibility = ScrollerVisibility.Auto;
+        body.AddToClassList("calculator-page");
+        BindToolMotion(body);
+        body.style.backgroundColor = StyleKeyword.Null;
+        body.style.paddingTop = body.style.paddingBottom = 8;
+        var tabs = new VisualElement { name = "calc-modes" };
+        body.Add(tabs);
+        void AddTab(string label, bool converter)
+        {
+            var tab = new Button(() =>
+            {
+                if (engine.ShowConverter == converter) return;
+                engine.ShowConverter = converter;
+                BuildCalculatorApp(win, engine);
+            }) { text = label, name = converter ? "calc-mode-converter" : "calc-mode-calculator" };
+            tab.style.unityFontDefinition = FdBold();
+            tab.EnableInClassList("calc-mode-selected", engine.ShowConverter == converter);
+            tabs.Add(tab);
+        }
+        AddTab("计算", false);
+        AddTab("换算", true);
+        if (engine.ShowConverter)
+        {
+            BuildCalculatorConverter(body, engine);
+            return;
+        }
+        var workspace = new VisualElement { name = "calc-workspace", focusable = true };
+        RevealToolPane(workspace);
+        workspace.style.alignItems = Align.Center;
+        body.Add(workspace);
 
         var card = BuildAppCard();
         card.name = "calc-card";
-        card.style.width = 420;
-        card.style.alignSelf = Align.Center;
+        card.style.width = Length.Percent(100);
+        card.style.maxWidth = 920;
+        card.style.flexShrink = 1;
+        card.style.backgroundColor = StyleKeyword.Null;
+        card.style.borderTopColor = card.style.borderBottomColor = StyleKeyword.Null;
+        Color displayInk = new Color(.98f, .96f, .88f);
+        Color displaySecondary = new Color(.73f, .73f, .67f);
 
-        engine ??= new TabletCalculatorEngine();
         card.userData = engine;
 
         // 显示屏区域
         var displayBox = new VisualElement();
         displayBox.name = "calc-display-container";
-        displayBox.style.backgroundColor = SurfaceApp;
-        displayBox.style.borderTopLeftRadius = 8; displayBox.style.borderTopRightRadius = 8;
-        displayBox.style.borderBottomLeftRadius = 8; displayBox.style.borderBottomRightRadius = 8;
+        displayBox.style.backgroundColor = new Color(.13f, .15f, .16f);
+        displayBox.style.borderTopLeftRadius = 14; displayBox.style.borderTopRightRadius = 14;
+        displayBox.style.borderBottomLeftRadius = 14; displayBox.style.borderBottomRightRadius = 14;
         displayBox.style.paddingLeft = 12; displayBox.style.paddingRight = 12;
         displayBox.style.paddingTop = 8; displayBox.style.paddingBottom = 8;
-        displayBox.style.marginBottom = 12;
+        displayBox.style.marginBottom = 8;
+        AddSurfaceLighting(displayBox, new Color32(122, 145, 129, 30), new Color32(0, 0, 0, 60));
 
         var exprLabel = new Label("");
         exprLabel.name = "calc-display-expression";
-        exprLabel.style.fontSize = 13;
-        exprLabel.style.color = InkSecondary;
+        exprLabel.style.fontSize = 16;
+        exprLabel.style.color = displaySecondary;
         exprLabel.style.unityFontDefinition = Fd();
         exprLabel.style.height = 20;
         exprLabel.style.unityTextAlign = TextAnchor.MiddleRight;
-        displayBox.Add(exprLabel);
+        exprLabel.style.overflow = Overflow.Hidden;
+        exprLabel.style.textOverflow = TextOverflow.Ellipsis;
+        var displayHeader = new VisualElement();
+        displayHeader.style.flexDirection = FlexDirection.Row;
+        displayHeader.style.alignItems = Align.Center;
+        displayHeader.style.justifyContent = Justify.SpaceBetween;
+        displayBox.Add(displayHeader);
+        exprLabel.style.flexGrow = 1;
+        exprLabel.style.minWidth = 0;
 
         var mainLabel = new Label("0");
         mainLabel.name = "calc-display-main";
@@ -821,26 +831,114 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         mainLabel.style.color = InkPrimary;
         mainLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
         mainLabel.style.unityFontDefinition = Fd();
-        mainLabel.style.height = 44;
+        mainLabel.style.height = 55;
         mainLabel.style.unityTextAlign = TextAnchor.MiddleRight;
         displayBox.Add(mainLabel);
 
         card.Add(displayBox);
 
+        var copy = new Button(() => Copy(engine.CurrentDisplay)) { name = "calc-copy", tooltip = "复制结果 · Ctrl+C" };
+        TabletBookmarksUI.StyleAction(copy);
+        copy.style.backgroundColor = new Color(1, 1, 1, .09f);
+        copy.style.width = copy.style.minWidth = copy.style.height = 42;
+        copy.style.flexShrink = 0;
+        SetButtonIcon(copy, TabletIconKind.Copy, 22, displayInk);
+        displayHeader.Add(copy);
+        var toggleHistory = new Button(() =>
+        {
+            engine.ShowHistory = !engine.ShowHistory;
+            BuildCalculatorApp(win, engine);
+        }) { name = "calc-toggle-history", tooltip = engine.ShowHistory ? "收起最近计算" : "查看最近计算" };
+        TabletBookmarksUI.StyleAction(toggleHistory);
+        toggleHistory.style.backgroundColor = new Color(1, 1, 1, .09f);
+        toggleHistory.style.width = toggleHistory.style.minWidth = toggleHistory.style.height = 42;
+        toggleHistory.style.flexShrink = 0;
+        SetButtonIcon(toggleHistory, TabletIconKind.Clock, 22, displayInk);
+        displayHeader.Add(toggleHistory);
+        displayHeader.Add(exprLabel);
+
+        var historyCard = BuildAppCard();
+        historyCard.name = "calc-history";
+        historyCard.style.width = Length.Percent(100);
+        historyCard.style.maxWidth = 920;
+        historyCard.style.flexShrink = 1;
+        historyCard.style.display = engine.ShowHistory ? DisplayStyle.Flex : DisplayStyle.None;
+        var historyHeader = new VisualElement();
+        historyHeader.style.flexDirection = FlexDirection.Row;
+        historyHeader.style.alignItems = Align.Center;
+        historyCard.Add(historyHeader);
+        historyHeader.Add(new TabletIconElement(TabletIconKind.Clock, 22, InkSecondary));
+        var historyTitle = new Label("最近计算");
+        historyTitle.style.flexGrow = 1;
+        historyTitle.style.marginLeft = 6;
+        historyTitle.style.fontSize = 17;
+        historyTitle.style.unityFontDefinition = FdBold();
+        historyHeader.Add(historyTitle);
+        var historyScroll = new ScrollView();
+        historyScroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
+        historyScroll.style.maxHeight = 278;
+        historyCard.Add(historyScroll);
+        var clearHistory = new Button(engine.ClearHistory) { name = "calc-clear-history", tooltip = "清空计算历史" };
+        TabletBookmarksUI.StyleAction(clearHistory);
+        clearHistory.style.width = clearHistory.style.minWidth = clearHistory.style.height = 42;
+        SetButtonIcon(clearHistory, TabletIconKind.Trash, 22, InkSecondary);
+        historyHeader.Add(clearHistory);
+
+        void Copy(string value)
+        {
+            GUIUtility.systemCopyBuffer = value;
+            ShowToast("已复制结果");
+        }
+
+        int displayedHistoryVersion = -1;
         void UpdateUI()
         {
             mainLabel.text = engine.CurrentDisplay;
             exprLabel.text = engine.ExpressionText;
+            exprLabel.tooltip = engine.ExpressionText;
+            copy.SetEnabled(!engine.HasError);
+            if (displayedHistoryVersion != engine.HistoryVersion)
+            {
+                displayedHistoryVersion = engine.HistoryVersion;
+                historyScroll.Clear();
+                clearHistory.SetEnabled(engine.History.Count != 0);
+                if (engine.History.Count == 0)
+                {
+                    var empty = new Label("暂无记录");
+                    empty.style.whiteSpace = WhiteSpace.Normal;
+                    empty.style.color = InkSecondary;
+                    empty.style.unityFontDefinition = Fd();
+                    historyScroll.Add(empty);
+                }
+                foreach (var entry in engine.History)
+                {
+                    string calculation = $"{entry.expression} {entry.result}";
+                    var result = new Button(() => Copy(entry.result)) { tooltip = $"复制 {calculation}" };
+                    TabletBookmarksUI.StyleAction(result);
+                    result.AddToClassList("calc-history-entry");
+                    var values = new VisualElement { pickingMode = PickingMode.Ignore };
+                    values.AddToClassList("calc-history-values");
+                    var expression = new Label(entry.expression) { pickingMode = PickingMode.Ignore };
+                    expression.AddToClassList("calc-history-expression");
+                    values.Add(expression);
+                    var value = new Label(entry.result) { pickingMode = PickingMode.Ignore };
+                    value.AddToClassList("calc-history-result");
+                    values.Add(value);
+                    result.Add(values);
+                    result.Add(new TabletIconElement(TabletIconKind.Copy, 18, InkSecondary));
+                    historyScroll.Add(result);
+                }
+            }
             if (engine.HasError)
             {
-                mainLabel.style.color = CrimsonSeal;
+                mainLabel.style.color = new Color(1f, .65f, .59f);
                 mainLabel.style.fontSize = 20;
             }
             else
             {
-                mainLabel.style.color = InkPrimary;
+                mainLabel.style.color = displayInk;
                 int len = mainLabel.text != null ? mainLabel.text.Length : 0;
-                mainLabel.style.fontSize = len > 16 ? 20 : (len > 10 ? 26 : 32);
+                mainLabel.style.fontSize = len > 24 ? 27 : len > 16 ? 34 : len > 10 ? 42 : 55;
             }
         }
 
@@ -851,39 +949,45 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         var buttonRows = new[]
         {
-            new (string text, string name, Action action, float width, bool isAccent, bool isOperator)[]
+            new (string text, string name, Action action, int columns, bool isAccent, bool isOperator)[]
             {
-                ("C", "calc-btn-c", engine.Clear, 88f, false, false),
-                ("⌫", "calc-btn-backspace", engine.InputBackspace, 88f, false, false),
-                ("±", "calc-btn-negate", engine.InputNegate, 88f, false, false),
-                ("÷", "calc-btn-div", () => engine.InputOperator('÷'), 88f, false, true),
+                ("%", "calc-btn-percent", () => engine.ApplyUnary(value => value / 100m), 1, false, true),
+                ("C", "calc-btn-c", engine.Clear, 1, false, false),
+                ("退格", "calc-btn-backspace", engine.InputBackspace, 1, false, false),
+                ("±", "calc-btn-negate", engine.InputNegate, 1, false, false),
+                ("÷", "calc-btn-div", () => engine.InputOperator('÷'), 1, false, true),
             },
-            new (string text, string name, Action action, float width, bool isAccent, bool isOperator)[]
+            new (string text, string name, Action action, int columns, bool isAccent, bool isOperator)[]
             {
-                ("7", "calc-btn-7", () => engine.InputDigit(7), 88f, false, false),
-                ("8", "calc-btn-8", () => engine.InputDigit(8), 88f, false, false),
-                ("9", "calc-btn-9", () => engine.InputDigit(9), 88f, false, false),
-                ("×", "calc-btn-mul", () => engine.InputOperator('×'), 88f, false, true),
+                ("√x", "calc-btn-root", () => engine.ApplyUnary(value => value < 0 ? throw new ArgumentOutOfRangeException() : (decimal)Math.Sqrt((double)value)), 1, false, true),
+                ("7", "calc-btn-7", () => engine.InputDigit(7), 1, false, false),
+                ("8", "calc-btn-8", () => engine.InputDigit(8), 1, false, false),
+                ("9", "calc-btn-9", () => engine.InputDigit(9), 1, false, false),
+                ("×", "calc-btn-mul", () => engine.InputOperator('×'), 1, false, true),
             },
-            new (string text, string name, Action action, float width, bool isAccent, bool isOperator)[]
+            new (string text, string name, Action action, int columns, bool isAccent, bool isOperator)[]
             {
-                ("4", "calc-btn-4", () => engine.InputDigit(4), 88f, false, false),
-                ("5", "calc-btn-5", () => engine.InputDigit(5), 88f, false, false),
-                ("6", "calc-btn-6", () => engine.InputDigit(6), 88f, false, false),
-                ("-", "calc-btn-sub", () => engine.InputOperator('-'), 88f, false, true),
+                ("x²", "calc-btn-square", () => engine.ApplyUnary(value => value * value), 1, false, true),
+                ("4", "calc-btn-4", () => engine.InputDigit(4), 1, false, false),
+                ("5", "calc-btn-5", () => engine.InputDigit(5), 1, false, false),
+                ("6", "calc-btn-6", () => engine.InputDigit(6), 1, false, false),
+                ("-", "calc-btn-sub", () => engine.InputOperator('-'), 1, false, true),
             },
-            new (string text, string name, Action action, float width, bool isAccent, bool isOperator)[]
+            new (string text, string name, Action action, int columns, bool isAccent, bool isOperator)[]
             {
-                ("1", "calc-btn-1", () => engine.InputDigit(1), 88f, false, false),
-                ("2", "calc-btn-2", () => engine.InputDigit(2), 88f, false, false),
-                ("3", "calc-btn-3", () => engine.InputDigit(3), 88f, false, false),
-                ("+", "calc-btn-add", () => engine.InputOperator('+'), 88f, false, true),
+                ("1/x", "calc-btn-reciprocal", () => engine.ApplyUnary(value => 1m / value), 1, false, true),
+                ("1", "calc-btn-1", () => engine.InputDigit(1), 1, false, false),
+                ("2", "calc-btn-2", () => engine.InputDigit(2), 1, false, false),
+                ("3", "calc-btn-3", () => engine.InputDigit(3), 1, false, false),
+                ("+", "calc-btn-add", () => engine.InputOperator('+'), 1, false, true),
             },
-            new (string text, string name, Action action, float width, bool isAccent, bool isOperator)[]
+            new (string text, string name, Action action, int columns, bool isAccent, bool isOperator)[]
             {
-                ("0", "calc-btn-0", () => engine.InputDigit(0), 184f, false, false),
-                (".", "calc-btn-dot", engine.InputDot, 88f, false, false),
-                ("=", "calc-btn-equal", engine.InputEquals, 88f, true, false),
+                ("π", "calc-btn-pi", () => engine.ApplyUnary(_ => 3.1415926535897932384626433833m), 1, false, true),
+                ("00", "calc-btn-double-zero", () => { engine.InputDigit(0); engine.InputDigit(0); }, 1, false, false),
+                ("0", "calc-btn-0", () => engine.InputDigit(0), 1, false, false),
+                (".", "calc-btn-dot", engine.InputDot, 1, false, false),
+                ("=", "calc-btn-equal", engine.InputEquals, 1, true, false),
             }
         };
 
@@ -892,31 +996,195 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var btnRow = new VisualElement();
             btnRow.style.flexDirection = FlexDirection.Row;
             btnRow.style.marginTop = 6;
-            btnRow.style.justifyContent = Justify.SpaceBetween;
             card.Add(btnRow);
 
             foreach (var b in row)
             {
                 var btn = new Button(b.action) { text = b.text };
                 btn.name = b.name;
-                btn.style.width = b.width;
-                btn.style.height = 46;
-                btn.style.minWidth = 44;
-                btn.style.minHeight = 44;
-                btn.style.fontSize = 18;
+                btn.style.flexBasis = 0;
+                btn.style.flexGrow = b.columns;
+                btn.style.marginLeft = 3;
+                btn.style.marginRight = 3;
+                btn.style.height = 49;
+                btn.style.fontSize = 24;
                 btn.style.unityTextAlign = TextAnchor.MiddleCenter;
                 btn.style.unityFontDefinition = Fd();
-                btn.style.backgroundColor = b.isAccent ? AccentSystem : (b.isOperator ? SurfaceCardSoft : SurfaceHover);
-                btn.style.color = b.isAccent ? Color.white : InkPrimary;
+                btn.AddToClassList("calc-key");
+                if (b.isAccent) btn.AddToClassList("calc-key-equals");
+                else if (b.isOperator) btn.AddToClassList("calc-key-operator");
+                if (b.name == "calc-btn-c" || b.name == "calc-btn-backspace")
+                {
+                    btn.tooltip = b.name == "calc-btn-c" ? "清零 · Delete" : "退格 · Backspace";
+                    SetButtonIcon(btn, b.name == "calc-btn-c" ? TabletIconKind.Reset : TabletIconKind.Backspace, 25, InkPrimary);
+                }
                 btn.style.borderTopLeftRadius = RadiusCard; btn.style.borderTopRightRadius = RadiusCard;
                 btn.style.borderBottomLeftRadius = RadiusCard; btn.style.borderBottomRightRadius = RadiusCard;
-                btn.style.borderTopWidth = 0; btn.style.borderBottomWidth = 0;
-                btn.style.borderLeftWidth = 0; btn.style.borderRightWidth = 0;
                 btnRow.Add(btn);
             }
         }
 
-        body.Add(card);
+        workspace.Add(historyCard);
+        workspace.Add(card);
+        workspace.schedule.Execute(() =>
+        {
+            if (workspace.focusController?.focusedElement is not TextField && workspace.worldBound.width > 0)
+                workspace.Focus();
+        }).ExecuteLater(16);
+        workspace.RegisterCallback<KeyDownEvent>(evt =>
+        {
+            if (evt.altKey) return;
+            if (evt.ctrlKey || evt.commandKey)
+            {
+                if (evt.keyCode != KeyCode.C || engine.HasError) return;
+                Copy(engine.CurrentDisplay);
+            }
+            else if (evt.character >= '0' && evt.character <= '9') engine.InputDigit(evt.character);
+            else if (evt.keyCode >= KeyCode.Keypad0 && evt.keyCode <= KeyCode.Keypad9) engine.InputDigit((int)evt.keyCode - (int)KeyCode.Keypad0);
+            else if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter || evt.character == '=') engine.InputEquals();
+            else if (evt.keyCode == KeyCode.Backspace) engine.InputBackspace();
+            else if (evt.keyCode == KeyCode.Delete) engine.Clear();
+            else if (evt.character == '.' || evt.keyCode == KeyCode.KeypadPeriod) engine.InputDot();
+            else if (evt.character == '%') engine.ApplyUnary(value => value / 100m);
+            else if (evt.character is '+' or '-' or '*' or '/') engine.InputOperator(evt.character);
+            else if (evt.keyCode == KeyCode.KeypadPlus) engine.InputOperator('+');
+            else if (evt.keyCode == KeyCode.KeypadMinus) engine.InputOperator('-');
+            else if (evt.keyCode == KeyCode.KeypadMultiply) engine.InputOperator('*');
+            else if (evt.keyCode == KeyCode.KeypadDivide) engine.InputOperator('/');
+            else return;
+            evt.StopImmediatePropagation();
+        }, TrickleDown.TrickleDown);
+    }
+
+    private static void BuildCalculatorConverter(VisualElement body, TabletCalculatorEngine engine)
+    {
+        var groups = new (string Label, TabletIconKind Icon, (string Unit, decimal Scale, decimal Offset)[] Units)[]
+        {
+            ("长度", TabletIconKind.Ruler, new[] { ("千米 km", 1000m, 0m), ("米 m", 1m, 0m), ("厘米 cm", .01m, 0m) }),
+            ("质量", TabletIconKind.Cube, new[] { ("吨 t", 1000m, 0m), ("千克 kg", 1m, 0m), ("克 g", .001m, 0m) }),
+            ("速度", TabletIconKind.Train, new[] { ("千米/时 km/h", 1m, 0m), ("米/秒 m/s", 3.6m, 0m), ("英里/时 mph", 1.609344m, 0m) }),
+            ("时间", TabletIconKind.Clock, new[] { ("小时 h", 3600m, 0m), ("分钟 min", 60m, 0m), ("秒 s", 1m, 0m) }),
+            ("面积", TabletIconKind.Square, new[] { ("平方千米 km²", 1000000m, 0m), ("公顷 ha", 10000m, 0m), ("平方米 m²", 1m, 0m) }),
+            ("体积", TabletIconKind.Drop, new[] { ("立方米 m³", 1000m, 0m), ("升 L", 1m, 0m), ("毫升 mL", .001m, 0m) }),
+            ("温度", TabletIconKind.Sun, new[] { ("摄氏 °C", 1m, 0m), ("华氏 °F", 5m / 9m, -32m), ("开尔文 K", 1m, -273.15m) }),
+        };
+        engine.ConverterCategory = Mathf.Clamp(engine.ConverterCategory, 0, groups.Length - 1);
+        var layout = new VisualElement { name = "calc-converter" };
+        RevealToolPane(layout);
+        layout.RegisterCallback<GeometryChangedEvent>(evt =>
+            layout.EnableInClassList("calc-converter-narrow", evt.newRect.width < 560));
+        body.Add(layout);
+        var categories = new VisualElement { name = "calc-unit-categories" };
+        layout.Add(categories);
+        var panel = new VisualElement { name = "calc-converter-panel" };
+        layout.Add(panel);
+
+        void Select(int index)
+        {
+            engine.ConverterCategory = index;
+            for (int i = 0; i < categories.childCount; i++)
+                categories[i].EnableInClassList("calc-unit-selected", index == i);
+            panel.Clear();
+            var units = groups[index].Units;
+            var names = new List<string>();
+            foreach (var unit in units) names.Add(unit.Unit);
+            var fields = new List<PopupField<string>>();
+            var results = new List<Label>();
+            var input = new TextField { name = "calc-converter-input", value = engine.ConverterInput, maxLength = 26 };
+            input.AddToClassList("calc-unit-input");
+            input.style.unityFontDefinition = FdBold();
+
+            void UpdateResults()
+            {
+                engine.ConverterInput = input.value;
+                bool parsed = decimal.TryParse(input.value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal value) ||
+                              decimal.TryParse(input.value, NumberStyles.Float, CultureInfo.CurrentCulture, out value);
+                for (var i = 0; i < results.Count; i++)
+                {
+                    string text = "—";
+                    if (parsed)
+                    {
+                        var from = units[fields[0].index];
+                        var to = units[fields[i + 1].index];
+                        try { text = TabletCalculatorEngine.FormatDecimal(Math.Round((value + from.Offset) * from.Scale / to.Scale - to.Offset, 8)); }
+                        catch (OverflowException) { text = "超出范围"; }
+                    }
+                    results[i].text = text;
+                }
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("calc-unit-row");
+                var dropdown = new PopupField<string>(names, i) { name = "calc-unit-" + i };
+                dropdown.style.unityFontDefinition = Fd();
+                row.Add(dropdown);
+                fields.Add(dropdown);
+                dropdown.RegisterValueChangedCallback(_ => UpdateResults());
+                if (i == 0) row.Add(input);
+                else
+                {
+                    var result = new Label { name = "calc-unit-result-" + i };
+                    result.AddToClassList("calc-unit-result");
+                    result.style.unityFontDefinition = FdBold();
+                    row.Add(result);
+                    results.Add(result);
+                }
+                panel.Add(row);
+            }
+            input.RegisterValueChangedCallback(_ => UpdateResults());
+            foreach (var keys in new[] { "7 8 9 ⌫", "4 5 6 −", "1 2 3 C", "00 0 . 复制" })
+            {
+                var row = new VisualElement();
+                row.AddToClassList("calc-unit-keys");
+                foreach (string key in keys.Split(' '))
+                {
+                    var button = new Button(() =>
+                    {
+                        if (key == "复制")
+                        {
+                            if (results[0].text == "—" || results[0].text == "超出范围") return;
+                            GUIUtility.systemCopyBuffer = results[0].text;
+                            ShowToast("已复制第一条换算结果");
+                            return;
+                        }
+                        string text = input.value ?? "";
+                        input.value = key switch
+                        {
+                            "C" => "0",
+                            "⌫" => text.Length > 1 ? text.Substring(0, text.Length - 1) : "0",
+                            "−" => text.StartsWith("-", StringComparison.Ordinal) ? text.Substring(1) : "-" + text,
+                            "." when text.Contains(".") => text,
+                            _ => (text == "0" && key != "." ? "" : text) + key
+                        };
+                    }) { text = key };
+                    button.AddToClassList("calc-key");
+                    button.style.unityFontDefinition = Fd();
+                    if (key is "⌫" or "C" or "复制")
+                    {
+                        button.tooltip = key switch { "C" => "清零", "⌫" => "退格", _ => "复制第一条换算结果" };
+                        SetButtonIcon(button, key switch { "C" => TabletIconKind.Reset, "⌫" => TabletIconKind.Backspace, _ => TabletIconKind.Copy }, 20, InkPrimary);
+                    }
+                    row.Add(button);
+                }
+                panel.Add(row);
+            }
+            UpdateResults();
+        }
+
+        for (int i = 0; i < groups.Length; i++)
+        {
+            int index = i;
+            var button = new Button(() => Select(index)) { name = "calc-unit-group-" + index };
+            button.AddToClassList("calc-unit-category");
+            button.Add(new TabletIconElement(groups[index].Icon, 25, InkPrimary));
+            var label = new Label(groups[index].Label) { pickingMode = PickingMode.Ignore };
+            label.style.unityFontDefinition = Fd();
+            button.Add(label);
+            categories.Add(button);
+        }
+        Select(engine.ConverterCategory);
     }
 
         // ============ App: 米家（0721遥测）============
@@ -1158,17 +1426,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     }
 
     // ============ App: 阿里郎商店 ============
-    public static void BuildArirangStoreApp(VisualElement win)
-    {
-        var body = BuildAppBody(win, "阿里郎商店", "国营物资订购与官方数字签名应用市场");
-
-        var listCard = BuildAppCard("认证应用列表");
-        listCard.Add(BuildLightRow("阿里郎新闻 v1.0", "官方媒体每日通报 · ★★★★★", () => ShowToast("已核验数字证书")));
-        listCard.Add(BuildLightRow("主体百科 v2.0", "先民百科与工农知识库 · ★★★★★", () => ShowToast("已核验数字证书")));
-        listCard.Add(BuildLightRow("朝鲜音乐 v1.3", "革命进行曲与铁路工人联欢曲 · ★★★★★", () => ShowToast("已核验数字证书")));
-        listCard.Add(BuildLightRow("白头教育 v3.0", "铁路工程技术培训与考试系统 · ★★★★★", () => ShowToast("已核验数字证书")));
-        body.Add(listCard);
-    }
+    public static void BuildArirangStoreApp(VisualElement win, Action<string> launchApp) => TabletArirangStoreUI.Build(win, launchApp);
 
     // ============ App: 未来网 ============
     public static void BuildMiraeNetApp(VisualElement win)
@@ -1183,16 +1441,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     }
 
     // ============ App: 白头疫苗 ============
-    public static void BuildSiliVaccineApp(VisualElement win)
-    {
-        var body = BuildAppBody(win, "白头疫苗", "内网终极防御系统 · 驱动级沙盒引擎");
-
-        var statCard = BuildAppCard("防护引擎状态");
-        statCard.Add(BuildLightRow("防护模式", "实时防御已开启（锁定不可关闭）", null, false));
-        statCard.Add(BuildLightRow("特征码库大小", "0 KB（内网完全免疫未知外来攻击）", null, false));
-        statCard.Add(BuildLightRow("扫描引擎校验", "通过 · 阿里郎OS系统级深度挂钩", () => ShowToast("防护引擎运转正常")));
-        body.Add(statCard);
-    }
+    public static void BuildSiliVaccineApp(VisualElement win) => TabletSiliVaccineUI.Build(win);
 
     // ============ App: 文件管理 ============
     public static void BuildFileManagerApp(VisualElement win)

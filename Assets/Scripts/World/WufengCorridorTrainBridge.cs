@@ -1,3 +1,4 @@
+using RailwayRenaissance.Characters;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -67,6 +68,7 @@ namespace RailwayRenaissance.World
         bool PlayingProtagonist => !mouseScale && (atoViews == null || CrewRoster.All[0].Owns(atoViews.Current));
         /// <summary>The protagonist figure while it is the one walking out here (null as the mouse or another crew member); HeldTablet puts the tablet in its hands.</summary>
         public CorridorProtagonist WalkingProtagonist => IsWorldWalking && PlayingProtagonist && protagonist != null && protagonist.gameObject.activeInHierarchy ? protagonist : null;
+        public Transform MouseAvatarTransform => mouseScale && mouseAvatar != null && mouseAvatar.gameObject.activeInHierarchy ? mouseAvatar.transform : null;
         bool MustCatchBreath => IsWorldWalking && PlayingProtagonist && atoViews?.stride.Exhausted == true;
 
         void Awake()
@@ -106,11 +108,38 @@ namespace RailwayRenaissance.World
             if (GetComponent<WufengCorridorExploreUI>() == null)
                 gameObject.AddComponent<WufengCorridorExploreUI>();
 
+            if (GetComponent<WorldActionWheel>() == null)
+                gameObject.AddComponent<WorldActionWheel>();
+
             if (GetComponent<CorridorBgmController>() == null)
                 gameObject.AddComponent<CorridorBgmController>();
 
             if (GetComponent<CorridorStationInteraction>() == null)
                 gameObject.AddComponent<CorridorStationInteraction>();
+
+            if (GetComponent<MouseCrewPractice>() == null)
+                gameObject.AddComponent<MouseCrewPractice>();
+
+            if (GetComponent<CorridorMobileGamepadInput>() == null)
+                gameObject.AddComponent<CorridorMobileGamepadInput>();
+
+            CorridorWeatherController.EnsureInScene();
+            CorridorSurfaceWaterSim.EnsureInScene();
+            CorridorSnowTrailSim.EnsureInScene();
+            CorridorPrecipitationFX.EnsureInScene();
+            CorridorFootstepFluidFX.EnsureInScene();
+            CorridorWeatherAudio.EnsureInScene();
+            CorridorUmbrella.EnsureInScene();
+            CorridorWaterReflection.EnsureInScene();
+            CabWindshieldWeather.EnsureInScene();
+            if (driver != null)
+            {
+                driver.WeatherRailGrip = () => CorridorWeatherState.RailGripMultiplier;
+                driver.WeatherAmbientC = () => CorridorWeatherState.AmbientTempC;
+            }
+
+            if (GetComponent<CorridorSandCraftTraffic>() == null)
+                gameObject.AddComponent<CorridorSandCraftTraffic>();
 
             var stationBuilding = GameObject.Find("Wufeng_Station_Building");
             if (stationBuilding != null && stationBuilding.GetComponent<WufengAnimeInterior>() == null)
@@ -170,23 +199,32 @@ namespace RailwayRenaissance.World
         {
             // While the protagonist walks the world, the protagonist's own model is the only pair of arms.
             // The cab's first-person arms would otherwise hang over the bottom of the screen.
-            RailwayRenaissance.Cab.CabHands.Suppressed = IsWorldWalking && PlayingProtagonist;
+            RailwayRenaissance.Cab.CabHands.Suppressed = IsWorldWalking || IsFreeFlying || IsThirdPerson;
             var kb = Keyboard.current;
-            if (kb == null || InteractPanel.ModalShown) return;
+            if (InteractPanel.ModalShown)
+            {
+                walkHint?.Remove();
+                walkHint = null;
+                return;
+            }
             if (IsBoarding) return;      // on the steps: nothing else until the climb is over
             // the crash owns the camera until it is rewound: no getting off, on or flying about meanwhile
             if (CabDerailment.Active) { walkHint?.Remove(); walkHint = null; return; }
 
-            if (kb.f6Key.wasPressedThisFrame && atmosphere != null)
+            if (kb != null && kb.f6Key.wasPressedThisFrame && atmosphere != null)
             {
                 timeIdx = (timeIdx + 1) % TimePresets.Length;
                 atmosphere.AutoAdvance = false;
                 atmosphere.SetHour(TimePresets[timeIdx]);
             }
-            if (kb.f7Key.wasPressedThisFrame && atmosphere != null)
+            if (kb != null && kb.f7Key.wasPressedThisFrame && atmosphere != null)
                 atmosphere.AutoAdvance = !atmosphere.AutoAdvance;
+            if (kb != null && kb.f9Key.wasPressedThisFrame)
+                CorridorWeatherController.EnsureInScene().CyclePreset();
+            if (kb != null && kb.f10Key.wasPressedThisFrame)
+                CorridorWeatherController.EnsureInScene().ToggleAutoCycle();
 
-            if (kb.f8Key.wasPressedThisFrame || (IsFreeFlying && kb.escapeKey.wasPressedThisFrame))
+            if (kb != null && (kb.f8Key.wasPressedThisFrame || (IsFreeFlying && kb.escapeKey.wasPressedThisFrame)))
             {
                 ToggleFreeFly();
                 return;
@@ -207,7 +245,8 @@ namespace RailwayRenaissance.World
 
             float speed = driver != null && driver.Model != null ? Mathf.Abs((float)driver.Model.State.SpeedMps) : 0f;
 
-            if (kb.xKey.wasPressedThisFrame && !MustCatchBreath && Time.unscaledTime - lastBoardSwitchTime > 0.25f)
+            bool boardToggle = (kb != null && kb.xKey.wasPressedThisFrame) || CorridorMobileGamepadInput.ConsumeBoardTogglePressed();
+            if (boardToggle && !MustCatchBreath && Time.unscaledTime - lastBoardSwitchTime > 0.25f)
             {
                 if (!IsWorldWalking && speed < 0.5f) ClimbDown(NearestDoor(mainCam != null ? mainCam.transform.position : transform.position, float.MaxValue));
                 else if (IsWorldWalking)
@@ -221,17 +260,17 @@ namespace RailwayRenaissance.World
             if (!IsWorldWalking)
                 return;
 
-            if (kb.vKey.wasPressedThisFrame || kb.f5Key.wasPressedThisFrame)
+            if ((kb != null && (kb.vKey.wasPressedThisFrame || kb.f5Key.wasPressedThisFrame)) || CorridorMobileGamepadInput.ConsumeViewTogglePressed())
                 ToggleThirdPerson();
 
-            if (kb.digit1Key.wasPressedThisFrame) { StepOnTrain(0); return; }
-            if (kb.digit2Key.wasPressedThisFrame) { StepOnTrain(1); return; }
-            if (kb.digit3Key.wasPressedThisFrame) { StepOnTrain(2); return; }
-            if (kb.digit4Key.wasPressedThisFrame) { StepOnTrain(3); return; }
-            if (kb.digit5Key.wasPressedThisFrame) { StepOnTrain(4); return; }
-            if (kb.digit6Key.wasPressedThisFrame) { StepOnTrain(5); return; }      // Tab calls up the tablet
+            if (kb != null && kb.digit1Key.wasPressedThisFrame) { StepOnTrain(0); return; }
+            if (kb != null && kb.digit2Key.wasPressedThisFrame) { StepOnTrain(1); return; }
+            if (kb != null && kb.digit3Key.wasPressedThisFrame) { StepOnTrain(2); return; }
+            if (kb != null && kb.digit4Key.wasPressedThisFrame) { StepOnTrain(3); return; }
+            if (kb != null && kb.digit5Key.wasPressedThisFrame) { StepOnTrain(4); return; }
+            if (kb != null && kb.digit6Key.wasPressedThisFrame) { StepOnTrain(5); return; }      // Tab calls up the tablet
 
-            if (kb.mKey.wasPressedThisFrame)
+            if ((kb != null && kb.mKey.wasPressedThisFrame) || CorridorMobileGamepadInput.ConsumeMouseScaleTogglePressed())
             {
                 SetMouseScale(!mouseScale);
             }
@@ -242,6 +281,7 @@ namespace RailwayRenaissance.World
 
         void LateUpdate()
         {
+            RailwayRenaissance.Cab.CabHands.Suppressed = IsWorldWalking || IsFreeFlying || IsThirdPerson;
             if (!IsWorldWalking || !PlayingProtagonist) breathing?.ResetBreath();
             if (engineState == null || motion == null || alignment == null) return;
             double s = motion.Station;
@@ -501,24 +541,34 @@ namespace RailwayRenaissance.World
                 pitch = Mathf.Clamp(pitch - delta.y * sens, -75f, 75f);
             }
 
-            if (IsThirdPerson && mouse != null)
+            Vector2 extraLook = CorridorMobileGamepadInput.ConsumeLookDelta();
+            if (extraLook.sqrMagnitude > 0.00001f)
             {
-                float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f)
-                    thirdPersonDist = Mathf.Clamp(thirdPersonDist - scroll * 0.002f, mouseScale ? 0.65f : 1.8f, mouseScale ? 2.4f : 6.0f);
+                yaw += extraLook.x;
+                pitch = Mathf.Clamp(pitch - extraLook.y, -75f, 75f);
             }
 
-            float moveF = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
-            float moveR = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
-            bool sprint = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+            if (IsThirdPerson)
+            {
+                float scroll = mouse != null ? mouse.scroll.ReadValue().y : 0f;
+                float gpZoom = CorridorMobileGamepadInput.ThirdPersonZoomDelta;
+                if (Mathf.Abs(scroll) > 0.01f || Mathf.Abs(gpZoom) > 0.0001f)
+                    thirdPersonDist = Mathf.Clamp(thirdPersonDist - scroll * 0.002f - gpZoom, mouseScale ? 0.65f : 1.8f, mouseScale ? 2.4f : 6.0f);
+            }
+
+            float moveF = kb != null ? ((kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f)) : 0f;
+            float moveR = kb != null ? ((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f)) : 0f;
+            Vector2 moveVec = new Vector2(moveR, moveF) + CorridorMobileGamepadInput.MoveAxis;
+            if (moveVec.sqrMagnitude > 1f) moveVec.Normalize();
+            bool sprint = (kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed)) || CorridorMobileGamepadInput.SprintHeld;
             bool held = sprint;
             float pace = 0f;
             if (!mouseScale && atoViews != null)
             {
                 // the same legs as aboard: Shift runs, twice sprints, and the breath runs out
-                bool pressed = kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame;
+                bool pressed = (kb != null && (kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame)) || CorridorMobileGamepadInput.SprintPressed;
                 var stride = atoViews.stride;
-                bool moving = moveR != 0f || moveF != 0f;
+                bool moving = moveVec.sqrMagnitude > 0.001f;
                 bool canOverexert = !PlayingProtagonist || CrewVitals.CanOverexert;
                 stride.Step(pressed, sprint, moving, Time.unscaledTime, dt, Stride.ToggleMode,
                     MustCatchBreath && held && moving && canOverexert, canOverexert);
@@ -530,9 +580,8 @@ namespace RailwayRenaissance.World
                 atoViews.Gauge.Show(stride, true, dt);
             }
             else atoViews?.Gauge.Remove();
-            WalkWorld(new Vector2(moveR, moveF), sprint, kb.spaceKey.wasPressedThisFrame, dt, pace, held);
-            if (kb.kKey.wasPressedThisFrame) TryShowMiddleFinger();
-            if (kb.jKey.wasPressedThisFrame) TryShowOpenPalm(kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+            bool jump = (kb != null && kb.spaceKey.wasPressedThisFrame) || CorridorMobileGamepadInput.ConsumeJumpPressed();
+            WalkWorld(moveVec, sprint, jump, dt, pace, held);
         }
 
         public bool TryShowMiddleFinger()
@@ -561,12 +610,22 @@ namespace RailwayRenaissance.World
                 return;
             }
             bool human = PlayingProtagonist;
+            var look = mouseScale && IsThirdPerson && mouseAvatar != null ? mouseAvatar.AlternateSkin : null;
+            var mouseDrive = look ? (MouseCrewDriveProfile?)look.Drive : null;
+            var practice = look ? GetComponent<MouseCrewPractice>() : null;
+            if (practice && practice.HoldsStill(look))
+            {
+                input = Vector2.zero;
+                jump = false;
+                horizontalVelocity = Vector3.zero;
+            }
             Stride stride = human && atoViews != null ? atoViews.stride : null;
             float stamina = stride?.Stamina ?? 1f;
             bool exhausted = stride?.Exhausted ?? false;
             float moveSpeed = pace > 0f ? pace :
                 human ? (sprint ? CorridorProtagonist.RunSpeed : CorridorProtagonist.WalkSpeed) :
-                mouseScale ? (sprint ? CorridorMouseAvatar.RunSpeed : CorridorMouseAvatar.WalkSpeed) : (sprint ? 7.2f : 3.2f);
+                mouseScale ? (sprint ? mouseDrive?.sprint ?? CorridorMouseAvatar.RunSpeed :
+                    mouseDrive?.walk ?? CorridorMouseAvatar.WalkSpeed) : (sprint ? 7.2f : 3.2f);
             Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
             Vector3 moveVec = (yawRot * new Vector3(input.x, 0f, input.y)).normalized;
             bool forced = exhausted && forceRun && moveVec.sqrMagnitude > .001f && CrewVitals.CanOverexert;
@@ -604,6 +663,20 @@ namespace RailwayRenaissance.World
                 bool turning = Vector3.Dot(horizontalVelocity, moveVec) < .65f * horizontalVelocity.magnitude;
                 float acceleration = !hasInput ? 11f : turning ? 10f : sprint ? 8f : 6f;
                 horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, desiredVelocity, acceleration * dt);
+            }
+            else if (mouseDrive is MouseCrewDriveProfile gait && verticalVel <= 0f &&
+                avatarFeetPos.y <= SampleWalkGroundY(avatarFeetPos, .16f) + .03f)
+            {
+                bool reversing = hasInput && Vector3.Dot(horizontalVelocity, desiredVelocity) < 0f;
+                float change = !hasInput || reversing ? gait.braking : gait.acceleration * (sprint ? 1.13f : 1f);
+                // Ease the first grounded push while remaining fully responsive after a few centimetres.
+                // Only opt-in crew use this; walk/sprint caps, braking, jump, and Tuanzi stay intact.
+                if(hasInput && !reversing && horizontalVelocity.sqrMagnitude < desiredVelocity.sqrMagnitude)
+                {
+                    float push=Mathf.InverseLerp(0f,gait.walk*.52f,horizontalVelocity.magnitude);
+                    change*=Mathf.Lerp(.60f,1f,push*push*(3f-2f*push));
+                }
+                horizontalVelocity = Vector3.MoveTowards(horizontalVelocity,desiredVelocity, dt * change);
             }
             else horizontalVelocity = desiredVelocity;
             Vector3 requested = horizontalVelocity * dt;
@@ -656,7 +729,7 @@ namespace RailwayRenaissance.World
                 avatarFeetPos.y = groundY;
                 verticalVel = 0f;
                 if (jump)
-                    verticalVel = mouseScale ? 2.0f : 4.2f;
+                    verticalVel = mouseScale ? mouseDrive?.jumpLaunch ?? 2.0f : 4.2f;
             }
             else
             {
@@ -720,7 +793,11 @@ namespace RailwayRenaissance.World
             }
 
             float distance = mouseScale ? Mathf.Min(thirdPersonDist, 2.2f) : thirdPersonDist;
-            Vector3 pivot = avatarFeetPos + Vector3.up * (PlayingProtagonist ? 1.38f : currentEyeHeight * .92f);
+            // Center only the selected alternate mouse look; no change to Tuanzi or the camera controls.
+            float eyePivot = PlayingProtagonist ? 1.38f : currentEyeHeight * .92f;
+            if (mouseScale && mouseAvatar != null && mouseAvatar.AlternateThirdPersonPivot is float crewPivot)
+                eyePivot = crewPivot;
+            Vector3 pivot = avatarFeetPos + Vector3.up * eyePivot;
             Vector3 offset = lookRot * new Vector3(mouseScale ? 0f : .30f, 0f, -distance) +
                 Vector3.up * (mouseScale ? .08f : .35f);
             float radius = mouseScale ? .04f : .18f;
@@ -936,6 +1013,24 @@ namespace RailwayRenaissance.World
         void RefreshModeHint()
         {
             if (InteractPanel.ModalShown) { walkHint?.Remove(); walkHint = null; return; }
+            if (CorridorMobileGamepadInput.IsTouchOnlyMode)
+            {
+                bool hasStatus = MustCatchBreath || blocked || squeezing ||
+                    (PlayingProtagonist && (atoViews?.stride.Stamina ?? 1f) < CorridorBreathing.LowStamina);
+                if (!hasStatus) { walkHint?.Remove(); walkHint = null; return; }
+                if (walkHint == null || !walkHint.Alive)
+                {
+                    walkHint?.Remove();
+                    walkHint = new InteractPanel(PanelDock.BottomLeft, 240f, margin: 14f).Offset(24f, 290f).Passive();
+                    walkHint.Text(() => MustCatchBreath ? (horizontalVelocity.sqrMagnitude > .04f ? "透支奔跑" : "力竭，原地缓一缓")
+                        : blocked ? "通道受阻"
+                        : squeezing ? "侧身挤行"
+                        : "气喘，步速降低",
+                        InteractTheme.Small, InteractTheme.TextSoft);
+                }
+                walkHint.Refresh();
+                return;
+            }
             if (walkHint == null || !walkHint.Alive)
             {
                 walkHint?.Remove();

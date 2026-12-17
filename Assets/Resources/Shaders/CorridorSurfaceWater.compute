@@ -1,0 +1,183 @@
+#pragma kernel CS_ScrollWindow
+#pragma kernel CS_AddRainAndImpulse
+#pragma kernel CS_ComputeFlux
+#pragma kernel CS_UpdateWaterAndPack
+
+// R: terrain height (m), G: shelter mask (0=open, 1=roof/umbrella), B: infiltration rate (m/s), A: roughness
+Texture2D<float4> _TerrainAndMask;
+
+RWTexture2D<float>  _WaterDepthA;
+RWTexture2D<float>  _WaterDepthB;
+RWTexture2D<float4> _PipeFlux;       // x=Left(-X), y=Right(+X), z=Bottom(-Z), w=Top(+Z)
+RWTexture2D<float4> _PipeFluxScratch;
+RWTexture2D<float4> _PackedWaterOut; // R=depth(m), G=vx*0.5+0.5, B=vz*0.5+0.5, A=wetness(0..1)
+
+uint _GridRes;
+int2 _ScrollDelta;
+float4 _GridRect;        // xy = world originXZ, z = cellSize(m), w = 1/worldSize
+float _DeltaTime;
+float _RainRate;         // m/s
+float _MeltRate;         // m/s
+float _EvapRate;         // m/s
+float _Gravity;          // 9.81
+float _Damping;          // 0.985
+float4 _UmbrellaDisc;    // xy = world posXZ, z = radius(m), w = active (1 or 0)
+
+int _ImpulseCount;
+float4 _Impulses[8];     // xy = world posXZ, z = radius(m), w = strength
+
+[numthreads(8, 8, 1)]
+void CS_ScrollWindow(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _GridRes || id.y >= _GridRes) return;
+    int2 src = int2(id.xy) + _ScrollDelta;
+    if (src.x >= 0 && src.x < (int)_GridRes && src.y >= 0 && src.y < (int)_GridRes)
+    {
+        _WaterDepthB[id.xy] = _WaterDepthA[uint2(src)];
+        _PipeFluxScratch[id.xy] = _PipeFlux[uint2(src)];
+    }
+    else
+    {
+        _WaterDepthB[id.xy] = 0.0;
+        _PipeFluxScratch[id.xy] = float4(0, 0, 0, 0);
+    }
+}
+
+[numthreads(8, 8, 1)]
+void CS_AddRainAndImpulse(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _GridRes || id.y >= _GridRes) return;
+
+    float4 tm = _TerrainAndMask[id.xy];
+    float shelter = tm.g;
+    float d = _WaterDepthA[id.xy];
+
+    float2 cellPos = _GridRect.xy + (float2(id.xy) + 0.5) * _GridRect.z;
+
+    // 伞下屏蔽直落雨水，伞缘一圈产生集中滴水
+    float umbrellaBlock = 0.0;
+    float umbrellaDrip = 0.0;
+    if (_UmbrellaDisc.w > 0.5)
+    {
+        float distU = distance(cellPos, _UmbrellaDisc.xy);
+        float rU = max(_UmbrellaDisc.z, 0.3);
+        if (distU < rU)
+            umbrellaBlock = 1.0;
+        else if (distU < rU + _GridRect.z * 1.15)
+            umbrellaDrip = 1.65;
+    }
+
+    float openFactor = saturate(1.0 - max(shelter, umbrellaBlock));
+    d += (_RainRate * (openFactor + umbrellaDrip) + _MeltRate * (1.0 - shelter)) * _DeltaTime;
+
+    // 角色踩水 / 五鼠涉水扰动冲量
+    for (int k = 0; k < _ImpulseCount; k++)
+    {
+        float4 imp = _Impulses[k];
+        float r = max(imp.z, 0.25);
+        float dist = distance(cellPos, imp.xy);
+        if (dist < r * 1.6)
+        {
+            float ring = smoothstep(r * 1.6, r * 0.45, dist) - smoothstep(r * 0.55, 0.0, dist) * 0.65;
+            d = max(0.0, d + ring * imp.w * _DeltaTime);
+        }
+    }
+
+    _WaterDepthA[id.xy] = max(0.0, d);
+}
+
+[numthreads(8, 8, 1)]
+void CS_ComputeFlux(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _GridRes || id.y >= _GridRes) return;
+
+    uint maxIdx = _GridRes - 1;
+    uint2 left   = uint2(id.x > 0 ? id.x - 1 : 0, id.y);
+    uint2 right  = uint2(id.x < maxIdx ? id.x + 1 : maxIdx, id.y);
+    uint2 bottom = uint2(id.x, id.y > 0 ? id.y - 1 : 0);
+    uint2 top    = uint2(id.x, id.y < maxIdx ? id.y + 1 : maxIdx);
+
+    float4 tm = _TerrainAndMask[id.xy];
+    float h0 = tm.r;
+    float d0 = _WaterDepthA[id.xy];
+    float total0 = h0 + d0;
+
+    float totalL = _TerrainAndMask[left].r   + _WaterDepthA[left];
+    float totalR = _TerrainAndMask[right].r  + _WaterDepthA[right];
+    float totalB = _TerrainAndMask[bottom].r + _WaterDepthA[bottom];
+    float totalT = _TerrainAndMask[top].r    + _WaterDepthA[top];
+
+    float cell = max(_GridRect.z, 0.1);
+    float area = cell * cell;
+    float accel = _DeltaTime * area * _Gravity / cell;
+    float damp = saturate(_Damping - tm.a * 0.04);
+
+    float4 f = _PipeFlux[id.xy] * damp;
+    f.x = id.x > 0      ? max(0.0, f.x + accel * (total0 - totalL)) : 0.0;
+    f.y = id.x < maxIdx ? max(0.0, f.y + accel * (total0 - totalR)) : 0.0;
+    f.z = id.y > 0      ? max(0.0, f.z + accel * (total0 - totalB)) : 0.0;
+    f.w = id.y < maxIdx ? max(0.0, f.w + accel * (total0 - totalT)) : 0.0;
+
+    // 质量守恒缩放：防止流出总量超过当前格可用水量
+    float outVol = (f.x + f.y + f.z + f.w) * _DeltaTime;
+    float availVol = d0 * area;
+    if (outVol > 1e-7 && outVol > availVol)
+    {
+        float k = availVol / outVol;
+        f *= k;
+    }
+
+    _PipeFlux[id.xy] = f;
+}
+
+[numthreads(8, 8, 1)]
+void CS_UpdateWaterAndPack(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _GridRes || id.y >= _GridRes) return;
+
+    uint maxIdx = _GridRes - 1;
+    uint2 left   = uint2(id.x > 0 ? id.x - 1 : 0, id.y);
+    uint2 right  = uint2(id.x < maxIdx ? id.x + 1 : maxIdx, id.y);
+    uint2 bottom = uint2(id.x, id.y > 0 ? id.y - 1 : 0);
+    uint2 top    = uint2(id.x, id.y < maxIdx ? id.y + 1 : maxIdx);
+
+    float4 fSelf = _PipeFlux[id.xy];
+    float inFromL = id.x > 0      ? _PipeFlux[left].y   : 0.0;
+    float inFromR = id.x < maxIdx ? _PipeFlux[right].x  : 0.0;
+    float inFromB = id.y > 0      ? _PipeFlux[bottom].w : 0.0;
+    float inFromT = id.y < maxIdx ? _PipeFlux[top].z    : 0.0;
+
+    float cell = max(_GridRect.z, 0.1);
+    float area = cell * cell;
+
+    float dOld = _WaterDepthA[id.xy];
+    float netFlux = (inFromL + inFromR + inFromB + inFromT) - (fSelf.x + fSelf.y + fSelf.z + fSelf.w);
+    float dNew = max(0.0, dOld + (netFlux * _DeltaTime) / area);
+
+    // 速度场 (m/s)
+    float avgD = max(0.004, 0.5 * (dOld + dNew));
+    float qx = 0.5 * ((inFromL - fSelf.x) + (fSelf.y - inFromR));
+    float qz = 0.5 * ((inFromB - fSelf.z) + (fSelf.w - inFromT));
+    float vx = clamp(qx / (cell * avgD), -4.0, 4.0);
+    float vz = clamp(qz / (cell * avgD), -4.0, 4.0);
+
+    // 渗透与日照蒸发
+    float4 tm = _TerrainAndMask[id.xy];
+    float infil = tm.b * _DeltaTime;
+    float evap = _EvapRate * (1.0 - tm.g * 0.55) * _DeltaTime;
+    dNew = max(0.0, dNew - (infil + evap));
+
+    _WaterDepthB[id.xy] = dNew;
+
+    float prevWet = _PackedWaterOut[id.xy].a;
+    float targetWet = dNew > 0.0012 ? 1.0 : saturate(prevWet - _EvapRate * 0.65 * _DeltaTime);
+    if (tm.g < 0.5 && _RainRate > 0.00001)
+        targetWet = max(targetWet, saturate(prevWet + _RainRate * 25.0 * _DeltaTime));
+
+    _PackedWaterOut[id.xy] = float4(
+        dNew,
+        saturate(vx * 0.125 + 0.5),
+        saturate(vz * 0.125 + 0.5),
+        targetWet
+    );
+}

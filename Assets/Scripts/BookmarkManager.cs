@@ -243,16 +243,25 @@ public static class BookmarkManager
     }
 
     public static bool IsPlayable(Bookmark bm)
+        => TryGetTarget(bm, out _, out _);
+
+    internal static bool TryGetTarget(Bookmark bm, out SceneData scene, out int sceneCount)
     {
+        scene = null;
+        sceneCount = 0;
         if (bm == null || string.IsNullOrEmpty(bm.scriptName)) return false;
         var asset = Resources.Load<TextAsset>("Scripts/" + bm.scriptName);
         if (asset == null) return false;
         ScriptData script;
         try { script = JsonUtility.FromJson<ScriptData>(asset.text); }
         catch { return false; }
-        return script?.scenes != null && bm.sceneIndex >= 0 && bm.sceneIndex < script.scenes.Length &&
-            script.scenes[bm.sceneIndex]?.d != null && bm.dialogueIndex >= 0 &&
-            bm.dialogueIndex < script.scenes[bm.sceneIndex].d.Length;
+        if (script?.scenes == null || bm.sceneIndex < 0 || bm.sceneIndex >= script.scenes.Length) return false;
+        var target = script.scenes[bm.sceneIndex];
+        if (target?.d == null || bm.dialogueIndex < 0 || bm.dialogueIndex >= target.d.Length || target.d[bm.dialogueIndex] == null)
+            return false;
+        scene = target;
+        sceneCount = script.scenes.Length;
+        return true;
     }
 
     public static VNVariableState[] TakeReplayVariables()

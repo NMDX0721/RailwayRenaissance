@@ -85,3 +85,9 @@ tools/music/colab/*.zip
 
 # Live2D Cubism Core is proprietary: import it locally, never commit it
 Assets/Live2D/**/*Live2DCubismCore*
+
+# Python bytecode caches and agent lock/temp files: never commit
+__pycache__/
+*.pyc
+.mimocode/.cron-lock
+.utmp/

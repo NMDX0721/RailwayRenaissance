@@ -83,6 +83,13 @@ namespace RailwayRenaissance.UI.Interact
             if (right > 0f) { e.style.borderTopRightRadius = right; e.style.borderBottomRightRadius = right; }
             // the shaders read both ends out of one number: left + 1000 x right (right 0 = the same all round)
             float corners = radius + 1000f * Mathf.Round(right);
+            // Android Vulkan/GLES3 tile backbuffers corrupt when UI Toolkit runs custom backdropFilter shaders (half-screen freeze / ghosting).
+            if (Application.isMobilePlatform)
+            {
+                e.style.backgroundColor = InteractTheme.Fade(new Color(.09f, .15f, .33f, .64f), strength);
+                e.generateVisualContent += ctx => Rim(ctx.painter2D, new Rect(0f, 0f, e.layout.width, e.layout.height), radius, strength, right);
+                return e;
+            }
             var lens = blur ? Optics() : null;
             if (lens != null)
             {

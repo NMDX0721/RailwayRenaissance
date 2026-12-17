@@ -97,7 +97,7 @@ namespace RailwayRenaissance.Cab
             damageWork.Begin(world.Scene, world.Cars, world.Hulls(), solid);
             CabMotionFx.Jolt(1f);
             Screen_();
-            roar.PlayOneShot(crash, 1f); roar.clip = grind; roar.loop = true; roar.volume = .7f; roar.Play();
+            roar.volume = .7f * GameData.EffectsLevel; roar.PlayOneShot(crash, 1f); roar.clip = grind; roar.loop = true; roar.Play();
         }
 
         void LateUpdate()

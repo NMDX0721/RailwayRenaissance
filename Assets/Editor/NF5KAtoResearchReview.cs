@@ -9,7 +9,7 @@ using RailwayRenaissance.Cab.Research;
 public static class NF5KAtoResearchReview
 {
     public const string ScenePath="Assets/Scenes/CabAtoResearchReview.unity";
-    [MenuItem("RailRevival/Research/Build ATO Review")]
+    [MenuItem("Tools/NF-5K/Build ATO Review")]
     public static void Build()
     {
         const string source="Assets/Scenes/CabRailMotionReview.unity";

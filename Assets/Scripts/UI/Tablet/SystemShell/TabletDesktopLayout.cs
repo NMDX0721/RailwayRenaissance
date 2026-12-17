@@ -18,21 +18,38 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         [Serializable]
         private class Data { public string[] page0; public string[] page1; public string[] folder; }
 
-        public static readonly string[] DefaultFolder = { "归途", "媒姬百科", "音乐", "RDA" };
+        public static readonly string[] DefaultFolder = { "归途", "音乐", "RDA" };
 
         public static List<string> Page0 { get; private set; } = new List<string>();
         public static List<string> Page1 { get; private set; } = new List<string>();
         public static List<string> Folder { get; private set; } = new List<string>();
 
+        internal static bool IsSavedLayoutReadable()
+        {
+            string json = PlayerPrefs.GetString(Key, "");
+            if (json.Length == 0) return true;
+            try
+            {
+                var layout = JsonUtility.FromJson<Data>(json);
+                return layout?.page0 != null && layout.page1 != null && layout.folder != null;
+            }
+            catch (ArgumentException) { return false; }
+        }
+
         private static bool s_loaded;
         private static string[] s_defaultPage0;
         private static string[] s_all;
+        private static HashSet<string> s_dockPermanent = new HashSet<string>();
 
         public static event Action Changed;
 
-        public static void Configure(string[] defaultPage0, string[] allApps)
+        public static void Configure(string[] defaultPage0, string[] allApps, string[] dockPermanentApps = null)
         {
-            s_defaultPage0 = defaultPage0; s_all = allApps;
+            s_defaultPage0 = defaultPage0;
+            s_all = allApps;
+            s_dockPermanent = dockPermanentApps != null
+                ? new HashSet<string>(dockPermanentApps)
+                : new HashSet<string>();
             s_loaded = false;
         }
 
@@ -50,6 +67,8 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             Normalize(d);
         }
 
+        private static bool IsDockPermanent(string app) => !string.IsNullOrEmpty(app) && s_dockPermanent.Contains(app);
+
         private static void Normalize(Data d)
         {
             var known = new HashSet<string>(s_all ?? new string[0]);
@@ -57,20 +76,38 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             var placed = new HashSet<string>();
             if (d == null || d.page0 == null)
             {
-                foreach (var a in s_defaultPage0) { Page0.Add(a); placed.Add(a); }
+                if (s_defaultPage0 != null)
+                {
+                    foreach (var a in s_defaultPage0)
+                    {
+                        if (IsDockPermanent(a)) continue;
+                        Page0.Add(a); placed.Add(a);
+                    }
+                }
                 while (Page0.Count < Page0Slots) Page0.Add(string.Empty);
-                Folder.AddRange(DefaultFolder);
+                foreach (var a in DefaultFolder)
+                {
+                    if (!IsDockPermanent(a) && !Folder.Contains(a)) Folder.Add(a);
+                }
             }
             else
             {
                 for (int i = 0; i < Page0Slots; i++)
                 {
                     string a = i < d.page0.Length ? d.page0[i] : string.Empty;
-                    if (!string.IsNullOrEmpty(a) && (a == FolderName || known.Contains(a)) && placed.Add(a)) Page0.Add(a);
-                    else Page0.Add(string.Empty);
+                    if (!string.IsNullOrEmpty(a) && !IsDockPermanent(a) && (a == FolderName || known.Contains(a)) && placed.Add(a))
+                        Page0.Add(a);
+                    else
+                        Page0.Add(string.Empty);
                 }
-                if (d.folder != null) foreach (var a in d.folder) if (known.Contains(a) && a != FolderName && !Folder.Contains(a)) Folder.Add(a);
-                if (d.page1 != null) foreach (var a in d.page1) if (known.Contains(a) && a != FolderName && placed.Add(a)) Page1.Add(a);
+                if (d.folder != null)
+                    foreach (var a in d.folder)
+                        if (known.Contains(a) && a != FolderName && !IsDockPermanent(a) && !Folder.Contains(a))
+                            Folder.Add(a);
+                if (d.page1 != null)
+                    foreach (var a in d.page1)
+                        if (known.Contains(a) && a != FolderName && !IsDockPermanent(a) && placed.Add(a))
+                            Page1.Add(a);
             }
             if (!Page0.Contains(FolderName))
             {
@@ -80,7 +117,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             }
             if (s_all != null)
                 foreach (var a in s_all)
-                    if (!placed.Contains(a) && !Folder.Contains(a)) { Page1.Add(a); placed.Add(a); }
+                    if (!IsDockPermanent(a) && !placed.Contains(a) && !Folder.Contains(a)) { Page1.Add(a); placed.Add(a); }
             // 第二页不放已在第一页的应用
             Page1.RemoveAll(a => Page0.Contains(a));
         }

@@ -42,6 +42,7 @@ namespace RailwayRenaissance.World.EditorTools
                 Directory.CreateDirectory(OutputDir);
                 SessionState.SetString(StaticLineKey, string.Empty);
                 WufengCorridorBuilder.BuildScene(saveScene: true);
+                CorridorWeatherController.LockForReview(WeatherPreset.Clear);
                 VerifyStaticGeometry();
                 SessionState.SetBool(PendingKey, true);
                 InstallLogHook();

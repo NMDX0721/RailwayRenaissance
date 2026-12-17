@@ -422,6 +422,8 @@ Shader "RailwayRenaissance/AnimeRock"
                     light *= 1.0h + dark * ((sky - 0.45h) * 0.30h + side * 0.20h);
                     light += half3(0.085h, 0.062h, 0.036h) * saturate(0.45h - N.y) * dark;
                 }
+                half surfWet = 0.0h, surfSnow = 0.0h;
+                WufengApplyWeatherSurface(albedo, p, N, 1.0h, surfWet, surfSnow);
                 half3 color = albedo * lerp(SampleSH(N) + sun.color * 0.55h * lit, light, day);
                 color = lerp(color, max(color, _Shade.rgb * albedo * 2.0h), (1.0h - lit) * day * (hero ? 0.25h : 0.6h));
 
@@ -429,6 +431,7 @@ Shader "RailwayRenaissance/AnimeRock"
                 half smooth = 1.0h - rough;
                 color += sun.color * pow(saturate(dot(N, SafeNormalize(sun.direction + V))), 6.0h + smooth * 60.0h) * smooth * 0.14h * lit * step(0.1, size) * (hero ? 0.0h : 1.0h);   // 主岩石不要塑料似的高光
                 color += _Moss.rgb * sun.color * pow(saturate(1.0h - dot(N, V)), 3.0h) * moss * 0.35h * sun.shadowAttenuation;   // 苔藓绒边
+                color += WufengWeatherSpecular(N, V, sun.direction, sun.color * lit, surfWet, surfSnow);
 
                 color *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.46h, 0.42h, 0.46h), saturate(_WufengEvening));   // 傍晚和土地一起暗下去；白天系数为 0
                 color = WufengAir(color, distance(_WorldSpaceCameraPos, p), unity_FogColor.rgb, day);

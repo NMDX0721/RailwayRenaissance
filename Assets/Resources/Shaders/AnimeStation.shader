@@ -89,6 +89,14 @@ Shader "RailwayRenaissance/AnimeStation"
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
             TEXTURE2D(_OcclusionMap); SAMPLER(sampler_OcclusionMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
+            TEXTURE2D(_WufengWaterSimMap);
+            float4 _WufengWaterSimRect;
+            float _WufengWaterSimOn;
+            TEXTURE2D(_WufengSnowTrailMap);
+            float4 _WufengSnowTrailRect;
+            float _WufengSnowTrailOn;
+            TEXTURE2D(_WufengPlanarReflTex);
+            float _WufengPlanarReflOn;
 
             float _AnimeStationDay;     // 1 in full daylight, 0 at night; set by WufengAnimeInterior
 
@@ -209,11 +217,56 @@ Shader "RailwayRenaissance/AnimeStation"
                     albedo = lerp(albedo, albedo * half3(0.62h, 1.15h, 0.34h) * (0.80h + 0.5h * Noise(at * 17.0)), moss);
                 }
 
+                half surfWet = 0.0h, surfSnow = 0.0h;
+                half waterPuddle = 0.0h;
+                if (world > 0.5h || _AnimeGlass < 0.1)
+                {
+                    WufengApplyWeatherSurface(albedo, i.positionWS, N, 1.0h, surfWet, surfSnow);
+                    if (_WufengWaterSimOn > 0.5 && N.y > 0.72h)
+                    {
+                        float2 wuv = (i.positionWS.xz - _WufengWaterSimRect.xy) * _WufengWaterSimRect.zw;
+                        if (wuv.x >= 0.0 && wuv.x <= 1.0 && wuv.y >= 0.0 && wuv.y <= 1.0)
+                        {
+                            float4 ws = SAMPLE_TEXTURE2D(_WufengWaterSimMap, sampler_BaseMap, wuv);
+                            float micro = Noise(i.positionWS * 1.8) * 0.005;
+                            float poolD = max(0.0, ws.r - micro);
+                            waterPuddle = smoothstep(0.0005, 0.0045, poolD);
+                            surfWet = max(surfWet, (half)ws.a * 0.85h);
+                            albedo *= lerp(half3(1, 1, 1), half3(0.56h, 0.58h, 0.64h), surfWet * 0.65h);
+                        }
+                    }
+                    if (_WufengSnowTrailOn > 0.5 && N.y > 0.72h)
+                    {
+                        float2 suv = (i.positionWS.xz - _WufengSnowTrailRect.xy) * _WufengSnowTrailRect.zw;
+                        if (suv.x >= 0.0 && suv.x <= 1.0 && suv.y >= 0.0 && suv.y <= 1.0)
+                        {
+                            half4 tr = SAMPLE_TEXTURE2D(_WufengSnowTrailMap, sampler_BaseMap, suv);
+                            albedo = lerp(albedo, half3(0.50h, 0.61h, 0.84h), tr.r * surfSnow * 0.88h);
+                            albedo *= 1.0h + tr.g * surfSnow * 0.14h;
+                            albedo *= 1.0h - tr.b * 0.38h * (1.0h - surfSnow);
+                        }
+                    }
+                }
+
                 half3 color = albedo * light * (1.0h - _Metallic * 0.45h);
 
                 half3 H = SafeNormalize(sun.direction + V);
                 half spot = pow(saturate(dot(N, H)), exp2(_Smoothness * 8.0h + 2.0h));
                 color += sunColor * lit * smoothstep(0.2h, 0.8h, spot) * _Smoothness * _Smoothness * 0.3h;
+                color += WufengWeatherSpecular(N, V, sun.direction, sun.color * lit, surfWet, surfSnow);
+                if (waterPuddle > 0.01h)
+                {
+                    float ndotv = saturate(dot(half3(0, 1, 0), V));
+                    float fresnel = 0.06 + 0.94 * pow(1.0 - ndotv, 3.6);
+                    half3 R = reflect(-V, half3(0, 1, 0));
+                    half3 skyRefl = lerp(_WufengAirColor.rgb * 1.15h, half3(0.56h, 0.74h, 0.94h), saturate(R.y * 1.4h)) * lerp(0.28h, 0.96h, day);
+                    if (_WufengPlanarReflOn > 0.5)
+                    {
+                        half3 planarCol = SAMPLE_TEXTURE2D(_WufengPlanarReflTex, sampler_BaseMap, screen).rgb;
+                        skyRefl = lerp(skyRefl, planarCol, 0.90h);
+                    }
+                    color = lerp(color, skyRefl, waterPuddle * (half)saturate(fresnel * 0.82 + 0.12));
+                }
 
                 half graze = 1.0h - saturate(dot(N, V));
                 graze = graze * graze * graze;

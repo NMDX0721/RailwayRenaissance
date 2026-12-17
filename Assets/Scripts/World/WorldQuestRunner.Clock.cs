@@ -91,9 +91,12 @@ namespace RailwayRenaissance.World
             var atmos = bridge.Atmosphere;
             if (atmos == null || !bridge.IsWorldWalking) { EndWait(); return; }
 
-            // E, Space or Esc: hurry to the end
+            // E, Space or Esc (or screen tap on touch-only mobile): hurry to the end
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (!waitDone && kb != null && (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+            bool touchSkip = CorridorMobileGamepadInput.IsTouchOnlyMode &&
+                             UnityEngine.InputSystem.Touchscreen.current != null &&
+                             UnityEngine.InputSystem.Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
+            if (!waitDone && (touchSkip || (kb != null && (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))))
                 waitLength = Mathf.Min(waitLength, waitAge + .45f);
 
             if (!waitDone)
@@ -155,7 +158,8 @@ namespace RailwayRenaissance.World
             float f = waitFade * waitFade * (3f - 2f * waitFade);
             lapse.style.opacity = f;
             lapseTime.text = LineOperations.Clock(hour);
-            lapseSpan.text = waitDone ? "" : $"{LineOperations.Clock(waitFrom)} → {LineOperations.Clock(waitTo)}　按 E 跳过";
+            string skipTip = CorridorMobileGamepadInput.IsTouchOnlyMode ? "轻触跳过" : "按 E 跳过";
+            lapseSpan.text = waitDone ? "" : $"{LineOperations.Clock(waitFrom)} → {LineOperations.Clock(waitTo)}　{skipTip}";
             lapse.MarkDirtyRepaint();
         }
 
@@ -219,7 +223,7 @@ namespace RailwayRenaissance.World
             lastTick = hour;
             if (tickSource == null) { tickSource = gameObject.AddComponent<AudioSource>(); tickSource.playOnAwake = false; tickSource.spatialBlend = 0f; tickSource.volume = .35f; }
             tickSource.pitch = 1f + Mathf.Sin(u * Mathf.PI) * .35f;
-            tickSource.PlayOneShot(TickClip());
+            tickSource.PlayOneShot(TickClip(), GameData.EffectsLevel);
         }
 
         static AudioClip TickClip()

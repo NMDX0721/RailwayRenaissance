@@ -37,7 +37,7 @@ namespace RailwayRenaissance.World
         [SerializeField] List<LampEntry> lamps = new();
 
         Material runtimeSky;
-        Texture2D cloudPanorama, cloudLayers;
+        Texture2D cloudPanorama, cloudLayers, stormCloudPanorama, stormCloudLayers;
         ColorAdjustments colorAdj;
         WhiteBalance whiteBal;
         Bloom bloom;
@@ -93,6 +93,8 @@ namespace RailwayRenaissance.World
         {
             Current = this;
             CacheVolumeOverrides();
+            if (Application.isPlaying && GetComponent<CorridorWeatherController>() == null)
+                gameObject.AddComponent<CorridorWeatherController>();
             if (sun != null) ApplyTime(hour);
         }
 
@@ -105,10 +107,9 @@ namespace RailwayRenaissance.World
         {
             if (sun == null) return;
             if (autoAdvance && Application.isPlaying)
-            {
                 hour = Mathf.Repeat(hour + Time.deltaTime * 24f / Mathf.Max(30f, dayLengthMinutes * 60f), 24f);
+            if (Application.isPlaying && (autoAdvance || CorridorWeatherController.Current != null))
                 ApplyTime(hour);
-            }
         }
 
         void CacheVolumeOverrides()
@@ -188,11 +189,30 @@ namespace RailwayRenaissance.World
                 ? Color.Lerp(sunsetSunCol, goldenSunCol, Mathf.InverseLerp(-1f, 10f, altDeg))
                 : Color.Lerp(goldenSunCol, noonSunCol, Mathf.InverseLerp(10f, 38f, altDeg));
 
-            sun.color = sunCol;
-            sun.intensity = Mathf.Lerp(0f, 1.24f, dayVis * (0.50f + 0.50f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 40f, altDeg))));
+            float rain = CorridorWeatherState.RainIntensity;
+            float snow = CorridorWeatherState.SnowIntensity;
+            float storm = CorridorWeatherState.StormCloud;
+            float sunVisibility = CorridorWeatherState.SunVisibility;
+            float cloudDensity = CorridorWeatherState.CloudDensity;
+            float cloudThickness = CorridorWeatherState.CloudThickness;
+            float cloudAbsorption = CorridorWeatherState.CloudLightAbsorption;
+            float cloudShadow = CorridorWeatherState.CloudShadowStrength;
+            float overcast = Mathf.Clamp01(Mathf.InverseLerp(0.35f, 0.98f, CorridorWeatherState.CloudCover));
+            float stormDark = Mathf.Clamp01(Mathf.Max(overcast * 0.58f, storm * 0.88f) * (1f - sunVisibility * 0.36f) + rain * 0.20f + snow * 0.26f);
+            float overcastFactor = Mathf.Clamp01(Mathf.Max(storm, cloudThickness) * (1f - sunVisibility));
+            float lightning = CorridorWeatherState.LightningFlash;
+
+            // 云隙暖光 × 冷青雨幕：阴天/持续降雨压低直射光，太阳雨保留穿过云隙的暖金主光 (#FFE1B0) 形成冷暖对比
+            Color rainGapSun = new Color(1.00f, 0.882f, 0.690f);
+            Color overcastSun = new Color(0.76f, 0.84f, 0.94f);
+            Color stormSunCol = Color.Lerp(overcastSun, rainGapSun, sunVisibility);
+            sun.color = Color.Lerp(sunCol, snow > rain ? new Color(0.88f, 0.92f, 0.98f) : stormSunCol, Mathf.Max(stormDark, storm * 0.85f));
+            float baseSunIntensity = Mathf.Lerp(0f, 1.08f, dayVis * (0.50f + 0.50f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 40f, altDeg))));
+            float stormSunScale = Mathf.Lerp(1f, snow > rain ? 0.25f : Mathf.Lerp(0.14f, 0.96f, sunVisibility), Mathf.Max(stormDark, storm * 0.92f));
+            sun.intensity = baseSunIntensity * stormSunScale + lightning * 0.75f;
             sun.enabled = sun.intensity > 0.01f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = Mathf.Lerp(0.40f, 0.64f, Mathf.InverseLerp(2f, 20f, altDeg));
+            sun.shadowStrength = Mathf.Lerp(0.38f, 0.62f, Mathf.InverseLerp(2f, 20f, altDeg)) * Mathf.Lerp(1f, Mathf.Lerp(0.14f, 0.68f, sunVisibility), Mathf.Max(stormDark, storm * 0.85f));
             sun.shadowBias = 0.04f;
             sun.shadowNormalBias = 0.35f;
             RenderSettings.sun = sun;
@@ -208,10 +228,15 @@ namespace RailwayRenaissance.World
             Color groundAmb = Keyed(altDeg, new Color(0.05f, 0.06f, 0.10f), new Color(0.18f, 0.17f, 0.26f), new Color(0.26f, 0.21f, 0.28f),
                                     new Color(0.32f, 0.30f, 0.34f), new Color(0.28f, 0.40f, 0.48f), new Color(0.28f, 0.40f, 0.48f));
 
+            Color weatherSkyTint = snow > rain
+                ? new Color(0.74f, 0.82f, 0.94f) * Mathf.Lerp(0.38f, 0.94f, dayVis)
+                : Color.Lerp(new Color(0.46f, 0.56f, 0.70f), new Color(0.639f, 0.733f, 0.839f), sunVisibility) * Mathf.Lerp(0.34f, 0.88f, dayVis);
+            Color lightningTint = new Color(0.75f, 0.84f, 1.0f) * (lightning * 0.45f);
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = skyAmb;
-            RenderSettings.ambientEquatorColor = eqAmb;
-            RenderSettings.ambientGroundColor = groundAmb;
+            RenderSettings.ambientSkyColor = Color.Lerp(skyAmb, weatherSkyTint, stormDark * 0.75f) + lightningTint;
+            RenderSettings.ambientEquatorColor = Color.Lerp(eqAmb, weatherSkyTint * 0.94f, stormDark * 0.72f) + lightningTint * 0.7f;
+            RenderSettings.ambientGroundColor = Color.Lerp(groundAmb, weatherSkyTint * 0.68f, stormDark * 0.68f);
+            RenderSettings.reflectionIntensity = Mathf.Lerp(0.58f, 0.30f, storm * (1f - sunVisibility * 0.45f));
 
             // sky and cloud colours follow the sun's height through painted keys: night, after sunset, sunset,
             // before sunset, afternoon, noon
@@ -220,23 +245,39 @@ namespace RailwayRenaissance.World
             Color horizonCol = Keyed(altDeg, new Color(0.16f, 0.16f, 0.30f), Hex(0xC9807A), Hex(0xF3B099), Hex(0xF5CCAC), Hex(0xBDD7E7), Hex(0x8CCDF3));
             Color cloudLit = Keyed(altDeg, new Color(0.30f, 0.32f, 0.50f), Hex(0xD9908C), Hex(0xFFD0A4), Hex(0xFFD9A8), Hex(0xFFF4DF), Hex(0xFCFAF5));
             Color cloudBack = Keyed(altDeg, new Color(0.14f, 0.16f, 0.32f), Hex(0x4E4C80), Hex(0x8885AF), Hex(0x9B9DBD), Hex(0x86A0C8), Hex(0x7C9ECF));
-            Color fogCol = Color.Lerp(horizonCol, midSkyCol, 0.18f);
+            Color stormZenith = Color.Lerp(new Color(0.19f, 0.26f, 0.36f), new Color(0.16f, 0.36f, 0.66f), sunVisibility) * Mathf.Lerp(0.35f, 1.0f, dayVis);
+            Color stormMid = Color.Lerp(new Color(0.33f, 0.41f, 0.52f), new Color(0.34f, 0.56f, 0.80f), sunVisibility) * Mathf.Lerp(0.35f, 1.0f, dayVis);
+            Color stormHorizon = Color.Lerp(new Color(0.47f, 0.55f, 0.64f), new Color(0.64f, 0.77f, 0.88f), sunVisibility) * Mathf.Lerp(0.35f, 1.0f, dayVis);
+            Color weatherFogCol = snow > rain
+                ? Color.Lerp(new Color(0.20f, 0.25f, 0.36f), new Color(0.78f, 0.85f, 0.95f), dayVis)
+                : stormHorizon;
+            float skyStormWeight = Mathf.Max(stormDark, Mathf.Max(storm, cloudThickness) * 0.90f);
+            zenithCol = Color.Lerp(zenithCol, stormZenith, skyStormWeight * (sunVisibility > 0.5f ? 0.52f : 0.92f));
+            midSkyCol = Color.Lerp(midSkyCol, stormMid, skyStormWeight * (sunVisibility > 0.5f ? 0.48f : 0.90f));
+            horizonCol = Color.Lerp(horizonCol, stormHorizon, skyStormWeight * 0.88f);
+            cloudLit = Color.Lerp(cloudLit, Color.Lerp(new Color(0.52f, 0.58f, 0.67f), new Color(1.00f, 0.96f, 0.88f), sunVisibility), Mathf.Max(storm, cloudThickness) * 0.86f);
+            cloudBack = Color.Lerp(cloudBack, Color.Lerp(new Color(0.18f, 0.24f, 0.35f), new Color(0.404f, 0.486f, 0.596f), sunVisibility), Mathf.Max(storm, cloudAbsorption) * 0.90f);
+            Color fogCol = Color.Lerp(horizonCol, midSkyCol, 0.22f);
             Shader.SetGlobalFloat("_WufengSkyDay", dayVis);
-            Shader.SetGlobalFloat("_WufengEvening", lowSun);
+            Shader.SetGlobalFloat("_WufengEvening", lowSun * (1f - stormDark * 0.75f));
             Shader.SetGlobalColor("_WufengAirColor", Color.Lerp(midSkyCol, horizonCol, 0.30f).linear);
-            Shader.SetGlobalFloat("_WufengCloudShadow", 0.62f * dayVis);
+            Shader.SetGlobalColor("_WufengAmbientFill", RenderSettings.ambientSkyColor.linear);
+            Shader.SetGlobalFloat("_WufengDiffuseBoost", overcastFactor * 0.95f);
+            Shader.SetGlobalFloat("_WufengCloudShadow", cloudShadow * dayVis);
             // the land's colour toward sunset (rgb multiplies its own brightness, a = how far it goes)
             Color dusk = Keyed(altDeg, new Color(1f, 1f, 1f, 0f), new Color(0.98f, 0.98f, 1.55f, 0.55f), new Color(1.28f, 0.91f, 1.22f, 0.46f),
                                new Color(1.20f, 0.97f, 0.88f, 0.22f), new Color(1f, 1f, 1f, 0f), new Color(1f, 1f, 1f, 0f));
+            dusk.a *= (1f - stormDark * 0.85f);
             Shader.SetGlobalVector("_WufengDusk", dusk);
             Shader.SetGlobalVector("_WufengSunDir", new Vector4(sunPosDir.x, sunPosDir.y, sunPosDir.z, 0f));
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = fogCol;
-            RenderSettings.fogDensity = Mathf.Lerp(0.00062f, 0.00052f, 1f - lowSun);
+            float baseFog = Mathf.Lerp(0.00048f, 0.00038f, 1f - lowSun);
+            RenderSettings.fogDensity = baseFog + CorridorWeatherState.FogBoost * 0.0036f + (rain * 0.0014f + snow * 0.0026f);
 
-            SkyReflectionColor = Color.Lerp(skyAmb * 1.18f, horizonCol, 0.45f);
+            SkyReflectionColor = Color.Lerp(skyAmb * 1.12f, Color.Lerp(midSkyCol, horizonCol, 0.55f), 0.52f) + lightningTint * 0.5f;
 
             // 4. 驱动新海诚手绘积云天空盒（兼容旧属性）
             Material activeSky = runtimeSky != null ? runtimeSky : sky;
@@ -257,9 +298,15 @@ namespace RailwayRenaissance.World
                 if (activeSky.HasProperty("_CloudShadowColor"))
                     activeSky.SetColor("_CloudShadowColor", cloudBack);
                 if (activeSky.HasProperty("_CloudRimColor"))
-                    activeSky.SetColor("_CloudRimColor", Color.Lerp(new Color(1.00f, 0.58f, 0.36f), new Color(1.00f, 0.96f, 0.88f), 1f - lowSun));
+                    activeSky.SetColor("_CloudRimColor", Color.Lerp(new Color(1.00f, 0.58f, 0.36f), new Color(1.00f, 0.941f, 0.831f), 1f - lowSun));
                 if (activeSky.HasProperty("_SunColor"))
                     activeSky.SetColor("_SunColor", sunCol);
+                if (activeSky.HasProperty("_CloudCoverage"))
+                    activeSky.SetFloat("_CloudCoverage", CorridorWeatherState.CloudCover);
+                if (activeSky.HasProperty("_CloudDensity"))
+                    activeSky.SetFloat("_CloudDensity", cloudDensity);
+                if (activeSky.HasProperty("_CloudSpeed"))
+                    activeSky.SetFloat("_CloudSpeed", Mathf.Lerp(0.012f, 0.055f, CorridorWeatherState.WindStrength));
                 if (activeSky.HasProperty("_Exposure"))
                     activeSky.SetFloat("_Exposure", Mathf.Lerp(0.24f, 1.05f, dayVis));
                 if (cloudPanorama == null) cloudPanorama = Resources.Load<Texture2D>("Sky/WF_CloudPanorama");
@@ -267,11 +314,16 @@ namespace RailwayRenaissance.World
                 else Shader.SetGlobalTexture("_WufengCloudPanorama", Texture2D.blackTexture);
                 if (cloudLayers == null) cloudLayers = Resources.Load<Texture2D>("Sky/WF_CloudLayers");
                 Shader.SetGlobalTexture("_WufengCloudLayers", cloudLayers != null ? cloudLayers : Texture2D.blackTexture);
+                if (stormCloudPanorama == null) stormCloudPanorama = Resources.Load<Texture2D>("Sky/WF_StormCloudPanorama");
+                Shader.SetGlobalTexture("_WufengStormCloudPanorama", stormCloudPanorama != null ? stormCloudPanorama : (cloudPanorama != null ? cloudPanorama : Texture2D.blackTexture));
+                if (stormCloudLayers == null) stormCloudLayers = Resources.Load<Texture2D>("Sky/WF_StormCloudLayers");
+                Shader.SetGlobalTexture("_WufengStormCloudLayers", stormCloudLayers != null ? stormCloudLayers : Texture2D.blackTexture);
                 RenderSettings.skybox = activeSky;
             }
 
-            // 5. 自动站灯（白天 SunElevation > 12° 熄灭以杜绝白天墙面光斑；黄昏/夜间渐亮）
-            NightLampFactor = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.0f, 12.0f, altDeg));
+            // 5. 自动站灯（白天 SunElevation > 12° 熄灭以杜绝白天墙面光斑；黄昏/夜间及暴雨暴雪暗天渐亮）
+            float nightFactor = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.0f, 12.0f, altDeg));
+            NightLampFactor = Mathf.Max(nightFactor, Mathf.Clamp01((stormDark - 0.35f) * 1.4f));
             for (int i = 0; i < lamps.Count; i++)
             {
                 var entry = lamps[i];
@@ -281,13 +333,20 @@ namespace RailwayRenaissance.World
                 entry.light.enabled = inten > 0.02f;
             }
 
-            // 6. 新海诚式轻柔高光散射与清晰明暗对比
+            // 6. 新海诚式轻柔高光散射与清晰明暗对比（统一曝光、饱和度与泛光阈值）
             if (colorAdj != null)
-                colorAdj.postExposure.value = Mathf.Lerp(0.06f, -0.10f, dayVis);
+            {
+                colorAdj.postExposure.value = Mathf.Lerp(0.04f, -0.18f, dayVis) + overcastFactor * 0.04f + lightning * 0.18f;
+                colorAdj.saturation.value = Mathf.Lerp(4f, -10f, storm * (1f - sunVisibility * 0.75f));
+                colorAdj.contrast.value = Mathf.Lerp(7f, 4f, overcastFactor) + (storm * sunVisibility > 0.4f ? 2f : 0f);
+            }
             if (whiteBal != null)
-                whiteBal.temperature.value = Mathf.Lerp(2f, 10f, lowSun * dayVis);
+                whiteBal.temperature.value = Mathf.Lerp(0f, 4f, lowSun * dayVis) - overcastFactor * 10f;
             if (bloom != null)
-                bloom.intensity.value = Mathf.Lerp(0.24f, 0.36f, NightLampFactor * 0.55f + lowSun * 0.45f);
+            {
+                bloom.threshold.value = Mathf.Lerp(1.24f, 1.16f, overcastFactor);
+                bloom.intensity.value = Mathf.Lerp(0.16f, 0.24f, NightLampFactor * 0.4f + sunVisibility * 0.4f);
+            }
         }
     }
 }

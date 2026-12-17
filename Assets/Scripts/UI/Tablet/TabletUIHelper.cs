@@ -11,6 +11,50 @@ namespace RailwayRenaissance.UI.Tablet
     {
         private static Font gameFont;
 
+        internal static void AddSurfaceLighting(VisualElement surface, Color32 top, Color32 bottom)
+        {
+            var sheen = new VisualElement { pickingMode = PickingMode.Ignore };
+            sheen.style.position = Position.Absolute;
+            sheen.style.left = sheen.style.right = sheen.style.top = sheen.style.bottom = 0;
+            surface.style.overflow = Overflow.Hidden;
+            surface.Insert(0, sheen);
+            sheen.generateVisualContent += context =>
+            {
+                Rect bounds = sheen.contentRect;
+                if (bounds.width <= 0 || bounds.height <= 0) return;
+                var mesh = context.Allocate(4, 6);
+                mesh.SetNextVertex(new Vertex { position = new Vector3(0, 0, Vertex.nearZ), tint = top });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(bounds.width, 0, Vertex.nearZ), tint = top });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(bounds.width, bounds.height, Vertex.nearZ), tint = bottom });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(0, bounds.height, Vertex.nearZ), tint = bottom });
+                mesh.SetNextIndex(0); mesh.SetNextIndex(1); mesh.SetNextIndex(2);
+                mesh.SetNextIndex(0); mesh.SetNextIndex(2); mesh.SetNextIndex(3);
+            };
+        }
+
+        internal static void RevealToolPane(VisualElement pane)
+        {
+            if (TabletTheme.ReduceMotion) return;
+            pane.AddToClassList("tablet-tool-reveal");
+            pane.AddToClassList("tablet-tool-entering");
+            pane.schedule.Execute(() => pane.RemoveFromClassList("tablet-tool-entering")).ExecuteLater(16);
+        }
+
+        internal static void BindToolMotion(VisualElement root)
+        {
+            void Refresh() => root.EnableInClassList("tablet-tool-motion", !TabletTheme.ReduceMotion);
+            void Subscribe()
+            {
+                TabletTheme.Changed -= Refresh;
+                TabletTheme.Changed += Refresh;
+                Refresh();
+            }
+            if (root.panel != null) Subscribe();
+            else Refresh();
+            root.RegisterCallback<AttachToPanelEvent>(_ => Subscribe());
+            root.RegisterCallback<DetachFromPanelEvent>(_ => TabletTheme.Changed -= Refresh);
+        }
+
         /// <summary>标题用的半粗体字体定义，使用时不要再叠加 FontStyle.Bold。</summary>
         public static FontDefinition FdBold() => new FontDefinition { font = TabletFonts.UiBold() };
 

@@ -1,0 +1,15 @@
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\bin\Release\net6.0\Study.exe
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\bin\Release\net6.0\Study.deps.json
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\bin\Release\net6.0\Study.runtimeconfig.json
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\bin\Release\net6.0\Study.dll
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\bin\Release\net6.0\Study.pdb
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.csproj.AssemblyReference.cache
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.GeneratedMSBuildEditorConfig.editorconfig
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.AssemblyInfoInputs.cache
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.AssemblyInfo.cs
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.csproj.CoreCompileInputs.cache
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.dll
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\refint\Study.dll
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.pdb
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\Study.genruntimeconfig.cache
+D:\Unity Project\RailwayRenaissance\research\ato-evidence\runs\terminal-diagnostics-20261101\source\obj\Release\net6.0\ref\Study.dll

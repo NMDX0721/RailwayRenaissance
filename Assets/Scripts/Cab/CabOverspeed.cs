@@ -43,7 +43,7 @@ namespace RailwayRenaissance.Cab
 
         AtoCameraViews views; CabRailMotion motion; CabSimulationDriver driver; CabEngineState facade;
         OverspeedLevel level, sounded; float risk, kmh, limit, ahead, aheadMetres, chimeAt, clock;
-        AudioSource horn, screech; AudioClip chime, alarm, siren, wheels;
+        float screechLevel; AudioSource horn, screech; AudioClip chime, alarm, siren, wheels;
         Light lamp;
         VisualElement sheet, edge, banner, bar, fill; Label head, advice, riskName; Texture2D vignette;
 
@@ -105,19 +105,20 @@ namespace RailwayRenaissance.Cab
                 wheels = Clip("Overspeed_Wheels", 2f, t => (Tone(t, 2350f + 60f * Tone(t, 7f)) * .35f + Tone(t, 3170f + 90f * Tone(t, 5f)) * .22f + (Mathf.PerlinNoise(t * 900f, .5f) - .5f) * .5f) * (.55f + .45f * Mathf.PerlinNoise(t * 9f, 2f)) * .5f);
             }
             var wanted = level == OverspeedLevel.Danger ? siren : level == OverspeedLevel.Alarm ? alarm : null;
-            if (horn.clip != wanted || wanted != null && !horn.isPlaying) { horn.Stop(); horn.clip = wanted; horn.volume = .8f; if (wanted != null) horn.Play(); }
+            horn.volume = .8f * GameData.EffectsLevel;
+            if (horn.clip != wanted || wanted != null && !horn.isPlaying) { horn.Stop(); horn.clip = wanted; if (wanted != null) horn.Play(); }
             if ((level == OverspeedLevel.Notice || level == OverspeedLevel.Ahead) && (sounded < level || clock >= chimeAt))
             {
                 horn.PlayOneShot(chime, level == OverspeedLevel.Ahead ? .45f : .7f); chimeAt = clock + (level == OverspeedLevel.Ahead ? 6f : 3f);
             }
             sounded = level;
             float grind = level == OverspeedLevel.Danger ? .25f + .75f * risk : 0f;
-            screech.volume = Mathf.MoveTowards(screech.volume, grind, Time.unscaledDeltaTime * 2f);
-            if (screech.volume > .01f && !screech.isPlaying) { screech.clip = wheels; screech.Play(); }
-            else if (screech.volume <= .01f && screech.isPlaying) screech.Stop();
+            screechLevel = Mathf.MoveTowards(screechLevel, grind, Time.unscaledDeltaTime * 2f); screech.volume = screechLevel * GameData.EffectsLevel;
+            if (screechLevel > .01f && !screech.isPlaying) { screech.clip = wheels; screech.Play(); }
+            else if (screechLevel <= .01f && screech.isPlaying) screech.Stop();
         }
 
-        void Quiet() { if (horn != null) { horn.Stop(); horn.clip = null; screech.Stop(); screech.volume = 0f; } sounded = OverspeedLevel.None; }
+        void Quiet() { if (horn != null) { horn.Stop(); horn.clip = null; screech.Stop(); screech.volume = screechLevel = 0f; } sounded = OverspeedLevel.None; }
 
         static float Tone(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
         static float Square(float t, float f) => Mathf.Clamp(Tone(t, f) * 3f, -1f, 1f);

@@ -93,6 +93,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             win.style.paddingLeft = 16; win.style.paddingRight = 16;
 
             win.Add(BuildHud());
+            if (!Restricted)
+                AddOperationsEpisodeButton(win, win);
 
             var body = new VisualElement();
             body.style.flexDirection = FlexDirection.Row;
@@ -588,17 +590,79 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 card.Add(lr);
                 card.Add(Bar(Mathf.Clamp01(m.loyalty / 100f), Accent, 8f));
 
-                var btns = RowEl(); btns.style.marginTop = 12; btns.style.justifyContent = Justify.FlexEnd;
-                btns.Add(PillBtn(m.isResting ? "取消休息" : "安排休息", new Color(0f, 0f, 0f, 0.06f), Ink, () => { CrewManager.SetResting(m.id, !m.isResting); Rebuild(win); }, 32));
-                btns.Add(PillBtn("培训", new Color(Accent.r, Accent.g, Accent.b, 0.14f), Accent, () =>
+                var btns = RowEl(); btns.style.marginTop = 10; btns.style.flexWrap = Wrap.Wrap;
+                string[] roleIds = { "driver", "mechanic", "conductor", "dispatcher", "attendant" };
+                for (int r = 0; r < roleIds.Length; r++)
+                {
+                    string rid = roleIds[r];
+                    bool activeRole = m.role == rid;
+                    Color rCol = RoleColor(rid);
+                    var roleBtn = PillBtn(
+                        RoleName(rid),
+                        activeRole ? rCol : new Color(0f, 0f, 0f, 0.05f),
+                        activeRole ? Color.white : InkSoft,
+                        () =>
+                        {
+                            if (m.role == rid) return;
+                            CrewManager.AssignRole(m.id, rid);
+                            ShowToast($"{m.name} 已调派为「{RoleName(rid)}」");
+                            Rebuild(win);
+                        },
+                        26);
+                    roleBtn.style.marginRight = 6;
+                    roleBtn.style.marginBottom = 4;
+                    btns.Add(roleBtn);
+                }
+                card.Add(btns);
+
+                var actRow = RowEl(); actRow.style.marginTop = 8; actRow.style.justifyContent = Justify.FlexEnd;
+                actRow.Add(PillBtn(m.isResting ? "取消休息" : "安排休息", new Color(0f, 0f, 0f, 0.06f), Ink, () => { CrewManager.SetResting(m.id, !m.isResting); Rebuild(win); }, 32));
+                actRow.Add(PillBtn(m.trainingCooldownDays > 0 ? $"培训({m.trainingCooldownDays}天)" : "培训", new Color(Accent.r, Accent.g, Accent.b, 0.14f), Accent, () =>
                 {
                     bool ok = CrewManager.Train(m.id);
                     ShowToast(ok ? $"{m.name} 开始培训" : $"{m.name} 暂时无法培训（冷却中或资金不足）");
                     Rebuild(win);
                 }, 32));
-                card.Add(btns);
+                card.Add(actRow);
                 grid.Add(card);
             }
+
+            // 站务人才招募（三渠道）
+            var recruitCard = Card(16);
+            recruitCard.style.marginTop = 4;
+            recruitCard.Add(Lbl("站务人才招募", 17, Ink, true, 6));
+            recruitCard.Add(Lbl("通过社区推荐、广告或猎头补充车库与站务人手（新成员将直接编入班组）。", 13, InkSoft, false, 10));
+            var cooldowns = CrewManager.GetChannelCooldowns();
+            var rRow = RowEl(); rRow.style.flexWrap = Wrap.Wrap;
+            AddRecruitBtn(rRow, win, "community", "社区推荐", 0, cooldowns);
+            AddRecruitBtn(rRow, win, "ad", "广告招聘", 500, cooldowns);
+            AddRecruitBtn(rRow, win, "headhunter", "猎头推荐", 2000, cooldowns);
+            recruitCard.Add(rRow);
+            page.Add(recruitCard);
+        }
+
+        private static void AddRecruitBtn(VisualElement row, VisualElement win, string channel, string label, int cost, Dictionary<string, int> cooldowns)
+        {
+            int cd = cooldowns != null && cooldowns.TryGetValue(channel, out int rem) ? rem : 0;
+            string costText = cost <= 0 ? "免费" : $"{cost} 沙币";
+            string title = cd > 0 ? $"{label}（冷却 {cd} 天）" : $"{label}（{costText}）";
+            var btn = PillBtn(title, new Color(Accent.r, Accent.g, Accent.b, 0.14f), Accent, () =>
+            {
+                if (CrewManager.RecruitByChannel(channel))
+                {
+                    var all = CrewManager.GetAllCrew();
+                    string newbie = all != null && all.Count > 0 ? all[all.Count - 1].name : "新成员";
+                    ShowToast($"已录用「{newbie}」加入班组");
+                }
+                else
+                {
+                    ShowToast(cd > 0 ? $"{label}冷却中，还需 {cd} 天" : $"资金不足 {cost} 沙币，无法通过{label}招募");
+                }
+                Rebuild(win);
+            }, 34);
+            btn.style.marginRight = 10;
+            btn.style.marginBottom = 6;
+            row.Add(btn);
         }
 
         // ---------- 订单 ----------
@@ -785,6 +849,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             card.Add(ReportLine(TabletIconKind.Cloud, "沙能", r.SandLine));
             card.Add(ReportLine(TabletIconKind.Shield, "上级", r.PoliticalLine));
             card.Add(ReportLine(TabletIconKind.Rails, "线路", r.InfrastructureLine));
+            if (!string.IsNullOrEmpty(r.OperationsStoryNotice))
+                card.Add(Lbl(r.OperationsStoryNotice, 14, Accent, false, 10));
             if (!string.IsNullOrEmpty(r.EventTitle))
             {
                 var ev = new VisualElement();
@@ -852,9 +918,31 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             wrap.style.width = new Length(62, LengthUnit.Percent);
             overlay.Add(wrap);
             wrap.Add(BuildReportCard(rep));
+            AddOperationsEpisodeButton(wrap, win);
             var ok = PillBtn("知道了", Accent, Color.white, () => overlay.RemoveFromHierarchy(), 46);
             ok.style.marginLeft = 0; ok.style.marginTop = 12; ok.style.alignSelf = Align.FlexEnd; ok.style.paddingLeft = 36; ok.style.paddingRight = 36;
             wrap.Add(ok);
+        }
+
+        private static void AddOperationsEpisodeButton(VisualElement parent, VisualElement win)
+        {
+            var episode = OperationsStory.Pending(GameData.GetDay());
+            if (episode == null) return;
+            var button = PillBtn("阅读运营来讯 · " + episode.Title, Accent, Color.white, () =>
+            {
+                bool overlay = GameMainUI.OverlayActive;
+                if (!VNManager.TryStartOperationsEpisode(episode, () =>
+                {
+                    Rebuild(win);
+                    if (overlay) GameMainUI.ShowOverlay();
+                    GameMainUI.OpenTabletApp("RDA");
+                }))
+                    ShowToast("这条运营来讯暂时无法打开。");
+            }, 38);
+            button.name = "rda-operations-story";
+            button.style.marginTop = 8;
+            button.style.alignSelf = Align.FlexStart;
+            parent.Add(button);
         }
     }
 

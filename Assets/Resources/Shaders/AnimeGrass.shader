@@ -190,6 +190,12 @@ ENDHLSL
                 }
 
                 // the same blue distance as the land
+                half surfWet = 0.0h, surfSnow = 0.0h;
+                half3 weatherDummy = color;
+                WufengApplyWeatherSurface(weatherDummy, i.positionWS, N, 0.90h, surfWet, surfSnow);
+                color = lerp(color, weatherDummy, 0.88h);
+                // 雨中草尖水珠清脆闪光与青白润泽高光
+                color += WufengWeatherSpecular(N, V, sun.direction, sun.color * (0.45h + 0.55h * lit), surfWet * 1.15h, surfSnow);
                 color = WufengAir(color, distance(_WorldSpaceCameraPos, i.positionWS), unity_FogColor.rgb, day);
 
                 color = MixFog(color, i.fog);

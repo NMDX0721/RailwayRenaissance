@@ -25,6 +25,7 @@ public class SceneData
     public CharacterEntry[] chars; // 场景级默认立绘（可选）
     public string e;              // 场景级默认表情（可选）
     public string phone;          // 非空=通话中，显示通话条；值可为对方名字（如 "老陈"）
+    public bool endScript;       // 互斥结局场景播完后直接结束剧本
     public DialogueEntry[] d;
 }
 

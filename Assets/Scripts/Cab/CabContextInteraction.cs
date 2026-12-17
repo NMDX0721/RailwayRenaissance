@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using RailwayRenaissance.UI.Interact;
+using RailwayRenaissance.UI.Tablet.SystemShell;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
@@ -541,34 +542,108 @@ namespace RailwayRenaissance.Cab
             actionRect=card.Show(view,focusedCollider.bounds.center,title,items,selected,progress,PrimaryLabel,
                 i=>{selected=i;holdStart=-1;inputAfter=Time.unscaledTime+.2f;});
         }
+        int settingsTab;      // 0 操作, 1 画面, 2 声音, 3 帮助
         InteractPanel SettingsPage()
         {
-            var p = new InteractPanel(PanelDock.Center, 720f, firstVisit ? "第一次驾驶 · 先选一个顺手的交互键" : "驾驶交互设置", true, 40f);
+            var p = new InteractPanel(PanelDock.Center, 880f, firstVisit ? "选一个顺手的交互键" : "驾驶设置", true, 40f);
             p.Window(CloseSettings, false);                       // Esc is handled with the key capture above
-            p.Text(() => "看向实体部件，读取就近提示，再执行操作。\n无需背下一整张快捷键表；可随时从右侧齿轮按钮修改。");
-            p.Space();
-            p.Text(() => "当前交互键：" + PrimaryLabel, InteractTheme.Body + 2, InteractTheme.Text, true);
-            p.Chips(new InteractPanel.Chip("使用 E", () => SetPrimaryPath("<Keyboard>/e"), () => PrimaryPath == "<Keyboard>/e"),
-                new InteractPanel.Chip("使用鼠标左键", () => SetPrimaryPath("<Mouse>/leftButton"), () => PrimaryPath == "<Mouse>/leftButton"),
-                new InteractPanel.Chip("自定义…", () => { capturing = true; inputAfter = Time.unscaledTime + .3f; }, () => capturing));
-            p.Text(() => capturing ? "请按下新按键；Esc 取消。录入不会操作驾驶台。" : bindingMessage ?? "按键选择会保存，下次启动继续使用。", InteractTheme.Small, InteractTheme.TextMute);
-            p.Space();
-            p.Toggle(() => "准星瞄准（随时单按 Ctrl 切换；关闭时用鼠标指向部件）", () => AimInput.Crosshair, v => AimInput.Crosshair = v);
-            p.Toggle(() => "驾驶引导（从启机到收车，按车辆实际状态推进）", () => guide, v => guide = v);
-            p.Toggle(() => "车辆破损（脱轨时碎窗、凹陷、部件脱落；关闭后仍会超速报警和脱轨，车体保持完好）", () => CabDerailment.DamageOn, v => CabDerailment.DamageOn = v);
-            p.Chips(new InteractPanel.Chip("从头走一遍引导", () => { RestartGuide(); CloseSettings(); }, null, () => !capturing));
-            p.Space();
-            p.Text(() => "Shift 加速方式", InteractTheme.Body + 2, InteractTheme.Text, true);
-            p.Dials(new InteractPanel.Chip("按住加速", () => Stride.ToggleMode = false, () => !Stride.ToggleMode).With(Icon.Walk),
-                new InteractPanel.Chip("单按切换", () => Stride.ToggleMode = true, () => Stride.ToggleMode).With(Icon.Run));
-            p.Text(() => "双击 Shift 进入极速。加速慢慢消耗体力，极速消耗很快；停下或走路时恢复。", InteractTheme.Small);
-            p.Space();
-            p.Text(() => "多动作：滚轮、↑↓ 或点击动作名称切换，再按交互键。\n靠近只显示提示，不自动操作。停机、紧急位需长按确认。\n设置面板打开时停止交互，机车模拟继续运行。", InteractTheme.Small);
-            p.Text(() => "硬核：以实体部件操作为主，快捷键作为可选补充。\n休闲：规划由小黄鼠协助复杂流程；当前尚未接入。", InteractTheme.Small, InteractTheme.TextMute);
-            p.Space(14f);
-            p.Chips(new InteractPanel.Chip("打开测试面板（临时停放制动入口）", () => { driver.ReviewPanelVisible = true; CloseSettings(); }, null, () => driver != null && !capturing));
-            p.Chips(new InteractPanel.Chip(firstVisit ? "按这个设置开始练习" : "保存并返回", CloseSettings, () => true, () => !capturing));
+            p.Aside(190f, .62f);
+            if (firstVisit) settingsTab = 0;
+            p.Pager(() => settingsTab, i => { if (!capturing) settingsTab = i; }, 452f, new[] { "操作", "画面", "声音", "帮助" },
+                () => ControlsPage(p), () => QualityPage(p), () => SoundPage(p), () => HelpPage(p));
+            p.Pills(new InteractPanel.Chip(firstVisit ? "开始练习" : "完成", CloseSettings, () => true, () => !capturing));
             return p;
+        }
+        string KeyCap => PrimaryPath == "<Keyboard>/e" || PrimaryPath.StartsWith("<Mouse>/", StringComparison.Ordinal) ? "…" : PrimaryLabel;
+        void ControlsPage(InteractPanel p)
+        {
+            p.Group("交互键", () =>
+            {
+                p.Dials(new InteractPanel.Chip("E 键", () => SetPrimaryPath("<Keyboard>/e"), () => !capturing && PrimaryPath == "<Keyboard>/e").Cap(() => "E"),
+                    new InteractPanel.Chip("鼠标左键", () => SetPrimaryPath("<Mouse>/leftButton"), () => !capturing && PrimaryPath == "<Mouse>/leftButton").With(Icon.Mouse),
+                    new InteractPanel.Chip(() => capturing ? "按任意键" : "自定义", () => { capturing = true; inputAfter = Time.unscaledTime + .3f; },
+                        () => capturing || PrimaryPath != "<Keyboard>/e" && PrimaryPath != "<Mouse>/leftButton").Cap(() => KeyCap));
+                p.Text(() => capturing ? "Esc 取消" : bindingMessage, InteractTheme.Small, InteractTheme.TextMute, false, () => capturing || bindingMessage != null);
+            });
+            p.Group("Shift 加速", () => p.Dials(new InteractPanel.Chip("按住", () => Stride.ToggleMode = false, () => !Stride.ToggleMode).With(Icon.Walk),
+                new InteractPanel.Chip("单按切换", () => Stride.ToggleMode = true, () => Stride.ToggleMode).With(Icon.Run)));
+            p.Group("辅助", () => p.Dials(new InteractPanel.Chip("准星", () => AimInput.Crosshair = !AimInput.Crosshair, () => AimInput.Crosshair).With(Icon.Marker),
+                new InteractPanel.Chip("驾驶引导", () => guide = !guide, () => guide).With(Icon.Book),
+                new InteractPanel.Chip("车辆破损", () => CabDerailment.DamageOn = !CabDerailment.DamageOn, () => CabDerailment.DamageOn).With(Icon.Alert),
+                new InteractPanel.Chip("重走引导", () => { RestartGuide(); CloseSettings(); }, null, () => !capturing).With(Icon.Power),
+                new InteractPanel.Chip("测试面板", () => { driver.ReviewPanelVisible = true; CloseSettings(); }, null, () => driver != null && !capturing).With(Icon.Wrench)));
+        }
+        void QualityPage(InteractPanel p)
+        {
+            InteractPanel.Chip Level(int index) => new InteractPanel.Chip(AtoRenderQuality.LevelNames[index], () => AtoRenderQuality.SetLevel(index), () => AtoRenderQuality.Level == index);
+            p.Group("预设", () => p.Dials(Level(0).With(Icon.Level1), Level(1).With(Icon.Level2), Level(2).With(Icon.Level3), Level(AtoRenderQuality.Custom).With(Icon.Wrench)));
+            // the single items under the presets: pressing any of them makes the mix 自定义
+            void Row(Icon picture, string name, AtoRenderQuality.Option option)
+            {
+                var values = AtoRenderQuality.Choices(option);
+                p.Steps(picture, name, Array.ConvertAll(values, v => AtoRenderQuality.Word(option, v)), () => Array.IndexOf(values, AtoRenderQuality.Get(option)), i => AtoRenderQuality.Set(option, values[i]));
+            }
+            p.Group(null, () =>
+            {
+                Row(Icon.Pixels, "渲染精度", AtoRenderQuality.Option.ScalePercent);
+                Row(Icon.Edges, "抗锯齿", AtoRenderQuality.Option.Msaa);
+                Row(Icon.Sunset, "阴影距离", AtoRenderQuality.Option.ShadowDistance);
+                Row(Icon.Layers, "阴影分级", AtoRenderQuality.Option.Cascades);
+            });
+            // the same saved values as the tablet's display settings
+            p.Group(null, () =>
+            {
+                var caps = new System.Collections.Generic.SortedSet<int> { 0, 30, 60, 90, 120, 165, 240 };
+                caps.Add(FramePacing.Cap);
+                var values = new int[caps.Count]; caps.CopyTo(values);
+                p.Steps(Icon.Gauge, "帧率上限", Array.ConvertAll(values, v => v == 0 ? "同步" : v + " 帧"), () => Array.IndexOf(values, FramePacing.Cap), i => FramePacing.Set(values[i]));
+                Percent(p, Icon.Sun, "亮度", Mathf.RoundToInt(TabletDisplayPreferences.MinBrightness * 100f),
+                    () => TabletDisplayPreferences.Brightness, TabletDisplayPreferences.SetBrightness);
+            });
+            p.Group(null, () =>
+            {
+                InteractPanel.Chip Switch(string name, AtoRenderQuality.Option option, Icon picture)
+                    => new InteractPanel.Chip(name, () => AtoRenderQuality.Set(option, 1 - AtoRenderQuality.Get(option)), () => AtoRenderQuality.Get(option) > 0).With(picture);
+                p.Dials(Switch("环境遮蔽", AtoRenderQuality.Option.AmbientOcclusion, Icon.Shade), Switch("车灯阴影", AtoRenderQuality.Option.LocalShadows, Icon.Lamp),
+                    new InteractPanel.Chip("全屏", () => Screen.fullScreen = !Screen.fullScreen, () => Screen.fullScreen).With(Icon.Expand),
+                    new InteractPanel.Chip("显示帧率", () => FPSDisplay.SetActive(PlayerPrefs.GetInt("ShowFPS", 0) != 1), () => PlayerPrefs.GetInt("ShowFPS", 0) == 1).With(Icon.Clock));
+            });
+            p.Text(AtoRenderQuality.InForce, InteractTheme.Small - 1, InteractTheme.TextMute);
+        }
+        // a 0..1 level as a continuous line in whole percent
+        static void Percent(InteractPanel p, Icon picture, string name, int from, Func<float> get, Action<float> set)
+        {
+            var words = new string[101 - from];
+            for (int i = 0; i < words.Length; i++) words[i] = (from + i) + "%";
+            p.Steps(picture, name, words, () => Mathf.Clamp(Mathf.RoundToInt(get() * 100f) - from, 0, words.Length - 1), i => set((from + i) / 100f));
+        }
+        void SoundPage(InteractPanel p)
+        {
+            // the same levels as the tablet's sound settings
+            p.Group("音量", () =>
+            {
+                Percent(p, Icon.Speaker, "主音量", 0, () => GameData.MasterVolume, v => GameData.MasterVolume = v);
+                Percent(p, Icon.Note, "背景音乐", 0, () => GameData.BGMVolume, v => GameData.BGMVolume = v);
+                Percent(p, Icon.Alert, "音效", 0, () => GameData.SFXVolume, v => GameData.SFXVolume = v);
+                Percent(p, Icon.Book, "剧情配音", 0, () => VNPresentationSettings.VoiceVolume, VNPresentationSettings.SetVoiceVolume);
+            });
+            p.Group(null, () => p.Dials(
+                new InteractPanel.Chip("静音", ToggleMute, () => GameData.MasterVolume <= .001f).With(Icon.Off),
+                new InteractPanel.Chip("恢复默认", () => { GameData.MasterVolume = 1f; GameData.BGMVolume = .8f; GameData.SFXVolume = 1f; }).With(Icon.Power)));
+        }
+        float beforeMute = 1f;
+        void ToggleMute()
+        {
+            if (GameData.MasterVolume > .001f) { beforeMute = GameData.MasterVolume; GameData.MasterVolume = 0f; }
+            else GameData.MasterVolume = beforeMute;
+        }
+        void HelpPage(InteractPanel p)
+        {
+            InteractPanel.Chip Tip(string words) => new InteractPanel.Chip(words, null);
+            p.Group("看向部件 → 读提示 → 操作", () => p.Dials(Tip("执行").Cap(() => PrimaryLabel.Length <= 3 ? PrimaryLabel : "键"),
+                Tip("滚轮切换").With(Icon.Mouse), Tip("↑↓ 切换").Cap(() => "↑↓"), Tip("长按确认").With(Icon.Clock)));
+            p.Group("移动", () => p.Dials(Tip("Shift 加速").With(Icon.Run), Tip("双击极速").With(Icon.Sprint), Tip("停下恢复").With(Icon.Walk)));
+            p.Group("注意", () => p.Dials(Tip("暂停交互").With(Icon.Off), Tip("超速脱轨").With(Icon.Alert)));
         }
     }
 }

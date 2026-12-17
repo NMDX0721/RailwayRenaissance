@@ -12,6 +12,7 @@ namespace RailwayRenaissance.World
     /// </summary>
     public sealed class WufengSunGlow : MonoBehaviour
     {
+        public static bool DisableShaftsForDiag { get; set; }
         static readonly string[] Cars = { "CabInterior_Blockout", "Car2_Intermediate", "Car3_Tail" };
 
         Volume volume;
@@ -62,17 +63,24 @@ namespace RailwayRenaissance.World
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             volume.sharedProfile = profile;
             var bloom = profile.Add<Bloom>();
-            bloom.threshold.Override(0.78f);
-            bloom.intensity.Override(0.62f);
-            bloom.scatter.Override(0.74f);
+            bloom.threshold.Override(1.18f);
+            bloom.intensity.Override(0.24f);
+            bloom.scatter.Override(0.66f);
         }
 
         void Draw(ScriptableRenderContext context, Camera cam)
         {
+            if (global::GameMainUI.OverlayWorldCovered) return;
             if (volume == null || cam != Camera.main) return;
             bool on = WufengAnimeInterior.On && !Indoors(cam.transform.position);
-            volume.weight = on ? 1f : 0f;
-            if (!on || shafts == null) return;
+            float sunVis = CorridorWeatherState.SunVisibility;
+            float rain = CorridorWeatherState.RainIntensity;
+            float storm = CorridorWeatherState.StormCloud;
+            float shaftFactor = Mathf.Clamp01(Mathf.InverseLerp(0.15f, 0.75f, sunVis));
+            float sunshowerBoost = (rain > 0.15f && sunVis > 0.5f) ? Mathf.Lerp(1.0f, 1.35f, Mathf.Clamp01(rain * sunVis * 1.6f)) : 1.0f;
+            volume.weight = on ? Mathf.Lerp(0.35f, 1.0f, shaftFactor) : 0f;
+            if (!on || shafts == null || shaftFactor <= 0.01f || DisableShaftsForDiag) return;
+            shafts.SetFloat("_ShaftStrength", 2.0f * shaftFactor * sunshowerBoost * (1f - storm * (1f - sunVis) * 0.6f));
             cam.GetUniversalAdditionalCameraData().requiresDepthTexture = true;
             var draw = new RenderParams(shafts)
             {

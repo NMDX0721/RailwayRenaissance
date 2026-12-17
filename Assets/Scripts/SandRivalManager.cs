@@ -3,6 +3,20 @@ using UnityEngine;
 
 public static class SandRivalManager
 {
+    [System.Serializable]
+    public struct CityState
+    {
+        public string cityId;
+        public float penetration;
+    }
+
+    [System.Serializable]
+    public sealed class SaveState
+    {
+        public CityState[] cities;
+        public int daysSinceLastAction;
+    }
+
     private static Dictionary<string, float> cityPenetration;
     private static int daysSinceLastAction;
 
@@ -94,6 +108,26 @@ public static class SandRivalManager
             Initialize();
         if (cityId != null)
             cityPenetration[cityId] = Mathf.Clamp01(value);
+    }
+
+    public static SaveState CaptureState()
+    {
+        if (cityPenetration == null) return null;
+        var cities = new List<CityState>(cityPenetration.Count);
+        foreach (var city in cityPenetration)
+            cities.Add(new CityState { cityId = city.Key, penetration = city.Value });
+        return new SaveState { cities = cities.ToArray(), daysSinceLastAction = daysSinceLastAction };
+    }
+
+    public static void RestoreState(SaveState saved, WorldGen.WorldSeedData seed)
+    {
+        if (seed != null) InitializeFromSeed(seed);
+        else Initialize();
+        if (saved?.cities == null) return;
+        foreach (var city in saved.cities)
+            if (!string.IsNullOrEmpty(city.cityId) && !float.IsNaN(city.penetration))
+                SetPenetration(city.cityId, city.penetration);
+        daysSinceLastAction = Mathf.Max(0, saved.daysSinceLastAction);
     }
 
     public static SandAction CheckForAction()

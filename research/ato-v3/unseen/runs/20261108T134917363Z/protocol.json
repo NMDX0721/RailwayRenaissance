@@ -1,0 +1,32 @@
+{
+  "frozenUtc": "2026-11-08T13:49:13.9738166Z",
+  "seeds": [
+    65001,
+    65002,
+    65003,
+    65004,
+    65005
+  ],
+  "scenarios": [
+    "nominal",
+    "moderate_wet",
+    "heavy_uphill",
+    "late_slip"
+  ],
+  "repeats": 2,
+  "task": "900m; 12/18/10 m/s; arrival 120 \u002B/- 5s; stop \u002B/-5m; 50Hz plant, 10Hz control",
+  "scenarioDefinitions": "nominal: default; moderate_wet: mass 1.05, brakes 0.88, grip 0.55, grade -3; heavy_uphill: mass 1.12, brakes 1.0, grade \u002B7; late_slip: mass 1.0, brakes 0.92, grade 0 then at t=35s grip 0.42 and grade -6. None of these parameter sets was used in any earlier protocol; seeds 65001-65005 are new.",
+  "metrics": "success = no intervention, no timeout, zero ticks above limit\u002B0.15 m/s, |stop error|\u003C=5 m, arrival 115-125 s. Compared: V2 adaptive controller vs V3 with the corrected 25-tick brake dwell (control state version 3), same plant, same scenarios, same seeds. All 240 runs are reported whatever the outcome; no parameter or source is changed after this file is written.",
+  "hashes": {
+    "Assets/Scripts/Cab/CabSimulation.cs": "0AF428C61462A421D5BEC262191D807C650EF9397D6B4D8573D41F48DDA21F79",
+    "Assets/Scripts/Cab/CabSimulationCodec.cs": "D95941A89EF803377EF56F7D54FFD82CAAE6F8BC136773AA7FA1FD0EBD510B36",
+    "Assets/Scripts/Cab/Research/AtoRouteTask.cs": "77938C25302179CFBCC1E1DD5BC9A899DBBE2A41D658080529CDB1583AF3807D",
+    "Assets/Scripts/Cab/Research/AtoTrajectoryPlanner.cs": "F3503F7CE0654BBF3A2A2DC817E90CC75039A1359434F7B3D7FF978867E7314F",
+    "Assets/Scripts/Cab/Research/CabAtoController.cs": "8D0123DD32C4E146412228DC53B16AC4F27B0A751B5709A355E301EDFA7B446C",
+    "Assets/Scripts/Cab/Research/CabAtoControllerV2.cs": "5614DC59E7DD362ABAD9A6C02407DD9DD4312F7D4ED1071433183E3D235B59CF",
+    "Assets/Scripts/Cab/Research/CabAtoControllerV3.cs": "96BB0CA1C9CF535788DE0052E25BBF9F29A62E58F9915CC87029C724A438A4DF",
+    "research/ato-v3/unseen/FrozenUnseen.cs": "CB7900338F027887DF833365459B347FF63815533BA0ECD8545C65C5B662A09B",
+    "research/ato-v3/unseen/AtoUnseen.csproj": "32FC286C1B495905C8FD0C5463F9DB6101AEF0CB45F11FB8D17A98EC57385EC4",
+    "research/ato-v3/unseen/Program.cs": "A620BAEE37C532CAAC7601C102DB3741AC4DC7F7CE42E2AF4C50E77F1A8AE04A"
+  }
+}

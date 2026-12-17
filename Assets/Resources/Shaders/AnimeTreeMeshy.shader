@@ -172,10 +172,13 @@ Shader "RailwayRenaissance/AnimeTreeMeshy"
                 float broad = Noise(i.positionWS * 0.9) * 0.65 + Noise(i.positionWS * 3.1) * 0.35 - 0.5;
                 albedo *= 1.0h + broad * half3(0.30h, 0.22h, 0.10h);
 
+                half surfWet = 0.0h, surfSnow = 0.0h;
+                WufengApplyWeatherSurface(albedo, i.positionWS, N, 0.95h, surfWet, surfSnow);
                 half3 color = albedo * light * (1.0h - _Metallic * 0.45h);
                 half3 H = SafeNormalize(sun.direction + V);
                 half spot = pow(saturate(dot(N, H)), exp2(_Smoothness * 8.0h + 2.0h));
                 color += sunColor * lit * smoothstep(0.2h, 0.8h, spot) * _Smoothness * _Smoothness * 0.3h;
+                color += WufengWeatherSpecular(N, V, sun.direction, sun.color * lit, surfWet, surfSnow);
 
                 // —— 叶的透光：真逆光时暖黄绿且有下限（被别的叶挡住一部分仍漏光）；叶背受阳光时给仰视的暖柔光
                 half reach = lerp(0.50h, 1.0h, smoothstep(0.15h, 0.85h, sun.shadowAttenuation)) * WufengSunOn(sun.color);

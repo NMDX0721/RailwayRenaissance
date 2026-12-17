@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Xingning
+  m_Controller: {fileID: 9100000, guid: 7866de5244f8bf6459ac9106caf65a4f, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -1610863427237328480, guid: 52eb825e6a2de454db7eb889e5cfc24a, type: 3}
+    m_OverrideClip: {fileID: -1610863427237328480, guid: 2a8c400fcc49fd6409b8a355911e1b90, type: 3}
+  - m_OriginalClip: {fileID: -7892099446301552508, guid: b2f4b1df59901044fa337ea98bdb9fe9, type: 3}
+    m_OverrideClip: {fileID: -9121621101649706817, guid: 2a8c400fcc49fd6409b8a355911e1b90, type: 3}

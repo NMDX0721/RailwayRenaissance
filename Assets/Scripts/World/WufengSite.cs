@@ -1,6 +1,11 @@
+using System;
+using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 namespace RailwayRenaissance.World
 {
@@ -38,27 +43,73 @@ namespace RailwayRenaissance.World
                    || n.StartsWith("Tea_Terraces_Combined", System.StringComparison.Ordinal) && n.Contains("Tea_Foliage");
         }
 
+        /// <summary>从平板启动 3D 线路时置位：初始化分到多帧里做并上报进度，窗口不会整段无响应。</summary>
+        public static bool Gentle;
+        /// <summary>分帧准备还没做完。</summary>
+        public static bool Building { get; private set; }
+        public static void MarkBuilding() => Building = true;     // 场景一加载完就置位，免得启动器在第一帧之前误以为已做完
+
         public static void Prepare(Scene scene)
         {
-            solid.Clear();
-            trunks.Clear();
-            tea.Clear();
-            marking = solid;
-            clones.Clear();
-            puddles.Clear();
-            LargestLift = 0f;
-            streamer = null;
-            foreach (var root in scene.GetRootGameObjects())
-                if (streamer == null) streamer = root.GetComponentInChildren<CorridorTerrainStreamer>(true);
-            if (streamer == null) return;
+            var steps = Steps(scene, false);
+            while (steps.MoveNext()) { }
+        }
 
-            MarkTrack();
-            var moving = new List<Transform>();
-            foreach (var root in scene.GetRootGameObjects())
-                MarkStructures(root.transform, moving);
-            if (WufengAnimeInterior.On) Raise(moving);
-            Pour();
-            WufengEcology.Build(streamer.Tiles);              // 起伏之后的地形：栽种与地表材质共用
+        // 同一套步骤：slice 为真时每步之间让出一帧，栅格化放到后台线程并上报进度（占整条进度的 30%~80%）
+        public static IEnumerator Steps(Scene scene, bool slice)
+        {
+            Building = true;
+            try
+            {
+                solid.Clear();
+                trunks.Clear();
+                tea.Clear();
+                marking = solid;
+                clones.Clear();
+                pieces.Clear();
+                puddles.Clear();
+                LargestLift = 0f;
+                streamer = null;
+                foreach (var root in scene.GetRootGameObjects())
+                    if (streamer == null) streamer = root.GetComponentInChildren<CorridorTerrainStreamer>(true);
+                if (streamer == null) yield break;
+
+                StageLoad.Set(.30f, "铺设轨道占位");
+                WufengStationStreet.Install(scene);
+#if UNITY_EDITOR
+                VillageDraft.WufengVillageRoute.Install(scene);
+#endif
+                MarkTrack();
+                if (slice) yield return null;
+                StageLoad.Set(.33f, "记录建筑与地物");
+                var moving = new List<Transform>();
+                foreach (var root in scene.GetRootGameObjects())
+                    MarkStructures(root.transform, moving);
+                if (slice) yield return null;
+                ReadGrounds();
+                if (slice)
+                {
+                    var task = Task.Run(MarkPieces);
+                    while (!task.IsCompleted) { StageLoad.Part(.38f, .62f, marked / (float)Mathf.Max(1, markTotal)); yield return null; }
+                    if (task.IsFaulted) throw task.Exception;
+                }
+                else MarkPieces();
+                StageLoad.Set(.62f, "整理地形起伏");
+                if (WufengAnimeInterior.On)
+                {
+                    var raise = Raise(moving, slice);
+                    while (raise.MoveNext()) yield return null;
+                }
+                StageLoad.Set(.74f, "布置水洼");
+                foreach (var root in scene.GetRootGameObjects())
+                    if (root.TryGetComponent<WufengStationStreet>(out var street)) street.Grade(streamer);
+                Pour();
+                if (slice) yield return null;
+                StageLoad.Set(.77f, "分布生态");
+                WufengEcology.Build(streamer.Tiles);              // 起伏之后的地形：栽种与地表材质共用
+                StageLoad.Set(.80f);
+            }
+            finally { Building = false; }
         }
 
         public static Terrain TileAt(float x, float z)
@@ -141,63 +192,128 @@ namespace RailwayRenaissance.World
             foreach (Transform child in node) MarkStructures(child, moving);
         }
 
-        // 只记贴近地面的部分：架空电线、屋顶不占地
-        static bool NearGround(Vector3 p)
+        // 只记贴近地面的部分：架空电线、屋顶不占地。
+        // 栅格化是纯计算，量很大（几百万个取样点），所以网格与地形高度在主线程读出来，分给各核心并行记格。
+        sealed class Piece
         {
-            float g = Ground(p);
-            return p.y - g < 3f && p.y - g > -0.25f;          // 埋在土里的基础不占地面
+            public Vector3[] v; public int[] tris; public int from, to;      // 一段三角形；tris 为空时记顶点
+            public Matrix4x4 toWorld; public Bounds box; public Vector3Int steps; public bool intoTea;
         }
+        static readonly List<Piece> pieces = new();
+        static (Vector3 at, Vector3 size, int res, float[,] h)[] grounds;
+        const int Chunk = 1500;
 
         static void MarkMesh(Bounds b, Mesh mesh, Matrix4x4 toWorld)
         {
+            bool intoTea = marking == tea;
             if (mesh.isReadable && Mathf.Max(b.size.x, b.size.z) > 6f)
             {
                 var v = mesh.vertices;
                 for (int i = 0; i < v.Length; i++) v[i] = toWorld.MultiplyPoint3x4(v[i]);
                 var tris = mesh.triangles;
                 bool dense = tris.Length > 600000;
-                if (dense)
-                {
-                    foreach (var p in v)
-                        if (NearGround(p)) marking.Add(Key(p.x, p.z));
-                    return;
-                }
-                for (int i = 0; i + 2 < tris.Length; i += 3)
-                {
-                    Vector3 a = v[tris[i]], bb = v[tris[i + 1]], c = v[tris[i + 2]];
-                    float longest = Mathf.Max((bb - a).magnitude, (c - a).magnitude, (c - bb).magnitude);
-                    int n = Mathf.Clamp(Mathf.CeilToInt(longest / 0.8f), 1, 40);
-                    for (int u = 0; u <= n; u++)
-                    for (int w = 0; w <= n - u; w++)
-                    {
-                        var p = a + (bb - a) * (u / (float)n) + (c - a) * (w / (float)n);
-                        if (NearGround(p)) marking.Add(Key(p.x, p.z));
-                    }
-                }
+                int count = dense ? v.Length : tris.Length / 3;
+                for (int from = 0; from < count; from += Chunk)
+                    pieces.Add(new Piece { v = v, tris = dense ? null : tris, from = from, to = Mathf.Min(from + Chunk, count), intoTea = intoTea });
                 return;
             }
             if (Mathf.Max(b.size.x, b.size.z) > 60f || b.min.y - Ground(b.center) > 3f) return;
             // 其余按模型自身朝向的包围盒表面记，斜放的墙段不再按外接大方框占地
             var box = mesh.bounds;
             var steps = new Vector3Int(Steps(toWorld, Vector3.right * box.size.x), Steps(toWorld, Vector3.up * box.size.y), Steps(toWorld, Vector3.forward * box.size.z));
+            pieces.Add(new Piece { box = box, toWorld = toWorld, steps = steps, intoTea = intoTea });
+        }
+
+        static int Steps(Matrix4x4 m, Vector3 edge) => Mathf.Clamp(Mathf.CeilToInt(m.MultiplyVector(edge).magnitude / 0.7f), 1, 90);
+
+        // 地形高度的线程安全读法（高度图双线性插值）
+        static bool NearGroundAny(Vector3 p)
+        {
+            foreach (var (at, size, res, h) in grounds)
+            {
+                if (p.x < at.x || p.x > at.x + size.x || p.z < at.z || p.z > at.z + size.z) continue;
+                float fx = (p.x - at.x) / size.x * (res - 1), fz = (p.z - at.z) / size.z * (res - 1);
+                int x = Math.Min((int)fx, res - 2), z = Math.Min((int)fz, res - 2); fx -= x; fz -= z;
+                float low = h[z, x] + (h[z, x + 1] - h[z, x]) * fx, high = h[z + 1, x] + (h[z + 1, x + 1] - h[z + 1, x]) * fx;
+                float g = at.y + (low + (high - low) * fz) * size.y;
+                return p.y - g < 3f && p.y - g > -0.25f;          // 埋在土里的基础不占地面
+            }
+            return true;
+        }
+
+        // 已记过的格子不用再看地面
+        static void MarkPoint(HashSet<Vector2Int> into, Vector3 p)
+        {
+            var key = Key(p.x, p.z);
+            if (!into.Contains(key) && NearGroundAny(p)) into.Add(key);
+        }
+
+        static void Walk(Piece piece, HashSet<Vector2Int> into)
+        {
+            var v = piece.v;
+            if (v != null && piece.tris == null) { for (int i = piece.from; i < piece.to; i++) MarkPoint(into, v[i]); return; }
+            if (v != null)
+            {
+                var tris = piece.tris;
+                for (int i = piece.from * 3; i < piece.to * 3; i += 3)
+                {
+                    Vector3 a = v[tris[i]], bb = v[tris[i + 1]], c = v[tris[i + 2]];
+                    float longest = Mathf.Max((bb - a).magnitude, (c - a).magnitude, (c - bb).magnitude);
+                    int n = Mathf.Clamp(Mathf.CeilToInt(longest / 0.8f), 1, 40);
+                    for (int u = 0; u <= n; u++)
+                    for (int w = 0; w <= n - u; w++)
+                        MarkPoint(into, a + (bb - a) * (u / (float)n) + (c - a) * (w / (float)n));
+                }
+                return;
+            }
+            var box = piece.box; var steps = piece.steps;
             for (int axis = 0; axis < 3; axis++)
             {
-                int u = (axis + 1) % 3, v = (axis + 2) % 3;
+                int u = (axis + 1) % 3, w = (axis + 2) % 3;
                 for (int side = 0; side <= 1; side++)
                 for (int i = 0; i <= steps[u]; i++)
-                for (int j = 0; j <= steps[v]; j++)
+                for (int j = 0; j <= steps[w]; j++)
                 {
                     var f = Vector3.zero;
                     f[axis] = side;
                     f[u] = i / (float)steps[u];
-                    f[v] = j / (float)steps[v];
-                    var p = toWorld.MultiplyPoint3x4(box.min + Vector3.Scale(box.size, f));
-                    if (NearGround(p)) marking.Add(Key(p.x, p.z));
+                    f[w] = j / (float)steps[w];
+                    MarkPoint(into, piece.toWorld.MultiplyPoint3x4(box.min + Vector3.Scale(box.size, f)));
                 }
             }
         }
 
-        static int Steps(Matrix4x4 m, Vector3 edge) => Mathf.Clamp(Mathf.CeilToInt(m.MultiplyVector(edge).magnitude / 0.7f), 1, 90);
+        static int marked, markTotal;
+
+        static void ReadGrounds()
+        {
+            var read = new List<(Vector3, Vector3, int, float[,])>();
+            foreach (var tile in streamer.Tiles)
+            {
+                var t = tile.terrain;
+                if (t == null) continue;
+                var data = t.terrainData; int res = data.heightmapResolution;
+                read.Add((t.transform.position, data.size, res, data.GetHeights(0, 0, res, res)));
+            }
+            grounds = read.ToArray();
+        }
+
+        // 纯计算部分：不碰 Unity 对象，可以放在后台线程
+        static void MarkPieces()
+        {
+            marked = 0; markTotal = pieces.Count;
+            var gate = new object();
+            Parallel.ForEach(Partitioner.Create(0, pieces.Count, 1),
+                () => (solid: new HashSet<Vector2Int>(), tea: new HashSet<Vector2Int>()),
+                (range, _, mine) =>
+                {
+                    for (int i = range.Item1; i < range.Item2; i++) { Walk(pieces[i], pieces[i].intoTea ? mine.tea : mine.solid); System.Threading.Interlocked.Increment(ref marked); }
+                    return mine;
+                },
+                mine => { lock (gate) { solid.UnionWith(mine.solid); tea.UnionWith(mine.tea); } });
+            pieces.Clear();
+            grounds = null;
+        }
 
         // ---------------------------------------------------------------- 水洼：只放在够平、够空的地方
         static readonly List<Vector4> puddles = new();            // x、z、半径、种子
@@ -244,9 +360,14 @@ namespace RailwayRenaissance.World
             return false;
         }
 
-        /// <summary>把视点附近的水洼交给地形着色器。</summary>
+        /// <summary>把视点附近的水洼交给地形着色器（若实时浅水物理已启用，则由其接管）。</summary>
         public static void ShowPuddles(Vector3 eye)
         {
+            if (CorridorSurfaceWaterSim.Current != null && CorridorSurfaceWaterSim.Current.isActiveAndEnabled)
+            {
+                Shader.SetGlobalFloat("_WufengPuddleCount", 0f);
+                return;
+            }
             close.Clear();
             foreach (var p in puddles)
                 if (Mathf.Abs(p.x - eye.x) < 90f && Mathf.Abs(p.y - eye.z) < 90f) close.Add(p);
@@ -257,7 +378,7 @@ namespace RailwayRenaissance.World
         }
 
         /// <summary>离占位处的距离决定起伏幅度：4 米内不动，11 米外全幅。</summary>
-        static void Raise(List<Transform> moving)
+        static IEnumerator Raise(List<Transform> moving, bool slice)
         {
             const float Coarse = 4f;
             const int Reach = 3;
@@ -298,10 +419,12 @@ namespace RailwayRenaissance.World
                 return (broad * 2.0f + small * 0.8f + Mathf.Max(0f, ridge) * 0.35f) * fade;
             }
 
+            if (slice) yield return null;
             foreach (var tile in streamer.Tiles)
             {
                 var terrain = tile.terrain;
                 if (terrain == null) continue;
+                if (slice) yield return null;
                 var data = Object.Instantiate(terrain.terrainData);
                 data.name = terrain.terrainData.name + " (uneven)";
                 var origin = terrain.transform.position;

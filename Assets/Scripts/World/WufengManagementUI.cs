@@ -14,10 +14,23 @@ namespace RailwayRenaissance.World
     {
         static InteractPanel modal;
         static int activeTab;
+        static int selectedCrewIndex;
+        static int lastSupplyTrustDay = -1;
+        static int lastTeaIntelDay = -1;
+        static int lastTeaOrderDay = -1;
+        static string cachedTeaRumor;
         static string statusToast;
         static float statusToastUntil;
 
-        static readonly string[] TabNames = { "调度台", "策略板", "委托订单", "车库人员", "电台账房", "休息日结" };
+        static readonly string[] TabNames = { "调度台", "策略板", "委托订单", "车库人员", "电台账房", "休息日结", "小卖部与茶摊" };
+        static readonly (string id, string label)[] RoleOptions =
+        {
+            ("driver", "司机"),
+            ("mechanic", "机修"),
+            ("conductor", "站务"),
+            ("dispatcher", "调度"),
+            ("attendant", "乘务")
+        };
 
         public static bool IsOpen => modal != null && modal.Alive;
 
@@ -85,6 +98,7 @@ namespace RailwayRenaissance.World
                 case 3: BuildCrewTab(); break;
                 case 4: BuildFinanceRadioTab(); break;
                 case 5: BuildRestEndDayTab(); break;
+                case 6: BuildShopAndTeaTab(); break;
             }
 
             modal.Space(10f);
@@ -183,6 +197,13 @@ namespace RailwayRenaissance.World
             }
         }
 
+        static string RoleLabel(string roleId)
+        {
+            for (int i = 0; i < RoleOptions.Length; i++)
+                if (RoleOptions[i].id == roleId) return RoleOptions[i].label;
+            return string.IsNullOrEmpty(roleId) ? "待命" : roleId;
+        }
+
         static void BuildCrewTab()
         {
             CrewManager.Initialize();
@@ -190,22 +211,107 @@ namespace RailwayRenaissance.World
             modal.Text(() => $"车库与班组成员（{crew?.Count ?? 0} 人） · 机车车况 {GameData.TrainCondition}%",
                 InteractTheme.Body + 1, InteractTheme.Text, bold: true);
 
-            if (crew == null || crew.Count == 0)
+            if (crew != null && crew.Count > 0)
+            {
+                selectedCrewIndex = Mathf.Clamp(selectedCrewIndex, 0, crew.Count - 1);
+                var selectorChips = new InteractPanel.Chip[crew.Count];
+                for (int i = 0; i < crew.Count; i++)
+                {
+                    int idx = i;
+                    var member = crew[i];
+                    selectorChips[i] = new InteractPanel.Chip(
+                        $"{member.name}·{RoleLabel(member.role)}",
+                        () => { selectedCrewIndex = idx; Rebuild(); },
+                        () => selectedCrewIndex == idx);
+                }
+                modal.Chips(selectorChips);
+
+                var m = crew[selectedCrewIndex];
+                if (m != null)
+                {
+                    string status = CrewManager.GetCrewStatusText(m.id);
+                    string restTag = m.isResting ? "休假中" : $"连班 {m.consecutiveWorkDays} 天";
+                    string trainTag = m.trainingCooldownDays > 0 ? $"培训冷却 {m.trainingCooldownDays} 天" : "可安排培训";
+                    modal.Text(() =>
+                        $"• {m.name}（{RoleLabel(m.role)} · 日薪 {m.baseSalary} 沙币）— 疲劳 {m.fatigue}% · 忠诚 {m.loyalty:F0} · {restTag} · {trainTag}\n" +
+                        $"  {status}",
+                        InteractTheme.Small);
+
+                    var roleChips = new InteractPanel.Chip[RoleOptions.Length];
+                    for (int r = 0; r < RoleOptions.Length; r++)
+                    {
+                        string roleId = RoleOptions[r].id;
+                        string roleLabel = RoleOptions[r].label;
+                        roleChips[r] = new InteractPanel.Chip(
+                            $"派岗:{roleLabel}",
+                            () =>
+                            {
+                                CrewManager.AssignRole(m.id, roleId);
+                                ShowToast($"已将 {m.name} 调派至「{roleLabel}」岗位。");
+                            },
+                            () => m.role == roleId);
+                    }
+                    modal.Chips(roleChips);
+
+                    string restBtn = m.isResting ? "召回返岗" : "安排休假";
+                    string trainBtn = m.trainingCooldownDays > 0
+                        ? $"技能培训（冷却 {m.trainingCooldownDays} 天）"
+                        : "技能培训（200 沙币）";
+                    modal.Chips(
+                        new InteractPanel.Chip(restBtn, () =>
+                        {
+                            bool nextRest = !m.isResting;
+                            CrewManager.SetResting(m.id, nextRest);
+                            ShowToast(nextRest ? $"已安排 {m.name} 休假恢复。" : $"已召回 {m.name} 返岗执勤。");
+                        }),
+                        new InteractPanel.Chip(trainBtn, () =>
+                        {
+                            if (CrewManager.Train(m.id))
+                                ShowToast($"已为 {m.name} 安排技能培训（花费 200 沙币，技能稳步提升）。");
+                            else if (m.trainingCooldownDays > 0)
+                                ShowToast($"{m.name} 培训冷却中，还需 {m.trainingCooldownDays} 天。");
+                            else
+                                ShowToast("资金不足 200 沙币，暂无法安排技能培训。");
+                        }));
+                }
+            }
+            else
             {
                 modal.Text(() => "暂无在册乘务/保线成员。");
-                return;
             }
 
-            int shown = 0;
-            foreach (var m in crew)
+            modal.Space(6f);
+            modal.Text(() => "站务人才招募", InteractTheme.Body, InteractTheme.Text, bold: true);
+            var cooldowns = CrewManager.GetChannelCooldowns();
+            modal.Chips(
+                BuildRecruitChip("community", "社区推荐", 0, cooldowns),
+                BuildRecruitChip("ad", "广告招聘", 500, cooldowns),
+                BuildRecruitChip("headhunter", "猎头推荐", 2000, cooldowns));
+        }
+
+        static InteractPanel.Chip BuildRecruitChip(string channel, string label, int cost, Dictionary<string, int> cooldowns)
+        {
+            int cd = cooldowns != null && cooldowns.TryGetValue(channel, out int rem) ? rem : 0;
+            string costStr = cost <= 0 ? "免费" : $"{cost} 沙币";
+            string text = cd > 0 ? $"{label}（冷却 {cd} 天）" : $"{label}（{costStr}）";
+            return new InteractPanel.Chip(text, () =>
             {
-                if (m == null || shown >= 5) break;
-                shown++;
-                string status = CrewManager.GetCrewStatusText(m.id);
-                string restTag = m.isResting ? "休假中" : $"连班 {m.consecutiveWorkDays} 天";
-                string line = $"• {m.name}（{m.role} · 日薪 {m.baseSalary}）— 疲劳 {m.fatigue}% · 忠诚 {m.loyalty:F0} · {restTag}\n  {status}";
-                modal.Text(() => line, InteractTheme.Small);
-            }
+                if (CrewManager.RecruitByChannel(channel))
+                {
+                    var all = CrewManager.GetAllCrew();
+                    if (all != null && all.Count > 0) selectedCrewIndex = all.Count - 1;
+                    string newbie = all != null && all.Count > 0 ? all[all.Count - 1].name : "新成员";
+                    ShowToast($"已通过{label}录用「{newbie}」，已加入车库班组！");
+                }
+                else if (cd > 0)
+                {
+                    ShowToast($"{label}冷却中，还需 {cd} 天。");
+                }
+                else
+                {
+                    ShowToast($"资金不足 {cost} 沙币，无法通过{label}招募。");
+                }
+            });
         }
 
         static void BuildFinanceRadioTab()
@@ -228,6 +334,8 @@ namespace RailwayRenaissance.World
                 modal.Space(6f);
                 modal.Text(() => $"最近一次日结（第 {r.Day} 日）：{r.EventTitle}", InteractTheme.Body, InteractTheme.Text, bold: true);
                 modal.Text(() => r.EventDescription, InteractTheme.Small);
+                if (!string.IsNullOrEmpty(r.OperationsStoryNotice))
+                    modal.Text(() => r.OperationsStoryNotice, InteractTheme.Small, InteractTheme.Accent);
             }
         }
 
@@ -250,8 +358,115 @@ namespace RailwayRenaissance.World
                     CrewVitals.Eat(0.25f);
                     var atmos = CorridorAtmosphereController.Current ?? Object.FindAnyObjectByType<CorridorAtmosphereController>();
                     if (atmos != null) atmos.SetHour(7.5f);
-                    ShowToast($"第 {report.Day} 日已结算：资金 {report.MoneyDelta:+#;-#;0} · {report.FinanceLine} · {report.TrustLine}（已自动存档）");
+                    string summary = $"第 {report.Day} 日已结算：资金 {report.MoneyDelta:+#;-#;0} · {report.FinanceLine} · {report.TrustLine}（已自动存档）";
+                    if (!string.IsNullOrEmpty(report.OperationsStoryNotice))
+                        summary += "\n" + report.OperationsStoryNotice;
+                    ShowToast(summary);
                 }, () => true));
+
+            var episode = OperationsStory.Pending(GameData.GetDay());
+            if (episode != null)
+                modal.Chips(new InteractPanel.Chip("阅读运营来讯 · " + episode.Title, () =>
+                {
+                    if (VNManager.TryStartOperationsEpisode(episode, () => Open(5)))
+                        Close();
+                    else
+                        ShowToast("这条运营来讯暂时无法打开。");
+                }));
+        }
+
+        static void BuildShopAndTeaTab()
+        {
+            int today = GameData.GetDay();
+            modal.Text(() => "站前铁路小卖部（日常补给与机车备品）", InteractTheme.Body + 1, InteractTheme.Text, bold: true);
+            modal.Text(() => $"当前资金：{GameData.GetMoney():N0} 沙币 · 活力 {Mathf.RoundToInt(CrewVitals.Vitality * 100f)}% · 饱食 {Mathf.RoundToInt(CrewVitals.Satiety * 100f)}% · 车况 {GameData.TrainCondition}%",
+                InteractTheme.Small);
+
+            bool supplyDoneToday = lastSupplyTrustDay == today;
+            modal.Chips(
+                new InteractPanel.Chip("站台热便当（18 沙币）", () =>
+                {
+                    if (!TrySpendMoney(18)) return;
+                    CrewVitals.Eat(0.45f);
+                    CrewVitals.Rest(0.10f);
+                    ShowToast("吃了热气腾腾的站台便当，饱食 +45%，活力 +10%。");
+                }),
+                new InteractPanel.Chip("五鼠奶酪干粮（12 沙币）", () =>
+                {
+                    if (!TrySpendMoney(12)) return;
+                    CrewVitals.Eat(0.35f);
+                    CrewVitals.Rest(0.20f);
+                    ShowToast("给五鼠买了奶酪干粮，饱食 +35%，活力 +20%。");
+                }),
+                new InteractPanel.Chip("机车润滑检修包（80 沙币）", () =>
+                {
+                    if (GameData.TrainCondition >= 100) { ShowToast("NF-5K 车况已达 100%，无需额外润滑检修。"); return; }
+                    if (!TrySpendMoney(80)) return;
+                    GameData.AddTrainCondition(12);
+                    ShowToast($"已完成机车轴箱与连杆润滑，车况提升至 {GameData.TrainCondition}%。");
+                }),
+                new InteractPanel.Chip(supplyDoneToday ? "信号电池与手旗（今日已购）" : "信号电池与手旗（45 沙币）", () =>
+                {
+                    if (lastSupplyTrustDay == GameData.GetDay()) { ShowToast("今日已补充过信号电池与手旗，明日再来。"); return; }
+                    if (!TrySpendMoney(45)) return;
+                    lastSupplyTrustDay = GameData.GetDay();
+                    GameData.AddTrust(2);
+                    ShowToast("补充了站台手旗与信号灯电池，沿线口碑 +2。");
+                }));
+
+            modal.Space(6f);
+            modal.Text(() => "站前老茶摊 · 李阿姨茶棚", InteractTheme.Body + 1, InteractTheme.Text, bold: true);
+            bool orderDoneToday = lastTeaOrderDay == today;
+            modal.Chips(
+                new InteractPanel.Chip("沏一壶茶山青茶（15 沙币）", () =>
+                {
+                    if (!TrySpendMoney(15)) return;
+                    CrewVitals.Rest(0.30f);
+                    CrewVitals.Eat(0.10f);
+                    lastTeaIntelDay = GameData.GetDay();
+                    cachedTeaRumor = ComposeQualitativeTeaRumor();
+                    ShowToast("在茶棚歇脚喝茶，活力 +30%，顺便打听到了镇上近况。");
+                }),
+                new InteractPanel.Chip(orderDoneToday ? "打听货主委托（今日已问）" : "打听货主委托（15 沙币）", () =>
+                {
+                    if (lastTeaOrderDay == GameData.GetDay()) { ShowToast("今日茶客消息已打听完毕，请查看「委托订单」。"); return; }
+                    if (!TrySpendMoney(15)) return;
+                    lastTeaOrderDay = GameData.GetDay();
+                    OrderManager.Initialize();
+                    OrderManager.GenerateDailyOrders();
+                    ShowToast("茶客捎来新的沿线货运消息，已刷新「委托订单」！", switchTab: 2);
+                }));
+
+            if (lastTeaIntelDay == today && !string.IsNullOrEmpty(cachedTeaRumor))
+                modal.Text(() => $"李阿姨茶棚近况：\n{cachedTeaRumor}", InteractTheme.Small);
+        }
+
+        static bool TrySpendMoney(int cost)
+        {
+            if (GameData.GetMoney() < cost)
+            {
+                ShowToast($"资金不足 {cost} 沙币，无法购买。");
+                return false;
+            }
+            GameData.AddMoney(-cost);
+            return true;
+        }
+
+        static void ShowToast(string msg, int switchTab)
+        {
+            activeTab = Mathf.Clamp(switchTab, 0, TabNames.Length - 1);
+            ShowToast(msg);
+        }
+
+        static string ComposeQualitativeTeaRumor()
+        {
+            string sandLine = DayLoopController.DescribeSandPenetration(SandRivalManager.GetPenetration("wufeng"));
+            string polTier = GameData.GetSanctionTierName();
+            string infraGrade = GameData.GetDecayGradeWord();
+            string conditionNote = GameData.TrainCondition >= 75 ? "站外机车声气还算顺畅" : "老陈嘀咕机车该抽空抹抹油了";
+            return $"• 沿线风声：{sandLine}\n" +
+                   $"• 站房传闻：{(string.IsNullOrEmpty(polTier) ? "镇上安稳，未见上面来新检查。" : $"听说近来有「{polTier}」动静。")}\n" +
+                   $"• 工务与车况：{(string.IsNullOrEmpty(infraGrade) ? "道砟轨面大致稳当" : infraGrade)}；{conditionNote}。";
         }
     }
 }
