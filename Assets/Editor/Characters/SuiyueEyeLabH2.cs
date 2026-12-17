@@ -27,11 +27,11 @@ namespace RailwayRenaissance.Characters.EditorTools
         const float SkirtDepth = 0.0012f, DeltaScale = 10f;
         static readonly Vector3 EC = new Vector3(-0.0481f, 1.5451f, 0.0595f);
         static readonly float[] Yaws = { 0, 45, 60, 75, 85, -45, -60, -75 };   // > 0 = outer side of the left eye
-        static readonly StringBuilder R = new StringBuilder(); static void Log(string s) { R.AppendLine(s); Debug.Log("[B3] H2 " + s); }
+        internal static readonly StringBuilder R = new StringBuilder(); internal static void Log(string s) { R.AppendLine(s); Debug.Log("[B3] H2 " + s); }
 
         static float G2c(float wide, float blink) => wide * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(45f, 92f, blink)));
 
-        static List<(string name, (string, float)[] pose, float blink)> States()
+        internal static List<(string name, (string, float)[] pose, float blink)> States()
         {
             var l = new List<(string, (string, float)[], float)>();
             foreach (var w in new[] { 0f, 85f, 100f }) foreach (var b in new[] { 0f, 25f, 50f, 75f, 85f, 90f, 95f, 100f }) l.Add(($"W{w:0}_B{b:0}", new[] { ("Blink", b), ("Eye_Wide", G2c(w, b)) }, b));
@@ -43,10 +43,13 @@ namespace RailwayRenaissance.Characters.EditorTools
         static Vector3 Dir(Vector3 v) { float m = Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z)); return m > 0f ? (v / m).normalized : Vector3.zero; }
 
         // ---------------------------------------------------------------- build
-        class Built { public Mesh mesh; public List<int> wall, fill, skirt; public int firstNew; public List<string> map = new List<string>(); }
+        /// <summary>E1.2-H2-B2 options. The defaults reproduce H2-B1 exactly (SuiyueEyeLabH2B checks that against the committed asset).</summary>
+        internal class Opts { public string rim = Rim, name = "Suiyue_Body_H2_B1"; public bool skirt = true, pickDiagonal = false; public float retract = 0f, retractLower = 0f; }
+        internal class Built { public Mesh mesh; public List<int> wall, fill, skirt; public int firstNew; public List<string> map = new List<string>(); }
 
-        static Built Build(Mesh src)
+        internal static Built Build(Mesh src, Opts o = null)
         {
+            o = o ?? new Opts(); R.Clear();
             var sk = new SuiyueEyeLabE11Diag.Skin(SuiyueEyeLabAnatomy.body, src);
             int N = src.vertexCount, K = src.blendShapeCount;
             var verts = src.vertices.ToList(); var nrm = src.normals.ToList(); var tan = src.tangents.ToList(); var uv = src.uv.ToList(); var col = src.colors.ToList(); var bw = src.boneWeights.ToList(); bool hasCol = col.Count == N;
@@ -59,7 +62,7 @@ namespace RailwayRenaissance.Characters.EditorTools
 
             var names = new Dictionary<string, int>(); var combos = new Dictionary<int, (int s, float c)[]>(); string[] front = null, back = null; var fills = new List<string[]>();
             float maxWeightDiff = 0;
-            foreach (var line in File.ReadAllLines(Rim).Where(l => l.Length > 0))
+            foreach (var line in File.ReadAllLines(o.rim).Where(l => l.Length > 0))
             {
                 var t = line.Split(' ');
                 if (t[0] == "WALL") { front = t.Skip(1).ToArray(); continue; }
@@ -82,6 +85,26 @@ namespace RailwayRenaissance.Characters.EditorTools
             Vector3 NormalAt(int i, int key) => Dir(nrm[i] + (key < 0 ? Vector3.zero : (i < N ? dn[key][i] : newN[i - N][key]) / DeltaScale));
 
             var F = front.Select(Ref).ToArray(); var Bk = back.Select(Ref).ToArray(); int M = F.Length;
+            // B2: the wall's BACK edge may fold towards its front edge while blinking (new vertices only; rest pose untouched).
+            // Weight tapers to 0 where the lid does not move, so the hinge stays where it was.
+            var blinkKeys = new[] { "Blink", "Blink_L", "Blink_R" }.Select(src.GetBlendShapeIndex).ToArray(); int kb = blinkKeys[0];
+            var fold = new Vector3[M]; var folded = new float[M];
+            for (int i = 0; i < M; i++)
+            {
+                Vector3 df = (F[i] < N ? dv[kb][F[i]] : newV[F[i] - N][kb]), db = (Bk[i] < N ? dv[kb][Bk[i]] : newV[Bk[i] - N][kb]);
+                var moved = sk.Blend(combos[F[i]][0].s).MultiplyVector(df / DeltaScale);
+                float taper = Mathf.Clamp01(Mathf.Abs(moved.y) / 0.004f), a = (moved.y < 0f ? o.retract : o.retractLower) * taper;
+                fold[i] = a * ((verts[F[i]] + df / DeltaScale) - (verts[Bk[i]] + db / DeltaScale)) * DeltaScale; folded[i] = a;
+            }
+            if (o.retract > 0f || o.retractLower > 0f) Log($"back edge fold while blinking: upper {o.retract:F2}, lower {o.retractLower:F2}; columns with weight > 0.01: {folded.Count(x => x > 0.01f)}/{M}");
+            float Share(int key, int i)          // which blink keys carry this column: Blink always, plus the one-eye key(s) that move it
+            {
+                if (key == kb) return 1f;
+                if (key != blinkKeys[1] && key != blinkKeys[2]) return 0f;
+                int s = combos[F[i]][0].s; float l = dv[blinkKeys[1]][s].magnitude, r = dv[blinkKeys[2]][s].magnitude;
+                if (l + r > 0f) return (key == blinkKeys[1] ? l : r) / (l + r);
+                return key == blinkKeys[1] ? 1f : 0f;                      // the lab works on the left eye
+            }
             // skirt ring: straight back in world space, converted through the vertex's own skinning
             var skirtOff = new Vector3[M]; for (int i = 0; i < M; i++) { int lead = combos[Bk[i]][0].s; skirtOff[i] = sk.Blend(lead).inverse.MultiplyVector(new Vector3(0, 0, -SkirtDepth)); }
 
@@ -92,7 +115,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 quadsWall.Add(new[] { (0, i), (0, i + 1), (1, i + 1), (1, i) });
                 quadsSkirt.Add(new[] { (2, i), (2, i + 1), (3, i + 1), (3, i) });
             }
-            Vector3 P(int r, int i, int key) => r == 0 ? Local(F[i], key) : r == 3 ? Local(Bk[i], key) + skirtOff[i] : Local(Bk[i], key);
+            Vector3 P(int r, int i, int key) => r == 0 ? Local(F[i], key) : (r == 3 ? Local(Bk[i], key) + skirtOff[i] : Local(Bk[i], key)) + (key < 0 ? Vector3.zero : fold[i] * Share(key, i) / DeltaScale);
 
             // one global winding: the wall faces INTO the aperture. Decide in world space by majority over all quads
             var rest = new Vector3[M * 2]; for (int i = 0; i < M; i++) { rest[i] = sk.Blend(combos[F[i]][0].s).MultiplyPoint3x4(verts[F[i]]); rest[M + i] = sk.Blend(combos[Bk[i]][0].s).MultiplyPoint3x4(verts[Bk[i]]); }
@@ -113,7 +136,31 @@ namespace RailwayRenaissance.Characters.EditorTools
             (int[][] tris, int[] ids) Make(List<(int r, int i)[]> quads, bool blendFront)
             {
                 var tris = new List<(int r, int i)[]>();
-                foreach (var q in quads) { var a = flip ? new[] { q[0], q[2], q[1] } : new[] { q[0], q[1], q[2] }; var b = flip ? new[] { q[0], q[3], q[2] } : new[] { q[0], q[2], q[3] }; tris.Add(a); tris.Add(b); }
+                // B2: per quad, take the diagonal whose worst triangle (rest, half and full blink) is the better shaped one
+                float Quality((int r, int i)[] t)
+                {
+                    float worst = 1f;
+                    foreach (var half in new[] { 0f, 0.5f, 1f })
+                    {
+                        var p = t.Select(c => Vector3.Lerp(P(c.r, c.i, -1), P(c.r, c.i, kb), half) * 1e5f).ToArray();
+                        float area = Vector3.Cross(p[1] - p[0], p[2] - p[0]).magnitude / 2f, sq = (p[1] - p[0]).sqrMagnitude + (p[2] - p[1]).sqrMagnitude + (p[0] - p[2]).sqrMagnitude;
+                        worst = Mathf.Min(worst, sq > 0f ? 6.93f * area / sq : 0f);
+                    }
+                    return worst;
+                }
+                int swapped = 0;
+                foreach (var q in quads)
+                {
+                    var a = new[] { q[0], q[1], q[2] }; var b = new[] { q[0], q[2], q[3] };
+                    if (o.pickDiagonal)
+                    {
+                        var c = new[] { q[0], q[1], q[3] }; var d = new[] { q[1], q[2], q[3] };
+                        if (Mathf.Min(Quality(c), Quality(d)) > Mathf.Min(Quality(a), Quality(b)) * 1.05f) { a = c; b = d; swapped++; }
+                    }
+                    if (flip) { (a[1], a[2]) = (a[2], a[1]); (b[1], b[2]) = (b[2], b[1]); }
+                    tris.Add(a); tris.Add(b);
+                }
+                if (o.pickDiagonal) Log($"diagonals: {swapped} of {quads.Count} quads use the other diagonal");
                 float Area((int r, int i)[] t, int key) => Vector3.Cross(P(t[1].r, t[1].i, key) - P(t[0].r, t[0].i, key), P(t[2].r, t[2].i, key) - P(t[0].r, t[0].i, key)).magnitude;
                 float unit = Vector3.Distance(verts[F[0]], verts[F[M - 1]]) / 1000f;            // about 1/1000 of the ring's end-to-end size
                 tris = tris.Where(t => keys.Any(key => Area(t, key) > unit * unit * 0.05f)).ToList();
@@ -135,7 +182,7 @@ namespace RailwayRenaissance.Characters.EditorTools
                 foreach (var corner in corners.SelectMany(t => t).Distinct())
                 {
                     var u = (Item1: corner.r, Item2: corner.i); int from = u.Item1 == 0 ? F[u.Item2] : Bk[u.Item2]; var d = new Vector3[K]; var nd = new Vector3[K]; var td = new Vector3[K];
-                    for (int k = 0; k < K; k++) { d[k] = from < N ? dv[k][from] : newV[from - N][k]; nd[k] = (normals[u][k + 1] - normals[u][0]) * DeltaScale; }
+                    for (int k = 0; k < K; k++) { d[k] = (from < N ? dv[k][from] : newV[from - N][k]) + (u.Item1 == 0 ? Vector3.zero : fold[u.Item2] * Share(k, u.Item2)); nd[k] = (normals[u][k + 1] - normals[u][0]) * DeltaScale; }
                     var p = verts[from] + (u.Item1 == 3 ? skirtOff[u.Item2] : Vector3.zero);
                     var edge = (verts[F[Mathf.Min(M - 1, u.Item2 + 1)]] - verts[F[Mathf.Max(0, u.Item2 - 1)]]); edge = Dir(edge);
                     var tg = edge - normals[u][0] * Vector3.Dot(edge, normals[u][0]); tg = Dir(tg);
@@ -145,8 +192,8 @@ namespace RailwayRenaissance.Characters.EditorTools
                 }
                 return (corners.Select(t => t.Select(c => index[c]).ToArray()).ToArray(), ids.ToArray());
             }
-            var wall = Make(quadsWall, true); var skirt = Make(quadsSkirt, false);
-            B.wall = wall.tris.SelectMany(t => t).ToList(); B.skirt = skirt.tris.SelectMany(t => t).ToList();
+            var wall = Make(quadsWall, true); var skirt = o.skirt ? Make(quadsSkirt, false) : (new int[0][], new int[0]);
+            B.wall = wall.tris.SelectMany(t => t).ToList(); B.skirt = skirt.Item1.SelectMany(t => t).ToList();
 
             // fill faces: front sheet, so they must face the same way as the front skin around them
             B.fill = new List<int>();
@@ -166,7 +213,7 @@ namespace RailwayRenaissance.Characters.EditorTools
             }
 
             Log($"UV seam: {seamFixed} triangle corners re-mapped to the chart of their triangle");
-            var m = UnityEngine.Object.Instantiate(src); m.hideFlags = HideFlags.HideAndDontSave; m.name = "Suiyue_Body_H2_B1"; m.ClearBlendShapes();
+            var m = UnityEngine.Object.Instantiate(src); m.hideFlags = HideFlags.HideAndDontSave; m.name = o.name; m.ClearBlendShapes();
             m.SetVertices(verts); m.SetNormals(nrm); m.SetTangents(tan); m.SetUVs(0, uv); if (hasCol) m.SetColors(col); m.boneWeights = bw.ToArray();
             var subs = Enumerable.Range(0, src.subMeshCount).Select(s => src.GetTriangles(s)).ToList();
             m.subMeshCount = subs.Count + 3; for (int s = 0; s < subs.Count; s++) m.SetTriangles(subs[s], s);
@@ -184,7 +231,7 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         // original data must be bit-identical, every key must cover every vertex, Blink = Blink_L + Blink_R
-        static void Verify(Mesh a, Mesh b)
+        internal static void Verify(Mesh a, Mesh b)
         {
             int N = a.vertexCount; var same = a.vertices.SequenceEqual(b.vertices.Take(N)) && a.normals.SequenceEqual(b.normals.Take(N)) && a.uv.SequenceEqual(b.uv.Take(N));
             var subs = Enumerable.Range(0, a.subMeshCount).All(s => a.GetTriangles(s).SequenceEqual(b.GetTriangles(s)));
@@ -204,9 +251,9 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         // ---------------------------------------------------------------- variants
-        class Variant { public string name; public Mesh mesh; public Material[] mats; }
+        internal class Variant { public string name; public Mesh mesh; public Material[] mats; }
 
-        static Mesh Without(Mesh m, params int[] subs) { var c = UnityEngine.Object.Instantiate(m); c.hideFlags = HideFlags.HideAndDontSave; foreach (var s in subs) c.SetTriangles(new int[0], s); return c; }
+        internal static Mesh Without(Mesh m, params int[] subs) { var c = UnityEngine.Object.Instantiate(m); c.hideFlags = HideFlags.HideAndDontSave; foreach (var s in subs) c.SetTriangles(new int[0], s); return c; }
 
         static (List<Variant> v, Built b, E11.Kind f2) Variants()
         {
@@ -225,13 +272,13 @@ namespace RailwayRenaissance.Characters.EditorTools
             return (list, built, f2);
         }
 
-        static void Apply(Variant v, Material[] mats)
+        internal static void Apply(Variant v, Material[] mats)
         {
             var body = SuiyueEyeLabAnatomy.body; body.sharedMesh = v.mesh; body.sharedMaterials = mats;
             for (int i = 0; i < mats.Length; i++) body.SetPropertyBlock(null, i);
         }
 
-        static void View(Vector3 target, float yaw, float fov)
+        internal static void View(Vector3 target, float yaw, float fov)
         {
             var cam = SuiyueEyeLabAnatomy.cam;
             cam.transform.position = target + Quaternion.Euler(0f, -yaw, 0f) * Vector3.forward * 0.5f; cam.transform.LookAt(target); cam.fieldOfView = fov;
@@ -289,14 +336,14 @@ namespace RailwayRenaissance.Characters.EditorTools
         }
 
         // triangles within 45 mm of the left eye, posed by Unity's skinning (same format as the H1 export)
-        static void Export(string name, Mesh mesh)
+        internal static void Export(string name, Mesh mesh, string dir = Out)
         {
             var sk = new SuiyueEyeLabE11Diag.Skin(SuiyueEyeLabAnatomy.body, mesh); var all = Enumerable.Range(0, mesh.vertexCount).ToArray(); sk.Pose(all, new (string, float)[0], out var w0, out _);
             var tris = new List<int[]>();
             for (int s = 0; s < mesh.subMeshCount; s++) { var t = mesh.GetTriangles(s); for (int i = 0; i < t.Length; i += 3) if ((w0[t[i]] - EC).magnitude < 0.045f || (w0[t[i + 1]] - EC).magnitude < 0.045f || (w0[t[i + 2]] - EC).magnitude < 0.045f) tris.Add(new[] { t[i], t[i + 1], t[i + 2], s, i / 3 }); }
             var ids = tris.SelectMany(t => new[] { t[0], t[1], t[2] }).Distinct().ToArray(); var map = new Dictionary<int, int>(); for (int i = 0; i < ids.Length; i++) map[ids[i]] = i;
             var uv = mesh.uv; var states = States();
-            using (var bw = new BinaryWriter(File.Create($"{Out}/geo_{name}.bin")))
+            using (var bw = new BinaryWriter(File.Create($"{dir}/geo_{name}.bin")))
             {
                 bw.Write(ids.Length); foreach (var u in ids) { bw.Write(u); bw.Write(uv[u].x); bw.Write(uv[u].y); }
                 bw.Write(tris.Count); foreach (var t in tris) { bw.Write(map[t[0]]); bw.Write(map[t[1]]); bw.Write(map[t[2]]); bw.Write(t[3]); bw.Write(t[4]); }

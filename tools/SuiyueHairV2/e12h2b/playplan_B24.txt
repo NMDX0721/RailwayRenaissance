@@ -1,0 +1,5 @@
+# G3 runner plan: H2-B1 dynamic evidence (F2)
+B24_fix0_60|fix0|60|0|0|1|F,L45,R45,R60
+B24_fix85_60|fix85|60|0|0|1|F,L45,R45,R60
+B24_cancel50_60|cancel50|60|0|0|1|F,L45,R45,R60
+B24_double_60|double|60|0|0|1|F,L45,R45,R60
