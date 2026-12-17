@@ -15,16 +15,21 @@
 - [通用规范](#通用规范)
 - [1.1 林彪悍（主角）](#11-林彪悍主角) ✅ 11/16
 - [1.2 老陈（陈守正）](#12-老陈陈守正) ❌ 16张待重绘
-- [1.3 张工（张德厚）](#13-张工张德厚) ❌ 待升级
-- [1.4 李阿姨（李桂芳）](#14-李阿姨李桂芳) ❌ 待升级
+- [1.3 张工（张钧）](#13-张工张钧zhanggong-2026-12-13-新版v2二次元全身) 🆕 12-13 新版
+  - [1.3-旧 退休老乘客（原张德厚）](#13-旧-退休老乘客原张工张德厚改作乘客--路人) 改作乘客 / 路人
+- [1.4 李阿姨（李秀兰）](#14-李阿姨李秀兰liaiyi-2026-12-13-新版v329-岁二次元全身) 🆕 12-13 新版
+  - [1.4-旧 赶集大娘（原李桂芳）](#14-旧-赶集大娘原李阿姨李桂芳改作乘客--路人) 改作乘客 / 路人
 - [1.5 苏星柠（`xingning`）](#15-苏星柠xingning) ✅ `normal` 主图已入库（1/16）
-- [1.6 赵师傅（赵德山）](#16-赵师傅赵德山) ❌ 待升级
+- [1.6 赵师傅（赵屹 / 闹吃）](#16-赵师傅赵屹小名闹吃zhaoshifu-2026-12-13-新版v319-岁少女二次元全身) 🆕 12-13 新版
+  - [1.6-旧 沿线老护路员（原赵德山）](#16-旧-沿线老护路员原赵师傅赵德山改作乘客--路人) 改作乘客 / 路人
 - [1.7 浅川灯里（akari）](#17-浅川灯里akari) ❌ 待升级
 - [1.7.1 导师 daoshi](#171-导师daoshi--待绘制占位) ❌ 待生成
 - [1.8 岁月（AI助手）](#18-岁月ai-助手界面头像) ✅ 17张
 - [1.9 16表情差分图谱模板](#19-16表情差分图谱44网格铺满全画面)
 - [1.10 小黄鼠五鼠家族视觉基准与紫苏／豆包／小穗定稿提词](#110-小黄鼠五鼠家族视觉基准与紫苏团子增量提词) 🆕 2026-11-26 补齐五鼠
-- [1.11 茶嫂（许清芸，chasao · 28 岁）](#111-茶嫂许清芸chasao--28-岁年轻茶坊女掌柜) 🆕 2026-11-26 定稿待生图
+- [1.11 茶嫂（许清芸，chasao）](#111-茶嫂许清芸chasao--19-岁茶摊女掌柜) ✅ 12-14 定稿入库（衣着用户自定），旧 28 岁版留作路人
+- [1.12 宋晚铃（songwanling · 13 岁养女）](#112-宋晚铃songwanling--13-岁李秀兰的养女-2026-12-13-新增) 🆕 12-13 新增
+- [1.13 周宁远（zhouningyuan · 66 岁，老陈的丈夫）](#113-周宁远zhouningyuan--66-岁老陈的丈夫-2026-12-13-新增) 🆕 12-13 新增
 
 ### 二、场景背景
 
@@ -70,6 +75,7 @@
 - [2.38 序章新闻·沙能诞生](#238-序章新闻沙能诞生news_2050) ❌ 待生成
 - [2.39 序章新闻·铁路衰落](#239-序章新闻铁路衰落news_2072) ❌ 待生成
 - [2.40 列车 Sprite（NF-5K/SY-22 侧视）](#240-列车-spritenf-5ksy-22-侧视--规划-a3) ❌ 待生成（额度重置后出图；NF-5K 参考已锁，SY-22 外构待锁，轨道代码画）
+- [2.41 镇上钟表铺（clock_shop）](#241-镇上钟表铺clock_shop) ✅ 已入库（第一章第 6 集，二次元画风）
 - [2.41 夜路·道口（night_road）](#241-夜路道口night_road) ❌ 待生成
 
 ### 三、BGM配乐（Suno AI）
@@ -277,7 +283,58 @@ AVOID:
 
 ---
 
-### 1.3 张工（张德厚）
+### 1.3 张工（张钧，`zhanggong`）— 2026-12-13 新版（v2：二次元全身）
+
+> 依据 `参考资料/设定/张工_人物背景与剧情衔接.md`。35 岁女性机车检修技师（12-16 由 45 岁改，现有立绘不重画），东北南下的机务老手。画风与 §1.5 苏星柠、§1.7 灯里母图一致：二次元、全身、白底。
+> **避撞**：不用藏青外套（社长林彪悍）、不用鬓角白发（导师）、不拿扳手（星柠）、不用短发（星柠波波头）。改为酒红长辫、卡其连体工装、长嘴油壶。
+> **采用前要改一句台词**：07 S0 张工出场那句写的是「藏青夹克洗得发白」，换装后要改成「卡其工装」。档案 §五 外貌也要同步改，等你确认。
+
+**VN 立绘文件**：`Assets/Resources/characters/zhanggong_{表情}.png`（出图后把 `DialogueBox.cs` 里暂借的 `laochen_serious` 换掉）
+**首批表情**：`normal`（盯人）、`angry`（皱眉骂人）、`curious`（侧耳听机器）、`smile`（难得的半边笑）；其余按 §1.9 网格补。
+
+**① VN 主图提示词（1024×1536 二次元全身）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Zhang Jun (张钧, called "张工"), a 35-year-old Chinese veteran locomotive maintenance technician woman drawn as a striking anime "cool big-sister / tough boss lady" type who looks youthful for her age (early 30s look), tall 168cm, strong straight shoulders, confident planted stance.
+
+FACE & HAIR (CRITICAL):
+- Sharp, beautiful mature anime face, light warm skin, cool narrow steel-grey eyes (#6F7F8C) with a level, slightly fierce stare as if checking your work; firm closed mouth, no smile
+- Long dark burgundy-wine hair (#5A2128) in ONE thick low braid draped forward over her right shoulder, side-swept bangs, a plain dark hair tie; NO grey streak, NO short hair
+- A thin smear of engine grease on one cheekbone
+
+OUTFIT (卡其连体工装):
+- Faded khaki-ochre one-piece mechanic coverall (#A2803F), top half unzipped and its sleeves tied around her waist, over a fitted charcoal high-neck long-sleeve work shirt (#3A3A3F) with sleeves pushed to the elbows
+- Old worn brown leather wrist brace strapped on her RIGHT wrist
+- An old steel vernier caliper clipped in the coverall chest pocket, tip sticking out
+- Heavy dark-brown leather work boots with steel toe scuffs, a red-and-white rag hanging from a back pocket
+
+PROPS & POSE:
+- Right hand (with the wrist brace) on her hip; left hand holds a long-spout brass oil can low at her side
+- Face, braid, caliper and wrist brace fully visible
+
+NEGATIVE / AVOID:
+- NO navy jacket, NO grey or white hair, NO short hair, NO bob cut, NO wrench
+- NOT an old woman, NO wrinkles, NO apron, NO glasses, NO goggles, NO hat
+- NO text or logo on clothing
+```
+
+**② 首批差分描述**：
+
+| 表情 | 剧情锚点 | 差分追加描述 |
+|---|---|---|
+| **normal** | 07 推开车棚门 | 目光平直盯人，嘴抿成一条线，下巴微收，像在等你先开口。 |
+| **angry** | 07 骂星柠乱抡锤 | 双眉压紧，眼睛瞪起，嘴张开半句，油壶嘴指向前方。 |
+| **curious** | 07 侧耳听泵 | 头偏向一侧、右耳朝前，眼睛半眯往下看，整个人静下来听机器说话。 |
+| **smile** | 08 交接班簿签名后 | 只有右边嘴角往上一点，眼神松下来，还是不肯笑全。 |
+
+---
+
+### 1.3-旧 退休老乘客（原张工·张德厚，改作乘客 / 路人）
+
+> 2026-12-13：张工已改为张钧（新提词见上方 §1.3）。用户定：旧版形象**不删**，改作乘客、路人使用——62 岁退休老机械师，乐观、酒糟鼻，适合做常坐首班车的退休老乘客。**不要再叫他张工或张德厚**，以免和主角团重名；名字和 ID 另起（建议 `npc_old_engineer`）。
 
 **文件**：`Resources/characters/zhanggong/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
@@ -335,7 +392,58 @@ AVOID:
 
 ---
 
-### 1.4 李阿姨（李桂芳）
+### 1.4 李阿姨（李秀兰，`liaiyi`）— 2026-12-13 新版（v3：29 岁，二次元全身）
+
+> 依据 `参考资料/设定/李阿姨_人物背景与剧情衔接.md`。29 岁雾峰村会计，大社长四岁，社长小时候叫她「秀兰姐」；明明年轻却被全村叫「李阿姨」。画风与 §1.3 张工 v2 同一套开头，按 20 出头画。
+> **v3 改动（用户看过 v2 嫌「太老了」）**：年龄 42→29、看起来 20 出头、苗条；袖套改贴身窄袖套，不要灯笼袖；去掉长裙，改高腰九分直筒裤；算盘改小号。
+> **避撞**：不用发髻（茶嫂高髻配竹簪），及肩卷发半扎加玳瑁抓夹；豆沙粉开衫，避开茶嫂的燕麦白和苔绿、灯里的灰蓝、星柠的鼠尾草绿和炭灰背带裤、社长的藏青。台词里没写她的发型和衣服，换造型不用改剧本。
+
+**VN 立绘文件**：`Assets/Resources/characters/liaiyi_{表情}.png`
+**首批表情**：`normal`（拨算盘）、`bored`（被叫「阿姨」时的白眼）、`worried`（为难）、`happy`（真心笑）。
+
+**① VN 主图提示词（1024×1536 二次元全身）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Li Xiulan (李秀兰), a young Chinese village accountant who looks early 20s, drawn as a lively, pretty, sharp-tongued anime "big sister next door" girl; everyone in the village calls her "Auntie Li" and she hates it. Slim, slender build, 160cm, brisk energetic mid-step pose as if she just walked in talking.
+
+FACE & HAIR (CRITICAL):
+- Youthful, bright, clever, pretty anime face with soft smooth cheeks, warm light skin, large lively dark plum-brown eyes (#5E3346) with a sly sideways glance, a small beauty mark under the left eye, lips parted as if about to make a sharp joke
+- Shoulder-length soft wavy dark chocolate-brown hair (#3B2A26), half-up and held with a small tortoiseshell claw clip, side-swept bangs; a yellow wooden pencil tucked behind her right ear; NO bun
+
+OUTFIT (豆沙粉短开衫 + 贴身窄袖套 + 九分直筒裤):
+- Short cropped dusty-rose knit cardigan (#B06F78), fitted, buttoned over a cream collared blouse (#F3EBDD) tucked in at the waist
+- Two NARROW, SNUG, FITTED light-blue cotton oversleeves (#3E6E9E) on the forearms, slim and close to the arm like sleeve covers, small elastic at the wrist; NOT puffy, NOT balloon sleeves, NOT gathered
+- A small ring of old brass drawer keys on a red cord hanging at her chest
+- Slim high-waisted ankle-length straight-leg trousers in deep plum (#4A2F45), a thin brown belt, short brown ankle boots
+
+PROPS & POSE:
+- A SMALL iron-framed abacus (about the length of her forearm, compact and light) held in one hand at chest height, one finger flicking a red-wood bead; a thin yellowed hard-cover ledger tucked under the other arm
+- Face, keys, pencil, oversleeves and both feet fully visible
+
+NEGATIVE / AVOID:
+- NO skirt, NO long skirt, NO dress, NO puffy or balloon sleeves, NO large abacus
+- NO bun, NO hairpin through the hair, NO apron, NO green or oat-cream clothing, NO navy
+- NOT middle-aged, NOT an aunt or mother figure, NO wrinkles, NO grey hair, NO glasses, NO hat, NO uniform
+- NO text or logo on clothing
+```
+
+**② 首批差分描述**：
+
+| 表情 | 剧情锚点 | 差分追加描述 |
+|---|---|---|
+| **normal** | 06 站台长椅抱账本 | 眼神利落斜看过来，嘴角带一点要开口的劲，手指搭在算盘珠上。 |
+| **bored** | 06「叫谁阿姨呢」 | 眼珠往上翻个白眼，一边眉挑高，嘴撇向一侧，鼓一点腮帮。 |
+| **worried** | 06 算工钱 | 眉心皱起，视线垂到账本上，嘴唇抿着，手按住算盘不拨了。 |
+| **happy** | 第 2 集转正 | 眼睛笑弯，嘴张开笑出声，账本抱得更紧。 |
+
+---
+
+### 1.4-旧 赶集大娘（原李阿姨·李桂芳，改作乘客 / 路人）
+
+> 2026-12-13：李阿姨已改为李秀兰（新提词见上方 §1.4）。用户定：旧版形象**不删**，改作乘客、路人使用——55 岁、碎花围裙、口袋里有零食的热心村民，适合做提菜篮坐车赶集的大娘。**不要再叫她李阿姨或李桂芳**；名字和 ID 另起（建议 `npc_market_aunt`）。
 
 **文件**：`Resources/characters/liayi/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
@@ -472,7 +580,61 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching t
 
 ---
 
-### 1.6 赵师傅（赵铁山）
+### 1.6 赵师傅（赵屹，小名闹吃，`zhaoshifu`）— 2026-12-13 新版（v3：19 岁少女，二次元全身）
+
+> **12-14 定稿**：用户换了新立绘（`zhaoshifu_normal.png`，旧图留作 `zhaoshifu_v1.png`）。新图和下面提示词的差别：头发更长、垂到肩、脑后低马尾；衬衫灰蓝；裤子卡其棕；肩上是锈锤头的长柄大锤；normal 表情鼓腮叉腰。补差分时以新图为准。
+
+> **12-13 v3.1**：用户画完说「太黑了 肤色奇怪」。肤色改为浅暖肤色、脸颊鼻尖带一点晒红，去掉深色晒黑；加强少女感（五官更柔、睫毛更长、头发稍长）。
+
+> 依据 `参考资料/设定/赵师傅_人物背景与剧情衔接.md`。19 岁少女工务，林悍带出的线路徒弟，灯里的师妹，非要人叫她「赵师傅」。
+> **v3 改动**：用户同意「闹吃改成少女」，由 27 岁男工长改为 19 岁少女。
+> **避撞**：社长黑色蓬松短发、藏青外套；星柠栗色波波头、护目镜、扳手；灯里栗色侧马尾。闹吃用暖棕短发（12-13 定稿立绘为暖棕，原写灰棕）、脑后小揪、额头白毛巾、深绿眼睛、橙色反光背心、道钉锤。07 台词「晒得黝黑、额头勒白毛巾、旧工务衬衫大一号、橙色反光背心」都对得上。
+
+**VN 立绘文件**：`Assets/Resources/characters/zhaoshifu_{表情}.png`
+**首批表情**：`normal`（扛锤）、`serious`（冷脸）、`curious`（低头贴轨听声）、`smile`（露虎牙的笑）。
+
+**① VN 主图提示词（1024×1536 二次元全身）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Zhao Yi (赵屹, nickname "闹吃", insists on being called "赵师傅"), a 19-year-old Chinese railway track-maintenance girl, tomboyish, stubborn and cute, 163cm, slim but wiry and strong, relaxed cocky stance with weight on one leg.
+
+FACE & HAIR (CRITICAL):
+- Pretty, softer feminine anime girl face with longer lashes, light warm fair skin with a faint healthy sun-kissed blush on cheeks and nose, thick straight eyebrows pressed low in a stubborn, unconvinced look, sharp dark green eyes (#2F5A45), mouth in a flat pout, one small canine fang just visible at the corner of the mouth
+- Warm medium-brown hair (#8B6A4E), choppy, slightly longer (falling to just above the jaw at the sides), with a tiny stubby low ponytail tied at the nape; a white cotton work towel tied around her forehead as a headband; NOT black hair, NOT a bob, NOT a side ponytail
+
+OUTFIT (她爹的大一号工务衬衫 + 橙色反光背心):
+- Her father's old faded light-blue railway track-maintenance work shirt (#7F9BB3), one size too big, sleeves rolled above the elbows, collar open
+- Over it a faded, sun-bleached orange reflective safety vest (#D9822B, dulled silver stripes) from a highway road crew, loose on her slim frame
+- Khaki-grey work trousers with dried yellow mud on the hems, belted, muddy laced work boots
+
+PROPS & POSE:
+- A long-handled railway spike maul resting on her right shoulder, right hand gripping the handle
+- A small 8-pound inspection hammer hanging from her belt on the left hip
+- Face, towel, vest and both boots fully visible
+
+NEGATIVE / AVOID:
+- NO black fluffy hair, NO navy jacket, NO copper watch chain, NO goggles, NO wrench
+- NOT a boy, NO tanned or dark skin, NO beard, NO cap, NO hard hat, NO glasses, NO skirt, NO makeup
+- NO text or logo on the vest
+```
+
+**② 首批差分描述**：
+
+| 表情 | 剧情锚点 | 差分追加描述 |
+|---|---|---|
+| **normal** | 07 扛镐进车棚 | 眉头压着，鼓着腮帮子，左手叉腰，眼神不服气地斜看过来（12-14 新图）。 |
+| **serious** | 07「叫赵师傅」 | 脸一冷，下巴微抬，嘴抿成一条线。 |
+| **curious** | 第 1 集贴轨听声 | 微微低头侧耳，眼睛往下看，整个人安静下来。 |
+| **smile** | 归队后 | 咧嘴笑，露出小虎牙，眼睛眯起来，一下子像个孩子。 |
+
+---
+
+### 1.6-旧 沿线老护路员（原赵师傅·赵德山，改作乘客 / 路人）
+
+> 2026-12-13：赵师傅已改为赵屹 / 闹吃（新提词见上方 §1.6）。用户定：旧版形象**不删**，改作乘客、路人使用——55 岁、军绿夹克、话少的老巡线人，适合做沿线村子里的老护路员或老乘客。**不要再叫他赵师傅、赵德山或赵铁山**（赵铁山是另一位铁路监督员）；名字和 ID 另起（建议 `npc_old_trackman`）。
 
 **文件**：`Resources/characters/zhaoshifu/{表情}.png`  
 **表情**：normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink（16种）
@@ -1041,7 +1203,97 @@ Create a complete 2D thick-brown-line hand-drawn storybook character reference s
 
 ---
 
-### 1.11 茶嫂（许清芸，`chasao` · 28 岁年轻茶坊女掌柜）
+### 1.11 茶嫂（许清芸，`chasao` · 19 岁茶摊女掌柜）
+
+> **2026-12-14 定稿 ✅**：用户自己定了衣着出图，说「就用这张」。已抠成透明底换进 `Resources/characters/chasao_normal.png`；12-03 的 28 岁版改名 `chasao_v1_28.png` 留作路人备用。下面 v3、v2、① 都是过程稿，不再用。之后画表情差分，以这段定稿描述为准（同机位、同服装、同 1024×1536）：
+
+```text
+Xu Qingyun ("Chasao"), 19-year-old Chinese mountain tea-stall girl, same design as the approved sprite:
+- dark espresso-brown hair in a big messy high bun with loose windswept bangs, a FLAT GOLD LEAF-SHAPED hairpin in the bun and a small brass clip near the ear
+- half-lidded sly dark-amber eyes, toothy teasing grin
+- cream-white collared shirt with sleeves rolled to the forearm, cropped to show a little of the waist, two dark suspenders
+- moss-green drop-shoulder jacket slipping off to the elbows, wine-red lining, brass buttons
+- dark brown wide cuffed shorts with a belt, a brass pocket watch hanging at the front of the waist
+- small brown leather pouch and a white leaf-print cloth at the right hip, leather-strap wristwatch on the left wrist
+- white ribbed crew socks with two wine-red stripes, white chunky sneakers with wine-red panels and wine-red laces
+- left hand: small black-steel tea pruning shears, blades slightly open; right hand: a roasted pumpkin seed at her lips
+- (normal pose only) right foot resting on Doubao's small wooden box with a mouse-hole door and a cracked lid, a corked glass jar of pumpkin seeds beside it
+```
+
+
+> **2026-12-13 v3（用户看了 v2 出图说「有点小奇怪」，对比原图后重写）**：v2 出图偏离原版的地方是：张嘴大笑露虎牙加腮红，像个普通开朗少女，丢了原版半眯眼的坏笑；衬衫扣子开到胸口；裤脚没卷、没有灰色罗纹袜；茶剪画成了园艺修枝剪，举在胸前；两腿交叉的走路姿势重心不稳。v3 尽量贴着原版，只把年龄感调到 19 岁。**推荐用 A**：拿仓库里的原版立绘 `chasao_normal.png` 做参考图直接改；没有改图功能时用 B。
+
+**v3-A · 以原版立绘为参考图改年龄（推荐）**：
+```text
+Edit this exact anime character sprite of Xu Qingyun ("Chasao"). STRICTLY PRESERVE everything about her design: the same high messy bun with the carved bamboo hairpin and small brass clip, the same half-lidded sly cat-like smirk with closed lips, the same oat-cream linen shirt buttoned up to the collarbone with the collar neatly open and sleeves rolled, the same moss-tea green apron with the kraft tea packet in the chest pocket and the folded cream cloth and brass key ring at the hip, the same scissor-style dark-steel tea shears held horizontally at her waist, the same wristwatch, the same rolled charcoal trouser cuffs over dark ribbed socks, the same chestnut lace-up boots, the same stance, outfit colors, camera angle and clean #FFFFFF white background with ZERO ground shadow.
+
+Make ONLY this change: make her look about 19 years old instead of 28.
+- Slightly softer, rounder jawline and cheeks, slightly smaller chin, smoother skin
+- Eyes a touch larger and brighter but STILL half-lidded and teasing, same dark-amber color
+- Slightly slimmer, more girlish shoulders and frame, about 162cm
+- Keep the closed-mouth sly smirk: NO open-mouth grin, NO fang, NO extra blush
+- Do NOT change the shirt neckline, NOT unbuttoned, no cleavage
+```
+
+**v3-B · 文生图（无参考图时）**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins at STANDARD EYE-LEVEL CAMERA ANGLE, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Xu Qingyun (许清芸, called "茶嫂"), a 19-year-old Chinese mountain tea-stall girl who drives a small cargo truck, sharp-witted and teasing with a cat-playing-with-mouse air, 162cm, slender and quick.
+
+FACE & HAIR (CRITICAL):
+- Youthful oval anime face with a slightly soft jaw, smooth warm skin (#F9E3D4), ZERO wrinkles
+- Chin tilted very slightly down, HALF-LIDDED sharp dark-amber eyes (#6E4421) looking at the viewer with playful condescension; lips CLOSED, one corner curled into a sly, teasing cat-like smirk
+- Glossy dark espresso-brown hair (#2D1F18) in a messy mid-high knotted bun with a carved bamboo hairpin through it and a small matte brass clip at the side, light windswept bangs and temple strands
+
+OUTFIT:
+- Oat-cream cotton-linen button-up work shirt (#EFE9D8) buttoned up to the collarbone, collar neatly open, sleeves rolled above mid-forearm; thin leather-strap wristwatch on the left wrist
+- Deep moss-tea green canvas bib apron (#3D5942) tied at the waist, ending just above the knee; chest pocket with a kraft tea-sample packet printed with a small mountain mark; a folded cream cloth with green stripes and a tiny brass key ring hanging at the right hip
+- Slim charcoal-slate trousers (#2B3238) with the hems rolled up once, dark charcoal ribbed socks showing above chunky chestnut-brown lace-up work boots (#5C3B28)
+
+PROPS & POSE:
+- Relaxed upright stance, weight on the back foot, front foot a little forward; feet NOT crossed
+- Right hand holds scissor-style dark-steel tea shears horizontally near her waist, blades slightly parted
+- Left hand hangs near her hip, pinching one roasted pumpkin seed
+- Face, bun, apron and both boots fully visible
+
+NEGATIVE / AVOID:
+- NO open-mouth grin, NO fang, NO heavy blush, NO big round innocent eyes
+- NO unbuttoned shirt, NO cleavage, NO garden pruning shears / secateurs
+- NO crossed legs, NO walking mid-step pose
+- NOT older than early 20s, NO wrinkles, NO headscarf, NO maid frills, NO cafe logo, NO glasses, NO hat, NO text on clothing
+
+> **2026-12-13 改 19 岁（v2）**：茶嫂改为 19 岁、保留「茶嫂」原名（名号接自母亲）。下面 ① 的旧提示词写的是 28 岁，v2 出图用户觉得「有点小奇怪」，**新画请用下面的 v3**，造型沿用原版只改年龄。已入库的 28 岁立绘要不要重画，等用户看效果再定。
+
+**v2 · 19 岁主图提示词**：
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Xu Qingyun (许清芸, called "茶嫂" though she is only 19 and hates it), a 19-year-old Chinese mountain tea-stall girl who drives a small cargo truck, slim and quick, 162cm, playful contrapposto step with weight on the back foot.
+
+FACE & HAIR (CRITICAL):
+- Youthful pretty anime girl face with soft cheeks, healthy warm skin (#F2D1B5), half-lidded sharp dark-amber eyes (#6E4421) with a teasing, cat-like smirk
+- Glossy dark espresso-brown hair (#2D1F18) in a messy high bun held with a carved bamboo hairpin, loose windswept bangs and side strands
+
+OUTFIT:
+- Oat-cream cotton-linen work shirt (#EFE9D8), collar open, sleeves rolled to the elbows, a thin leather-strap wristwatch
+- Fitted deep moss-tea green canvas work apron (#3D5942) tied at the waist, a kraft tea-sample packet in the chest pocket, a folded white cloth and a tiny brass key ring at the hip
+- Dark slate slim work pants (#38403D), chestnut lace-up boots (#5C3B28)
+
+PROPS & POSE:
+- Right hand holds dark-steel tea shears near mid-torso, blades slightly parted
+- Left hand pinches a single roasted pumpkin seed near her hip as if about to flick it down
+- Face, bun, apron and both boots fully visible
+
+NEGATIVE / AVOID:
+- NOT a married woman look, NOT older than early 20s, NO wrinkles, NO headscarf, NO floral kerchief
+- NO maid frills, NO cafe logo, NO glasses, NO hat, NO text on clothing
+```
+
 
 > **2026-11-26 终定基准（含鼠前戏谑微残忍升级＋母图常规视角铁律）**：确立为 **28 岁（2048 年生）・修长利落・对人爽利实在、对鼠类带猫逗老鼠般戏谑掌控感与微残忍底线的年轻茶山女掌柜**。**VN 立绘母图严守与 `浅川灯里`、`苏星柠` 统一的常规平视相机机位与 `1024×1536` 纯白底**（绝不用歪斜广角仰拍破坏舞台同框与 16 表情裁剪），仅通过**半眯戏谑狐狸笑眼＋一侧微勾坏笑＋右手微张黑钢修茶剪＋左指轻捻炒南瓜子**传达居高临下的危险气场；GTS 极低仰拍压迫透视则专归 **⑤ 鼠视角事件 CG**。
 
@@ -1153,7 +1405,7 @@ CRITICAL SPATIAL & ANATOMICAL COHERENCE (禁止人体肢体与柜台穿模错位
 - The wooden tea counter sits cleanly along the LEFT side of the frame extending into the background (no giant knee clipping out above the counter height!).
 - Xu Qingyun ("Chasao") stands ENTIRELY IN THE OPEN AISLE SPACE ON THE RIGHT/CENTER FLOOR beside the counter end, with BOTH legs connected naturally down through her green apron skirt and charcoal trousers into BOTH leather boots planted on the wooden floor (NEVER raise a disembodied knee next to her armpit/chest!).
 - Her right boot rests forward in the extreme right foreground close to the camera lens (huge chunky lace-up chestnut leather boot & thick lugged rubber sole looming like a cliff over the floorboards), while her rear boot stands slightly back in natural standing alignment.
-- Bending slightly forward at the hips and waist over her grounded legs, 28-year-old Chasao (high bun with bamboo hairpin, rolled oat-cream shirt sleeves, moss-tea green apron, wristwatch) looks steeply down toward the floorboards with half-lidded, dangerously amused dark-amber eyes and a sly cat-like smirk. Her right hand holds slightly parted dark-steel tea shears loosely near waist level, while her lowered left hand hangs smoothly downward with thumb and forefinger having just dropped ONE single roasted pumpkin seed onto the wooden planks mere centimeters from her massive foreground boot tip (do NOT draw a second duplicate seed still pinched in fingers).
+- Bending slightly forward at the hips and waist over her grounded legs, 19-year-old Chasao (high bun with bamboo hairpin, rolled oat-cream shirt sleeves, moss-tea green apron, wristwatch) looks steeply down toward the floorboards with half-lidded, dangerously amused dark-amber eyes and a sly cat-like smirk. Her right hand holds slightly parted dark-steel tea shears loosely near waist level, while her lowered left hand hangs smoothly downward with thumb and forefinger having just dropped ONE single roasted pumpkin seed onto the wooden planks mere centimeters from her massive foreground boot tip (do NOT draw a second duplicate seed still pinched in fingers).
 
 TINY MOUSE CO-STAR AT LEFT COUNTER BASE:
 - Peeking nervously out from a small 16cm arched mouse hole at the wooden base of the counter beside three tiny glass seed jars (clean blank wood above the hole, NO metal shop nameplate there) is ~20cm honey-yellow Korean field mouse Doubao: large rounded ears, long dense whiskers, pure black glossy eyes, slender finely-ringed pink-grey mouse tail, and wearing ONLY a vivid faded **signal-orange (#D96B27)** salvaged-cloth crossbody pouch. She freezes mid-step eyeing the lone pumpkin seed right before the colossal leather boot toe.
@@ -1196,8 +1448,80 @@ ENVIRONMENT (ACCURATE TO CAR 2 DESIGN):
 - Two 3800K frosted-glass pendant lamps bathe the counter corner in honeyed warm light while green terraced tea hills blur softly past the wooden window frame outside.
 
 CHARACTER INTERACTION:
-- Behind the counter beneath the rough cloth hem, 28-year-old Chasao cheerfully pours steaming mountain tea into an enamel mug for passing villagers — while casually resting one steel tea-shear-holding hand on the counter edge and secretly tossing two roasted pumpkin seeds down behind the lower wooden skirt panel.
+- Behind the counter beneath the rough cloth hem, 19-year-old Chasao cheerfully pours steaming mountain tea into an enamel mug for passing villagers — while casually resting one steel tea-shear-holding hand on the counter edge and secretly tossing two roasted pumpkin seeds down behind the lower wooden skirt panel.
 - Down in the warm shadow at the base of the counter beside her chestnut boot heel, ~20cm honey-yellow Doubao (orange pouch, round cheeks, pure black eyes, long ringed tail) peeks happily out of her tiny wooden pantry nook holding three tiny glass seed jars, guarding the luggage corner in quiet collusion.
+```
+
+---
+
+### 1.12 宋晚铃（`songwanling` · 13 岁，李秀兰的养女）— 2026-12-13 新增
+
+> 依据 `参考资料/设定/宋晚铃_人物背景与剧情衔接.md`。生父是雾峰站最后一任信号员，「晚铃」取自进站铃；第一章第 2 集坐到外婆的旧售票窗口卖出重开后第一张票。颜色避开灯里（藏青）、茶嫂（燕麦白＋茶绿）、星柠、李秀兰（豆沙粉＋梅紫）。
+
+**VN 立绘目标路径**：`Assets/Resources/characters/songwanling_normal.png`
+
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Song Wanling (宋晚铃), a 13-year-old Chinese village girl, the adopted daughter of the station's accountant, quick-witted and a little bossy, 148cm, petite and slim, standing on tiptoe with one heel lifted as if she can't wait to sell the first ticket.
+
+FACE & HAIR (CRITICAL):
+- Cute youthful anime girl face, light warm skin, big bright hazel eyes (#8A6A3F) with a confident, slightly smug look, small smile showing she's about to correct someone's math
+- Long very dark blue-black hair (#1F2433) in TWO low twin braids over the front of her shoulders, each braid tied with a strip of faded yellow cloth (cut from an old railway signal flag), short straight bangs
+
+OUTFIT:
+- Soft lavender knit cardigan (#9C8FC4) over a white school blouse with a rounded collar
+- Knee-length brown-and-cream checked pleated school skirt, white ankle socks, brown school shoes
+- A small brass signal-bell charm on a thin cord around her neck
+
+PROPS & POSE:
+- Right hand holds an old steel ticket-punch plier up proudly; left hand holds a short strip of stiff cardboard railway tickets
+- Face, braids, bell charm and both shoes fully visible
+
+NEGATIVE / AVOID:
+- NO red bow, NO sailor uniform, NO long straight loose hair, NO bob, NO side ponytail, NO bun
+- NO navy, NO green, NO apron, NO goggles, NO glasses, NO hat
+- NOT older than 14, NO makeup, NO text or logo on clothing
+```
+
+### 1.13 周宁远（`zhouningyuan` · 66 岁，老陈的丈夫）— 2026-12-13 新增
+
+> 依据 `参考资料/设定/周宁远_人物背景与剧情衔接.md`。镇上钟表铺店主，第一章第 6 集收尾首次出场。
+> 避免撞车：老陈是深肤色灰白短卷发、193 cm；导师戴矩形眼镜、白外套；社长穿藏青。宁远改为银白背头、唇上短须、额头推着钟表放大镜，芥末格子衬衫加砖红针织背心和黑袖箍。
+
+**主图提示词（二次元全身白底）**：
+
+```text
+1024x1536, vertical 2:3 full-body anime visual novel character sprite, SINGLE CHARACTER, ONE PERSON ONLY,
+full-body head-to-shoes standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
+vibrant 2D anime style, clean crisp lineart, modern Japanese anime visual novel cel-shading with crisp highlights, modern anime mobile game character art, attractive stylized anime proportions, same lineweight and lighting warmth as Asakawa Akari and Su Xingning,
+
+CHARACTER: Zhou Ningyuan (周宁远), a 66-year-old Chinese small-town clock and radio repairman, stubborn, precise and dryly caring, drawn as an elegant handsome anime older gentleman ("silver-haired craftsman" type), 172cm, slim with a slight stoop from years bent over a workbench, standing straight-backed for once with weight on one leg.
+
+FACE & HAIR (CRITICAL):
+- Fine-featured handsome older anime face, light warm skin with only a few soft lines at the eye corners, narrow sharp grey-hazel eyes (#7C7A63) with a level, skeptical look as if he already knows you are lying about something; mouth in a thin, unimpressed line
+- Neatly trimmed short silver-white moustache only (no beard)
+- Silver-white hair (#E3E1DA) combed straight back, tidy, with ONE stray lock falling over his forehead
+- A brass watchmaker's eye loupe pushed up onto his forehead like a tiny headlamp
+
+OUTFIT:
+- Mustard-yellow and brown small-check collared shirt (#C9A54A / #6B4E2E), buttoned to the top
+- Deep brick-red knit sweater vest (#8E3B2E) over the shirt
+- Plain black elastic sleeve garters on both upper arms holding the shirt sleeves up
+- Dark charcoal-grey straight trousers (#3E3F44), old brown leather oxford shoes polished to a shine
+- Long thin fingers with faint smudges of brass dust and clock oil on the fingertips
+
+PROPS & POSE:
+- Left hand holds an opened small brass desk-clock movement at chest height, gears visible
+- Right hand holds a slim precision screwdriver, pointing it slightly forward as if correcting someone
+- Face, loupe, vest, sleeve garters and both shoes fully visible
+
+NEGATIVE / AVOID:
+- NO navy jacket, NO glasses frames, NO pocket watch chain, NO copper watch chain, NO apron, NO hat, NO cap
+- NO dark skin, NO curly hair, NO buzz cut, NO beard, NOT frail, NOT a cartoon grandpa
+- NO green clothing, NO lab coat, NO text or logo on clothing
 ```
 
 ---
@@ -2329,6 +2653,49 @@ NO CHARACTERS, NO PEOPLE, NO HUMAN FIGURES — this is a pure environment/scene 
 
 ---
 
+### 2.41 镇上钟表铺（clock_shop）
+
+**文件**：`Resources/bg/clock_shop.png`
+**用途**：第一章第 6 集周宁远首次出场那场（`chapter1_06_close` 第 3 场）。傍晚，老陈带社长去镇上钟表铺吃饭，前面是店堂，后门通小后院，饭桌摆在后院。
+**状态**：✅ 已入库（2026-12-14，用户提供定稿，1672×941）。定稿是**二次元动画画风，不是本节提词写的像素画**：正面一整面挂钟墙，左侧柜台，中右是修表台和绿罩台灯，墙上挂着老陈和周宁远的 2051 年合影相框，后门通院子，门口三只碗。第 6 集第 3 场 `bg` 已改成 `clock_shop`。以后按这张图对齐，下面的像素画提词只作存档。
+**剧本对位**：门板上了一半；几十只钟一起走，「像在下小雨」；柜台后墙的钟中间挂一只旧木相框，里面是老陈和宁远 2051 年的茶色合影（12-14 用户给图 `Assets/Textures/World/Props/wf_clockshop_photo_2051.png`，生成背景时相框里留成模糊的茶色小照片即可）；柜台后修表；铜壳放大镜、拆开的机芯；后院小方桌、三副碗筷；店里有修好的旧计步表。周宁远也修收音机和小家电。
+
+**提示词（v1）**：
+```
+pixel art, 2D background, 1920x1080, 16:9 aspect ratio,
+STARDEW VALLEY STYLE PIXEL ART, clear pixels,
+周家钟表铺 / small-town clock and radio repair shop at dusk, warm and quiet:
+
+SCENE: 镇上老街一间窄长的钟表修理铺，从店堂里面朝门口和后院看。傍晚六点多，天刚擦黑，临街的木门板已经上了一半，另一半门板还靠在门框边，从没上板的那半边看得见外面老街的青石板和对面屋檐，天色是暗橙转深蓝。店堂左墙从地面到房梁挂满了几十只钟：大大小小的木壳挂钟、铁皮圆钟、一只老式车站挂钟（白底黑字圆盘，铸铁外框，比别的钟大一圈）、几只布谷鸟钟，钟摆停在不同的位置，指针各指各的时间，但大多数都在走。正中一张深色木柜台，台面上是玻璃柜，里面整整齐齐躺着十几块怀表和手表，每块拴着一张手写小纸签。柜台后面靠右窗是一张修表工作台：一盏绿灯罩的旧台灯亮着，暖黄的光圈里摊着一块拆开的黄铜座钟机芯，齿轮、发条、游丝分门别类摆在一张白布上；旁边一只铜壳钟表放大镜（眼镜式单目寸镜）扣着放，一排细螺丝刀、镊子、油壶插在木笔筒里；台面一角压着一只旧铁壳机械计步表。工作台下方和右墙木架上堆着几台待修的老收音机、一只电风扇、一个铁皮电饭锅，各贴着写了名字的纸条。店堂最里面是一道开着的后门，门外是一个很小的后院：一张小方桌、三只矮竹凳，桌上倒扣着三副碗筷，墙角一口腌菜缸，晾衣绳上挂着一条毛巾；后院头顶是暮色的天，屋檐下挂着一只亮着的灯泡。整个画面空无一人，但看得出主人刚起身离开工作台。
+
+LAYOUT:
+- 左侧 1/3：从地到顶挂满钟的墙，那只车站挂钟在左墙中部最显眼
+- 中景：深色木柜台 + 玻璃表柜，横在画面中下部
+- 右侧：靠窗修表工作台，绿罩台灯是画面最亮的暖光源，拆开的机芯和放大镜在灯下
+- 最深处中央偏右：开着的后门，透出小后院、小方桌和三副碗筷，暮色天光
+- 前景左侧边缘：半扇已上的门板（竖木板拼成，带铁搭扣），右侧边缘露出没上板的门洞和外面老街
+
+TEXT ON SIGNS (exact only, small):
+- 门楣内侧一块小木牌：鐘錶修理（traditional script, modest size, faded paint）
+- 柜台侧面一张小纸条：收音機 · 小家電（small handwritten note）
+- FORBIDDEN: giant shop signs, brand logos, modern LED signs, English text
+
+COLORS:
+- 墙面：旧白灰墙泛黄，木梁深褐
+- 钟：木壳深棕、红棕，铁皮钟墨绿/米白，黄铜钟摆在灯光下发金
+- 柜台：深胡桃色木头，玻璃柜面反着台灯的光
+- 台灯：绿玻璃灯罩，暖黄光圈（#F2C46B 一带）
+- 机芯：黄铜金，齿轮带细小高光
+- 后院与门外：暮色蓝紫（深蓝 → 暗橙天边），屋檐灯泡一点暖黄
+- 整体：店内暖、门外冷，冷暖对比
+
+MOOD: A tidy, slightly crowded old repair shop at dusk. Dozens of clocks ticking softly like light rain. Everything has its place; the owner is precise and stubborn. Dinner is set for three in the tiny back courtyard. Quiet, warm, a little old-fashioned, nothing modern or flashy.
+
+NO CHARACTERS, NO PEOPLE, NO HUMAN FIGURES, NO ANIMALS, NO VEHICLES, NO AIRCRAFT — this is a pure environment/scene background, empty of all human presence and man-made vehicles. The only man-made elements are the buildings, furniture, clocks, tools and household objects.
+```
+
+---
+
 ## 三、BGM（Suno AI 音乐提示词）
 
 > **状态（2026-09-22）**：26个mp3已全部就位于 `Assets/Resources/bgm/`，文件名与脚本ID一一对应，**不再优化/不再新增**。原始生成文件归档在 `资产/bgm-归档/`（*.mp3 不进git）。下表提词仅供重生成或补档时参考。
@@ -2940,6 +3307,7 @@ MOOD: 正式的官方新闻播报美学。刻板、层级分明、宣传风格�
 | `station_office` 站长办公室 | prologue_09 | 🔴 高 |
 | `platform_morning` 站台晨光 | prologue_08/09 | 🔴 高 |
 | `village_sunset` 雾峰村夕阳 | prologue_04 | ✅ 已生成 |
+| `clock_shop` 镇上钟表铺 | chapter1_06 | ✅ 已入库（二次元画风） |
 | `border_town` 边境小镇 | prologue_03 | 🟡 中 |
 | `supply_station` 补给站 | prologue_03 | 🟡 中 |
 | `platform_evening` 傍晚站台 | prologue_04 | 🟡 中 |

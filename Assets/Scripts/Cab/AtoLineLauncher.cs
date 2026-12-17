@@ -27,6 +27,22 @@ namespace RailwayRenaissance.Cab
         public static bool IsPaused => active != null && active.Paused;
         public bool Paused => menu != null;
         void OnDestroy() => Resume();
+        void OnEnable() => SceneManager.sceneUnloaded += OnSceneUnloaded;
+        void OnDisable() => SceneManager.sceneUnloaded -= OnSceneUnloaded;
+
+        // Something else replaced the world with a single-scene load (e.g. replaying an episode from the tablet loads VN_Test).
+        // The launcher outlives that load, so it would still report Running for a world that is gone and the 驾驶台 app could
+        // never open it again. Let go here: no unload of our own, and no onClosed, since the tablet is not coming back to this screen.
+        void OnSceneUnloaded(Scene scene)
+        {
+            if (!ready || closing || scene != loaded) return;
+            closing = true;
+            Resume();
+            foreach (var b in muted) if (b != null) b.enabled = true;
+            muted.Clear();
+            if (active == this) active = null;
+            Destroy(gameObject);
+        }
 
         public static bool Available => Application.CanStreamedLevelBeLoaded(PrimarySceneName) || Application.CanStreamedLevelBeLoaded(SceneName);
 

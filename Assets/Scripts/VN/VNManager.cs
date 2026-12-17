@@ -28,6 +28,8 @@ public partial class VNManager : MonoBehaviour
 
     // Variable system
     private Dictionary<string, bool> variables = new Dictionary<string, bool>();
+    // 本话内每次赋值的前后快照：回顾/进度条跳回时还原变量，改选不残留另一边的标记
+    private readonly VNVariableHistory variableHistory = new VNVariableHistory();
 
     // Auto-play
     private bool isAutoPlay;
@@ -170,10 +172,14 @@ public partial class VNManager : MonoBehaviour
         if (!string.IsNullOrEmpty(replay))
         {
             PlayerPrefs.DeleteKey("VN_ReplayScript");
+            bool resumeLiveRun = PlayerPrefs.GetInt(BookmarkManager.ResumeLiveRunKey, 0) == 1;
+            PlayerPrefs.DeleteKey(BookmarkManager.ResumeLiveRunKey);
             PlayerPrefs.Save();
 
             // 书签跳转：若带场景/对话索引，则从该位置开始
-            VN_ReplayInjected = true;
+            // 「继续观看」是正常进度的续播：照常推进自动书签（否则书签停在续播起点），到第 10 段照常开局；
+            // 归途回看/书签跳转才算回看注入
+            VN_ReplayInjected = !resumeLiveRun;
             if (PlayerPrefs.HasKey("VN_ReplayScene"))
             {
                 int bookmarkScene = PlayerPrefs.GetInt("VN_ReplayScene");
@@ -262,6 +268,7 @@ public partial class VNManager : MonoBehaviour
         characterSpriteManager?.ClearAll();
         characterSpriteManager?.TrimCacheIfNeeded();
         if (!preserveVariables) variables.Clear();
+        variableHistory.Clear();
 
         if (currentScript.scenes.Length > 0)
         {
@@ -368,7 +375,7 @@ public partial class VNManager : MonoBehaviour
         }
 
         // Apply setValue when entering this dialogue
-        ApplySetValue(entry.setValue);
+        ApplySetValueTracked(entry.setValue);
 
         // 作者在条目上显式指定的换曲（如“岁月放歌”的玩笑段）：无视场景级最短驻留闸门
         if (!string.IsNullOrEmpty(entry.bgm))
@@ -473,7 +480,7 @@ public partial class VNManager : MonoBehaviour
             Debug.LogError("[VN] Invalid option destination; selection was not applied.");
             return;
         }
-        ApplySetValue(option.setValue);
+        ApplyChoice(option);
         HideOptions();
         bool sceneChanged = currentSceneIndex != option.next;
         currentSceneIndex = option.next;
@@ -503,6 +510,8 @@ public partial class VNManager : MonoBehaviour
         ClearJumpUndo();
         ResetLineVoice();
         StoryArchiveProgress.CompleteEpisode(currentScriptName);
+        // 剧情入职（如李阿姨第一章第 2 集转正）：只算正常进度，回看不动经营名单
+        if (!VN_ReplayInjected) CrewManager.OnStoryEpisodeCompleted(currentScriptName);
         StopAutoPlay();
         isScriptRunning = false;
         dialogueBox?.SetPhoneCall("__off__");
@@ -615,6 +624,45 @@ public partial class VNManager : MonoBehaviour
         }
     }
 
+    /// <summary>赋值并记入本话变量历史（跳回时据此还原）。</summary>
+    private void ApplySetValueTracked(string setValue)
+    {
+        if (string.IsNullOrEmpty(setValue)) return;
+        var before = new Dictionary<string, bool>(variables);
+        ApplySetValue(setValue);
+        variableHistory.Record(currentSceneIndex, currentDialogueIndex, before, variables);
+    }
+
+    /// <summary>选项赋值：先撤掉同一组其余选项设过的标记，再应用所选项（改选不留两边标记）。</summary>
+    private void ApplyChoice(OptionData option)
+    {
+        var before = new Dictionary<string, bool>(variables);
+        var scenes = currentScript?.scenes;
+        var choiceEntry = scenes != null && currentSceneIndex >= 0 && currentSceneIndex < scenes.Length &&
+            scenes[currentSceneIndex]?.d != null && currentDialogueIndex >= 0 && currentDialogueIndex < scenes[currentSceneIndex].d.Length
+            ? scenes[currentSceneIndex].d[currentDialogueIndex] : null;
+        if (choiceEntry?.opts != null)
+        {
+            int chosen = System.Array.IndexOf(choiceEntry.opts, option);
+            if (chosen >= 0)
+            {
+                var setValues = new List<string>();
+                foreach (var o in choiceEntry.opts) setValues.Add(o?.setValue);
+                foreach (var flag in VNChoiceFlags.SiblingFlagsToClear(setValues, chosen)) variables.Remove(flag);
+            }
+        }
+        ApplySetValue(option.setValue);
+        variableHistory.Record(currentSceneIndex, currentDialogueIndex, before, variables);
+    }
+
+    /// <summary>跳转到某句时还原该句之前的变量（无记录则保持现状）。</summary>
+    private void RestoreVariablesAt(int sceneIndex, int dialogueIndex)
+    {
+        if (!variableHistory.StateAt(sceneIndex, dialogueIndex, out var state)) return;
+        variables.Clear();
+        foreach (var kv in state) variables[kv.Key] = kv.Value;
+    }
+
     private TransitionType ParseTransition(string transition)
     {
         if (string.IsNullOrEmpty(transition)) return TransitionType.Fade;
@@ -672,6 +720,16 @@ public partial class VNManager : MonoBehaviour
         StopAutoPlay();
         isScriptRunning = false;
 
+        // 归途回看第 10 段：本局经营已开局，只回到归途，不再写入开局数据（否则经营日回到第 1 天、资金回到开局值，
+        // 下一次过日自动存档还会把这份重置写进存档）
+        if (!PrologueReplayPolicy.ShouldApplyExitData(VN_ReplayInjected, GameData.PrologueSettled))
+        {
+            Debug.Log("[VN] TransitionToGameplay: replay of " + currentScriptName + " ended, gameplay state kept");
+            CleanupForTablet();
+            StoryReplayService.OpenLibrary();
+            return;
+        }
+
         VNExitData exitData = new VNExitData();
 
         // 基础数据
@@ -683,12 +741,12 @@ public partial class VNManager : MonoBehaviour
         exitData.difficulty = GameConfig.Load().difficulty;
         exitData.playerAlias = GameConfig.Load().PlayerDisplayName;
 
-        // 员工数据（5名初始员工，对齐《先民人事系统》v3.0 八级工体系）
+        // 员工数据（序章结束时在岗的正式职工，对齐《先民人事系统》v3.0 八级工体系）。
+        // 李阿姨（李秀兰）序章里只是在站台义务帮忙，第一章第 2 集才转正，见 StoryCrewSchedule。
         exitData.crew = new CrewData[]
         {
             new CrewData { id = "laochen",     name = "老陈",   role = "driver",     skillLevel = 70, fatigue = 0f,   specialty = "safety" },     // 特级司机 (7级)
             new CrewData { id = "zhanggong",   name = "张工",   role = "mechanic",   skillLevel = 70, fatigue = 0.2f, specialty = "repair" },     // 特级技师 (7级)
-            new CrewData { id = "liayi",       name = "李阿姨", role = "conductor",  skillLevel = 25, fatigue = 0f,   specialty = "service" },    // 站务主管 (2级)
             new CrewData { id = "zhaoshifu",   name = "赵师傅", role = "dispatcher", skillLevel = 60, fatigue = 0.1f, specialty = "management" }, // 高级工务/调度 (6级)
             new CrewData { id = "akari",       name = "浅川灯里", role = "attendant", skillLevel = 15, fatigue = 0f,   specialty = "learning" }    // 见习调度/乘务 (1级)
         };

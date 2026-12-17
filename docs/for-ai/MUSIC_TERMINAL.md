@@ -487,3 +487,9 @@ v18 编译通过；网易云实际批量资料请求能返回已存在测试曲�
 - 首页、统一搜索、筛选、1024 紧凑布局、自动已连接来源合并，以及已有匿名播放/恢复状态回归通过。当前网易云账号登录成功依据为用户反馈；运行中的旧测试程序未关闭，新包不会继承另一个进程的内存凭据。
 - 已查看 1440×900 首页、1024×768 首页/唱片档案/歌单墙截图，位于 `tools/compile/netease_music_review_v19/automated-review-state/`。
 - 入口：`tools/compile/netease_music_review_v19/打开随身听测试.cmd`；独立测试包首次进入仍需重新授权。歌词时间轴未改动。
+
+### 2026-12-12 #22 审查修复（未在 Unity 编译）
+
+- 歌词页 `MusicLyricsView.Build()` 每次切歌都会重跑，而 host 元素一直在：以前每次都在 host 上再挂一套指针/滚轮/按键回调和两个 400ms 轮询，切几首就叠几套。现在每次 Build 前先摘掉上一套（`OnHost`/`EveryOnHost` 记下撤销动作），并把“空闲淡出”状态复位，`IdleChanged(false)` 通知外层。
+- 标题/登录 BGM 让位：`GameData.ApplyVolume` 改用 `TabletMusicBgmDuck.SetBaseVolume` 写基准音量。以前靠“音量变了就当新基准”识别外部写入，随身听播放时 BGM 已让位到 0，再把音量设成 0 看起来没变化，基准不更新，停播后 BGM 又以旧音量回来。
+

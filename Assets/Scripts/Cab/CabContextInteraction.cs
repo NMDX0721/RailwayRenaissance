@@ -186,6 +186,8 @@ namespace RailwayRenaissance.Cab
             }
             if(RailwayRenaissance.UI.Interact.ChoiceCard.Open||RailwayRenaissance.UI.Interact.FlowChartView.Open){focused=null;choices.Clear();holdStart=-1;return;}
             if(CabGaugeZoom.Active||CabMouseSleep.Asleep||AtoCameraViews.AsMouse){focused=null;choices.Clear();holdStart=-1;return;}
+            // the tablet over the world takes the mouse: a lever still in hand is let go, or moving the pointer on the tablet would keep working it
+            if(InteractPanel.ModalShown){if(control.Holding)control.Release();focused=null;choices.Clear();holdStart=-1;return;}
             if(DragControl())return;
             if(PromptFocus.Taken(this)){focused=null;choices.Clear();holdStart=-1;return;}      // the hand is on something else
             if(view!=null&&focusedCollider!=null&&(!focusedCollider.gameObject.activeInHierarchy

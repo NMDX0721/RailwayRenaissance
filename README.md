@@ -13,7 +13,7 @@
 
 **Rails remember. Every train that runs is a defiance of forgetting.**
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md) | [Official website](https://nmgame.cc.cd/)
 
 </div>
 

@@ -95,6 +95,7 @@ namespace RailwayRenaissance.World
             UpdateTrain(hour, dt);
             UpdateClerk(hour);
             foreach (var p in pax) Step(p, hour, dt);
+            foreach (var p in pax) if (p.state == State.Gone && p.go != null) { Destroy(p.go); p.go = null; }   // retired: not just hidden, or they pile up for the life of the scene
             pax.RemoveAll(p => p.state == State.Gone);
             UpdateGateSpots();
             UpdateHint(hour);
@@ -160,7 +161,6 @@ namespace RailwayRenaissance.World
                 p.station = st; p.state = p.ticket ? State.Leaving : State.Alighting; p.t = 0f; p.slot = i++;
                 p.from = Platform(st, Stop(st) + (p.slot % 6 - 2.5f) * 2.2f, 1.9f);
                 p.spot = p.ticket ? Platform(st, Stop(st) + 70f + p.slot % 3, 7f) : GateQueue(st, p.slot);
-                p.gateUntil = hour + LineOperations.Settings.gateWaitMinutes / 60f;
                 Show(p, p.from);
             }
             riding.Remove(svc.id);
@@ -189,7 +189,8 @@ namespace RailwayRenaissance.World
             riding[svc.id] = list;
         }
 
-        // the next service's passengers get on while the train stands within 40 minutes of its time
+        // the next service's passengers get on while the train stands within 40 minutes of its time.
+        // Only those holding a ticket (Waiting): the Wufeng ticket queue stays at the window for 老钱 or the player.
         void Board(string st, float hour)
         {
             var next = LineOperations.NextFrom(st, hour);
@@ -197,7 +198,7 @@ namespace RailwayRenaissance.World
             foreach (var p in pax)
             {
                 if (p.service != next.id || p.station != st) continue;
-                if (p.state != State.Waiting && p.state != State.Queue) continue;
+                if (p.state != State.Waiting) continue;
                 p.state = State.Boarding; p.t = 0f; p.from = p.go != null ? p.go.transform.position : p.spot;
                 p.spot = Platform(st, Mathf.Clamp(Along(p.from), (float)Stop(st) - 40f, (float)Stop(st) + 10f), 1.7f);
             }
@@ -334,7 +335,8 @@ namespace RailwayRenaissance.World
                     if (Walk(p, dt)) { p.state = State.Riding; Hide(p); }
                     break;
                 case State.Alighting:
-                    if (Walk(p, dt)) p.state = State.AtGate;
+                    // the gate allowance starts once they stand at the gate, not when the train came in (the walk takes longer than the allowance on the walking clock)
+                    if (Walk(p, dt)) { p.state = State.AtGate; p.gateUntil = hour + set.gateWaitMinutes / 60f; }
                     break;
                 case State.AtGate:
                     Idle(p, dt);

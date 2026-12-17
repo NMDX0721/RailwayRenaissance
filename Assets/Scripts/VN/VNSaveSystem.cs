@@ -135,13 +135,7 @@ public class VNSaveSystem
         gameplay.day = GameData.GetDay();
         gameplay.carCount = GameData.CarCount;
         gameplay.interactions = new System.Collections.Generic.List<string>(RailwayRenaissance.UI.Interact.InteractRecord.All).ToArray();
-        gameplay.operationsEpisodes = OperationsStory.CaptureCompleted();
-        gameplay.operationsChoices = OperationsStory.CaptureChoices();
-        gameplay.firstSandCampaignStarted = OperationsStory.FirstSandCampaignStarted;
-        gameplay.firstSandResponseSettled = OperationsStory.FirstSandResponseSettled;
-        gameplay.sandRival = SandRivalManager.CaptureState();
-        if (DayLoopController.HasReport && DayLoopController.LastReport.Day == gameplay.day - 1)
-            gameplay.lastDayReport = DayLoopController.LastReport;
+        gameplay.storyCrew = CrewManager.GetStoryJoinedIds();
 
         string json = JsonUtility.ToJson(gameplay);
         PlayerPrefs.SetString("SaveSlot_" + slotIndex, json);
@@ -153,12 +147,9 @@ public class VNSaveSystem
         string json = PlayerPrefs.GetString("SaveSlot_" + slotIndex, "");
         if (string.IsNullOrEmpty(json)) return false;
 
-        GameDataSaveData data;
-        try { data = JsonUtility.FromJson<GameDataSaveData>(json); }
-        catch (ArgumentException) { return false; }
-        if (data == null || data.day < 1) return false;
-        GameData.InitializeIfNeeded();
+        GameDataSaveData data = JsonUtility.FromJson<GameDataSaveData>(json);
         GameData.RestoreFromSave(data);
+        CrewManager.RestoreStoryJoined(data.storyCrew); // slots written before this field existed: nobody has story-joined yet
         RailwayRenaissance.UI.Interact.InteractRecord.Load(data.interactions);     // slots written before this field existed hold none
         return true;
     }
@@ -174,10 +165,5 @@ public class GameDataSaveData
     public int day;
     public int carCount = 2;
     public string[] interactions;   // 3D interaction record (what was done and chosen on the train)
-    public string[] operationsEpisodes;
-    public VNVariableState[] operationsChoices;
-    public bool firstSandCampaignStarted;
-    public bool firstSandResponseSettled;
-    public SandRivalManager.SaveState sandRival;
-    public DayLoopController.DayReport lastDayReport;
+    public string[] storyCrew;      // crew who joined through story episodes (e.g. 李阿姨 after chapter 1 episode 2)
 }

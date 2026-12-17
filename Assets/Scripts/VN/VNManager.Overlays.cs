@@ -59,7 +59,7 @@ public partial class VNManager
             {
                 resumeDialog.style.display = DisplayStyle.None;
                 pendingResumeBookmark = null;
-                if (BookmarkManager.JumpToBookmark(bm))
+                if (BookmarkManager.JumpToBookmark(bm, resumeLiveRun: true))
                     UnityEngine.SceneManagement.SceneManager.LoadScene("VN_Test");
             });
     }

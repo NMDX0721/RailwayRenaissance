@@ -1,0 +1,135 @@
+# PR 自动编译验证：在 GitHub 云端打开 Unity 工程，确认所有 C# 脚本能编译通过。
+# 说明与一次性设置步骤见 docs/ci-compile-check.md
+name: Unity 编译检查
+
+on:
+  pull_request:
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unity-compile-check.yml"
+  # main 上的成功运行会留下 Library 缓存，之后新 PR 可以复用，不必每次从零导入资源
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+  workflow_dispatch:
+
+# 同一个分支连续推送时，只保留最新一次运行
+concurrency:
+  group: unity-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: Unity 编译
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      # 两种许可证方式：有 UNITY_EMAIL 和 UNITY_PASSWORD 就在线激活（推荐）；
+      # 否则退回 UNITY_LICENSE（Unity_lic.ulf 全文）。2026-12-05 实测 6000.6.9f1 的
+      # Licensing Client 不认 .ulf（报 'com.unity.editor.headless' was not found），见 docs/ci-compile-check.md
+      - name: 选择许可证方式
+        id: license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "mode=account" >> "$GITHUB_OUTPUT"
+            echo "使用 Unity 账号在线激活"
+          elif [ -n "$UNITY_LICENSE" ]; then
+            echo "mode=ulf" >> "$GITHUB_OUTPUT"
+            echo "::warning::只配了 UNITY_LICENSE。Unity 6.6 实测不认 .ulf 文件，大概率会在许可证校验失败；建议改配 UNITY_EMAIL 和 UNITY_PASSWORD"
+          else
+            echo "::error::仓库缺少密钥：需要 UNITY_EMAIL 加 UNITY_PASSWORD（或 UNITY_LICENSE）。设置步骤见 docs/ci-compile-check.md"
+            exit 1
+          fi
+
+      # Unity 编辑器加上工程导入需要十几 GB，先清掉运行器上用不到的工具链
+      - name: 腾出磁盘空间
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      # 仓库没开 LFS，浅克隆即可
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+
+      - name: 恢复 Library 缓存
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-linux-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            Library-linux-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+            Library-linux-
+
+      # 版本自动读取 ProjectSettings/ProjectVersion.txt，升级引擎后无需改这里
+      - name: 安装 Unity 编辑器
+        uses: RageAgainstThePixel/unity-setup@v3.0.8
+
+      # 备用方式：把许可证文件放到 Linux 编辑器读取的位置（内容只从密钥写入文件，不打印）
+      - name: 写入许可证文件
+        if: steps.license.outputs.mode == 'ulf'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          dir="$HOME/.local/share/unity3d/Unity"
+          mkdir -p "$dir"
+          printf '%s' "$UNITY_LICENSE" > "$dir/Unity_lic.ulf"
+          chmod 600 "$dir/Unity_lic.ulf"
+
+      # 主要方式：个人版许可证用账号在线激活。
+      # GitHub 托管的 Linux 运行器共用同一个机器身份，个人版用完不归还，不会占掉你电脑上的激活。
+      - name: 激活 Unity 个人版许可证
+        if: steps.license.outputs.mode == 'account'
+        uses: RageAgainstThePixel/activate-unity-license@v3.0.4
+        with:
+          license: personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+
+      # 以批处理模式打开工程：Unity 会导入资源并编译全部程序集，有编译错误时以非零码退出
+      - name: 打开工程并编译
+        uses: RageAgainstThePixel/unity-action@v4.0.4
+        with:
+          log-name: CompileCheck
+          args: -quit -batchmode -nographics
+
+      # 兜底：日志里出现 C# 编译错误也判为失败
+      - name: 检查编译日志
+        if: always()
+        run: |
+          log=$(ls -t Builds/Logs/CompileCheck*.log 2>/dev/null | head -1 || true)
+          if [ -z "$log" ]; then echo "没有找到 Unity 日志"; exit 0; fi
+          if grep -E "error CS[0-9]+|Scripts have compiler errors" "$log"; then
+            echo "::error::C# 编译失败，详情见上方或下载日志"
+            exit 1
+          fi
+          echo "日志中没有 C# 编译错误"
+
+      - name: 上传日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-compile-logs
+          path: Builds/Logs
+          if-no-files-found: ignore
+          retention-days: 7

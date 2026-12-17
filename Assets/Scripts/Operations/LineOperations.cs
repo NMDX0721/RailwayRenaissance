@@ -127,18 +127,28 @@ namespace RailwayRenaissance.Operations
         }
 
         // ---------------------------------------------------------------- punctuality
-        // share of the services driven that day that left on time; -1 when none was driven
+        // share of the services driven that day that left on time; -1 when none was driven.
+        // Read from that day's own departure records, not today's plan: changing the dispatch plan must not rewrite past days.
         public static float OnTimeRate(int day)
         {
-            int run = 0, ok = 0;
-            foreach (var s in Services()) { var d = Departed(s, day); if (!d.HasValue) continue; run++; if (OnTime(d.Value)) ok++; }
+            var (run, ok) = DayCounts(day);
             return run == 0 ? -1f : ok / (float)run;
         }
 
-        public static (int run, int onTime) TodayCounts()
+        public static (int run, int onTime) TodayCounts() => DayCounts(DayReader());
+
+        // every op.d<day>.<service>.dep=<minutes late> record of that day, whatever plan it was run under
+        static (int run, int onTime) DayCounts(int day)
         {
-            int run = 0, ok = 0;
-            foreach (var s in Services()) { var d = Departed(s); if (!d.HasValue) continue; run++; if (OnTime(d.Value)) ok++; }
+            int run = 0, ok = 0; string head = Day(day);
+            foreach (var id in InteractRecord.All)
+            {
+                if (!id.StartsWith(head, StringComparison.Ordinal)) continue;
+                int at = id.IndexOf(".dep=", head.Length, StringComparison.Ordinal);
+                if (at <= head.Length || id.IndexOf('.', head.Length, at - head.Length) >= 0) continue;   // a service id, then .dep=
+                if (!int.TryParse(id.Substring(at + 5), out int late)) continue;
+                run++; if (OnTime(late)) ok++;
+            }
             return (run, ok);
         }
 

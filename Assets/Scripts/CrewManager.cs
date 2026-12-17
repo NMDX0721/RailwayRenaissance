@@ -107,6 +107,10 @@ public class NpcMemory
 public static class CrewManager
 {
     private static List<CrewMember> crew = new List<CrewMember>();
+
+    // 剧情入职：未到入职剧情话的员工先放这里，不进名单、不算工资（StoryCrewSchedule）
+    private static readonly List<CrewMember> pendingStoryCrew = new List<CrewMember>();
+    private static readonly HashSet<string> storyJoinedIds = new HashSet<string>();
     private static Dictionary<string, NpcMemory> npcMemories = new Dictionary<string, NpcMemory>();
 
     // === 成长曲线：技能名 → 各等级升级所需天数（0→1, 1→2, 2→3, 3→4, 4→5） ===
@@ -232,12 +236,12 @@ public static class CrewManager
             }
         });
 
-        // 张工 — 退休机械工程师
+        // 张工（张钧）— 35岁机车检修技师，序章 07 加入
         crew.Add(new CrewMember
         {
             id = "zhanggong",
             name = "张工",
-            age = 62,
+            age = 35,
             role = "mechanic",
             fatigue = 0,
             loyalty = 50,
@@ -250,12 +254,12 @@ public static class CrewManager
             }
         });
 
-        // 李阿姨 — 社区热心居民
+        // 李阿姨（李秀兰）— 29岁雾峰村会计，第一章第 2 集转正
         crew.Add(new CrewMember
         {
             id = "liayi",
             name = "李阿姨",
-            age = 55,
+            age = 29,
             role = "conductor",
             fatigue = 0,
             loyalty = 50,
@@ -268,12 +272,12 @@ public static class CrewManager
             }
         });
 
-        // 赵师傅 — 退休铁路工程师
+        // 赵师傅（赵屹，小名闹吃）— 19岁少女工务，灯里的师妹，序章 07 归队（系统暂无工务角色，沿用 dispatcher）
         crew.Add(new CrewMember
         {
             id = "zhaoshifu",
             name = "赵师傅",
-            age = 55,
+            age = 19,
             role = "dispatcher",
             fatigue = 0,
             loyalty = 50,
@@ -304,7 +308,67 @@ public static class CrewManager
             }
         });
 
+        HoldPendingStoryCrew();
         Debug.Log("[CrewManager] 初始化完成，共 " + crew.Count + " 名员工。");
+    }
+
+    // ===== 剧情入职（李阿姨第一章第 2 集转正等） =====
+
+    /// <summary>把尚未剧情入职的员工移出名单。</summary>
+    private static void HoldPendingStoryCrew()
+    {
+        pendingStoryCrew.Clear();
+        for (int i = crew.Count - 1; i >= 0; i--)
+        {
+            if (StoryCrewSchedule.IsOnRoster(crew[i].id, storyJoinedIds)) continue;
+            pendingStoryCrew.Insert(0, crew[i]);
+            crew.RemoveAt(i);
+        }
+    }
+
+    /// <summary>剧情入职：员工进入正式名单（幂等）。</summary>
+    public static void JoinStoryCrew(string crewId)
+    {
+        if (!StoryCrewSchedule.RequiresStoryJoin(crewId)) return;
+        storyJoinedIds.Add(crewId);
+        int idx = pendingStoryCrew.FindIndex(m => m.id == crewId);
+        if (idx < 0) return;
+        crew.Add(pendingStoryCrew[idx]);
+        pendingStoryCrew.RemoveAt(idx);
+        Debug.Log("[CrewManager] 剧情入职：" + crewId);
+    }
+
+    /// <summary>剧情话播完：按入职表让对应员工转正。</summary>
+    public static void OnStoryEpisodeCompleted(string scriptName)
+    {
+        foreach (string id in StoryCrewSchedule.JoiningOn(scriptName)) JoinStoryCrew(id);
+    }
+
+    /// <summary>新开局：剧情入职全部回到未入职。</summary>
+    public static void ResetStoryCrew()
+    {
+        storyJoinedIds.Clear();
+        for (int i = crew.Count - 1; i >= 0; i--)
+        {
+            if (!StoryCrewSchedule.RequiresStoryJoin(crew[i].id)) continue;
+            pendingStoryCrew.Insert(0, crew[i]);
+            crew.RemoveAt(i);
+        }
+    }
+
+    public static string[] GetStoryJoinedIds()
+    {
+        var ids = new string[storyJoinedIds.Count];
+        storyJoinedIds.CopyTo(ids);
+        return ids;
+    }
+
+    /// <summary>读档：还原已剧情入职的员工（老档没有这一项，视为都未入职）。</summary>
+    public static void RestoreStoryJoined(string[] ids)
+    {
+        ResetStoryCrew();
+        if (ids == null) return;
+        foreach (string id in ids) JoinStoryCrew(id);
     }
 
     internal static void ApplyVNExitCrewData(CrewData[] crewData)
@@ -1131,8 +1195,8 @@ public static class CrewManager
                 shouldFire = true; // 忠诚 < 30：10% 概率离职（非线性阈值下 1.5x → 15%）
             }
 
-            // ===== P5：年龄 > 65 退休（1%/月，以 0.001/日近似） =====
-            if (!shouldFire && member.age > 65 && UnityEngine.Random.value < 0.001f)
+            // ===== P5：年龄 > 75 退休（法定退休 75 岁，见世界观扩展设定 §十五）（1%/月，以 0.001/日近似） =====
+            if (!shouldFire && member.age > 75 && UnityEngine.Random.value < 0.001f)
             {
                 shouldFire = true; // 年龄超限：按退休离职
             }
@@ -1142,7 +1206,7 @@ public static class CrewManager
 
             if (shouldFire)
             {
-                string reason = member.loyalty < 30 ? "忠诚度不足" : "年龄超过65岁";
+                string reason = member.loyalty < 30 ? "忠诚度不足" : "年龄超过75岁";
                 Debug.Log("[CrewManager] 员工 " + member.name + "（" + member.id + "）因" + reason + "已离职。");
                 firedToday.Add(member);
             }
@@ -1264,7 +1328,7 @@ public static class CrewManager
         // —— 角色特征特定标记 ——
         flags["laochen_tired"] = tired && member != null && member.id == "laochen";     // 老陈：老司机，疲劳流露最明显
         flags["liayi_angry"] = angry && member != null && member.id == "liayi";         // 李阿姨：性子直，不满直接流露
-        flags["zhanggong_loyal"] = loyal && member != null && member.id == "zhanggong"; // 张工：退休工程师，重情重义
+        flags["zhanggong_loyal"] = loyal && member != null && member.id == "zhanggong"; // 张工：机车检修技师，重情重义
 
         // —— 通用标记 ——
         string id = member != null ? member.id : "";

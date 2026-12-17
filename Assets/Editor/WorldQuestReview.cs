@@ -200,6 +200,10 @@ public static class WorldQuestReview
             LineOperations.RecordDeparture(second.from, second.dep + 9f / 60f);
             Check("today: two run, one on time", LineOperations.TodayCounts() == (2, 1));
             Check("half on time gives the middle factor", Mathf.Abs(LineOperations.PunctualityFactor() - 1f) < .001f);
+            planIndex = 0; bool keptUnder3 = LineOperations.TodayCounts() == (2, 1) && Mathf.Approximately(LineOperations.OnTimeRate(today), .5f);
+            planIndex = 2; bool keptUnder5 = LineOperations.TodayCounts() == (2, 1) && Mathf.Approximately(LineOperations.OnTimeRate(today), .5f);
+            planIndex = 1;
+            Check("changing the dispatch plan keeps the day's punctuality", keptUnder3 && keptUnder5);
             Check("next from wufeng skips what ran", LineOperations.NextFrom("wufeng", first.dep) != first);
 
             LineOperations.Sell(); LineOperations.Sell(); LineOperations.Refund(); LineOperations.Lose();
@@ -210,7 +214,7 @@ public static class WorldQuestReview
                 && Mathf.Abs(GameData.WorldPunctualityFactor - 1f) < .001f && GameData.WorldOpsSummary.Length > 0);
 
             // fares by distance: 雾峰—茶山 8 km 13, to 松桥 15 km 23, the whole 23 km line the settled 35
-            Check("stage fare Wufeng-Chashan", wc == 13 && LineOperations.FareBetween("chashan", "wufeng") == 15);
+            Check("stage fare Wufeng-Chashan, same both ways", wc == 13 && LineOperations.FareBetween("chashan", "wufeng") == 13);
             Check("stage fare to Songqiao", LineOperations.FareBetween("wufeng", "songqiao") == 23 && LineOperations.FareBetween("chashan", "kuangqu") == 23);
             Check("whole line is the settled 35", LineOperations.FareBetween("wufeng", "kuangqu") == LineOperations.FullLineFare && LineOperations.FullLineFare == 35);
             LineOperations.Sell(25); LineOperations.Recount();

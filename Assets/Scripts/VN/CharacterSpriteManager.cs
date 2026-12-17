@@ -14,16 +14,23 @@ public class CharacterSpriteManager : MonoBehaviour
             { "岁月", "suiyue" },
             { "嘉颖徐", "jiaying_xu" },
             { "张工", "zhanggong" },
+            { "张钧", "zhanggong" },
             { "李阿姨", "liaiyi" },
+            { "李秀兰", "liaiyi" },
+            { "秀兰", "liaiyi" },
+            { "宋晚铃", "songwanling" },
+            { "晚铃", "songwanling" },
             { "苏星柠", "xingning" },
             { "星柠", "xingning" },
             { "阿柠", "xingning" },
             { "柠子", "xingning" },
             { "赵师傅", "zhaoshifu" },
             { "赵铁山", "zhaoshifu" },
-            { "陈鹤年", "chenhenian" },
-            { "周鼎铭", "zhoudingming" },
-            { "访客", "irondragon_envoy" },
+            { "赵屹", "zhaoshifu" },
+            { "闹吃", "zhaoshifu" },
+            { "周宁远", "zhouningyuan" },
+            { "宁远", "zhouningyuan" },
+            { "周叔", "zhouningyuan" },
             { "浅川灯里", "akari" },
             { "灯里", "akari" },
             { "紫苏", "zisu" },
@@ -62,6 +69,7 @@ public class CharacterSpriteManager : MonoBehaviour
         { "liaiyi", new Color(0.75f, 0.55f, 0.55f, 0.35f) },
         { "xingning", new Color(0.45f, 0.65f, 0.55f, 0.35f) },
         { "zhaoshifu", new Color(0.55f, 0.55f, 0.45f, 0.35f) },
+        { "zhouningyuan", new Color(0.56f, 0.23f, 0.18f, 0.35f) },
         { "akari", new Color(0.65f, 0.55f, 0.70f, 0.35f) },
         { "zisu", new Color(0.55f, 0.38f, 0.68f, 0.35f) },
         { "tuanzi", new Color(0.75f, 0.28f, 0.25f, 0.35f) },
@@ -69,6 +77,7 @@ public class CharacterSpriteManager : MonoBehaviour
         { "xiaosui", new Color(0.18f, 0.55f, 0.34f, 0.35f) },
         { "shitou", new Color(0.36f, 0.46f, 0.56f, 0.35f) },
         { "chasao", new Color(0.28f, 0.45f, 0.34f, 0.35f) },
+        { "songwanling", new Color(0.61f, 0.56f, 0.77f, 0.35f) },
     };
 
     private VisualElement container;
@@ -117,7 +126,12 @@ public class CharacterSpriteManager : MonoBehaviour
         { "laochen",     (500, 750) },   // 新版全身主画，2:3；等比放大体现高大体格
         { "akari",       (436, 654) },   // 浅川灯里 2:3 全身主画，按 161cm 比例略矮于 193cm 老陈
         { "xingning",    (404, 606) },   // 苏星柠 2:3 全身主画，16岁 150cm 娇小体格
-        { "chasao",      (444, 666) },   // 茶嫂（许清芸）2:3 全身主画，28岁 164cm 略高于161cm灯里
+        { "zhanggong",   (455, 682) },   // 张工（张钧）2:3 全身主画，35岁 168cm
+        { "liaiyi",      (433, 650) },   // 李阿姨（李秀兰）2:3 全身主画，29岁 160cm
+        { "songwanling", (399, 598) },   // 宋晚铃 2:3 全身主画，13岁 148cm
+        { "zhaoshifu",   (441, 662) },   // 赵师傅（赵屹，闹吃）2:3 全身主画，19岁 163cm
+        { "zhouningyuan", (466, 699) },  // 周宁远 2:3 全身主画，66岁 172cm
+        { "chasao",      (444, 666) },   // 茶嫂（许清芸）2:3 全身主画，19岁（12-13 由28岁改） 164cm 略高于161cm灯里
         { "zisu",        (300, 319) },   // 紫苏（铁路大黄鼠站务员），1024:1088 等比微缩槽位
         { "tuanzi",      (380, 285) },   // 团子（铁路大黄鼠乘务组列车长），1024:768 等比微缩槽位
         { "doubao",      (300, 319) },   // 豆包（铁路大黄鼠后勤食仓管家），1024:1088 等比微缩槽位

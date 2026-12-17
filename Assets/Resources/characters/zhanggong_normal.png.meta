@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: d5fe173855eb4631b25b18d0da24ed62
+guid: 8d192fe9a8594d3f85c410b0c216c91f
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: 3211416598052479677
-    second: zhanggong_normal_0
+    second: akari_normal_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,24 +98,11 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: Android
-    maxTextureSize: 1024
-    resizeAlgorithm: 0
-    textureFormat: 50
-    textureCompression: 0
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 1
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: zhanggong_normal_0
+      name: akari_normal_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,7 +117,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c64599b75cd84f32a8b7312940180cb8
+      spriteID: db226b0916e319c20800000000000000
       internalID: 3211416598052479677
       vertices: []
       indices: 
@@ -140,7 +127,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: d160173599244a3fa892ae744075c578
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 

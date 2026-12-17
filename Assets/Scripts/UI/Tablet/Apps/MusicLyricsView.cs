@@ -91,10 +91,22 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var button = new Button(action) { name = name }; button.AddToClassList("music-button"); parent.Add(button);
             MusicTerminalIcons.Apply(button, text, icon); return button;
         }
+        // Build() runs again on every track change and host outlives it: what one build hangs on host is taken off before the next
+        readonly List<Action> unbind = new List<Action>();
+        void OnHost<T>(EventCallback<T> callback, TrickleDown trickle = TrickleDown.NoTrickleDown) where T : EventBase<T>, new()
+        {
+            host.RegisterCallback(callback, trickle);
+            unbind.Add(() => host.UnregisterCallback(callback, trickle));
+        }
+        void EveryOnHost(Action job, long ms) { var item = host.schedule.Execute(job).Every(ms); unbind.Add(item.Pause); }
+
         void Build()
         {
+            foreach (var undo in unbind) undo();
+            unbind.Clear();
+            if (idle) { idle = false; host.RemoveFromClassList("music-lyrics-idle"); IdleChanged?.Invoke(false); }
             openView = this;
-            host.RegisterCallback<DetachFromPanelEvent>(evt =>
+            OnHost<DetachFromPanelEvent>(evt =>
             {
                 if (evt.target == host && openView == this) openView = null;
             });
@@ -138,9 +150,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 header.style.transitionDuration = new List<TimeValue> { new TimeValue(.25f, TimeUnit.Second) };
                 void SetHeader(bool on) { if (on == headerOn) return; headerOn = on; header.style.opacity = on ? 1f : 0f; header.pickingMode = on ? PickingMode.Position : PickingMode.Ignore; }
                 void Hot(Vector2 world) { if (host.WorldToLocal(world).y < 96f) { lastHot = Time.realtimeSinceStartup; SetHeader(true); } }
-                host.RegisterCallback<PointerMoveEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
-                host.RegisterCallback<PointerDownEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
-                host.schedule.Execute(() => { if (headerOn && Time.realtimeSinceStartup - lastHot > 3f) SetHeader(false); }).Every(400);
+                OnHost<PointerMoveEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
+                OnHost<PointerDownEvent>(e => Hot(e.position), TrickleDown.TrickleDown);
+                EveryOnHost(() => { if (headerOn && Time.realtimeSinceStartup - lastHot > 3f) SetHeader(false); }, 400);
             }
             var body = Box(host, "music-lyrics-body");
             var art = Box(body, "music-lyrics-art");
@@ -256,16 +268,16 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                     IdleChanged?.Invoke(on);
                 }
                 void Wake() { lastInput = Time.realtimeSinceStartup; SetIdle(false); }
-                host.RegisterCallback<PointerMoveEvent>(_ => Wake(), TrickleDown.TrickleDown);
-                host.RegisterCallback<WheelEvent>(_ => Wake(), TrickleDown.TrickleDown);
-                host.RegisterCallback<KeyDownEvent>(_ => Wake(), TrickleDown.TrickleDown);
-                host.RegisterCallback<PointerDownEvent>(e => { bool swallow = idle && e.target is VisualElement t && footer.Contains(t); Wake(); if (swallow) e.StopPropagation(); }, TrickleDown.TrickleDown);
-                host.schedule.Execute(() =>
+                OnHost<PointerMoveEvent>(_ => Wake(), TrickleDown.TrickleDown);
+                OnHost<WheelEvent>(_ => Wake(), TrickleDown.TrickleDown);
+                OnHost<KeyDownEvent>(_ => Wake(), TrickleDown.TrickleDown);
+                OnHost<PointerDownEvent>(e => { bool swallow = idle && e.target is VisualElement t && footer.Contains(t); Wake(); if (swallow) e.StopPropagation(); }, TrickleDown.TrickleDown);
+                EveryOnHost(() =>
                 {
                     bool may = MusicLibrarySession.State.lyricMotion == 2 && TabletMusicAppUI.tabletIsPlaying && !scrubbing;
                     if (!may) { lastInput = Time.realtimeSinceStartup; SetIdle(false); }
                     else if (!idle && Time.realtimeSinceStartup - lastInput > IdleHideSeconds) SetIdle(true);
-                }).Every(400);
+                }, 400);
             }
             help = Text(host, "", "music-lyrics-help");
             trackId = TabletMusicAppUI.tabletCurrentTrackId;
