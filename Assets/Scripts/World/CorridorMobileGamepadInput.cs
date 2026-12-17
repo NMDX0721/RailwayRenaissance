@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -195,6 +196,7 @@ namespace RailwayRenaissance.World
             ThirdPersonZoomDelta = 0f;
 
             PollGamepad();
+            UpdateHudTouchOwnership();
             StepPinchZoom();
             StepWorldEdgeBack();
             UpdateTouchHud();
@@ -246,7 +248,7 @@ namespace RailwayRenaissance.World
 
         void SyncVirtualCabKeys()
         {
-            if (!Application.isMobilePlatform) return;
+            if (!Application.isMobilePlatform && !IsGamepadActive) return;   // 手柄走车厢也靠这套虚拟按键驱动车厢步行
             bool cabWalk = IsCabInteriorWalking && !InteractPanel.ModalShown && !GameMainUI.OverlayActive;
             if (!cabWalk || MoveAxis.sqrMagnitude < 0.04f)
             {
@@ -350,6 +352,27 @@ namespace RailwayRenaissance.World
             }
         }
 
+        // 按下时落在摇杆/按钮等 HUD 上的触点归 HUD 所有，直到抬起：它们不参与转视角和双指捏合判定
+        readonly HashSet<int> hudOwnedTouches = new HashSet<int>();
+
+        void UpdateHudTouchOwnership()
+        {
+            var ts = Touchscreen.current;
+            if (ts == null) { hudOwnedTouches.Clear(); return; }
+            var touches = ts.touches;
+            for (int i = 0; i < touches.Count; i++)
+            {
+                var t = touches[i];
+                int id = t.touchId.ReadValue();
+                if (!t.press.isPressed) { hudOwnedTouches.Remove(id); continue; }
+                if (!t.press.wasPressedThisFrame || hudSheet?.panel == null) continue;
+                Vector2 pos = t.position.ReadValue();
+                Vector2 panelPos = RuntimePanelUtils.ScreenToPanel(hudSheet.panel, new Vector2(pos.x, Screen.height - pos.y));
+                if (hudSheet.panel.Pick(panelPos) != null || (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(id)))
+                    hudOwnedTouches.Add(id);
+            }
+        }
+
         void StepTouchCameraLook()
         {
             if (!IsTouchHudVisible || Touchscreen.current == null || hudSheet?.panel == null)
@@ -362,7 +385,7 @@ namespace RailwayRenaissance.World
             var touches = Touchscreen.current.touches;
             int pressedCount = 0;
             for (int i = 0; i < touches.Count; i++)
-                if (touches[i].press.isPressed) pressedCount++;
+                if (touches[i].press.isPressed && !hudOwnedTouches.Contains(touches[i].touchId.ReadValue())) pressedCount++;
 
             // 双指捏合缩放时取消单指转视角，防止镜头乱甩
             if (pressedCount >= 2)
@@ -438,9 +461,15 @@ namespace RailwayRenaissance.World
                 return;
             }
             var touches = Touchscreen.current.touches;
-            if (touches.Count >= 2 && touches[0].press.isPressed && touches[1].press.isPressed)
+            int pa = -1, pb = -1;                               // 只取不属于 HUD 的前两个按下的触点
+            for (int i = 0; i < touches.Count && pb < 0; i++)
             {
-                float dist = Vector2.Distance(touches[0].position.ReadValue(), touches[1].position.ReadValue());
+                if (!touches[i].press.isPressed || hudOwnedTouches.Contains(touches[i].touchId.ReadValue())) continue;
+                if (pa < 0) pa = i; else pb = i;
+            }
+            if (pb >= 0)
+            {
+                float dist = Vector2.Distance(touches[pa].position.ReadValue(), touches[pb].position.ReadValue());
                 if (lastPinchDistance > 0f)
                     ThirdPersonZoomDelta += (dist - lastPinchDistance) * 0.008f;
                 lastPinchDistance = dist;
@@ -537,6 +566,32 @@ namespace RailwayRenaissance.World
                     if (zIn > 0.15f || zOut > 0.15f)
                         ThirdPersonZoomDelta = (zIn - zOut) * 3.0f * Time.unscaledDeltaTime;
                 }
+            }
+            else if (IsCabInteriorWalking)
+            {
+                // 车厢内步行（含 StartOnFoot 的初始状态）：摇杆走动和转视角，按键做走动类操作，而不是开车指令
+                Vector2 ls = gp.leftStick.ReadValue();
+                Vector2 dpad = gp.dpad.ReadValue();
+                Vector2 move = ls.magnitude >= StickDeadzone ? ls : dpad;
+                if (move.sqrMagnitude > 1f) move.Normalize();
+                MoveAxis = move;
+
+                Vector2 rs = gp.rightStick.ReadValue();
+                if (rs.magnitude >= StickDeadzone)
+                {
+                    float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                    pendingLookDelta += new Vector2(rs.x * 145f * dt, rs.y * 105f * dt);
+                }
+
+                if (gp.buttonWest.wasPressedThisFrame)
+                {
+                    if (!string.IsNullOrEmpty(CorridorStationInteraction.NearbyAnchorTitle)) pendingInteract = true;
+                    else if (atoViews != null) atoViews.Show(0);          // 入座
+                    PulseRumble(0.15f, 0.25f, 0.06f);
+                }
+                if (gp.buttonNorth.wasPressedThisFrame) { pendingBoardToggle = true; PulseRumble(0.2f, 0.1f, 0.07f); }
+                if (gp.rightShoulder.isPressed) SprintHeld = true;
+                if (gp.rightShoulder.wasPressedThisFrame) SprintPressed = true;
             }
             else
             {

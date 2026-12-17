@@ -37,6 +37,7 @@ namespace RailwayRenaissance.World
         int originCellX, originCellZ;
         bool initialized;
         bool usingGpu;
+        bool siteWasBuilding;
 
         ComputeShader compute;
         int kScroll, kAddRain, kFlux, kUpdate;
@@ -254,6 +255,14 @@ namespace RailwayRenaissance.World
             if (!Application.isPlaying) return;
             if (!initialized) Initialize();
             if (!initialized) return;
+
+            // 从平板进入时场景分帧搭建：占位图与地形起伏在搭建结束后才定型，所以搭建结束的那一刻重采一遍地形与遮蔽蒙版
+            if (WufengSite.Building) siteWasBuilding = true;
+            else if (siteWasBuilding)
+            {
+                siteWasBuilding = false;
+                CenterOn(FocusWorldPos(), fullRebuild: true);
+            }
 
             Vector3 focus = FocusWorldPos();
             int targetCellX = Mathf.FloorToInt((focus.x - worldSpan * 0.5f) / cellSize);
@@ -791,10 +800,14 @@ namespace RailwayRenaissance.World
                         Vector4 imp = shaderImpulses[k];
                         float r = Mathf.Max(imp.z, 0.25f);
                         float dist = Vector2.Distance(new Vector2(wx, wz), new Vector2(imp.x, imp.y));
-                        if (dist < r * 1.6f)
+                        if (dist < r * 2.2f)
                         {
-                            float ring = Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(dist - r * 0.55f) / (r * 1.05f));
-                            d = Mathf.Max(0f, d + ring * imp.w * dt);
+                            // 与 ComputeShader 一致的体积守恒扰动（墨西哥帽剖面，幅度不超过现有水深的 25%）
+                            float sigma = r * 0.55f;
+                            float u = dist * dist / (2f * sigma * sigma);
+                            float psi = (1f - u) * Mathf.Exp(-u);
+                            float amp = Mathf.Min(imp.w * dt, 0.25f * d);
+                            d = Mathf.Max(0f, d + psi * amp);
                         }
                     }
                     cpuDepthA[i] = Mathf.Max(0f, d);

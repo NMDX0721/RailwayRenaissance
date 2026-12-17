@@ -129,7 +129,7 @@ namespace RailwayRenaissance.World
         {
             if (alignment == null) return;
             float pen = SandRivalManager.GetPenetration("wufeng");
-            int tier = pen >= 65f ? 2 : (pen >= 30f ? 1 : 0);
+            int tier = pen >= 0.65f ? 2 : (pen >= 0.30f ? 1 : 0); // GetPenetration 返回 0–1 的小数
             if (!force && tier == lastTier) return;
             lastTier = tier;
 

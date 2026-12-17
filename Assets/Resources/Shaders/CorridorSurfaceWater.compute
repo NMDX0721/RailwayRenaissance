@@ -76,10 +76,15 @@ void CS_AddRainAndImpulse(uint3 id : SV_DispatchThreadID)
         float4 imp = _Impulses[k];
         float r = max(imp.z, 0.25);
         float dist = distance(cellPos, imp.xy);
-        if (dist < r * 1.6)
+        if (dist < r * 2.2)
         {
-            float ring = smoothstep(r * 1.6, r * 0.45, dist) - smoothstep(r * 0.55, 0.0, dist) * 0.65;
-            d = max(0.0, d + ring * imp.w * _DeltaTime);
+            // 体积守恒的扰动：2D 墨西哥帽剖面在整个平面上积分为 0（中心隆起、外圈凹陷）；
+            // 幅度再限制在该格现有水深的 25% 以内，所以干地不会凭空长出水，踩水也不会制造水量
+            float sigma = r * 0.55;
+            float u = dist * dist / (2.0 * sigma * sigma);
+            float psi = (1.0 - u) * exp(-u);
+            float amp = min(imp.w * _DeltaTime, 0.25 * d);
+            d = max(0.0, d + psi * amp);
         }
     }
 
