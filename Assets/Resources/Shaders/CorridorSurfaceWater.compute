@@ -11,6 +11,9 @@ RWTexture2D<float>  _WaterDepthB;
 RWTexture2D<float4> _PipeFlux;       // x=Left(-X), y=Right(+X), z=Bottom(-Z), w=Top(+Z)
 RWTexture2D<float4> _PipeFluxScratch;
 RWTexture2D<float4> _PackedWaterOut; // R=depth(m), G=vx*0.5+0.5, B=vz*0.5+0.5, A=wetness(0..1)
+RWTexture2D<float4> _PackedWaterScratch; // 滚动窗口时平移湿润度(A)用的暂存
+float _ScrollFillWet;    // 新滑入格子的初始湿润度
+int _DisableLoss;        // 1 = 关闭渗透与蒸发（守恒测试）
 
 uint _GridRes;
 int2 _ScrollDelta;
@@ -35,11 +38,13 @@ void CS_ScrollWindow(uint3 id : SV_DispatchThreadID)
     {
         _WaterDepthB[id.xy] = _WaterDepthA[uint2(src)];
         _PipeFluxScratch[id.xy] = _PipeFlux[uint2(src)];
+        _PackedWaterScratch[id.xy] = float4(0, 0, 0, _PackedWaterOut[uint2(src)].a);
     }
     else
     {
         _WaterDepthB[id.xy] = 0.0;
         _PipeFluxScratch[id.xy] = float4(0, 0, 0, 0);
+        _PackedWaterScratch[id.xy] = float4(0, 0, 0, _ScrollFillWet);
     }
 }
 
@@ -168,8 +173,8 @@ void CS_UpdateWaterAndPack(uint3 id : SV_DispatchThreadID)
 
     // 渗透与日照蒸发
     float4 tm = _TerrainAndMask[id.xy];
-    float infil = tm.b * _DeltaTime;
-    float evap = _EvapRate * (1.0 - tm.g * 0.55) * _DeltaTime;
+    float infil = _DisableLoss != 0 ? 0.0 : tm.b * _DeltaTime;
+    float evap = _DisableLoss != 0 ? 0.0 : _EvapRate * (1.0 - tm.g * 0.55) * _DeltaTime;
     dNew = max(0.0, dNew - (infil + evap));
 
     _WaterDepthB[id.xy] = dNew;

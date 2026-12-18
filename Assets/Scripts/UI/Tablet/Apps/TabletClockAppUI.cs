@@ -27,6 +27,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             public string repeat; // "工作日" | "每天" | "仅一次"
             public bool enabled;
             public bool isCustom;
+            [NonSerialized] public string lastFired; // 本次运行里已响过的“日期+分钟”，避免同一分钟重复提醒
         }
 
         [Serializable]
@@ -110,8 +111,35 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             Toast("秒表已归零");
         }
 
+        static float s_alarmCheckTimer;
+
+        static void CheckAlarmsDue(float dt)
+        {
+            s_alarmCheckTimer += dt;
+            if (s_alarmCheckTimer < 1f) return;
+            s_alarmCheckTimer = 0f;
+            EnsureAlarmsLoaded();
+            DateTime now = DateTime.Now;
+            string stamp = now.ToString("yyyyMMddHHmm");
+            bool weekday = now.DayOfWeek != DayOfWeek.Saturday && now.DayOfWeek != DayOfWeek.Sunday;
+            bool changed = false;
+            foreach (var al in s_alarms)
+            {
+                if (!al.enabled || al.hour != now.Hour || al.minute != now.Minute || al.lastFired == stamp) continue;
+                if (al.repeat == "工作日" && !weekday) continue;
+                al.lastFired = stamp;
+                EnsureClockChannel();
+                TabletNotify.Post("clock", "闹钟", $"{al.hour:D2}:{al.minute:D2} {al.label}");
+                AndroidNative.HapticDouble();
+                Toast($"闹钟：{al.label}");
+                if (al.repeat == "仅一次") { al.enabled = false; changed = true; }
+            }
+            if (changed) SaveAlarms();
+        }
+
         public static void TickBackground(float dt)
         {
+            CheckAlarmsDue(dt);
             if (s_swRunning)
             {
                 s_swElapsed += dt;

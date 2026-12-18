@@ -41,7 +41,7 @@ namespace RailwayRenaissance.World
 
         ComputeShader compute;
         int kScroll, kAddRain, kFlux, kUpdate;
-        RenderTexture depthA, depthB, pipeFlux, pipeFluxScratch, terrainMaskRT, packedOutRT;
+        RenderTexture depthA, depthB, pipeFlux, pipeFluxScratch, terrainMaskRT, packedOutRT, packedScratchRT;
         Texture2D terrainMaskTex, drainMaskTex;
         Color[] terrainMaskCpu;
         byte[] drainMaskCpu;
@@ -175,8 +175,9 @@ namespace RailwayRenaissance.World
                 pipeFluxScratch = CreateRW(GraphicsFormat.R32G32B32A32_SFloat, FilterMode.Point, "PipeFluxScratch");
                 terrainMaskRT = CreateRW(GraphicsFormat.R32G32B32A32_SFloat, FilterMode.Point, "TerrainMaskRT");
                 packedOutRT = CreateRW(GraphicsFormat.R16G16B16A16_SFloat, FilterMode.Bilinear, "PackedWaterOut");
+                packedScratchRT = CreateRW(GraphicsFormat.R16G16B16A16_SFloat, FilterMode.Bilinear, "PackedWaterScratch");
                 // 新建 RenderTexture 内容未定义：求解器第一步会读到 depthA/pipeFlux/packedOutRT.a，必须先清零
-                foreach (var rt in new[] { depthA, depthB, pipeFlux, pipeFluxScratch, terrainMaskRT, packedOutRT }) ClearRT(rt);
+                foreach (var rt in new[] { depthA, depthB, pipeFlux, pipeFluxScratch, terrainMaskRT, packedOutRT, packedScratchRT }) ClearRT(rt);
             }
             else
             {
@@ -225,6 +226,7 @@ namespace RailwayRenaissance.World
             DestroyTex(ref pipeFluxScratch);
             DestroyTex(ref terrainMaskRT);
             DestroyTex(ref packedOutRT);
+            DestroyTex(ref packedScratchRT);
             if (terrainMaskTex != null) Destroy(terrainMaskTex);
             if (drainMaskTex != null) Destroy(drainMaskTex);
             if (cpuPackedTex != null) Destroy(cpuPackedTex);
@@ -487,7 +489,11 @@ namespace RailwayRenaissance.World
                 compute.SetTexture(kScroll, "_WaterDepthB", depthB);
                 compute.SetTexture(kScroll, "_PipeFlux", pipeFlux);
                 compute.SetTexture(kScroll, "_PipeFluxScratch", pipeFluxScratch);
+                compute.SetTexture(kScroll, "_PackedWaterOut", packedOutRT);
+                compute.SetTexture(kScroll, "_PackedWaterScratch", packedScratchRT);
+                compute.SetFloat("_ScrollFillWet", CorridorWeatherState.GlobalWetness);
                 compute.Dispatch(kScroll, groups, groups, 1);
+                (packedOutRT, packedScratchRT) = (packedScratchRT, packedOutRT);   // 湿润度跟着水网格一起平移
                 (depthA, depthB) = (depthB, depthA);
                 (pipeFlux, pipeFluxScratch) = (pipeFluxScratch, pipeFlux);
             }
@@ -701,6 +707,7 @@ namespace RailwayRenaissance.World
             compute.SetFloat("_RainRate", rainRate);
             compute.SetFloat("_MeltRate", meltRate);
             compute.SetFloat("_EvapRate", evapRate);
+            compute.SetInt("_DisableLoss", DisableEvapAndInfiltrationForTest ? 1 : 0);
             compute.SetFloat("_Gravity", 9.81f);
             compute.SetFloat("_Damping", 0.985f);
             compute.SetVector("_UmbrellaDisc", umbrellaDisc);
