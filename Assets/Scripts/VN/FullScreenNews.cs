@@ -39,7 +39,6 @@ public class FullScreenNews : MonoBehaviour
         newsPanel.style.left = 0;
         newsPanel.style.right = 0;
         newsPanel.style.bottom = 0;
-        newsPanel.style.backgroundColor = new Color(0.05f, 0.03f, 0.02f, 1f);
         newsPanel.style.display = DisplayStyle.None;
         newsPanel.pickingMode = PickingMode.Position;
         newsPanel.RegisterCallback<ClickEvent>(e => Close());
@@ -100,10 +99,11 @@ public class FullScreenNews : MonoBehaviour
         }
     }
 
-    public void Show(string text)
+    public void Show(string text, bool showSceneBackground = false)
     {
         if (newsPanel == null) return;
         isActive = true;
+        newsPanel.style.backgroundColor = new Color(0.05f, 0.03f, 0.02f, showSceneBackground ? 0.55f : 1f);
         newsContent.text = text;
         newsPanel.style.display = DisplayStyle.Flex;
         newsScroll.scrollOffset = Vector2.zero;
@@ -112,9 +112,14 @@ public class FullScreenNews : MonoBehaviour
     public void Close()
     {
         if (!isActive) return;
-        isActive = false;
-        newsPanel.style.display = DisplayStyle.None;
+        Dismiss();
         OnClosed?.Invoke();
+    }
+
+    public void Dismiss()
+    {
+        isActive = false;
+        if (newsPanel != null) newsPanel.style.display = DisplayStyle.None;
     }
 
     public bool IsActive => isActive;

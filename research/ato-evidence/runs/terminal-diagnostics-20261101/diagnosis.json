@@ -1,0 +1,155 @@
+[
+  {
+    "id": "64001-nominal-Smooth-baseline-r0",
+    "arrival": 118.7,
+    "error": -2.5207244054357716,
+    "crossingsSeconds": {
+      "250": 35.46,
+      "650": 77.88,
+      "750": 88.5,
+      "850": 101.66,
+      "870": 105.88,
+      "895": 115.60000000000001
+    },
+    "windowLowSpeedSeconds": 0.88,
+    "last30mSeconds": 12.82,
+    "last30mAcceptedThrottleSeconds": 0.0,
+    "last30mReleaseSeconds": 5.5200000000000005
+  },
+  {
+    "id": "64001-nominal-Punctual-baseline-r0",
+    "arrival": 124.2,
+    "error": -2.409195094929828,
+    "crossingsSeconds": {
+      "250": 36.24,
+      "650": 82.72,
+      "750": 94.34,
+      "850": 106.92,
+      "870": 111.06,
+      "895": 120.74000000000001
+    },
+    "windowLowSpeedSeconds": 1.26,
+    "last30mSeconds": 13.14,
+    "last30mAcceptedThrottleSeconds": 0.0,
+    "last30mReleaseSeconds": 6.6000000000000005
+  },
+  {
+    "id": "64001-low_grip-Punctual-baseline-r0",
+    "arrival": 126.4,
+    "error": -2.3665277812405066,
+    "crossingsSeconds": {
+      "250": 38.42,
+      "650": 84.88,
+      "750": 96.5,
+      "850": 109.06,
+      "870": 113.2,
+      "895": 122.88
+    },
+    "windowLowSpeedSeconds": 1.22,
+    "last30mSeconds": 13.200000000000001,
+    "last30mAcceptedThrottleSeconds": 0.0,
+    "last30mReleaseSeconds": 6.6000000000000005
+  },
+  {
+    "id": "64001-nominal-Smooth-untapered-r0",
+    "arrival": 121.60000000000001,
+    "error": -2.1667687716475257,
+    "crossingsSeconds": {
+      "250": 35.94,
+      "650": 78.7,
+      "750": 89.36,
+      "850": 102.58,
+      "870": 106.82000000000001,
+      "895": 116.54
+    },
+    "windowLowSpeedSeconds": 2.72,
+    "last30mSeconds": 14.780000000000001,
+    "last30mAcceptedThrottleSeconds": 0.7000000000000001,
+    "last30mReleaseSeconds": 8.5
+  },
+  {
+    "id": "64001-nominal-Punctual-untapered-r0",
+    "arrival": 152.20000000000002,
+    "error": 4.997534994935108,
+    "crossingsSeconds": {
+      "250": 36.38,
+      "650": 83.0,
+      "750": 94.64,
+      "850": 107.18,
+      "870": 111.32000000000001,
+      "895": 121.0
+    },
+    "windowLowSpeedSeconds": 28.72,
+    "last30mSeconds": 20.06,
+    "last30mAcceptedThrottleSeconds": 2.2,
+    "last30mReleaseSeconds": 14.280000000000001
+  },
+  {
+    "id": "64001-low_grip-Punctual-untapered-r0",
+    "arrival": 152.20000000000002,
+    "error": 4.998298019493518,
+    "crossingsSeconds": {
+      "250": 38.34,
+      "650": 84.60000000000001,
+      "750": 96.14,
+      "850": 108.68,
+      "870": 112.82000000000001,
+      "895": 122.5
+    },
+    "windowLowSpeedSeconds": 26.76,
+    "last30mSeconds": 18.54,
+    "last30mAcceptedThrottleSeconds": 1.06,
+    "last30mReleaseSeconds": 13.040000000000001
+  },
+  {
+    "id": "64001-nominal-Smooth-tapered-r0",
+    "arrival": 119.7,
+    "error": -2.349110888005498,
+    "crossingsSeconds": {
+      "250": 35.94,
+      "650": 78.7,
+      "750": 89.36,
+      "850": 102.58,
+      "870": 106.8,
+      "895": 116.52
+    },
+    "windowLowSpeedSeconds": 0.88,
+    "last30mSeconds": 12.9,
+    "last30mAcceptedThrottleSeconds": 0.0,
+    "last30mReleaseSeconds": 5.7
+  },
+  {
+    "id": "64001-nominal-Punctual-tapered-r0",
+    "arrival": 124.4,
+    "error": -2.4229013756753375,
+    "crossingsSeconds": {
+      "250": 36.38,
+      "650": 83.0,
+      "750": 94.64,
+      "850": 107.18,
+      "870": 111.32000000000001,
+      "895": 121.0
+    },
+    "windowLowSpeedSeconds": 1.18,
+    "last30mSeconds": 13.08,
+    "last30mAcceptedThrottleSeconds": 0.0,
+    "last30mReleaseSeconds": 6.48
+  },
+  {
+    "id": "64001-low_grip-Punctual-tapered-r0",
+    "arrival": 126,
+    "error": -2.378544603877799,
+    "crossingsSeconds": {
+      "250": 38.34,
+      "650": 84.60000000000001,
+      "750": 96.14,
+      "850": 108.68,
+      "870": 112.82000000000001,
+      "895": 122.5
+    },
+    "windowLowSpeedSeconds": 1.24,
+    "last30mSeconds": 13.18,
+    "last30mAcceptedThrottleSeconds": 0.0,
+    "last30mReleaseSeconds": 6.6000000000000005
+  }
+]

@@ -16,7 +16,18 @@ namespace RailwayRenaissance.Cab
         static CabHands instance;
 
         // set by whoever takes the player's own body over (the corridor world walk): the cab's arms then stay hidden
-        public static bool Suppressed { get; set; }
+        static bool suppressed;
+        public static bool Suppressed
+        {
+            get => suppressed;
+            set
+            {
+                suppressed = value;
+                if (suppressed && instance != null && instance.body != null)
+                    instance.body.gameObject.SetActive(false);
+            }
+        }
+        public static bool IsBodyActive => instance != null && instance.body != null && instance.body.gameObject.activeSelf;
 
         public static void Ensure(AtoCameraViews views)
         {

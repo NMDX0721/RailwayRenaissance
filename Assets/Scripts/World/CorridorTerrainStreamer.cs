@@ -37,6 +37,20 @@ namespace RailwayRenaissance.World
         void Start()
         {
             StitchNeighbors();
+            ApplyMobilePerformanceBudgets();
+        }
+
+        void ApplyMobilePerformanceBudgets()
+        {
+            if (!Application.isMobilePlatform) return;
+            QualitySettings.lodBias = Mathf.Min(QualitySettings.lodBias, 0.65f);
+            foreach (var t in tiles)
+            {
+                if (t.terrain == null) continue;
+                t.terrain.detailObjectDistance = Mathf.Min(t.terrain.detailObjectDistance, 85f);
+                t.terrain.detailObjectDensity = Mathf.Min(t.terrain.detailObjectDensity, 0.55f);
+                t.terrain.heightmapPixelError = Mathf.Max(t.terrain.heightmapPixelError, 8f);
+            }
         }
 
         public void StitchNeighbors()

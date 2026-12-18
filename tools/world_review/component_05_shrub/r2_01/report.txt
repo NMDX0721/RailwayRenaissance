@@ -1,0 +1,21 @@
+灌木评审记录（编辑器内估计，非打包版性能）
+time=2026-12-06 16:34 gpu=NVIDIA GeForce RTX 5070 Ti Laptop GPU render=2560x1440 msaa=4 renderScale=1
+spots: A=(2066.25, 21.12, -2108.14) scale=0.98 friends=16 s=5128 | B=(612.15, 11.65, -1992.85) scale=0.96 friends=16 s=3460
+shrubModels(index:tri L0/L1/L2) 18:22755/4157/755 19:19758/3751/737 20:32617/5881/1033 21:34060/5985/983 22:23398/4218/522 23:22760/3943/572 24:14846/2464/475 25:14435/2337/417 26:25786/4093/661 27:25153/4008/639
+shrubMeshKB=34340
+mesh 18: L0: tri=22755 表面积=7.27m2 包围盒=1.58x1.53x0.70 | L1: tri=4157 表面积=5.99m2 包围盒=1.63x1.61x0.62 | L2: tri=755 表面积=3.58m2 包围盒=1.70x1.66x0.76
+mesh 19: L0: tri=19758 表面积=6.36m2 包围盒=1.77x1.45x0.75 | L1: tri=3751 表面积=5.12m2 包围盒=1.86x1.50x0.83 | L2: tri=737 表面积=3.23m2 包围盒=1.95x1.57x0.91
+mesh 20: L0: tri=32617 表面积=10.94m2 包围盒=1.40x1.38x1.19 | L1: tri=5881 表面积=9.98m2 包围盒=1.43x1.45x1.22 | L2: tri=1033 表面积=6.21m2 包围盒=1.46x1.53x1.26
+mesh 21: L0: tri=34060 表面积=11.72m2 包围盒=1.24x1.43x1.36 | L1: tri=5985 表面积=10.37m2 包围盒=1.35x1.46x1.41 | L2: tri=983 表面积=5.95m2 包围盒=1.40x1.60x1.40
+mesh 22: L0: tri=23398 表面积=11.34m2 包围盒=1.48x1.79x0.99 | L1: tri=4218 表面积=9.60m2 包围盒=1.51x1.87x1.04 | L2: tri=522 表面积=4.15m2 包围盒=1.68x1.87x1.14
+mesh 23: L0: tri=22760 表面积=10.81m2 包围盒=1.28x1.44x1.67 | L1: tri=3943 表面积=8.79m2 包围盒=1.36x1.52x1.76 | L2: tri=572 表面积=4.57m2 包围盒=1.44x1.69x1.40
+mesh 24: L0: tri=14846 表面积=3.44m2 包围盒=1.51x1.63x1.53 | L1: tri=2464 表面积=2.74m2 包围盒=1.60x1.69x1.48 | L2: tri=475 表面积=1.60m2 包围盒=1.78x1.76x1.40
+mesh 25: L0: tri=14435 表面积=3.70m2 包围盒=1.70x1.42x1.81 | L1: tri=2337 表面积=2.88m2 包围盒=1.74x1.50x1.77 | L2: tri=417 表面积=1.58m2 包围盒=1.83x1.65x1.72
+mesh 26: L0: tri=25786 表面积=17.18m2 包围盒=1.81x1.84x1.59 | L1: tri=4093 表面积=14.02m2 包围盒=1.94x1.88x1.74 | L2: tri=661 表面积=7.93m2 包围盒=2.19x1.99x1.78
+mesh 27: L0: tri=25153 表面积=16.34m2 包围盒=1.93x1.70x1.55 | L1: tri=4008 表面积=13.63m2 包围盒=2.00x1.67x1.61 | L2: tri=639 表面积=7.36m2 包围盒=2.23x1.64x1.86
+1_close: visibleShrubInstances=167 visibleTriangles=1111679 byLod(inst/tri)=L0:27/723264 L1:76/341635 L2:64/46780 drawCalls=27 shadowCasterCalls=17 shadowCasterTriangles=1064899 reconcile: 块级规则实例数=244（其中实际不在视锥内=226） 实例级视锥内=18 视锥内且在远剔除距离内=18 进视锥的块=22 frameMs=20.75 (range 20.23..24.40) frameMsNoShrub=18.89 (range 18.52..21.24) wholeFrameDiffMs=1.86
+2_mid: visibleShrubInstances=1733 visibleTriangles=2217519 byLod(inst/tri)=L0:32/770693 L1:50/220189 L2:1651/1226637 drawCalls=28 shadowCasterCalls=18 shadowCasterTriangles=990882 reconcile: 块级规则实例数=1868（其中实际不在视锥内=337） 实例级视锥内=1843 视锥内且在远剔除距离内=1398 进视锥的块=272 frameMs=33.67 (range 32.50..36.96) frameMsNoShrub=30.52 (range 29.10..31.19) wholeFrameDiffMs=3.14
+3_low_backlit: visibleShrubInstances=1769 visibleTriangles=2819043 byLod(inst/tri)=L0:35/883878 L1:177/792244 L2:1557/1142921 drawCalls=30 shadowCasterCalls=20 shadowCasterTriangles=1676122 reconcile: 块级规则实例数=1861（其中实际不在视锥内=408） 实例级视锥内=1867 视锥内且在远剔除距离内=1317 进视锥的块=362 frameMs=43.39 (range 42.22..45.04) frameMsNoShrub=40.46 (range 39.40..42.52) wholeFrameDiffMs=2.93
+4_window: visibleShrubInstances=1754 visibleTriangles=2282662 byLod(inst/tri)=L0:33/794937 L1:56/245331 L2:1665/1242394 drawCalls=27 shadowCasterCalls=17 shadowCasterTriangles=1040268 reconcile: 块级规则实例数=1940（其中实际不在视锥内=429） 实例级视锥内=1846 视锥内且在远剔除距离内=1295 进视锥的块=273 frameMs=29.65 (range 29.06..33.62) frameMsNoShrub=25.95 (range 25.62..27.96) wholeFrameDiffMs=3.70
+5_dusk: visibleShrubInstances=1782 visibleTriangles=2238979 byLod(inst/tri)=L0:31/747928 L1:53/229062 L2:1698/1261989 drawCalls=27 shadowCasterCalls=17 shadowCasterTriangles=976990 reconcile: 块级规则实例数=1995（其中实际不在视锥内=352） 实例级视锥内=1886 视锥内且在远剔除距离内=1433 进视锥的块=281 frameMs=35.18 (range 34.03..38.52) frameMsNoShrub=32.68 (range 30.40..35.82) wholeFrameDiffMs=2.50
+6_mouse_eye: visibleShrubInstances=1843 visibleTriangles=2593947 byLod(inst/tri)=L0:28/755881 L1:140/616467 L2:1675/1221599 drawCalls=29 shadowCasterCalls=19 shadowCasterTriangles=1372348 reconcile: 块级规则实例数=1941（其中实际不在视锥内=304） 实例级视锥内=1972 视锥内且在远剔除距离内=1434 进视锥的块=320 frameMs=32.40 (range 31.24..34.96) frameMsNoShrub=28.70 (range 28.05..30.78) wholeFrameDiffMs=3.70

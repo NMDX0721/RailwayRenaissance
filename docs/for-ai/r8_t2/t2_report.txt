@@ -1,0 +1,37 @@
+REPORT ---- 1) arch geometry (mm, character frame, right half mirrored)
+ U: tooth centres 1(2.7,-75.9); 2(7.4,-75.3); 3(11.2,-72.7); 4(13.2,-68.5); 5(14.6,-64.2); 6(16.0,-59.0); 7(17.3,-53.1)
+    arch width (centre-to-centre of last molars) 34.6; depth (midline->last molar centre) 22.8; outer width at molars ~40.4; params {'kf': 0.01, 'k0': 0.15, 's0': 10.0, 'w': 4.0}
+    s= 2.5 mm: curvature 0.014/mm (radius 69.2 mm), tangent angle 1.7 deg
+    s= 6.0 mm: curvature 0.065/mm (radius 15.3 mm), tangent angle 8.2 deg
+    s=10.0 mm: curvature 0.160/mm (radius 6.3 mm), tangent angle 36.2 deg
+    s=14.0 mm: curvature 0.065/mm (radius 15.4 mm), tangent angle 64.2 deg
+    s=20.0 mm: curvature 0.010/mm (radius 97.2 mm), tangent angle 72.4 deg
+    s=30.0 mm: curvature 0.010/mm (radius 100.0 mm), tangent angle 78.1 deg
+ L: tooth centres 1(2.0,-72.8); 2(5.9,-72.3); 3(9.7,-70.3); 4(12.4,-66.6); 5(14.4,-62.6); 6(16.2,-57.4); 7(17.5,-51.2)
+    arch width (centre-to-centre of last molars) 34.9; depth (midline->last molar centre) 21.6; outer width at molars ~40.2; params {'kf': 0.024, 'k0': 0.11, 's0': 8.8, 'w': 3.6}
+    s= 2.5 mm: curvature 0.029/mm (radius 34.3 mm), tangent angle 3.7 deg
+    s= 6.0 mm: curvature 0.084/mm (radius 11.9 mm), tangent angle 13.7 deg
+    s=10.0 mm: curvature 0.122/mm (radius 8.2 mm), tangent angle 41.2 deg
+    s=14.0 mm: curvature 0.038/mm (radius 26.6 mm), tangent angle 58.6 deg
+    s=20.0 mm: curvature 0.024/mm (radius 41.7 mm), tangent angle 67.7 deg
+    s=30.0 mm: curvature 0.024/mm (radius 41.7 mm), tangent angle 81.5 deg
+REPORT ---- 2) neighbour contacts in the master (gap >0 / penetration <0, mm)
+   11-12: gap 0.089 | 12-13: gap 0.391 | 13-14: gap 0.158 | 14-15: gap 0.113 | 15-16: gap 0.113 | 16-17: gap 0.121
+   21-22: gap 0.092 | 22-23: gap 0.396 | 23-24: gap 0.159 | 24-25: gap 0.113 | 25-26: gap 0.113 | 26-27: gap 0.121
+   31-32: gap 0.006 / penetration 0.006 | 32-33: gap 0.207 | 33-34: gap 0.124 | 34-35: gap 0.135 | 35-36: gap 0.126 | 36-37: gap 0.116
+   41-42: gap 0.000 | 42-43: gap 0.206 | 43-44: gap 0.124 | 44-45: gap 0.135 | 45-46: gap 0.127 | 46-47: gap 0.116
+   midline 11-21: gap 0.006 / penetration 0.009
+   midline 31-41: gap 0.040
+REPORT ---- 3) overjet / overbite / occlusal clearance at rest (A=0)
+   overbite (upper edge below lower edge) = 0.85 mm (upper central lowest z 1483.45, lower central highest z 1484.30 -> positive = upper overlaps lower)
+   overjet: upper incisal edge labial y -77.17 vs lower central labial surface at edge level y -73.31; horizontal distance upper-edge to lower labial = 3.86 mm ; lower labial vs upper LINGUAL edge 3.07 mm
+   nearest upper surface to each lower tooth (mm): 31:2.52, 32:2.78, 33:1.47, 34:1.08, 35:0.85, 36:0.47, 37:0.45
+REPORT ---- 4/5) runtime: lower gum vs cavity floor, jaw rigid distances
+   A=0.00: lower gum lowest-15% vertices nearest tongue shell 5.24 mm, gum vertices inside the old placeholder tongue volume: 5; lower teeth top z 1484.30, upper teeth bottom z 1483.45, vertical clearance (upper bottom - lower top) -0.85 mm
+   A=0.25: lower gum lowest-15% vertices nearest tongue shell 4.96 mm, gum vertices inside the old placeholder tongue volume: 14; lower teeth top z 1483.04, upper teeth bottom z 1483.45, vertical clearance (upper bottom - lower top) 0.40 mm
+   A=0.50: lower gum lowest-15% vertices nearest tongue shell 4.48 mm, gum vertices inside the old placeholder tongue volume: 19; lower teeth top z 1481.94, upper teeth bottom z 1483.45, vertical clearance (upper bottom - lower top) 1.51 mm
+   A=0.75: lower gum lowest-15% vertices nearest tongue shell 4.23 mm, gum vertices inside the old placeholder tongue volume: 24; lower teeth top z 1480.83, upper teeth bottom z 1483.45, vertical clearance (upper bottom - lower top) 2.62 mm
+   A=1.00: lower gum lowest-15% vertices nearest tongue shell 3.97 mm, gum vertices inside the old placeholder tongue volume: 32; lower teeth top z 1479.74, upper teeth bottom z 1483.45, vertical clearance (upper bottom - lower top) 3.71 mm
+   representative lower vertices (highest, most-labial, most-lingual) displacement from rest, mm: A=0.00: 0.00, 0.00, 0.00 | A=0.25: 1.62, 1.66, 1.12 | A=0.50: 3.23, 3.33, 2.24 | A=0.75: 4.85, 4.99, 3.36 | A=1.00: 6.46, 6.66, 4.49
+   inter-vertex distances (rigidity check) A=0 vs A=1 (mm): 3.2788 vs 3.2787, 29.0211 vs 29.0212, 30.2097 vs 30.2097
+REPORT END

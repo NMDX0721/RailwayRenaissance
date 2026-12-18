@@ -12,6 +12,8 @@
 
 3D 场景里按 Tab 呼出平板叠层，默认窗口模式（四周可见 3D 世界，世界不暂停），F 切换全屏，Esc 在桌面时收起。平板开着时 `InteractPanel.ModalShown` 为真，3D 输入冻结。视角循环键由 Tab 改为 Z。新增 3D 键位前先避开 Tab/F/Z；新的 3D 键盘输入要检查 `InteractPanel.ModalShown`（或至少 `InteractPanel.ExternalShown`）。窗口模式下平板由 `Cab/HeldTablet.cs` 拿在手里（左手托、右手点、低头），`CabHands`/`CharacterHands` 执行顺序 260 在它之后；改相机俯仰或手部执行顺序时注意它。见 `docs/for-ai/TABLET_3D_OVERLAY.md`。
 
+车外 3D 角色动作统一经独立动作轮盘。`K` 和屏幕「动作」按钮使用同一入口，滚轮选择时由模态屏蔽第三人称缩放。新手势接入轮盘和通用动作库。见 `docs/for-ai/WUFENG_3D_CORRIDOR.md`。
+
 ## ATO V3 trajectory research (2026-11-04)
 
 `AtoTrajectoryPlanner` and `CabAtoControllerV3` supply the opt-in trajectory controller in `CabAtoResearchReview`. Frozen V3 state version 1 retains its original switching behavior and checkpoint migration preserves that policy. New state version 3 persists the accepted brake switch tick and predicts the remaining hold before an ordinary switch can occur after 25 ticks (0.5 s). Safety intervention and arrival hold remain separate. Use the V3 route for signed error and telemetry even when the V2 route toggle is off. Keep historical artifacts immutable. See `docs/for-ai/ATO_V3_CONTROL.md` for verification and Unity Play limits.
@@ -125,7 +127,7 @@ Login.unity → TitleScreen.unity → VN_Test.unity → StationSlice_V1.unity
    Get-Content "C:\Users\Oe_Lee\AppData\Local\Unity\Editor\Editor.log" -Tail 200 | Select-String "error CS"
    ```
 2. **批处理编译验证**:
-   `"D:\Unity Hub\Unity 6.5\Editor\Unity.exe" -quit -batchmode -projectPath "D:\Unity Project\RailwayRenaissance" -logFile compile_check.log`
+   `"D:\Unity Hub\Editor\Unity.exe" -quit -batchmode -projectPath "D:\Unity Project\RailwayRenaissance" -logFile compile_check.log`
 
 ---
 
@@ -316,6 +318,10 @@ Complete elimination of legacy "Old Android" visual artifacts (Holo dark blocks,
 ## VN reading chrome and voice (2026-11-03)
 
 `VNManager.Presentation` wires icon-only menus, speaker-adjacent bookmarking, optional five-aspect atmosphere signals and `VNVoicePlayer`. Reviewed voice catalogues live under `Resources/Voice/{locale}/{script}/`; both Chinese source and translated display text hashes must match, and protagonist/narration/thought lines stay unvoiced. `DialogueBox.Presentation` and `VNRailwayArt` own original vector chapter scenery and train progress. Settings include voice language/volume and signal visibility. See `docs/for-ai/VN_READING_PRESENTATION.md` for delivery schema and actual verification boundaries.
+
+## Wufeng Corridor dynamic weather, shallow water & umbrella (2026-12-14)
+
+`CorridorWeatherController` / `CorridorWeatherState` (auto-cycle enabled by default; `F9` cycle, `F10` auto toggle) drive `CorridorAtmosphereController`, `WufengLight.hlsl`, `WufengWind.hlsl`, and all outdoor shaders (`AnimeTerrain`, `AnimeStation`, `AnimeRock`, `AnimeGrass`, `AnimeTreeMeshy`, `WufengCreekWater`). `CorridorSurfaceWater.compute` / `CorridorSurfaceWaterSim` run a view-following Virtual Pipe Model shallow-water solver (PC `256×256` GPU + `AsyncGPUReadback`, mobile CPU fallback `128×128`) and supersede static `WufengSite` puddles when active. `CorridorSnowTrailSim` + `CorridorFootstepFluidFX` drive puddle ripples, splashes, wet boot prints, and refilling snow footprints/rail troughs. `CorridorUmbrella` (toggled via `WorldActionWheel` / ExploreUI) shields rain/snow, carves dry ground with drip rings, and prevents hidden wetness/chill from draining `CrewVitals.SpendWeatherExposure` (never show hidden exposure bars on HUD). `CabSimulationDriver.WeatherRailGrip` / `WeatherAmbientC` and `CabWindshieldWeather` link wet-rail adhesion and polar wiper clearing to NF-5K. `WufengWorldReview.Batch` locks `WeatherPreset.Clear` for baseline zero-regression; `WufengWeatherWaterReview.Batch` validates weather, water conservation, snow trails, umbrella, and cab hooks. See `docs/for-ai/WUFENG_3D_CORRIDOR.md`.
 
 ## VN Live2D (2026-11-21)
 

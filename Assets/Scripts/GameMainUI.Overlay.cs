@@ -1,7 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using RailwayRenaissance.Cab;
+using UnityEngine.Rendering.Universal;
 using RailwayRenaissance.UI.Interact;
+using RailwayRenaissance.UI.Tablet;
+using RailwayRenaissance.UI.Tablet.SystemShell;
 
 // 3D 世界里按 Tab 呼出的平板叠层（2026-12-05）。
 // 平板不卸载 3D 场景、不动 3D 相机，直接叠在画面上：
@@ -16,11 +20,12 @@ using RailwayRenaissance.UI.Interact;
 public partial class GameMainUI
 {
     const string OverlayModePref = "Tablet.Overlay.Windowed.v1";
-    const float OverlayWindowHeight = .62f;      // 窗口高度占屏幕高度
-    const float OverlayBottomMargin = .06f;      // 窗口下沿离屏幕底边
+    internal const float OverlayWindowHeight = .66f;
+    internal const float OverlayBottomMargin = .06f;
     const float OverlayRise = 56f;               // 呼出动作的升起距离（平板逻辑像素）
     const float OverlayEnterScale = .94f;        // 呼出动作的起始缩放（相对最终大小）
     const int OverlayMotionMs = 240;
+    const float OverlayControlsHeight = 58f;
     static readonly Color OverlayBezel = new Color(.055f, .057f, .064f, 1f);
 
     bool overlayActive, overlayAnimating, overlaySortingRaised;
@@ -30,7 +35,12 @@ public partial class GameMainUI
     Rect? overlayTargetRect;
     Vector2 overlayScreenSize;
     VisualElement overlayChrome;
-    Label overlayModeLabel, overlayCloseLabel;
+    VisualElement overlayFooter;
+    Button overlayModeButton;
+    VisualElement hardwareChrome;
+    Button[] hardwareKeys;
+    Label hardwareVolumeReadout;
+    int hardwareVolumeToken;
 
     // 画到 3D 平板玻璃上（阶段 1b）
     RenderTexture overlaySurface;
@@ -38,6 +48,56 @@ public partial class GameMainUI
     System.Func<Vector2, Vector2?> overlaySurfaceScreen;   // the way back: glass UV → screen (bottom-left origin), for the IME candidate window
     bool overlaySurfaceAttached, overlaySurfaceClearSaved;
     Color overlaySurfaceClearColorSaved;
+    Camera coveredWorldCamera;
+    int savedWorldMask;
+    CameraClearFlags savedWorldClear;
+    Color savedWorldBackground;
+    UniversalAdditionalCameraData coveredCameraData;
+    bool savedWorldPost, savedWorldShadows;
+
+    internal static bool OverlayWorldCovered => Instance != null && Instance.coveredWorldCamera != null;
+
+    void SyncOverlayWorldBudget()
+    {
+        bool covered = AtoLineLauncher.Running && overlayActive && !overlayAnimating && !Windowed &&
+            root != null && root.style.display != DisplayStyle.None;
+        var camera = covered ? Camera.main : null;
+        if (coveredWorldCamera != camera) RestoreOverlayWorldCamera();
+        if (camera == null || coveredWorldCamera != null) return;
+
+        // Keep the camera active for the world systems that use Camera.main. Only the opaque screen can hide its drawing.
+        coveredWorldCamera = camera;
+        savedWorldMask = camera.cullingMask;
+        savedWorldClear = camera.clearFlags;
+        savedWorldBackground = camera.backgroundColor;
+        camera.cullingMask = 0;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = Color.black;
+        if (camera.TryGetComponent(out coveredCameraData))
+        {
+            savedWorldPost = coveredCameraData.renderPostProcessing;
+            savedWorldShadows = coveredCameraData.renderShadows;
+            coveredCameraData.renderPostProcessing = false;
+            coveredCameraData.renderShadows = false;
+        }
+    }
+
+    void RestoreOverlayWorldCamera()
+    {
+        if (coveredWorldCamera != null)
+        {
+            coveredWorldCamera.cullingMask = savedWorldMask;
+            coveredWorldCamera.clearFlags = savedWorldClear;
+            coveredWorldCamera.backgroundColor = savedWorldBackground;
+        }
+        if (coveredCameraData != null)
+        {
+            coveredCameraData.renderPostProcessing = savedWorldPost;
+            coveredCameraData.renderShadows = savedWorldShadows;
+        }
+        coveredWorldCamera = null;
+        coveredCameraData = null;
+    }
 
     /// <summary>呼出时界面在平板“开机”前先等这么久（毫秒），给手持平板的掏出动作留时间；0 表示马上升起。</summary>
     public static int OverlayShowDelayMs;
@@ -53,7 +113,7 @@ public partial class GameMainUI
 
     bool Windowed
     {
-        get => overlayWindowed ??= PlayerPrefs.GetInt(OverlayModePref, 1) == 1;
+        get => overlayWindowed ??= PlayerPrefs.GetInt(OverlayModePref, Application.isMobilePlatform ? 0 : 1) == 1;
         set { overlayWindowed = value; PlayerPrefs.SetInt(OverlayModePref, value ? 1 : 0); PlayerPrefs.Save(); }
     }
 
@@ -72,12 +132,42 @@ public partial class GameMainUI
     }
 
     /// <summary>在 3D 世界上呼出平板。返回 false 表示平板没能建起来。</summary>
-    public static bool ShowOverlay()
+    public static bool ShowOverlay() => ShowOverlayCore(wakeScreen: Application.isMobilePlatform);
+
+    static bool ShowOverlayCore(bool wakeScreen)
     {
+        if (VNManager.WorldReadingActive) return false;
         if (Instance != null && Instance.overlayActive) return true;
         Show();
         if (Instance == null || Instance.root == null) return false;
-        Instance.BeginOverlay();
+        Instance.BeginOverlay(wakeScreen);
+        return true;
+    }
+
+    internal static System.Action CaptureBookmarkReturn()
+    {
+        var task = Instance?.activeTabletTask;
+        return () =>
+        {
+            HeldTablet.Raise();
+            if (Instance != null && task != null && task != Instance.activeTabletTask && Instance.tabletTasks.Contains(task))
+                Instance.ActivateTabletTask(task);
+        };
+    }
+
+    /// <summary>在 3D 世界上呼出平板并直达 RDA 指定一级/二级页面（站房办公桌/策略板/公告板/车库统一入口）。</summary>
+    public static bool ShowOverlayRda(int l1 = 0, int l2 = 0, bool restricted = false, string toast = null)
+    {
+        RailwayRenaissance.UI.Tablet.Apps.TabletRDAAppUI.OpenPage(l1, l2, restricted);
+        if (!ShowOverlay()) return false;
+        if (Instance != null)
+        {
+            var existing = Instance.FindTabletTask("RDA");
+            if (existing != null) existing.Root = null;
+            Instance.LaunchApp("RDA");
+        }
+        if (!string.IsNullOrEmpty(toast))
+            RailwayRenaissance.UI.Tablet.SystemShell.TabletNotify.Toast(toast);
         return true;
     }
 
@@ -98,12 +188,19 @@ public partial class GameMainUI
         if (OverlayActive) HideOverlay(); else ShowOverlay();
     }
 
+    public static void ToggleOverlayFromTouch()
+    {
+        if (OverlayActive) HideOverlay(); else ShowOverlayCore(wakeScreen: true);
+    }
+
     /// <summary>窗口模式 ↔ 全屏模式。</summary>
     public static void ToggleOverlayMode()
     {
         if (Instance == null || !Instance.overlayActive) return;
         Instance.Windowed = !Instance.Windowed;
         Instance.ApplyOverlayFrame(0f, 1f, 1f);
+        Instance.RefreshNavigationMode();
+        Instance.SyncOverlayWorldBudget();
         Instance.RefreshOverlayChrome();
     }
 
@@ -139,6 +236,7 @@ public partial class GameMainUI
     {
         var ps = uiDoc != null ? uiDoc.panelSettings : null;
         if (ps == null || overlaySurface == null) return;
+        if (overlaySurfaceAttached && ps.targetTexture == overlaySurface) return;
         if (!overlaySurfaceAttached)
         {
             overlaySurfaceClearSaved = ps.clearColor;
@@ -148,14 +246,12 @@ public partial class GameMainUI
         if (ps.targetTexture != overlaySurface) ps.targetTexture = overlaySurface;
         ps.clearColor = true;
         ps.colorClearValue = Color.black;
-        var rt = overlaySurface;
-        var toUv = overlaySurfaceUv;
         // UI Toolkit 传进来的是左上原点的屏幕坐标；返回贴图像素（左上原点），NaN 表示没点到平板
         ps.SetScreenToPanelSpaceFunction(p =>
         {
-            Vector2? uv = toUv?.Invoke(new Vector2(p.x, Screen.height - p.y));
-            if (!uv.HasValue || rt == null) return new Vector2(float.NaN, float.NaN);
-            return new Vector2(uv.Value.x * rt.width, (1f - uv.Value.y) * rt.height);
+            Vector2? uv = overlaySurfaceUv?.Invoke(new Vector2(p.x, Screen.height - p.y));
+            if (!uv.HasValue || overlaySurface == null) return new Vector2(float.NaN, float.NaN);
+            return new Vector2(uv.Value.x * overlaySurface.width, (1f - uv.Value.y) * overlaySurface.height);
         });
     }
 
@@ -181,26 +277,39 @@ public partial class GameMainUI
         overlaySurfaceAttached = false;
         var ps = uiDoc != null ? uiDoc.panelSettings : null;
         if (ps == null) return;
-        ps.SetScreenToPanelSpaceFunction(null);
+        // Unity wraps the callback even when null; restore unprojected screen coordinates.
+        ps.SetScreenToPanelSpaceFunction(point => point);
         ps.targetTexture = null;
         ps.clearColor = overlaySurfaceClearSaved;
         ps.colorClearValue = overlaySurfaceClearColorSaved;
     }
 
-    void BeginOverlay()
+    bool HasProjectedPowerKey => Windowed && overlaySurface != null && HeldTablet.HasPowerKey;
+
+    void BeginOverlay(bool wakeScreen)
     {
         InteractPanel.ExternalModal = () => OverlayActive;
         overlayToken++;
         overlayActive = true;
         overlayAnimating = true;
+        InteractPanel.SetTabletRailHidden(true);
 
-        // 不走锁屏，直接回到上次的桌面或应用（同 OpenTabletApp）
         EnsureDesktopBuiltSync();
-        unlocked = true;
-        if (lockScreen != null) lockScreen.style.display = DisplayStyle.None;
-        if (desktop != null) desktop.style.display = DisplayStyle.Flex;
         root.style.display = DisplayStyle.Flex;
-        tabletShellView?.SetVisible(true);
+        if (!hardwareOpened)
+        {
+            hardwareOpened = true;
+            screenOff = HasProjectedPowerKey && !wakeScreen;
+        }
+        else if (wakeScreen) screenOff = false;
+        if (screenOff || !unlocked)
+        {
+            ShowLockScreen();
+            if (!screenOff) StartTabletFaceScan();
+        }
+        else FinishTabletUnlock(false);
+        ResetSystemGesture();
+        RefreshNavigationMode();
 
         // 盖在 3D 面板（InteractLayer 58）之上
         if (uiDoc != null && uiDoc.panelSettings != null && !overlaySortingRaised)
@@ -225,13 +334,20 @@ public partial class GameMainUI
             SetOverlayTransition(!reduce);
             ApplyOverlayFrame(0f, 1f, 1f);
         }).ExecuteLater(16 + delay);
-        root.schedule.Execute(() => { if (token == overlayToken) overlayAnimating = false; }).ExecuteLater(delay + (reduce ? 20 : OverlayMotionMs + 30));
+        root.schedule.Execute(() =>
+        {
+            if (token != overlayToken) return;
+            overlayAnimating = false;
+            SyncOverlayWorldBudget();
+        }).ExecuteLater(delay + (reduce ? 20 : OverlayMotionMs + 30));
     }
 
     void EndOverlay(bool animate)
     {
+        RailwayRenaissance.UI.Tablet.Account.TabletXiaomiSignIn.Dismiss();
         overlayToken++;
         overlayActive = false;
+        RestoreOverlayWorldCamera();
         // 准星模式的玩家：收起平板马上回到准星（光标锁定、准星显示）；鼠标模式的玩家保持鼠标。呼出时 AimInput.Suspended 已经临时交还鼠标，不改存档里的选择。
         RailwayRenaissance.Cab.AimInput.Retake();
         bool reduce = PresentationPreferences != null && PresentationPreferences.ReduceMotion;
@@ -249,11 +365,15 @@ public partial class GameMainUI
 
     void FinishOverlayHide()
     {
+        InteractPanel.SetTabletRailHidden(false);
         overlayAnimating = false;
         Hide();
+        RefreshNavigationMode();
         DetachOverlaySurface();
         ClearOverlayStyles();
-        if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
+        overlayChrome?.RemoveFromHierarchy();
+        overlayFooter?.RemoveFromHierarchy();
+        hardwareChrome?.RemoveFromHierarchy();
         if (uiDoc != null && uiDoc.panelSettings != null && overlaySortingRaised) uiDoc.panelSettings.sortingOrder = overlaySortingSaved;
         overlaySortingRaised = false;
     }
@@ -268,10 +388,16 @@ public partial class GameMainUI
         overlayToken++;
         overlayActive = false;
         overlayAnimating = false;
+        RestoreOverlayWorldCamera();
+        ResetSystemGesture();
+        RefreshNavigationMode();
+        InteractPanel.SetTabletRailHidden(false);
         RailwayRenaissance.Cab.AimInput.Retake();
         DetachOverlaySurface();
         ClearOverlayStyles();
-        if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
+        overlayChrome?.RemoveFromHierarchy();
+        overlayFooter?.RemoveFromHierarchy();
+        hardwareChrome?.RemoveFromHierarchy();
         if (uiDoc != null && uiDoc.panelSettings != null && overlaySortingRaised) uiDoc.panelSettings.sortingOrder = overlaySortingSaved;
         overlaySortingRaised = false;
     }
@@ -280,6 +406,7 @@ public partial class GameMainUI
     void TickOverlay()
     {
         if (!overlayActive || root == null) return;
+        if (!Windowed) SyncOverlayWorldBudget();
         if (!overlayAnimating && LegacyInputAdapter.GetKeyDown(KeyCode.F) && !OverlayTyping) ToggleOverlayMode();
         var size = new Vector2(Screen.width, Screen.height);
         if (size != overlayScreenSize && !overlayAnimating) ApplyOverlayFrame(0f, 1f, 1f);
@@ -292,6 +419,9 @@ public partial class GameMainUI
         overlayScreenSize = new Vector2(Screen.width, Screen.height);
         Vector2 panelSize = root.panel != null ? root.panel.visualTree.layout.size : Vector2.zero;
         if (panelSize.x < 1f || panelSize.y < 1f) panelSize = new Vector2(1245f, 700f);
+        var tabletSize = panelSize;
+        if (!Windowed) tabletSize.y = Mathf.Max(1f, panelSize.y - OverlayControlsHeight - OverlayBottomSafeInset(panelSize));
+        root.style.height = Windowed ? StyleKeyword.Null : new StyleLength(tabletSize.y);
 
         // 画在 3D 平板玻璃上：界面铺满贴图，不缩放不平移，没有外框；动作交给 3D 模型，这里只做“亮屏”淡入淡出
         if (Windowed && overlaySurface != null)
@@ -303,7 +433,7 @@ public partial class GameMainUI
             root.style.borderTopLeftRadius = root.style.borderTopRightRadius = root.style.borderBottomLeftRadius = root.style.borderBottomRightRadius = StyleKeyword.Null;
             root.style.overflow = StyleKeyword.Null;
             root.style.opacity = opacity;
-            if (overlayChrome != null) overlayChrome.style.display = DisplayStyle.None;
+            PlaceOverlayChrome(true, opacity, Vector2.zero, default);
             return;
         }
         DetachOverlaySurface();
@@ -332,8 +462,8 @@ public partial class GameMainUI
 
         // 以根元素中心缩放：缩放后左上角落在 中心 - s*尺寸/2，再平移到目标位置
         float sv = s * scaleMul;
-        Vector2 scaledTopLeft = panelSize * .5f * (1f - sv);
-        Vector2 target = topLeft + panelSize * s * .5f * (1f - scaleMul);
+        Vector2 scaledTopLeft = tabletSize * .5f * (1f - sv);
+        Vector2 target = topLeft + tabletSize * s * .5f * (1f - scaleMul);
         root.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50), 0f);
         root.style.scale = new Scale(new Vector3(sv, sv, 1f));
         root.style.translate = new Translate(target.x - scaledTopLeft.x, target.y - scaledTopLeft.y + rise, 0f);
@@ -345,8 +475,8 @@ public partial class GameMainUI
         root.style.borderTopWidth = root.style.borderBottomWidth = root.style.borderLeftWidth = root.style.borderRightWidth = bezel;
         root.style.borderTopColor = root.style.borderBottomColor = root.style.borderLeftColor = root.style.borderRightColor = OverlayBezel;
         root.style.borderTopLeftRadius = root.style.borderTopRightRadius = root.style.borderBottomLeftRadius = root.style.borderBottomRightRadius = radius;
-        root.style.overflow = framed ? Overflow.Hidden : Overflow.Visible;
-        PlaceOverlayChrome(panelSize, topLeft, panelSize * s, framed, rise, opacity);
+        root.style.overflow = Overflow.Hidden;
+        PlaceOverlayChrome(false, opacity, panelSize, new Rect(target + new Vector2(0, rise), tabletSize * sv));
     }
 
     void SetOverlayTransition(bool on)
@@ -360,7 +490,9 @@ public partial class GameMainUI
                 e.style.transitionDuration = new List<TimeValue> { new TimeValue(0f) };
                 continue;
             }
-            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate"), new StylePropertyName("scale") };
+            e.style.transitionProperty = e == overlayChrome && Windowed && overlaySurface != null
+                ? new List<StylePropertyName> { new StylePropertyName("opacity") }
+                : new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate"), new StylePropertyName("scale") };
             e.style.transitionDuration = new List<TimeValue> { new TimeValue(OverlayMotionMs, TimeUnit.Millisecond) };
             e.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCubic) };
         }
@@ -373,6 +505,7 @@ public partial class GameMainUI
         root.style.transitionDuration = StyleKeyword.Null;
         root.style.transitionTimingFunction = StyleKeyword.Null;
         root.style.transformOrigin = StyleKeyword.Null;
+        root.style.height = StyleKeyword.Null;
         root.style.scale = StyleKeyword.Null;
         root.style.translate = StyleKeyword.Null;
         root.style.opacity = StyleKeyword.Null;
@@ -382,88 +515,274 @@ public partial class GameMainUI
         root.style.overflow = StyleKeyword.Null;
     }
 
-    // 两个小按钮：切换 窗口/全屏、收起。只在叠层模式下出现。
-    // 放在平板根元素外面（与它同级、不跟着缩放）：窗口模式挂在窗口右下角的外侧，全屏时在左下角——
-    // 放在平板里面的右下角会压住桌面右下角的“岁月”悬浮球和各应用自己的角落按钮。
+    // 游戏操作层独立于平板界面。实体玻璃上的内容交给平板自身的面板绘制。
     void EnsureOverlayChrome()
     {
-        if (overlayChrome == null)
+        if (overlayChrome != null) return;
+        overlayChrome = new VisualElement { name = "tablet-overlay-chrome", pickingMode = PickingMode.Ignore };
+        overlayChrome.style.position = Position.Absolute;
+        overlayChrome.style.alignItems = Align.Stretch;
+        InteractTheme.Pad(overlayChrome, 4, 3);
+        InteractGlass.Dress(overlayChrome, 18, .82f, blur: false);
+        overlayChrome.Add(OverlayButton("back", "返回", TabletIconKind.Back,
+            () => HeldTablet.PlayNavigationGesture(TabletGestureAction.Back, RequestSystemBack)));
+        overlayChrome.Add(OverlayButton("home", "主页", TabletIconKind.Home,
+            () => HeldTablet.PlayNavigationGesture(TabletGestureAction.Home, ReturnToTabletHome)));
+        overlayChrome.Add(OverlayButton("recents", "最近应用", TabletIconKind.Square,
+            () => HeldTablet.PlayNavigationGesture(TabletGestureAction.Recents, OpenRecentTasks)));
+        overlayChrome.Add(OverlayButton("power", ScreenActionLabel, ScreenActionIcon, PressTabletPower));
+        overlayChrome.Add(OverlayButton("volume-down", "音量 −", TabletIconKind.Speaker, () => AdjustTabletVolume(-1)));
+        overlayChrome.Add(OverlayButton("volume-up", "音量 +", TabletIconKind.Speaker, () => AdjustTabletVolume(1)));
+        overlayModeButton = OverlayButton("mode", "全屏", TabletIconKind.Tablet, ToggleOverlayMode);
+        overlayChrome.Add(overlayModeButton);
+        overlayChrome.Add(OverlayButton("close", "收起", TabletIconKind.Close, HideOverlay));
+        foreach (var action in overlayChrome.Children())
         {
-            overlayChrome = new VisualElement { name = "tablet-overlay-chrome" };
-            overlayChrome.style.position = Position.Absolute;
-            overlayChrome.style.flexDirection = FlexDirection.Row;
-            overlayChrome.pickingMode = PickingMode.Ignore;
-            overlayModeLabel = OverlayChip(() => ToggleOverlayMode());
-            overlayCloseLabel = OverlayChip(() => HideOverlay());
-            overlayChrome.Add(overlayModeLabel);
-            overlayChrome.Add(overlayCloseLabel);
-            foreach (var chip in new[] { overlayModeLabel, overlayCloseLabel })
-            {
-                chip.style.fontSize = 13f;
-                chip.style.paddingLeft = chip.style.paddingRight = 12f;
-                chip.style.paddingTop = chip.style.paddingBottom = 5f;
-                chip.style.borderTopLeftRadius = chip.style.borderTopRightRadius = chip.style.borderBottomLeftRadius = chip.style.borderBottomRightRadius = 14f;
-            }
-            overlayCloseLabel.style.marginLeft = 8f;
-            // 按钮不在平板根元素里：平板被别的路径藏起来时（根元素 display 变 None）按钮也跟着藏
-            overlayChrome.schedule.Execute(() =>
-            {
-                bool show = (overlayActive || overlayAnimating) && !overlaySurfaceAttached && root != null && root.resolvedStyle.display != DisplayStyle.None;
-                var want = show ? DisplayStyle.Flex : DisplayStyle.None;
-                if (overlayChrome.style.display != want) overlayChrome.style.display = want;
-            }).Every(100);
+            action.style.marginTop = action.style.marginBottom = 2.5f;
+            action.style.marginLeft = action.style.marginRight = 2f;
+            action.style.backgroundColor = InteractTheme.Fade(InteractTheme.Accent2, .09f);
         }
-        var host = root.parent ?? root;
-        if (overlayChrome.parent != host) host.Add(overlayChrome);
-        overlayChrome.style.display = DisplayStyle.Flex;
-        overlayChrome.BringToFront();
     }
 
-    Label OverlayChip(System.Action click)
+    string ScreenActionLabel => screenOff ? "亮屏" : "息屏";
+    TabletIconKind ScreenActionIcon => screenOff ? TabletIconKind.Sun : TabletIconKind.Moon;
+
+    void RefreshScreenAction(Button button)
     {
-        var chip = new Label { pickingMode = PickingMode.Position };
-        chip.style.unityFontDefinition = Fd();
-        chip.style.color = new Color(1f, 1f, 1f, .92f);
-        chip.style.backgroundColor = new Color(.08f, .08f, .10f, .58f);
-        chip.style.unityTextAlign = TextAnchor.MiddleCenter;
-        chip.RegisterCallback<ClickEvent>(e => { click(); e.StopPropagation(); });
-        chip.RegisterCallback<PointerEnterEvent>(_ => chip.style.backgroundColor = new Color(.08f, .08f, .10f, .78f));
-        chip.RegisterCallback<PointerLeaveEvent>(_ => chip.style.backgroundColor = new Color(.08f, .08f, .10f, .58f));
-        return chip;
+        if (button == null) return;
+        button.tooltip = ScreenActionLabel;
+        button.Q<Label>("action-label").text = ScreenActionLabel;
+        button.Q<TabletIconElement>().Kind = ScreenActionIcon;
+    }
+
+    Button OverlayButton(string id, string label, TabletIconKind icon, System.Action action)
+    {
+        var button = new Button(() =>
+        {
+            if (overlayActive && !overlayAnimating) action();
+        }) { name = "overlay-world-" + id, tooltip = label };
+        button.style.flexDirection = FlexDirection.Row;
+        button.style.alignItems = Align.Center;
+        button.style.justifyContent = Justify.Center;
+        button.style.minHeight = 36;
+        InteractTheme.Pad(button, 8, 0);
+        InteractTheme.Round(button, 14);
+        button.style.marginLeft = button.style.marginRight = 0;
+        button.style.marginTop = button.style.marginBottom = 0;
+        button.style.backgroundColor = Color.clear;
+        button.style.backgroundImage = StyleKeyword.None;
+        button.style.borderTopWidth = button.style.borderBottomWidth =
+            button.style.borderLeftWidth = button.style.borderRightWidth = 0;
+        var glyph = new TabletIconElement(icon, 17, InteractTheme.TextSoft) { pickingMode = PickingMode.Ignore };
+        glyph.style.marginRight = 6;
+        button.Add(glyph);
+        var caption = InteractTheme.Label(label, InteractTheme.Small, InteractTheme.Text);
+        caption.name = "action-label";
+        button.Add(caption);
+        button.RegisterCallback<PointerEnterEvent>(_ => caption.style.color = InteractTheme.Accent);
+        button.RegisterCallback<PointerLeaveEvent>(_ => caption.style.color = InteractTheme.Text);
+        return button;
     }
 
     void RefreshOverlayChrome()
     {
-        if (overlayModeLabel == null) return;
-        overlayModeLabel.text = Windowed ? "全屏 · F" : "窗口 · F";
-        overlayCloseLabel.text = "收起 · Tab";
+        var label = overlayModeButton?.Q<Label>("action-label");
+        if (label == null) return;
+        label.text = Windowed ? "全屏" : "窗口";
+        overlayModeButton.tooltip = label.text + " · F";
+        overlayChrome.Q<Button>("overlay-world-close").tooltip = "收起 · Tab";
+        RefreshScreenAction(overlayChrome.Q<Button>("overlay-world-power"));
+        RefreshScreenAction(hardwareKeys?[0]);
+        foreach (string id in new[] { "back", "home", "recents" })
+            overlayChrome.Q("overlay-world-" + id).style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
-    // 摆放按钮（面板逻辑像素）。window 是平板窗口的最终位置与大小；rise / opacity 跟平板的呼出动作一起走。
-    // 窗口模式：窗口下方放得下就挂在右下角正下方，否则放在窗口右侧、与下沿对齐，再不行才放进窗口左下角。
-    void PlaceOverlayChrome(Vector2 panel, Vector2 windowTopLeft, Vector2 windowSize, bool windowed, float rise, float opacity)
+    void PlaceOverlayChrome(bool onGlass, float opacity, Vector2 panelSize, Rect window)
     {
         if (overlayChrome == null) return;
-        const float gap = 8f, inset = 16f, chipH = 30f, chipW = 190f;
-        var s = overlayChrome.style;
-        s.left = s.right = s.top = s.bottom = StyleKeyword.Auto;
-        float right = windowTopLeft.x + windowSize.x, bottom = windowTopLeft.y + windowSize.y;
-        if (windowed && bottom + gap + chipH <= panel.y)
+        var host = onGlass ? InteractLayer.Sheet("tablet-world-actions", InteractLayer.Chart + 1) : root.parent;
+        if (host == null) return;
+        if (Windowed) overlayFooter?.RemoveFromHierarchy();
+        else
         {
-            s.right = panel.x - right;
-            s.top = bottom + gap;
+            if (overlayFooter == null)
+            {
+                overlayFooter = new VisualElement { name = "tablet-world-footer", pickingMode = PickingMode.Ignore };
+                overlayFooter.style.position = Position.Absolute;
+                overlayFooter.style.left = overlayFooter.style.right = overlayFooter.style.bottom = 0;
+                overlayFooter.style.backgroundColor = OverlayBezel;
+            }
+            if (overlayFooter.parent != host) host.Add(overlayFooter);
+            overlayFooter.style.height = OverlayControlsHeight + OverlayBottomSafeInset(panelSize);
+            overlayFooter.style.opacity = opacity;
+            overlayFooter.SendToBack();
         }
-        else if (windowed && right + gap + chipW <= panel.x)
+        if (overlayChrome.parent != host) host.Add(overlayChrome);
+        var hardwareHost = onGlass ? host : root.parent;
+        EnsureHardwareChrome(hardwareHost);
+        if (!onGlass) foreach (var key in hardwareKeys) key.style.display = DisplayStyle.None;
+        overlayChrome.Q("overlay-world-power").style.display =
+            onGlass && HeldTablet.HasPowerKey ? DisplayStyle.None : DisplayStyle.Flex;
+        var volumeDisplay = onGlass && HeldTablet.HasVolumeKey ? DisplayStyle.None : DisplayStyle.Flex;
+        overlayChrome.Q("overlay-world-volume-down").style.display = volumeDisplay;
+        overlayChrome.Q("overlay-world-volume-up").style.display = volumeDisplay;
+        var s = overlayChrome.style;
+        s.display = DisplayStyle.Flex;
+        s.justifyContent = Windowed ? Justify.FlexStart : Justify.Center;
+        s.opacity = opacity;
+        bool compactActions = !Windowed && panelSize.x < 800f;
+        foreach (var action in overlayChrome.Children())
+            action.Q("action-label").style.display = compactActions ? DisplayStyle.None : DisplayStyle.Flex;
+        if (onGlass) return; // HeldTablet publishes projected bounds after posing the model.
+        s.visibility = Visibility.Visible;
+        if (Windowed) AnchorTabletChrome(panelSize, window);
+        else
         {
-            s.left = right + gap;
-            s.bottom = panel.y - bottom;
+            s.width = StyleKeyword.Auto;
+            s.flexDirection = FlexDirection.Row;
+            s.left = s.top = StyleKeyword.Auto;
+            s.flexWrap = Wrap.NoWrap;
+            Rect safe = Screen.safeArea;
+            s.right = 12 + Mathf.Max(0, Screen.width - safe.xMax) * panelSize.x / Mathf.Max(1, Screen.width);
+            s.bottom = 6 + OverlayBottomSafeInset(panelSize);
+            s.translate = new Translate(0, 0);
+        }
+    }
+
+    static float OverlayBottomSafeInset(Vector2 panelSize) =>
+        Mathf.Max(0, Screen.safeArea.yMin) * panelSize.y / Mathf.Max(1, Screen.height);
+
+    internal static void PositionHeldTabletChrome(Camera camera, Vector3 bottomLeft, Vector3 topLeft,
+        Vector3 bottomRight, Vector3 topRight)
+    {
+        var ui = Instance;
+        if (ui == null || ui.overlayChrome?.parent == null || !ui.overlaySurfaceAttached) return;
+        var size = InteractLayer.Size(ui.overlayChrome.parent);
+        Vector3 a = camera.WorldToViewportPoint(bottomLeft), b = camera.WorldToViewportPoint(topLeft);
+        Vector3 c = camera.WorldToViewportPoint(bottomRight), d = camera.WorldToViewportPoint(topRight);
+        if (Mathf.Min(Mathf.Min(a.z, b.z), Mathf.Min(c.z, d.z)) <= camera.nearClipPlane)
+        {
+            ui.overlayChrome.style.visibility = Visibility.Hidden;
+            return;
+        }
+        Rect window = Rect.MinMaxRect(
+            Mathf.Min(Mathf.Min(a.x, b.x), Mathf.Min(c.x, d.x)) * size.x,
+            (1f - Mathf.Max(Mathf.Max(a.y, b.y), Mathf.Max(c.y, d.y))) * size.y,
+            Mathf.Max(Mathf.Max(a.x, b.x), Mathf.Max(c.x, d.x)) * size.x,
+            (1f - Mathf.Min(Mathf.Min(a.y, b.y), Mathf.Min(c.y, d.y))) * size.y);
+        ui.overlayChrome.style.visibility = window.Overlaps(new Rect(Vector2.zero, size)) ? Visibility.Visible : Visibility.Hidden;
+        ui.AnchorTabletChrome(size, window);
+    }
+
+    void AnchorTabletChrome(Vector2 panel, Rect device)
+    {
+        const float margin = 10, gap = 14, width = 112;
+        bool right = device.xMax + gap + width <= panel.x - margin;
+        bool left = device.xMin - gap - width >= margin;
+        var s = overlayChrome.style;
+        s.left = s.top = 0;
+        s.right = s.bottom = StyleKeyword.Auto;
+        s.width = right || left ? new Length(width) : StyleKeyword.Auto;
+        s.flexDirection = right || left ? FlexDirection.Column : FlexDirection.Row;
+        s.flexWrap = right || left ? Wrap.NoWrap : Wrap.Wrap;
+        s.maxWidth = Mathf.Max(width, panel.x - 2 * margin);
+        float measuredWidth = overlayChrome.layout.width;
+        float measuredHeight = overlayChrome.layout.height;
+        if (float.IsNaN(measuredWidth) || measuredWidth < 1) measuredWidth = width;
+        if (float.IsNaN(measuredHeight) || measuredHeight < 1) measuredHeight = 114;
+        float x = right ? device.xMax + gap : left ? device.xMin - gap - width : device.center.x - measuredWidth * .5f;
+        float y = right || left ? device.center.y - measuredHeight * .5f :
+            device.yMin - gap >= measuredHeight + margin ? device.yMin - gap - measuredHeight : device.yMax + gap;
+        s.translate = new Translate(
+            Mathf.Clamp(x, margin, Mathf.Max(margin, panel.x - measuredWidth - margin)),
+            Mathf.Clamp(y, margin, Mathf.Max(margin, panel.y - measuredHeight - margin)));
+    }
+
+    void EnsureHardwareChrome(VisualElement host)
+    {
+        if (hardwareChrome == null)
+        {
+            hardwareChrome = InteractTheme.Fill();
+            hardwareChrome.name = "tablet-hardware-controls";
+            hardwareChrome.pickingMode = PickingMode.Ignore;
+            hardwareKeys = new[]
+            {
+                OverlayButton("hardware-power", ScreenActionLabel, ScreenActionIcon, PressTabletPower),
+                OverlayButton("hardware-down", "−", TabletIconKind.Speaker, () => AdjustTabletVolume(-1)),
+                OverlayButton("hardware-up", "+", TabletIconKind.Speaker, () => AdjustTabletVolume(1))
+            };
+            foreach (var key in hardwareKeys)
+            {
+                key.style.position = Position.Absolute;
+                key.style.display = DisplayStyle.None;
+                InteractGlass.Dress(key, 16, .88f, blur: false);
+                hardwareChrome.Add(key);
+            }
+            hardwareVolumeReadout = InteractTheme.Label("", InteractTheme.Small);
+            hardwareVolumeReadout.name = "tablet-hardware-volume";
+            hardwareVolumeReadout.style.position = Position.Absolute;
+            hardwareVolumeReadout.style.alignSelf = Align.Center;
+            hardwareVolumeReadout.style.top = 68;
+            hardwareVolumeReadout.style.paddingLeft = hardwareVolumeReadout.style.paddingRight = 14;
+            hardwareVolumeReadout.style.paddingTop = hardwareVolumeReadout.style.paddingBottom = 7;
+            InteractGlass.Dress(hardwareVolumeReadout, 14, .85f, blur: false);
+            hardwareVolumeReadout.style.display = DisplayStyle.None;
+            hardwareChrome.Add(hardwareVolumeReadout);
+        }
+        if (hardwareChrome.parent != host) host.Add(hardwareChrome);
+    }
+
+    internal static void PositionTabletKey(int index, Camera camera, Vector3 worldPosition, bool visible)
+    {
+        var ui = Instance;
+        if (ui?.hardwareKeys == null) return;
+        var key = ui.hardwareKeys[index];
+        bool show = ui.overlaySurfaceAttached && ui.overlayActive && !ui.overlayAnimating && visible;
+        key.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+        if (!show) return;
+        var point = InteractLayer.ToPanel(camera, ui.hardwareChrome, worldPosition);
+        if (index == 0)
+        {
+            key.style.width = 79;
+            key.style.left = point.x - 70;
+            key.style.top = point.y - 20;
         }
         else
         {
-            s.left = windowTopLeft.x + inset;
-            s.bottom = panel.y - bottom + inset;
+            key.style.width = 43;
+            key.style.left = point.x + (index == 1 ? -39 : -5);
+            key.style.top = point.y - 34;
         }
-        s.translate = new Translate(0f, rise, 0f);
-        s.opacity = opacity;
+    }
+
+    internal static void PressModelKey(int index, Vector2 screenPoint)
+    {
+        var ui = Instance;
+        if (ui == null || !ui.overlayActive || ui.overlayAnimating || !ui.overlaySurfaceAttached) return;
+        if (ui.hardwareChrome?.panel is IPanel panel)
+        {
+            var point = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screenPoint.x, Screen.height - screenPoint.y));
+            VisualElement target = panel.Pick(point);
+            // Screen-space buttons own their normal click and must not dispatch a second key press.
+            for (var node = target; node != null; node = node.parent)
+                if (node is Button) return;
+        }
+        if (index == 0) ui.PressTabletPower();
+        else ui.AdjustTabletVolume(index == 1 ? -1 : 1);
+    }
+
+    void AdjustTabletVolume(int direction)
+    {
+        HeldTablet.PressKey(direction < 0 ? 1 : 2);
+        float volume = Mathf.Clamp01(RailwayRenaissance.UI.Tablet.Apps.MusicLibrarySession.State.volume + direction * .08f);
+        RailwayRenaissance.UI.Tablet.Apps.TabletMusicAppUI.SetVolume(volume);
+        if (hardwareVolumeReadout == null) return;
+        hardwareVolumeReadout.text = $"媒体音量  {Mathf.RoundToInt(volume * 100)}%";
+        hardwareVolumeReadout.style.display = DisplayStyle.Flex;
+        int token = ++hardwareVolumeToken;
+        hardwareVolumeReadout.schedule.Execute(() =>
+        {
+            if (token == hardwareVolumeToken) hardwareVolumeReadout.style.display = DisplayStyle.None;
+        }).ExecuteLater(1100);
     }
 }

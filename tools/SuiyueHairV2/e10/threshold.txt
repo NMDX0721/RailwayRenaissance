@@ -1,0 +1,46 @@
+=== thr, blendShapeNormals Import
+importer: globalScale 1, useFileScale True, weld True, meshCompression Off, importBlendShapeNormals True, blendShapeNormalImportMode Calculate
+mesh verts 36, shapes 1, bounds size (0.01, 0.00, 0.00)
+vertex 6 kept delta magnitude 2.000E-006 (unity local units)
+vertex 9 kept delta magnitude 5.000E-006 (unity local units)
+vertex 12 kept delta magnitude 8.000E-006 (unity local units)
+vertex 15 kept delta magnitude 9.000E-006 (unity local units)
+vertex 18 kept delta magnitude 9.500E-006 (unity local units)
+vertex 21 kept delta magnitude 9.900E-006 (unity local units)
+vertex 24 kept delta magnitude 1.010E-005 (unity local units)
+vertex 27 kept delta magnitude 1.100E-005 (unity local units)
+vertex 30 kept delta magnitude 2.000E-005 (unity local units)
+vertex 33 kept delta magnitude 5.000E-005 (unity local units)
+source deltas (Blender metres): 5E-05, 0.0001, 0.0002, 0.0005, 0.0008, 0.0009, 0.00095, 0.00099, 0.00101, 0.0011, 0.002, 0.005
+=== thr, blendShapeNormals None
+importer: globalScale 1, useFileScale True, weld True, meshCompression Off, importBlendShapeNormals True, blendShapeNormalImportMode None
+mesh verts 36, shapes 1, bounds size (0.01, 0.00, 0.00)
+vertex 24 kept delta magnitude 1.010E-005 (unity local units)
+vertex 27 kept delta magnitude 1.100E-005 (unity local units)
+vertex 30 kept delta magnitude 2.000E-005 (unity local units)
+vertex 33 kept delta magnitude 5.000E-005 (unity local units)
+source deltas (Blender metres): 5E-05, 0.0001, 0.0002, 0.0005, 0.0008, 0.0009, 0.00095, 0.00099, 0.00101, 0.0011, 0.002, 0.005
+=== thr_big, blendShapeNormals Import
+importer: globalScale 1, useFileScale True, weld True, meshCompression Off, importBlendShapeNormals True, blendShapeNormalImportMode Calculate
+mesh verts 36, shapes 1, bounds size (1.15, 0.05, 0.00)
+vertex 0 kept delta magnitude 5.000E-007 (unity local units)
+vertex 3 kept delta magnitude 1.000E-006 (unity local units)
+vertex 6 kept delta magnitude 2.000E-006 (unity local units)
+vertex 9 kept delta magnitude 5.000E-006 (unity local units)
+vertex 12 kept delta magnitude 8.000E-006 (unity local units)
+vertex 15 kept delta magnitude 9.000E-006 (unity local units)
+vertex 18 kept delta magnitude 9.500E-006 (unity local units)
+vertex 21 kept delta magnitude 9.900E-006 (unity local units)
+vertex 24 kept delta magnitude 1.010E-005 (unity local units)
+vertex 27 kept delta magnitude 1.100E-005 (unity local units)
+vertex 30 kept delta magnitude 2.000E-005 (unity local units)
+vertex 33 kept delta magnitude 5.000E-005 (unity local units)
+source deltas (Blender metres): 5E-05, 0.0001, 0.0002, 0.0005, 0.0008, 0.0009, 0.00095, 0.00099, 0.00101, 0.0011, 0.002, 0.005
+=== thr_big, blendShapeNormals None
+importer: globalScale 1, useFileScale True, weld True, meshCompression Off, importBlendShapeNormals True, blendShapeNormalImportMode None
+mesh verts 36, shapes 1, bounds size (1.15, 0.05, 0.00)
+vertex 24 kept delta magnitude 1.010E-005 (unity local units)
+vertex 27 kept delta magnitude 1.100E-005 (unity local units)
+vertex 30 kept delta magnitude 2.000E-005 (unity local units)
+vertex 33 kept delta magnitude 5.000E-005 (unity local units)
+source deltas (Blender metres): 5E-05, 0.0001, 0.0002, 0.0005, 0.0008, 0.0009, 0.00095, 0.00099, 0.00101, 0.0011, 0.002, 0.005

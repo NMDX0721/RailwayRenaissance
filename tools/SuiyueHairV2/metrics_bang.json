@@ -1,0 +1,46 @@
+{
+ "orig": {
+  "verts": 3351,
+  "tris": 6463,
+  "non_manifold_edges": 261,
+  "boundary_edges": 261,
+  "self_intersect_pairs": 6,
+  "skin_penetrate_verts": 0,
+  "degenerate_tris": 0,
+  "edge_mean": 0.0037495029028663564,
+  "edge_p95": 0.007559043448418378
+ },
+ "A": {
+  "verts": 3349,
+  "tris": 6458,
+  "non_manifold_edges": 265,
+  "boundary_edges": 262,
+  "self_intersect_pairs": 0,
+  "skin_penetrate_verts": 0,
+  "degenerate_tris": 1,
+  "edge_mean": 0.0034391285477262516,
+  "edge_p95": 0.0065400718012824655
+ },
+ "B": {
+  "verts": 17424,
+  "tris": 33672,
+  "non_manifold_edges": 1152,
+  "boundary_edges": 1152,
+  "self_intersect_pairs": 7652,
+  "skin_penetrate_verts": 0,
+  "degenerate_tris": 8,
+  "edge_mean": 0.0018836461164176098,
+  "edge_p95": 0.0034659936442039906
+ },
+ "C": {
+  "verts": 17670,
+  "tris": 35336,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "self_intersect_pairs": 512,
+  "skin_penetrate_verts": 0,
+  "degenerate_tris": 3,
+  "edge_mean": 0.0013393288763641382,
+  "edge_p95": 0.0018161938933189958
+ }
+}

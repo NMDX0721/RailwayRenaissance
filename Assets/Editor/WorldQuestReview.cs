@@ -15,7 +15,7 @@ public static class WorldQuestReview
 {
     static int failures;
 
-    [MenuItem("Railway Renaissance/Quests/Review World Quests")]
+    [MenuItem("RailwayRenaissance/World/Review World Quests")]
     public static void Menu() { Run(); EditorUtility.DisplayDialog("World quests", failures == 0 ? "All checks passed." : failures + " checks failed, see the console.", "OK"); }
 
     public static void Batch()

@@ -1,0 +1,5253 @@
+{
+ "ring_vertices": 69,
+ "definition": "boundary of the original oral bag where it meets the perioral skin (A3 body mesh vertices)",
+ "levels": {
+  "0": {
+   "ring": [
+    {
+     "i": 0,
+     "angle": 177.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -20.05,
+      -68.13,
+      1487.92
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.69,
+      "teeth_l": 7.44,
+      "gum_u": 4.13,
+      "gum_l": 10.01
+     },
+     "skin_front_mm": 2.18,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 1,
+     "angle": -178.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.24,
+      -68.57,
+      1486.58
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.23,
+      "teeth_l": 6.23,
+      "gum_u": 4.36,
+      "gum_l": 8.7
+     },
+     "skin_front_mm": 2.09,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 2,
+     "angle": -176.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.62,
+      -69.23,
+      1485.85
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.88,
+      "teeth_l": 5.55,
+      "gum_u": 4.66,
+      "gum_l": 8.08
+     },
+     "skin_front_mm": 2.3,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 3,
+     "angle": -173.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.03,
+      -69.64,
+      1485.23
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.6,
+      "teeth_l": 4.94,
+      "gum_u": 4.99,
+      "gum_l": 7.48
+     },
+     "skin_front_mm": 2.71,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 4,
+     "angle": -171.2,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.42,
+      -69.91,
+      1484.58
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.27,
+      "teeth_l": 4.32,
+      "gum_u": 5.43,
+      "gum_l": 6.71
+     },
+     "skin_front_mm": 3.24,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 5,
+     "angle": -167.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.69,
+      -70.16,
+      1483.8
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.21,
+      "teeth_l": 3.68,
+      "gum_u": 5.8,
+      "gum_l": 5.69
+     },
+     "skin_front_mm": 3.75,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 6,
+     "angle": -164.1,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -15.79,
+      -70.46,
+      1483.0
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.35,
+      "teeth_l": 3.02,
+      "gum_u": 6.27,
+      "gum_l": 4.62
+     },
+     "skin_front_mm": 3.99,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 7,
+     "angle": -160.8,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -14.79,
+      -70.9,
+      1482.43
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.63,
+      "teeth_l": 2.56,
+      "gum_u": 6.54,
+      "gum_l": 3.82
+     },
+     "skin_front_mm": 4.22,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 8,
+     "angle": -157.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -13.8,
+      -71.32,
+      1481.96
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.98,
+      "teeth_l": 2.07,
+      "gum_u": 6.87,
+      "gum_l": 3.32
+     },
+     "skin_front_mm": 4.33,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.91,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 9,
+     "angle": -154.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -12.83,
+      -71.72,
+      1481.55
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.73,
+      "teeth_l": 1.26,
+      "gum_u": 7.31,
+      "gum_l": 2.77
+     },
+     "skin_front_mm": 4.35,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.63,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 10,
+     "angle": -150.1,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -11.77,
+      -72.11,
+      1481.17
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.76,
+      "teeth_l": 0.61,
+      "gum_u": 7.59,
+      "gum_l": 2.55
+     },
+     "skin_front_mm": 4.38,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.26,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 11,
+     "angle": -145.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -10.51,
+      -72.44,
+      1480.78
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.2,
+      "teeth_l": 0.06,
+      "gum_u": 7.51,
+      "gum_l": 1.96
+     },
+     "skin_front_mm": 4.34,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.07,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 12,
+     "angle": -138.6,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -9.08,
+      -72.75,
+      1480.4
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.06,
+      "teeth_l": 0.25,
+      "gum_u": 7.61,
+      "gum_l": 1.06
+     },
+     "skin_front_mm": 4.29,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.29,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 13,
+     "angle": -130.9,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -7.59,
+      -72.94,
+      1480.08
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 4.66,
+      "teeth_l": 0.14,
+      "gum_u": 7.54,
+      "gum_l": 0.37
+     },
+     "skin_front_mm": 4.27,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.96,
+      "gum_u": null,
+      "gum_l": 2.5
+     }
+    },
+    {
+     "i": 14,
+     "angle": -122.1,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -6.08,
+      -73.02,
+      1479.83
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.04,
+      "teeth_l": 0.87,
+      "gum_u": 7.47,
+      "gum_l": 0.5
+     },
+     "skin_front_mm": 4.31,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.58,
+      "gum_u": null,
+      "gum_l": 2.91
+     }
+    },
+    {
+     "i": 15,
+     "angle": -112.2,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -4.57,
+      -73.29,
+      1479.63
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.06,
+      "teeth_l": 0.23,
+      "gum_u": 7.58,
+      "gum_l": 0.49
+     },
+     "skin_front_mm": 4.05,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.4,
+      "gum_u": null,
+      "gum_l": 2.66
+     }
+    },
+    {
+     "i": 16,
+     "angle": -101.8,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -3.12,
+      -73.44,
+      1479.5
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.01,
+      "teeth_l": 0.28,
+      "gum_u": 7.94,
+      "gum_l": 0.63
+     },
+     "skin_front_mm": 3.94,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.0,
+      "gum_u": null,
+      "gum_l": 2.41
+     }
+    },
+    {
+     "i": 17,
+     "angle": -91.6,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -1.77,
+      -73.49,
+      1479.42
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.09,
+      "teeth_l": 0.4,
+      "gum_u": 7.94,
+      "gum_l": 0.28
+     },
+     "skin_front_mm": 3.85,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.04,
+      "gum_u": null,
+      "gum_l": 2.49
+     }
+    },
+    {
+     "i": 18,
+     "angle": -82.3,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -0.51,
+      -73.44,
+      1479.39
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.26,
+      "teeth_l": 0.02,
+      "gum_u": 7.8,
+      "gum_l": 0.61
+     },
+     "skin_front_mm": 3.85,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.36,
+      "gum_u": null,
+      "gum_l": 2.27
+     }
+    },
+    {
+     "i": 19,
+     "angle": -73.5,
+     "seg": "lower_arc",
+     "pos_mm": [
+      0.71,
+      -73.35,
+      1479.39
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.28,
+      "teeth_l": 0.14,
+      "gum_u": 7.83,
+      "gum_l": 0.74
+     },
+     "skin_front_mm": 3.9,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.6,
+      "gum_u": null,
+      "gum_l": 2.26
+     }
+    },
+    {
+     "i": 20,
+     "angle": -65.2,
+     "seg": "lower_arc",
+     "pos_mm": [
+      1.97,
+      -73.28,
+      1479.43
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.19,
+      "teeth_l": 0.51,
+      "gum_u": 8.01,
+      "gum_l": 0.18
+     },
+     "skin_front_mm": 3.91,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.86,
+      "gum_u": null,
+      "gum_l": 2.29
+     }
+    },
+    {
+     "i": 21,
+     "angle": -57.1,
+     "seg": "lower_arc",
+     "pos_mm": [
+      3.32,
+      -73.16,
+      1479.52
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.18,
+      "teeth_l": 0.21,
+      "gum_u": 7.93,
+      "gum_l": 0.7
+     },
+     "skin_front_mm": 4.0,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.57,
+      "gum_u": null,
+      "gum_l": 2.06
+     }
+    },
+    {
+     "i": 22,
+     "angle": -49.8,
+     "seg": "lower_arc",
+     "pos_mm": [
+      4.7,
+      -73.01,
+      1479.65
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.25,
+      "teeth_l": 0.44,
+      "gum_u": 7.62,
+      "gum_l": 0.37
+     },
+     "skin_front_mm": 4.09,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.2,
+      "gum_u": null,
+      "gum_l": 2.45
+     }
+    },
+    {
+     "i": 23,
+     "angle": -43.5,
+     "seg": "lower_arc",
+     "pos_mm": [
+      6.06,
+      -72.82,
+      1479.83
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 5.17,
+      "teeth_l": 1.08,
+      "gum_u": 7.52,
+      "gum_l": 0.41
+     },
+     "skin_front_mm": 4.26,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.4,
+      "gum_u": null,
+      "gum_l": 2.69
+     }
+    },
+    {
+     "i": 24,
+     "angle": -37.7,
+     "seg": "lower_arc",
+     "pos_mm": [
+      7.47,
+      -72.74,
+      1480.06
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 4.81,
+      "teeth_l": 0.28,
+      "gum_u": 7.58,
+      "gum_l": 0.38
+     },
+     "skin_front_mm": 4.29,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.3,
+      "gum_u": null,
+      "gum_l": 2.16
+     }
+    },
+    {
+     "i": 25,
+     "angle": -32.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      9.05,
+      -72.58,
+      1480.4
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.1,
+      "teeth_l": 0.12,
+      "gum_u": 7.66,
+      "gum_l": 0.97
+     },
+     "skin_front_mm": 4.37,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.14,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 26,
+     "angle": -26.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      10.82,
+      -72.26,
+      1480.87
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.08,
+      "teeth_l": 0.07,
+      "gum_u": 7.51,
+      "gum_l": 2.18
+     },
+     "skin_front_mm": 4.39,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.95,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 27,
+     "angle": -21.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      12.59,
+      -71.7,
+      1481.46
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.74,
+      "teeth_l": 1.03,
+      "gum_u": 7.43,
+      "gum_l": 2.59
+     },
+     "skin_front_mm": 4.37,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.58,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 28,
+     "angle": -17.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      14.11,
+      -70.94,
+      1482.1
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.88,
+      "teeth_l": 2.2,
+      "gum_u": 6.76,
+      "gum_l": 3.31
+     },
+     "skin_front_mm": 4.44,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.06,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 29,
+     "angle": -14.4,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      15.3,
+      -70.43,
+      1482.7
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.33,
+      "teeth_l": 2.6,
+      "gum_u": 6.44,
+      "gum_l": 4.12
+     },
+     "skin_front_mm": 4.24,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 30,
+     "angle": -11.7,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      16.22,
+      -70.21,
+      1483.36
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.22,
+      "teeth_l": 3.26,
+      "gum_u": 6.07,
+      "gum_l": 5.08
+     },
+     "skin_front_mm": 3.88,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 31,
+     "angle": -8.6,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.08,
+      -69.94,
+      1484.21
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.17,
+      "teeth_l": 3.96,
+      "gum_u": 5.63,
+      "gum_l": 6.22
+     },
+     "skin_front_mm": 3.44,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 32,
+     "angle": -5.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.06,
+      -69.48,
+      1485.26
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 2.58,
+      "teeth_l": 4.91,
+      "gum_u": 4.93,
+      "gum_l": 7.44
+     },
+     "skin_front_mm": 2.92,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 33,
+     "angle": -1.9,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.06,
+      -68.69,
+      1486.35
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.11,
+      "teeth_l": 6.0,
+      "gum_u": 4.45,
+      "gum_l": 8.49
+     },
+     "skin_front_mm": 2.3,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 34,
+     "angle": 2.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      20.05,
+      -68.09,
+      1487.92
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.67,
+      "teeth_l": 7.42,
+      "gum_u": 4.11,
+      "gum_l": 10.0
+     },
+     "skin_front_mm": 0.91,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 35,
+     "angle": 5.6,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      20.05,
+      -70.16,
+      1489.16
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.08,
+      "teeth_l": 8.82,
+      "gum_u": 4.47,
+      "gum_l": 11.77
+     },
+     "skin_front_mm": 2.98,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 36,
+     "angle": 7.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.49,
+      -71.2,
+      1489.74
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.88,
+      "teeth_l": 9.18,
+      "gum_u": 4.18,
+      "gum_l": 12.29
+     },
+     "skin_front_mm": 2.84,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 37,
+     "angle": 8.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.14,
+      -71.7,
+      1490.04
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.83,
+      "teeth_l": 9.37,
+      "gum_u": 3.97,
+      "gum_l": 12.46
+     },
+     "skin_front_mm": 2.84,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 38,
+     "angle": 9.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.72,
+      -72.31,
+      1490.34
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.82,
+      "teeth_l": 9.62,
+      "gum_u": 3.83,
+      "gum_l": 12.65
+     },
+     "skin_front_mm": 2.86,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 39,
+     "angle": 10.7,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.07,
+      -73.15,
+      1490.75
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.99,
+      "teeth_l": 10.01,
+      "gum_u": 3.82,
+      "gum_l": 12.96
+     },
+     "skin_front_mm": 2.97,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 40,
+     "angle": 13.0,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.13,
+      -74.14,
+      1491.35
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.21,
+      "teeth_l": 10.54,
+      "gum_u": 3.94,
+      "gum_l": 13.49
+     },
+     "skin_front_mm": 3.3,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 41,
+     "angle": 16.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      15.88,
+      -75.04,
+      1492.06
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.63,
+      "teeth_l": 10.68,
+      "gum_u": 2.99,
+      "gum_l": 14.11
+     },
+     "skin_front_mm": 3.92,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 42,
+     "angle": 19.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      14.3,
+      -76.17,
+      1492.58
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.35,
+      "teeth_l": 10.89,
+      "gum_u": 2.49,
+      "gum_l": 14.67
+     },
+     "skin_front_mm": 4.29,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 43,
+     "angle": 23.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      12.5,
+      -77.16,
+      1493.03
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.57,
+      "teeth_l": 11.21,
+      "gum_u": 2.14,
+      "gum_l": 14.61
+     },
+     "skin_front_mm": 4.74,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.2,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 44,
+     "angle": 27.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      10.64,
+      -78.1,
+      1493.39
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.45,
+      "teeth_l": 11.44,
+      "gum_u": 1.77,
+      "gum_l": 14.23
+     },
+     "skin_front_mm": 4.91,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.16,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 45,
+     "angle": 32.4,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      8.89,
+      -78.93,
+      1493.66
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.69,
+      "teeth_l": 11.61,
+      "gum_u": 1.7,
+      "gum_l": 14.07
+     },
+     "skin_front_mm": 4.89,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 1.88,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 46,
+     "angle": 37.8,
+     "seg": "upper_arc",
+     "pos_mm": [
+      7.26,
+      -79.68,
+      1493.87
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.08,
+      "teeth_l": 11.9,
+      "gum_u": 1.96,
+      "gum_l": 14.05
+     },
+     "skin_front_mm": 4.69,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.69,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 47,
+     "angle": 44.3,
+     "seg": "upper_arc",
+     "pos_mm": [
+      5.61,
+      -80.05,
+      1494.02
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.93,
+      "teeth_l": 12.16,
+      "gum_u": 2.05,
+      "gum_l": 14.02
+     },
+     "skin_front_mm": 4.65,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.11,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 48,
+     "angle": 52.9,
+     "seg": "upper_arc",
+     "pos_mm": [
+      3.82,
+      -80.23,
+      1494.14
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.8,
+      "teeth_l": 12.27,
+      "gum_u": 2.02,
+      "gum_l": 14.09
+     },
+     "skin_front_mm": 4.76,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.06,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 49,
+     "angle": 64.8,
+     "seg": "upper_arc",
+     "pos_mm": [
+      1.82,
+      -80.35,
+      1494.22
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.9,
+      "teeth_l": 12.28,
+      "gum_u": 2.0,
+      "gum_l": 14.06
+     },
+     "skin_front_mm": 4.71,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.02,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 50,
+     "angle": 80.4,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -0.33,
+      -80.38,
+      1494.25
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.12,
+      "teeth_l": 12.38,
+      "gum_u": 1.99,
+      "gum_l": 13.98
+     },
+     "skin_front_mm": 4.74,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.02,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 51,
+     "angle": 97.4,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -2.48,
+      -80.31,
+      1494.2
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.85,
+      "teeth_l": 12.25,
+      "gum_u": 2.0,
+      "gum_l": 14.03
+     },
+     "skin_front_mm": 4.75,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.02,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 52,
+     "angle": 112.6,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -4.49,
+      -80.17,
+      1494.1
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.81,
+      "teeth_l": 12.28,
+      "gum_u": 2.03,
+      "gum_l": 14.04
+     },
+     "skin_front_mm": 4.83,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.07,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 53,
+     "angle": 124.9,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -6.38,
+      -79.96,
+      1493.96
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.07,
+      "teeth_l": 12.08,
+      "gum_u": 2.07,
+      "gum_l": 14.05
+     },
+     "skin_front_mm": 4.65,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.9,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 54,
+     "angle": 135.0,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -8.25,
+      -79.57,
+      1493.75
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.03,
+      "teeth_l": 11.89,
+      "gum_u": 2.09,
+      "gum_l": 14.18
+     },
+     "skin_front_mm": 4.64,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.23,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 55,
+     "angle": 143.2,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -10.16,
+      -78.71,
+      1493.48
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.77,
+      "teeth_l": 11.66,
+      "gum_u": 2.04,
+      "gum_l": 14.29
+     },
+     "skin_front_mm": 4.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.41,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 56,
+     "angle": 149.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -12.0,
+      -77.95,
+      1493.14
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.13,
+      "teeth_l": 11.64,
+      "gum_u": 2.42,
+      "gum_l": 14.61
+     },
+     "skin_front_mm": 4.44,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.31,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 57,
+     "angle": 154.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -13.58,
+      -76.96,
+      1492.78
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.59,
+      "teeth_l": 11.19,
+      "gum_u": 2.71,
+      "gum_l": 14.78
+     },
+     "skin_front_mm": 4.4,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 58,
+     "angle": 158.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -14.85,
+      -76.25,
+      1492.42
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.63,
+      "teeth_l": 11.01,
+      "gum_u": 2.83,
+      "gum_l": 14.71
+     },
+     "skin_front_mm": 4.11,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 59,
+     "angle": 160.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -15.87,
+      -75.48,
+      1492.07
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.81,
+      "teeth_l": 10.86,
+      "gum_u": 3.16,
+      "gum_l": 14.31
+     },
+     "skin_front_mm": 3.84,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 60,
+     "angle": 163.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.74,
+      -74.66,
+      1491.6
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.07,
+      "teeth_l": 10.67,
+      "gum_u": 3.64,
+      "gum_l": 13.79
+     },
+     "skin_front_mm": 3.53,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 61,
+     "angle": 165.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.42,
+      -73.99,
+      1491.16
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.33,
+      "teeth_l": 10.48,
+      "gum_u": 4.08,
+      "gum_l": 13.36
+     },
+     "skin_front_mm": 3.16,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 62,
+     "angle": 166.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.91,
+      -73.48,
+      1490.85
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.14,
+      "teeth_l": 10.19,
+      "gum_u": 3.94,
+      "gum_l": 13.09
+     },
+     "skin_front_mm": 2.9,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 63,
+     "angle": 167.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.26,
+      -73.1,
+      1490.63
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.04,
+      "teeth_l": 9.99,
+      "gum_u": 3.91,
+      "gum_l": 12.91
+     },
+     "skin_front_mm": 2.78,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 64,
+     "angle": 168.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.56,
+      -72.76,
+      1490.44
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.97,
+      "teeth_l": 9.84,
+      "gum_u": 3.92,
+      "gum_l": 12.78
+     },
+     "skin_front_mm": 2.64,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 65,
+     "angle": 169.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.84,
+      -72.41,
+      1490.26
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.95,
+      "teeth_l": 9.69,
+      "gum_u": 3.98,
+      "gum_l": 12.66
+     },
+     "skin_front_mm": 2.46,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 66,
+     "angle": 170.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.12,
+      -72.01,
+      1490.06
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.95,
+      "teeth_l": 9.52,
+      "gum_u": 4.07,
+      "gum_l": 12.53
+     },
+     "skin_front_mm": 2.35,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 67,
+     "angle": 171.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.44,
+      -71.51,
+      1489.79
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.97,
+      "teeth_l": 9.3,
+      "gum_u": 4.22,
+      "gum_l": 12.36
+     },
+     "skin_front_mm": 2.28,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 68,
+     "angle": 173.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -20.05,
+      -70.3,
+      1489.16
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.11,
+      "teeth_l": 8.87,
+      "gum_u": 4.52,
+      "gum_l": 11.82
+     },
+     "skin_front_mm": 0.54,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    }
+   ],
+   "intersections_by_segment": {
+    "corner_left(+x)": {
+     "A3_skinxteeth_l": 2,
+     "old_bagxteeth_u": 33,
+     "old_bagxteeth_l": 53,
+     "old_bagxgum_u": 61,
+     "old_bagxgum_l": 60
+    },
+    "lower_arc": {
+     "A3_skinxteeth_l": 27,
+     "A3_skinxgum_l": 20,
+     "old_bagxteeth_l": 37,
+     "old_bagxgum_l": 35
+    },
+    "corner_right(-x)": {
+     "old_bagxteeth_u": 51,
+     "old_bagxteeth_l": 56,
+     "old_bagxgum_u": 77,
+     "old_bagxgum_l": 67
+    },
+    "upper_arc": {
+     "old_bagxgum_u": 3
+    }
+   },
+   "segments": {
+    "corner_right(-x)": {
+     "vertices": 25,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.06,
+     "crown_in_front_max_mm": 0
+    },
+    "lower_arc": {
+     "vertices": 13,
+     "inside_lower_teeth": 12,
+     "inside_lower_gum": 8,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.02,
+     "crown_in_front_max_mm": 0
+    },
+    "corner_left(+x)": {
+     "vertices": 21,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.07,
+     "crown_in_front_max_mm": 0
+    },
+    "upper_arc": {
+     "vertices": 10,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 11.66,
+     "crown_in_front_max_mm": 0
+    }
+   }
+  },
+  "50": {
+   "ring": [
+    {
+     "i": 0,
+     "angle": 177.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.89,
+      -67.72,
+      1485.92
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.57,
+      "teeth_l": 8.07,
+      "gum_u": 4.93,
+      "gum_l": 10.79
+     },
+     "skin_front_mm": 1.08,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 1,
+     "angle": -178.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.15,
+      -67.99,
+      1484.14
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.68,
+      "teeth_l": 6.49,
+      "gum_u": 5.97,
+      "gum_l": 9.11
+     },
+     "skin_front_mm": 2.4,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 2,
+     "angle": -176.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.57,
+      -68.55,
+      1483.2
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.81,
+      "teeth_l": 5.69,
+      "gum_u": 6.64,
+      "gum_l": 8.33
+     },
+     "skin_front_mm": 2.73,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 3,
+     "angle": -173.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.0,
+      -68.9,
+      1482.46
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.89,
+      "teeth_l": 5.01,
+      "gum_u": 7.15,
+      "gum_l": 7.64
+     },
+     "skin_front_mm": 3.2,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 4,
+     "angle": -171.2,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.4,
+      -69.12,
+      1481.73
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.01,
+      "teeth_l": 4.36,
+      "gum_u": 7.71,
+      "gum_l": 6.81
+     },
+     "skin_front_mm": 3.73,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 5,
+     "angle": -167.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.67,
+      -69.34,
+      1480.9
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.24,
+      "teeth_l": 3.69,
+      "gum_u": 8.42,
+      "gum_l": 5.77
+     },
+     "skin_front_mm": 4.08,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 6,
+     "angle": -164.1,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -15.78,
+      -69.61,
+      1480.05
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.68,
+      "teeth_l": 3.04,
+      "gum_u": 9.21,
+      "gum_l": 4.67
+     },
+     "skin_front_mm": 4.26,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 7,
+     "angle": -160.8,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -14.79,
+      -70.02,
+      1479.45
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.11,
+      "teeth_l": 2.57,
+      "gum_u": 9.55,
+      "gum_l": 3.87
+     },
+     "skin_front_mm": 4.54,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 8,
+     "angle": -157.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -13.79,
+      -70.41,
+      1478.95
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.68,
+      "teeth_l": 2.08,
+      "gum_u": 9.92,
+      "gum_l": 3.36
+     },
+     "skin_front_mm": 4.79,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.86,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 9,
+     "angle": -154.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -12.82,
+      -70.79,
+      1478.52
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.79,
+      "teeth_l": 1.27,
+      "gum_u": 10.17,
+      "gum_l": 2.81
+     },
+     "skin_front_mm": 4.97,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.61,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 10,
+     "angle": -150.1,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -11.77,
+      -71.15,
+      1478.12
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.95,
+      "teeth_l": 0.61,
+      "gum_u": 10.5,
+      "gum_l": 2.58
+     },
+     "skin_front_mm": 5.22,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.25,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 11,
+     "angle": -145.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -10.51,
+      -71.47,
+      1477.71
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.34,
+      "teeth_l": 0.06,
+      "gum_u": 10.64,
+      "gum_l": 1.98
+     },
+     "skin_front_mm": 5.42,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.07,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 12,
+     "angle": -138.6,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -9.08,
+      -71.76,
+      1477.32
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.99,
+      "teeth_l": 0.24,
+      "gum_u": 10.75,
+      "gum_l": 1.08
+     },
+     "skin_front_mm": 5.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.28,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 13,
+     "angle": -130.9,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -7.59,
+      -71.94,
+      1476.99
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 7.76,
+      "teeth_l": 0.14,
+      "gum_u": 10.68,
+      "gum_l": 0.4
+     },
+     "skin_front_mm": 6.0,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.93,
+      "gum_u": null,
+      "gum_l": 2.63
+     }
+    },
+    {
+     "i": 14,
+     "angle": -122.1,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -6.08,
+      -72.0,
+      1476.73
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.1,
+      "teeth_l": 0.88,
+      "gum_u": 10.71,
+      "gum_l": 0.53
+     },
+     "skin_front_mm": 6.24,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.55,
+      "gum_u": null,
+      "gum_l": 2.88
+     }
+    },
+    {
+     "i": 15,
+     "angle": -112.2,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -4.57,
+      -72.27,
+      1476.54
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.19,
+      "teeth_l": 0.23,
+      "gum_u": 10.82,
+      "gum_l": 0.5
+     },
+     "skin_front_mm": 6.22,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.38,
+      "gum_u": null,
+      "gum_l": 2.64
+     }
+    },
+    {
+     "i": 16,
+     "angle": -101.8,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -3.12,
+      -72.41,
+      1476.41
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.17,
+      "teeth_l": 0.32,
+      "gum_u": 11.09,
+      "gum_l": 0.59
+     },
+     "skin_front_mm": 6.25,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.92,
+      "gum_u": null,
+      "gum_l": 2.41
+     }
+    },
+    {
+     "i": 17,
+     "angle": -91.6,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -1.77,
+      -72.45,
+      1476.33
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.25,
+      "teeth_l": 0.45,
+      "gum_u": 11.12,
+      "gum_l": 0.23
+     },
+     "skin_front_mm": 6.24,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.99,
+      "gum_u": null,
+      "gum_l": 2.49
+     }
+    },
+    {
+     "i": 18,
+     "angle": -82.3,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -0.51,
+      -72.4,
+      1476.3
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.4,
+      "teeth_l": 0.07,
+      "gum_u": 11.03,
+      "gum_l": 0.65
+     },
+     "skin_front_mm": 6.28,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.33,
+      "gum_u": null,
+      "gum_l": 2.27
+     }
+    },
+    {
+     "i": 19,
+     "angle": -73.5,
+     "seg": "lower_arc",
+     "pos_mm": [
+      0.71,
+      -72.31,
+      1476.3
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.42,
+      "teeth_l": 0.18,
+      "gum_u": 11.06,
+      "gum_l": 0.77
+     },
+     "skin_front_mm": 6.36,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.56,
+      "gum_u": null,
+      "gum_l": 2.25
+     }
+    },
+    {
+     "i": 20,
+     "angle": -65.2,
+     "seg": "lower_arc",
+     "pos_mm": [
+      1.97,
+      -72.25,
+      1476.35
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.32,
+      "teeth_l": 0.55,
+      "gum_u": 11.18,
+      "gum_l": 0.14
+     },
+     "skin_front_mm": 6.38,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.81,
+      "gum_u": null,
+      "gum_l": 2.29
+     }
+    },
+    {
+     "i": 21,
+     "angle": -57.1,
+     "seg": "lower_arc",
+     "pos_mm": [
+      3.32,
+      -72.13,
+      1476.43
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.3,
+      "teeth_l": 0.25,
+      "gum_u": 11.1,
+      "gum_l": 0.67
+     },
+     "skin_front_mm": 6.45,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.54,
+      "gum_u": null,
+      "gum_l": 2.06
+     }
+    },
+    {
+     "i": 22,
+     "angle": -49.8,
+     "seg": "lower_arc",
+     "pos_mm": [
+      4.7,
+      -71.99,
+      1476.57
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.32,
+      "teeth_l": 0.44,
+      "gum_u": 10.85,
+      "gum_l": 0.35
+     },
+     "skin_front_mm": 6.4,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.17,
+      "gum_u": null,
+      "gum_l": 2.44
+     }
+    },
+    {
+     "i": 23,
+     "angle": -43.5,
+     "seg": "lower_arc",
+     "pos_mm": [
+      6.06,
+      -71.81,
+      1476.75
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 8.19,
+      "teeth_l": 1.1,
+      "gum_u": 10.74,
+      "gum_l": 0.45
+     },
+     "skin_front_mm": 6.39,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.37,
+      "gum_u": null,
+      "gum_l": 2.68
+     }
+    },
+    {
+     "i": 24,
+     "angle": -37.7,
+     "seg": "lower_arc",
+     "pos_mm": [
+      7.47,
+      -71.75,
+      1476.99
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 7.87,
+      "teeth_l": 0.28,
+      "gum_u": 10.71,
+      "gum_l": 0.42
+     },
+     "skin_front_mm": 6.18,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.31,
+      "gum_u": null,
+      "gum_l": 2.17
+     }
+    },
+    {
+     "i": 25,
+     "angle": -32.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      9.05,
+      -71.6,
+      1477.34
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 7.02,
+      "teeth_l": 0.12,
+      "gum_u": 10.79,
+      "gum_l": 1.01
+     },
+     "skin_front_mm": 5.85,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.14,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 26,
+     "angle": -26.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      10.82,
+      -71.3,
+      1477.83
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.22,
+      "teeth_l": 0.07,
+      "gum_u": 10.6,
+      "gum_l": 2.22
+     },
+     "skin_front_mm": 5.46,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.97,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 27,
+     "angle": -21.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      12.58,
+      -70.77,
+      1478.46
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.82,
+      "teeth_l": 1.05,
+      "gum_u": 10.33,
+      "gum_l": 2.65
+     },
+     "skin_front_mm": 5.07,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.59,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 28,
+     "angle": -17.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      14.1,
+      -70.04,
+      1479.13
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.41,
+      "teeth_l": 2.23,
+      "gum_u": 9.8,
+      "gum_l": 3.36
+     },
+     "skin_front_mm": 4.87,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.02,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 29,
+     "angle": -14.4,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      15.29,
+      -69.57,
+      1479.78
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.8,
+      "teeth_l": 2.63,
+      "gum_u": 9.38,
+      "gum_l": 4.2
+     },
+     "skin_front_mm": 4.56,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 30,
+     "angle": -11.7,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      16.2,
+      -69.39,
+      1480.49
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.4,
+      "teeth_l": 3.28,
+      "gum_u": 8.78,
+      "gum_l": 5.19
+     },
+     "skin_front_mm": 4.25,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 31,
+     "angle": -8.6,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.05,
+      -69.18,
+      1481.42
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.01,
+      "teeth_l": 4.02,
+      "gum_u": 7.94,
+      "gum_l": 6.37
+     },
+     "skin_front_mm": 3.86,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 32,
+     "angle": -5.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.01,
+      -68.78,
+      1482.59
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.8,
+      "teeth_l": 5.03,
+      "gum_u": 7.01,
+      "gum_l": 7.69
+     },
+     "skin_front_mm": 3.29,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 33,
+     "angle": -1.9,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.99,
+      -68.1,
+      1483.9
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.72,
+      "teeth_l": 6.25,
+      "gum_u": 6.11,
+      "gum_l": 8.9
+     },
+     "skin_front_mm": 2.6,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 34,
+     "angle": 2.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.9,
+      -67.69,
+      1485.91
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.57,
+      "teeth_l": 8.05,
+      "gum_u": 4.94,
+      "gum_l": 10.78
+     },
+     "skin_front_mm": 1.08,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 35,
+     "angle": 5.6,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.79,
+      -69.97,
+      1487.74
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.77,
+      "teeth_l": 9.81,
+      "gum_u": 4.63,
+      "gum_l": 13.14
+     },
+     "skin_front_mm": 3.19,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 36,
+     "angle": 7.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.16,
+      -71.16,
+      1488.77
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.52,
+      "teeth_l": 10.62,
+      "gum_u": 4.06,
+      "gum_l": 14.02
+     },
+     "skin_front_mm": 3.26,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 37,
+     "angle": 8.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.78,
+      -71.75,
+      1489.32
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.44,
+      "teeth_l": 11.09,
+      "gum_u": 3.7,
+      "gum_l": 14.48
+     },
+     "skin_front_mm": 3.34,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 38,
+     "angle": 9.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.35,
+      -72.41,
+      1489.78
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.45,
+      "teeth_l": 11.57,
+      "gum_u": 3.52,
+      "gum_l": 14.9
+     },
+     "skin_front_mm": 3.38,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 39,
+     "angle": 10.7,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.71,
+      -73.31,
+      1490.35
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.74,
+      "teeth_l": 12.2,
+      "gum_u": 3.59,
+      "gum_l": 15.47
+     },
+     "skin_front_mm": 3.41,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 40,
+     "angle": 13.0,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      16.78,
+      -74.36,
+      1491.12
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.87,
+      "teeth_l": 12.81,
+      "gum_u": 3.66,
+      "gum_l": 16.28
+     },
+     "skin_front_mm": 3.64,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 41,
+     "angle": 16.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      15.55,
+      -75.32,
+      1492.03
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.46,
+      "teeth_l": 13.35,
+      "gum_u": 2.8,
+      "gum_l": 17.17
+     },
+     "skin_front_mm": 4.18,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 42,
+     "angle": 19.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      14.0,
+      -76.52,
+      1492.73
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.49,
+      "teeth_l": 13.93,
+      "gum_u": 2.61,
+      "gum_l": 17.81
+     },
+     "skin_front_mm": 4.52,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 43,
+     "angle": 23.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      12.22,
+      -77.58,
+      1493.29
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.99,
+      "teeth_l": 14.53,
+      "gum_u": 2.24,
+      "gum_l": 17.69
+     },
+     "skin_front_mm": 4.92,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.16,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 44,
+     "angle": 27.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      10.4,
+      -78.57,
+      1493.73
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.98,
+      "teeth_l": 14.85,
+      "gum_u": 1.99,
+      "gum_l": 17.64
+     },
+     "skin_front_mm": 5.06,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.38,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 45,
+     "angle": 32.4,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      8.69,
+      -79.44,
+      1494.06
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.26,
+      "teeth_l": 15.19,
+      "gum_u": 2.05,
+      "gum_l": 17.7
+     },
+     "skin_front_mm": 4.97,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.22,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 46,
+     "angle": 37.8,
+     "seg": "upper_arc",
+     "pos_mm": [
+      7.09,
+      -80.23,
+      1494.31
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.77,
+      "teeth_l": 15.6,
+      "gum_u": 2.43,
+      "gum_l": 17.84
+     },
+     "skin_front_mm": 4.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 47,
+     "angle": 44.3,
+     "seg": "upper_arc",
+     "pos_mm": [
+      5.49,
+      -80.63,
+      1494.51
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.61,
+      "teeth_l": 15.93,
+      "gum_u": 2.56,
+      "gum_l": 17.95
+     },
+     "skin_front_mm": 4.59,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 48,
+     "angle": 52.9,
+     "seg": "upper_arc",
+     "pos_mm": [
+      3.74,
+      -80.83,
+      1494.65
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.58,
+      "teeth_l": 16.07,
+      "gum_u": 2.55,
+      "gum_l": 18.09
+     },
+     "skin_front_mm": 4.66,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.82,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 49,
+     "angle": 64.8,
+     "seg": "upper_arc",
+     "pos_mm": [
+      1.79,
+      -80.97,
+      1494.75
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.7,
+      "teeth_l": 16.13,
+      "gum_u": 2.54,
+      "gum_l": 18.02
+     },
+     "skin_front_mm": 4.6,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.07,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 50,
+     "angle": 80.4,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -0.32,
+      -81.01,
+      1494.78
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.92,
+      "teeth_l": 16.24,
+      "gum_u": 2.54,
+      "gum_l": 17.98
+     },
+     "skin_front_mm": 4.63,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.91,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 51,
+     "angle": 97.4,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -2.42,
+      -80.94,
+      1494.73
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.66,
+      "teeth_l": 16.11,
+      "gum_u": 2.55,
+      "gum_l": 18.03
+     },
+     "skin_front_mm": 4.64,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.18,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 52,
+     "angle": 112.6,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -4.39,
+      -80.79,
+      1494.62
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.58,
+      "teeth_l": 16.09,
+      "gum_u": 2.58,
+      "gum_l": 18.05
+     },
+     "skin_front_mm": 4.73,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 53,
+     "angle": 124.9,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -6.23,
+      -80.57,
+      1494.44
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.72,
+      "teeth_l": 15.86,
+      "gum_u": 2.6,
+      "gum_l": 17.96
+     },
+     "skin_front_mm": 4.61,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 54,
+     "angle": 135.0,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -8.06,
+      -80.15,
+      1494.2
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.72,
+      "teeth_l": 15.57,
+      "gum_u": 2.56,
+      "gum_l": 17.92
+     },
+     "skin_front_mm": 4.62,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 55,
+     "angle": 143.2,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -9.93,
+      -79.26,
+      1493.88
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.3,
+      "teeth_l": 15.19,
+      "gum_u": 2.36,
+      "gum_l": 17.85
+     },
+     "skin_front_mm": 4.78,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.72,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 56,
+     "angle": 149.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -11.74,
+      -78.45,
+      1493.49
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.72,
+      "teeth_l": 14.98,
+      "gum_u": 2.61,
+      "gum_l": 17.89
+     },
+     "skin_front_mm": 4.6,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.44,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 57,
+     "angle": 154.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -13.29,
+      -77.41,
+      1493.05
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.96,
+      "teeth_l": 14.45,
+      "gum_u": 2.84,
+      "gum_l": 17.94
+     },
+     "skin_front_mm": 4.54,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 58,
+     "angle": 158.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -14.53,
+      -76.63,
+      1492.59
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.75,
+      "teeth_l": 14.03,
+      "gum_u": 2.96,
+      "gum_l": 17.89
+     },
+     "skin_front_mm": 4.26,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 59,
+     "angle": 160.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -15.53,
+      -75.81,
+      1492.1
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.72,
+      "teeth_l": 13.6,
+      "gum_u": 3.01,
+      "gum_l": 17.43
+     },
+     "skin_front_mm": 4.0,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 60,
+     "angle": 163.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.37,
+      -74.92,
+      1491.48
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.81,
+      "teeth_l": 13.11,
+      "gum_u": 3.39,
+      "gum_l": 16.71
+     },
+     "skin_front_mm": 3.78,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 61,
+     "angle": 165.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.04,
+      -74.2,
+      1490.93
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.03,
+      "teeth_l": 12.74,
+      "gum_u": 3.88,
+      "gum_l": 16.11
+     },
+     "skin_front_mm": 3.55,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 62,
+     "angle": 166.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.52,
+      -73.65,
+      1490.52
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.92,
+      "teeth_l": 12.44,
+      "gum_u": 3.75,
+      "gum_l": 15.68
+     },
+     "skin_front_mm": 3.33,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 63,
+     "angle": 167.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.87,
+      -73.23,
+      1490.21
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.75,
+      "teeth_l": 12.11,
+      "gum_u": 3.62,
+      "gum_l": 15.36
+     },
+     "skin_front_mm": 3.27,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 64,
+     "angle": 168.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.16,
+      -72.85,
+      1489.94
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.62,
+      "teeth_l": 11.83,
+      "gum_u": 3.59,
+      "gum_l": 15.1
+     },
+     "skin_front_mm": 3.24,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 65,
+     "angle": 169.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.44,
+      -72.46,
+      1489.66
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.54,
+      "teeth_l": 11.54,
+      "gum_u": 3.62,
+      "gum_l": 14.84
+     },
+     "skin_front_mm": 3.18,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 66,
+     "angle": 170.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.74,
+      -72.02,
+      1489.33
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.52,
+      "teeth_l": 11.21,
+      "gum_u": 3.74,
+      "gum_l": 14.54
+     },
+     "skin_front_mm": 3.05,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 67,
+     "angle": 171.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.09,
+      -71.44,
+      1488.83
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.57,
+      "teeth_l": 10.75,
+      "gum_u": 4.02,
+      "gum_l": 14.11
+     },
+     "skin_front_mm": 2.74,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 68,
+     "angle": 173.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.78,
+      -70.09,
+      1487.76
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.79,
+      "teeth_l": 9.86,
+      "gum_u": 4.66,
+      "gum_l": 13.19
+     },
+     "skin_front_mm": 0.56,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    }
+   ],
+   "intersections_by_segment": {
+    "corner_left(+x)": {
+     "A3_skinxteeth_l": 2,
+     "old_bagxteeth_u": 33,
+     "old_bagxteeth_l": 53,
+     "old_bagxgum_u": 60,
+     "old_bagxgum_l": 60
+    },
+    "lower_arc": {
+     "A3_skinxteeth_l": 28,
+     "A3_skinxgum_l": 20,
+     "old_bagxteeth_l": 37,
+     "old_bagxgum_l": 35
+    },
+    "corner_right(-x)": {
+     "old_bagxteeth_u": 51,
+     "old_bagxteeth_l": 56,
+     "old_bagxgum_u": 77,
+     "old_bagxgum_l": 67
+    },
+    "upper_arc": {
+     "old_bagxgum_u": 2
+    }
+   },
+   "segments": {
+    "corner_right(-x)": {
+     "vertices": 25,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.06,
+     "crown_in_front_max_mm": 0
+    },
+    "lower_arc": {
+     "vertices": 13,
+     "inside_lower_teeth": 12,
+     "inside_lower_gum": 8,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.07,
+     "crown_in_front_max_mm": 0
+    },
+    "corner_left(+x)": {
+     "vertices": 21,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.07,
+     "crown_in_front_max_mm": 0
+    },
+    "upper_arc": {
+     "vertices": 10,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 15.19,
+     "crown_in_front_max_mm": 0
+    }
+   }
+  },
+  "100": {
+   "ring": [
+    {
+     "i": 0,
+     "angle": 177.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.72,
+      -67.3,
+      1483.91
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.87,
+      "teeth_l": 8.62,
+      "gum_u": 6.33,
+      "gum_l": 11.59
+     },
+     "skin_front_mm": 1.31,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 1,
+     "angle": -178.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.07,
+      -67.4,
+      1481.69
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.78,
+      "teeth_l": 6.75,
+      "gum_u": 8.02,
+      "gum_l": 9.53
+     },
+     "skin_front_mm": 2.7,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 2,
+     "angle": -176.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.52,
+      -67.87,
+      1480.55
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.55,
+      "teeth_l": 5.85,
+      "gum_u": 8.93,
+      "gum_l": 8.59
+     },
+     "skin_front_mm": 3.16,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 3,
+     "angle": -173.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.97,
+      -68.16,
+      1479.69
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.0,
+      "teeth_l": 5.1,
+      "gum_u": 9.61,
+      "gum_l": 7.81
+     },
+     "skin_front_mm": 3.71,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 4,
+     "angle": -171.2,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.38,
+      -68.34,
+      1478.88
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.39,
+      "teeth_l": 4.4,
+      "gum_u": 10.29,
+      "gum_l": 6.93
+     },
+     "skin_front_mm": 4.16,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 5,
+     "angle": -167.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.66,
+      -68.52,
+      1478.0
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.9,
+      "teeth_l": 3.7,
+      "gum_u": 11.09,
+      "gum_l": 5.85
+     },
+     "skin_front_mm": 4.37,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 6,
+     "angle": -164.1,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -15.77,
+      -68.75,
+      1477.11
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 7.5,
+      "teeth_l": 3.05,
+      "gum_u": 11.95,
+      "gum_l": 4.73
+     },
+     "skin_front_mm": 4.53,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 7,
+     "angle": -160.8,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -14.78,
+      -69.13,
+      1476.47
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 7.99,
+      "teeth_l": 2.59,
+      "gum_u": 12.61,
+      "gum_l": 3.91
+     },
+     "skin_front_mm": 4.86,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 8,
+     "angle": -157.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -13.79,
+      -69.5,
+      1475.94
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 8.53,
+      "teeth_l": 2.09,
+      "gum_u": 12.87,
+      "gum_l": 3.39
+     },
+     "skin_front_mm": 5.24,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.83,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 9,
+     "angle": -154.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -12.82,
+      -69.85,
+      1475.49
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 8.93,
+      "teeth_l": 1.27,
+      "gum_u": 13.16,
+      "gum_l": 2.84
+     },
+     "skin_front_mm": 5.58,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.61,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 10,
+     "angle": -150.1,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -11.76,
+      -70.2,
+      1475.07
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 9.15,
+      "teeth_l": 0.6,
+      "gum_u": 13.51,
+      "gum_l": 2.61
+     },
+     "skin_front_mm": 6.0,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 3.26,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 11,
+     "angle": -145.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -10.51,
+      -70.49,
+      1474.64
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 9.53,
+      "teeth_l": 0.05,
+      "gum_u": 13.78,
+      "gum_l": 2.01
+     },
+     "skin_front_mm": 6.46,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.05,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 12,
+     "angle": -138.6,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -9.08,
+      -70.77,
+      1474.24
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 10.09,
+      "teeth_l": 0.23,
+      "gum_u": 13.92,
+      "gum_l": 1.1
+     },
+     "skin_front_mm": 7.04,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.27,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 13,
+     "angle": -130.9,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -7.58,
+      -70.93,
+      1473.9
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 10.81,
+      "teeth_l": 0.15,
+      "gum_u": 13.88,
+      "gum_l": 0.43
+     },
+     "skin_front_mm": 7.6,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.92,
+      "gum_u": null,
+      "gum_l": 2.82
+     }
+    },
+    {
+     "i": 14,
+     "angle": -122.1,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -6.08,
+      -70.99,
+      1473.64
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.27,
+      "teeth_l": 0.9,
+      "gum_u": 13.95,
+      "gum_l": 0.56
+     },
+     "skin_front_mm": 8.09,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.52,
+      "gum_u": null,
+      "gum_l": 2.87
+     }
+    },
+    {
+     "i": 15,
+     "angle": -112.2,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -4.57,
+      -71.25,
+      1473.44
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.39,
+      "teeth_l": 0.23,
+      "gum_u": 14.06,
+      "gum_l": 0.48
+     },
+     "skin_front_mm": 8.28,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.36,
+      "gum_u": null,
+      "gum_l": 2.62
+     }
+    },
+    {
+     "i": 16,
+     "angle": -101.8,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -3.12,
+      -71.38,
+      1473.31
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.38,
+      "teeth_l": 0.36,
+      "gum_u": 14.3,
+      "gum_l": 0.56
+     },
+     "skin_front_mm": 8.45,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.86,
+      "gum_u": null,
+      "gum_l": 2.41
+     }
+    },
+    {
+     "i": 17,
+     "angle": -91.6,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -1.77,
+      -71.42,
+      1473.24
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.46,
+      "teeth_l": 0.5,
+      "gum_u": 14.33,
+      "gum_l": 0.18
+     },
+     "skin_front_mm": 8.46,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.95,
+      "gum_u": null,
+      "gum_l": 2.48
+     }
+    },
+    {
+     "i": 18,
+     "angle": -82.3,
+     "seg": "lower_arc",
+     "pos_mm": [
+      -0.51,
+      -71.37,
+      1473.21
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.6,
+      "teeth_l": 0.11,
+      "gum_u": 14.27,
+      "gum_l": 0.68
+     },
+     "skin_front_mm": 8.54,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.31,
+      "gum_u": null,
+      "gum_l": 2.26
+     }
+    },
+    {
+     "i": 19,
+     "angle": -73.5,
+     "seg": "lower_arc",
+     "pos_mm": [
+      0.71,
+      -71.28,
+      1473.22
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.62,
+      "teeth_l": 0.22,
+      "gum_u": 14.3,
+      "gum_l": 0.73
+     },
+     "skin_front_mm": 8.61,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.52,
+      "gum_u": null,
+      "gum_l": 2.25
+     }
+    },
+    {
+     "i": 20,
+     "angle": -65.2,
+     "seg": "lower_arc",
+     "pos_mm": [
+      1.97,
+      -71.21,
+      1473.26
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.52,
+      "teeth_l": 0.6,
+      "gum_u": 14.39,
+      "gum_l": 0.09
+     },
+     "skin_front_mm": 8.59,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.77,
+      "gum_u": null,
+      "gum_l": 2.29
+     }
+    },
+    {
+     "i": 21,
+     "angle": -57.1,
+     "seg": "lower_arc",
+     "pos_mm": [
+      3.32,
+      -71.1,
+      1473.34
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.49,
+      "teeth_l": 0.28,
+      "gum_u": 14.31,
+      "gum_l": 0.64
+     },
+     "skin_front_mm": 8.61,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.5,
+      "gum_u": null,
+      "gum_l": 2.06
+     }
+    },
+    {
+     "i": 22,
+     "angle": -49.8,
+     "seg": "lower_arc",
+     "pos_mm": [
+      4.7,
+      -70.97,
+      1473.48
+     ],
+     "inside": [
+      "teeth_l",
+      "gum_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.49,
+      "teeth_l": 0.45,
+      "gum_u": 14.09,
+      "gum_l": 0.33
+     },
+     "skin_front_mm": 8.43,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.15,
+      "gum_u": null,
+      "gum_l": 2.42
+     }
+    },
+    {
+     "i": 23,
+     "angle": -43.5,
+     "seg": "lower_arc",
+     "pos_mm": [
+      6.06,
+      -70.8,
+      1473.67
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 11.33,
+      "teeth_l": 1.12,
+      "gum_u": 13.97,
+      "gum_l": 0.49
+     },
+     "skin_front_mm": 8.25,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.35,
+      "gum_u": null,
+      "gum_l": 2.67
+     }
+    },
+    {
+     "i": 24,
+     "angle": -37.7,
+     "seg": "lower_arc",
+     "pos_mm": [
+      7.46,
+      -70.75,
+      1473.92
+     ],
+     "inside": [
+      "teeth_l"
+     ],
+     "dist_mm": {
+      "teeth_u": 10.87,
+      "teeth_l": 0.29,
+      "gum_u": 13.89,
+      "gum_l": 0.46
+     },
+     "skin_front_mm": 7.86,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 1.32,
+      "gum_u": null,
+      "gum_l": 2.17
+     }
+    },
+    {
+     "i": 25,
+     "angle": -32.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      9.05,
+      -70.62,
+      1474.28
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 10.09,
+      "teeth_l": 0.11,
+      "gum_u": 13.92,
+      "gum_l": 1.05
+     },
+     "skin_front_mm": 7.25,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 0.13,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 26,
+     "angle": -26.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      10.81,
+      -70.35,
+      1474.8
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 9.39,
+      "teeth_l": 0.07,
+      "gum_u": 13.72,
+      "gum_l": 2.27
+     },
+     "skin_front_mm": 6.49,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 4.0,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 27,
+     "angle": -21.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      12.57,
+      -69.84,
+      1475.45
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 8.94,
+      "teeth_l": 1.06,
+      "gum_u": 13.31,
+      "gum_l": 2.71
+     },
+     "skin_front_mm": 5.74,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.6,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 28,
+     "angle": -17.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      14.09,
+      -69.15,
+      1476.16
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 8.29,
+      "teeth_l": 2.25,
+      "gum_u": 12.86,
+      "gum_l": 3.42
+     },
+     "skin_front_mm": 5.3,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": 2.99,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 29,
+     "angle": -14.4,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      15.28,
+      -68.71,
+      1476.86
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 7.67,
+      "teeth_l": 2.66,
+      "gum_u": 12.19,
+      "gum_l": 4.27
+     },
+     "skin_front_mm": 4.88,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 30,
+     "angle": -11.7,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      16.18,
+      -68.57,
+      1477.62
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 7.11,
+      "teeth_l": 3.3,
+      "gum_u": 11.43,
+      "gum_l": 5.3
+     },
+     "skin_front_mm": 4.5,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 31,
+     "angle": -8.6,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.02,
+      -68.41,
+      1478.63
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.47,
+      "teeth_l": 4.09,
+      "gum_u": 10.49,
+      "gum_l": 6.54
+     },
+     "skin_front_mm": 4.23,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 32,
+     "angle": -5.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.96,
+      -68.08,
+      1479.92
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.81,
+      "teeth_l": 5.17,
+      "gum_u": 9.38,
+      "gum_l": 7.96
+     },
+     "skin_front_mm": 3.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 33,
+     "angle": -1.9,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.91,
+      -67.51,
+      1481.44
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.92,
+      "teeth_l": 6.52,
+      "gum_u": 8.2,
+      "gum_l": 9.31
+     },
+     "skin_front_mm": 2.89,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 34,
+     "angle": 2.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.74,
+      -67.28,
+      1483.89
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.88,
+      "teeth_l": 8.61,
+      "gum_u": 6.36,
+      "gum_l": 11.57
+     },
+     "skin_front_mm": 1.3,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 35,
+     "angle": 5.6,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      19.53,
+      -69.78,
+      1486.32
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.69,
+      "teeth_l": 10.92,
+      "gum_u": 5.09,
+      "gum_l": 14.55
+     },
+     "skin_front_mm": 3.4,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 36,
+     "angle": 7.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.83,
+      -71.12,
+      1487.79
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.2,
+      "teeth_l": 12.23,
+      "gum_u": 4.12,
+      "gum_l": 15.87
+     },
+     "skin_front_mm": 3.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 37,
+     "angle": 8.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      18.43,
+      -71.79,
+      1488.6
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.12,
+      "teeth_l": 13.0,
+      "gum_u": 3.55,
+      "gum_l": 16.63
+     },
+     "skin_front_mm": 3.82,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 38,
+     "angle": 9.2,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.99,
+      -72.51,
+      1489.23
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.19,
+      "teeth_l": 13.7,
+      "gum_u": 3.3,
+      "gum_l": 17.29
+     },
+     "skin_front_mm": 3.81,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 39,
+     "angle": 10.7,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      17.35,
+      -73.47,
+      1489.95
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.53,
+      "teeth_l": 14.55,
+      "gum_u": 3.41,
+      "gum_l": 18.08
+     },
+     "skin_front_mm": 3.81,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 40,
+     "angle": 13.0,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      16.43,
+      -74.57,
+      1490.89
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.57,
+      "teeth_l": 15.3,
+      "gum_u": 3.41,
+      "gum_l": 19.1
+     },
+     "skin_front_mm": 3.96,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 41,
+     "angle": 16.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      15.22,
+      -75.6,
+      1492.0
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.35,
+      "teeth_l": 16.2,
+      "gum_u": 2.63,
+      "gum_l": 20.27
+     },
+     "skin_front_mm": 4.48,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 42,
+     "angle": 19.3,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      13.7,
+      -76.88,
+      1492.87
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.65,
+      "teeth_l": 17.11,
+      "gum_u": 2.74,
+      "gum_l": 20.77
+     },
+     "skin_front_mm": 4.82,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 43,
+     "angle": 23.1,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      11.95,
+      -78.0,
+      1493.54
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.43,
+      "teeth_l": 17.91,
+      "gum_u": 2.35,
+      "gum_l": 20.94
+     },
+     "skin_front_mm": 5.22,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.2,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 44,
+     "angle": 27.5,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      10.17,
+      -79.04,
+      1494.07
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.4,
+      "teeth_l": 18.37,
+      "gum_u": 2.22,
+      "gum_l": 21.15
+     },
+     "skin_front_mm": 5.38,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 2.6,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 45,
+     "angle": 32.4,
+     "seg": "corner_left(+x)",
+     "pos_mm": [
+      8.49,
+      -79.96,
+      1494.46
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.85,
+      "teeth_l": 18.84,
+      "gum_u": 2.5,
+      "gum_l": 21.39
+     },
+     "skin_front_mm": 5.31,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 46,
+     "angle": 37.8,
+     "seg": "upper_arc",
+     "pos_mm": [
+      6.93,
+      -80.78,
+      1494.76
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.33,
+      "teeth_l": 19.35,
+      "gum_u": 2.96,
+      "gum_l": 21.69
+     },
+     "skin_front_mm": 4.94,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 47,
+     "angle": 44.3,
+     "seg": "upper_arc",
+     "pos_mm": [
+      5.37,
+      -81.21,
+      1494.99
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.31,
+      "teeth_l": 19.74,
+      "gum_u": 3.15,
+      "gum_l": 21.9
+     },
+     "skin_front_mm": 4.79,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 48,
+     "angle": 52.9,
+     "seg": "upper_arc",
+     "pos_mm": [
+      3.67,
+      -81.43,
+      1495.16
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.35,
+      "teeth_l": 19.9,
+      "gum_u": 3.17,
+      "gum_l": 22.05
+     },
+     "skin_front_mm": 4.8,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 49,
+     "angle": 64.8,
+     "seg": "upper_arc",
+     "pos_mm": [
+      1.76,
+      -81.59,
+      1495.27
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.51,
+      "teeth_l": 20.01,
+      "gum_u": 3.19,
+      "gum_l": 21.98
+     },
+     "skin_front_mm": 4.74,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 50,
+     "angle": 80.4,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -0.31,
+      -81.64,
+      1495.31
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.72,
+      "teeth_l": 20.13,
+      "gum_u": 3.21,
+      "gum_l": 21.97
+     },
+     "skin_front_mm": 4.76,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 51,
+     "angle": 97.4,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -2.36,
+      -81.57,
+      1495.26
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.48,
+      "teeth_l": 19.99,
+      "gum_u": 3.2,
+      "gum_l": 22.02
+     },
+     "skin_front_mm": 4.76,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 52,
+     "angle": 112.6,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -4.29,
+      -81.42,
+      1495.13
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.36,
+      "teeth_l": 19.93,
+      "gum_u": 3.22,
+      "gum_l": 22.06
+     },
+     "skin_front_mm": 4.85,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 53,
+     "angle": 124.9,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -6.09,
+      -81.18,
+      1494.93
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.41,
+      "teeth_l": 19.68,
+      "gum_u": 3.22,
+      "gum_l": 21.89
+     },
+     "skin_front_mm": 4.8,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 54,
+     "angle": 135.0,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -7.88,
+      -80.73,
+      1494.66
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 6.41,
+      "teeth_l": 19.31,
+      "gum_u": 3.11,
+      "gum_l": 21.73
+     },
+     "skin_front_mm": 4.79,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 55,
+     "angle": 143.2,
+     "seg": "upper_arc",
+     "pos_mm": [
+      -9.71,
+      -79.8,
+      1494.29
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.87,
+      "teeth_l": 18.82,
+      "gum_u": 2.72,
+      "gum_l": 21.48
+     },
+     "skin_front_mm": 4.97,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.03,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 56,
+     "angle": 149.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -11.48,
+      -78.95,
+      1493.83
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 5.33,
+      "teeth_l": 18.42,
+      "gum_u": 2.81,
+      "gum_l": 21.32
+     },
+     "skin_front_mm": 4.77,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": 3.6,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 57,
+     "angle": 154.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -13.0,
+      -77.86,
+      1493.32
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 4.38,
+      "teeth_l": 17.81,
+      "gum_u": 2.93,
+      "gum_l": 21.11
+     },
+     "skin_front_mm": 4.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 58,
+     "angle": 158.0,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -14.21,
+      -77.02,
+      1492.76
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.93,
+      "teeth_l": 17.19,
+      "gum_u": 3.1,
+      "gum_l": 20.95
+     },
+     "skin_front_mm": 4.35,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 59,
+     "angle": 160.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -15.18,
+      -76.13,
+      1492.12
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.66,
+      "teeth_l": 16.52,
+      "gum_u": 2.92,
+      "gum_l": 20.6
+     },
+     "skin_front_mm": 4.15,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 60,
+     "angle": 163.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.01,
+      -75.18,
+      1491.37
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.55,
+      "teeth_l": 15.77,
+      "gum_u": 3.16,
+      "gum_l": 19.68
+     },
+     "skin_front_mm": 3.97,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 61,
+     "angle": 165.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -16.66,
+      -74.41,
+      1490.7
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.67,
+      "teeth_l": 15.17,
+      "gum_u": 3.57,
+      "gum_l": 18.91
+     },
+     "skin_front_mm": 3.83,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 62,
+     "angle": 166.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.13,
+      -73.81,
+      1490.19
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.75,
+      "teeth_l": 14.76,
+      "gum_u": 3.58,
+      "gum_l": 18.36
+     },
+     "skin_front_mm": 3.72,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 63,
+     "angle": 167.9,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.47,
+      -73.35,
+      1489.79
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.48,
+      "teeth_l": 14.41,
+      "gum_u": 3.4,
+      "gum_l": 17.92
+     },
+     "skin_front_mm": 3.71,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 64,
+     "angle": 168.7,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -17.76,
+      -72.94,
+      1489.44
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.34,
+      "teeth_l": 14.01,
+      "gum_u": 3.34,
+      "gum_l": 17.55
+     },
+     "skin_front_mm": 3.71,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 65,
+     "angle": 169.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.05,
+      -72.51,
+      1489.07
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.22,
+      "teeth_l": 13.59,
+      "gum_u": 3.38,
+      "gum_l": 17.15
+     },
+     "skin_front_mm": 3.68,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 66,
+     "angle": 170.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.36,
+      -72.02,
+      1488.61
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.18,
+      "teeth_l": 13.1,
+      "gum_u": 3.56,
+      "gum_l": 16.69
+     },
+     "skin_front_mm": 3.67,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 67,
+     "angle": 171.3,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -18.75,
+      -71.37,
+      1487.87
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.23,
+      "teeth_l": 12.36,
+      "gum_u": 4.04,
+      "gum_l": 15.97
+     },
+     "skin_front_mm": 3.12,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    },
+    {
+     "i": 68,
+     "angle": 173.5,
+     "seg": "corner_right(-x)",
+     "pos_mm": [
+      -19.5,
+      -69.88,
+      1486.35
+     ],
+     "inside": [],
+     "dist_mm": {
+      "teeth_u": 3.68,
+      "teeth_l": 10.97,
+      "gum_u": 5.09,
+      "gum_l": 14.6
+     },
+     "skin_front_mm": 0.58,
+     "crown_front_y_minus_ring_y_mm": {
+      "teeth_u": null,
+      "teeth_l": null,
+      "gum_u": null,
+      "gum_l": null
+     }
+    }
+   ],
+   "intersections_by_segment": {
+    "corner_left(+x)": {
+     "A3_skinxteeth_l": 2,
+     "old_bagxteeth_u": 29,
+     "old_bagxteeth_l": 53,
+     "old_bagxgum_u": 59,
+     "old_bagxgum_l": 60
+    },
+    "lower_arc": {
+     "A3_skinxteeth_l": 29,
+     "A3_skinxgum_l": 23,
+     "old_bagxteeth_l": 37,
+     "old_bagxgum_l": 35
+    },
+    "corner_right(-x)": {
+     "old_bagxteeth_u": 44,
+     "old_bagxteeth_l": 56,
+     "old_bagxgum_u": 74,
+     "old_bagxgum_l": 67
+    }
+   },
+   "segments": {
+    "corner_right(-x)": {
+     "vertices": 25,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.05,
+     "crown_in_front_max_mm": 0
+    },
+    "lower_arc": {
+     "vertices": 13,
+     "inside_lower_teeth": 12,
+     "inside_lower_gum": 8,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.09,
+     "crown_in_front_max_mm": 0
+    },
+    "corner_left(+x)": {
+     "vertices": 21,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 0.07,
+     "crown_in_front_max_mm": 0
+    },
+    "upper_arc": {
+     "vertices": 10,
+     "inside_lower_teeth": 0,
+     "inside_lower_gum": 0,
+     "inside_upper": 0,
+     "min_dist_lower_mm": 18.82,
+     "crown_in_front_max_mm": 0
+    }
+   }
+  }
+ }
+}

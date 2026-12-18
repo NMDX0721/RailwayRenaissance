@@ -1,0 +1,196 @@
+{
+ "fbx": "C:/Users/Oe_Lee/AppData/Local/Temp/claude/5076aef6624e8926/04f047f0-0224-437c-acd2-389c62b466e3/scratchpad/base_pre_eyefix.fbx",
+ "verts": 221586,
+ "blink_vs_LplusR": {
+  "verts_blink_gt0p05": 3365,
+  "max_err_mm": 0.0,
+  "err_gt0p01mm": 0,
+  "err_gt0p1mm": 0,
+  "overlap_L_and_R_verts": 0,
+  "L_only": 1642,
+  "R_only": 1723
+ },
+ "mouth": {
+  "region_verts": 4051,
+  "affected_by_blink": {
+   "verts": 19,
+   "mean_mm": 1.721,
+   "p99_mm": 3.714,
+   "max_mm": 3.755,
+   "mean_vec_mm": [
+    0.0,
+    0.078,
+    1.714
+   ]
+  },
+  "by_island": {
+   "80": {
+    "island_size": 1315,
+    "verts": 9,
+    "mean_mm": 1.679,
+    "p99_mm": 3.714,
+    "max_mm": 3.755,
+    "mean_vec_mm": [
+     0.0,
+     0.077,
+     1.671
+    ]
+   },
+   "102": {
+    "island_size": 201,
+    "verts": 1,
+    "mean_mm": 0.686,
+    "p99_mm": 0.686,
+    "max_mm": 0.686,
+    "mean_vec_mm": [
+     0.0,
+     0.057,
+     0.683
+    ]
+   },
+   "115": {
+    "island_size": 389,
+    "verts": 1,
+    "mean_mm": 0.259,
+    "p99_mm": 0.259,
+    "max_mm": 0.259,
+    "mean_vec_mm": [
+     0.0,
+     -0.093,
+     0.241
+    ]
+   },
+   "228": {
+    "island_size": 29,
+    "verts": 2,
+    "mean_mm": 1.404,
+    "p99_mm": 2.108,
+    "max_mm": 2.122,
+    "mean_vec_mm": [
+     0.0,
+     0.157,
+     1.395
+    ]
+   },
+   "307": {
+    "island_size": 834,
+    "verts": 6,
+    "mean_mm": 2.307,
+    "p99_mm": 3.484,
+    "max_mm": 3.531,
+    "mean_vec_mm": [
+     0.0,
+     0.085,
+     2.302
+    ]
+   }
+  },
+  "slots": {
+   "0": 19
+  },
+  "index_ge_220956": 0,
+  "Blink_L": {
+   "verts": 10,
+   "mean_mm": 1.537,
+   "p99_mm": 3.709,
+   "max_mm": 3.755,
+   "mean_vec_mm": [
+    0.0,
+    0.06,
+    1.528
+   ]
+  },
+  "Blink_R": {
+   "verts": 9,
+   "mean_mm": 1.926,
+   "p99_mm": 3.455,
+   "max_mm": 3.531,
+   "mean_vec_mm": [
+    0.0,
+    0.098,
+    1.921
+   ]
+  },
+  "cos_vs_other_keys": {
+   "Eye_Smile": 0.425,
+   "Eye_Wide": -0.417
+  }
+ },
+ "spike_edges": 1108,
+ "spike_verts": 1197,
+ "faces_moving": 4418,
+ "area_ratio_gt3": 1210,
+ "area_ratio_gt10": 128,
+ "aspect_gt30_at_w100": 1129,
+ "flipped_at_w100": 358,
+ "faces_spanning_lid_to_static": 170,
+ "aspect_gt30_by_island_slot": {
+  "isl233_slot0": 371,
+  "isl42_slot0": 266,
+  "isl48_slot0": 135,
+  "isl229_slot1": 85,
+  "isl102_slot0": 48,
+  "isl307_slot0": 46,
+  "isl49_slot0": 32,
+  "isl6319_slot1": 32,
+  "isl55_slot0": 19,
+  "isl45_slot0": 11,
+  "isl6306_slot1": 8,
+  "isl80_slot0": 7
+ },
+ "far_from_eye_gt12mm_moving_gt1mm": {
+  "verts": 173,
+  "max_mm": 10.11,
+  "islands": {
+   "80": 40,
+   "307": 37,
+   "45": 33,
+   "228": 17,
+   "44": 8,
+   "229": 8,
+   "48": 5,
+   "42": 4
+  },
+  "slots": {
+   "0": 154,
+   "1": 19
+  }
+ },
+ "temple_tail": {
+  "verts": 28,
+  "max_mm": 10.11,
+  "spike_among": 5,
+  "bbox": [
+   [
+    -0.082,
+    -0.025,
+    1.535
+   ],
+   [
+    0.082,
+    -0.019,
+    1.564
+   ]
+  ]
+ },
+ "zones": {
+  "green": 1598,
+  "yellow": 612,
+  "red": 1101,
+  "gray_unclassified_small": 54
+ },
+ "zones_by_slot_red": {
+  "0": 966,
+  "1": 135
+ },
+ "red_by_island": {
+  "49": 325,
+  "55": 325,
+  "233": 69,
+  "229": 54,
+  "42": 52,
+  "307": 43,
+  "80": 40,
+  "6319": 38
+ }
+}

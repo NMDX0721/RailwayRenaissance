@@ -1,0 +1,48 @@
+cal A: pupil moved right(outer) +0.00 mm, down +0.00 mm; size 97x132 px, area 9277 px
+cal B: pupil moved right(outer) -0.20 mm, down +0.39 mm; size 98x132 px, area 9289 px
+cal C: pupil moved right(outer) -0.39 mm, down +0.78 mm; size 97x132 px, area 9275 px
+F     0% B: changed     0 px, outside the visible eyeball 0, eyeball visible 61387 px
+F     0% C: changed     0 px, outside the visible eyeball 0, eyeball visible 61387 px
+F    50% B: changed  3175 px, outside the visible eyeball 0, eyeball visible 26404 px
+F    50% C: changed  5344 px, outside the visible eyeball 0, eyeball visible 26404 px
+F    75% B: changed  2413 px, outside the visible eyeball 0, eyeball visible 10413 px
+F    75% C: changed  3867 px, outside the visible eyeball 0, eyeball visible 10413 px
+F    85% B: changed   956 px, outside the visible eyeball 0, eyeball visible 3668 px
+F    85% C: changed  1536 px, outside the visible eyeball 0, eyeball visible 3668 px
+F    90% B: changed   127 px, outside the visible eyeball 0, eyeball visible 470 px
+F    90% C: changed   215 px, outside the visible eyeball 3, eyeball visible 470 px
+F    90% C opening: outside 2
+F    95% B: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+F    95% C: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+F   100% B: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+F   100% C: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+L45   0% B: changed     0 px, outside the visible eyeball 0, eyeball visible 44016 px
+L45   0% C: changed     0 px, outside the visible eyeball 0, eyeball visible 44016 px
+L45  50% B: changed  1364 px, outside the visible eyeball 0, eyeball visible 17635 px
+L45  50% C: changed  2204 px, outside the visible eyeball 0, eyeball visible 17635 px
+L45  75% B: changed   698 px, outside the visible eyeball 0, eyeball visible 6024 px
+L45  75% C: changed  1206 px, outside the visible eyeball 0, eyeball visible 6024 px
+L45  85% B: changed   194 px, outside the visible eyeball 0, eyeball visible 2226 px
+L45  85% C: changed   362 px, outside the visible eyeball 0, eyeball visible 2226 px
+L45  90% B: changed    12 px, outside the visible eyeball 0, eyeball visible 887 px
+L45  90% C: changed    20 px, outside the visible eyeball 0, eyeball visible 887 px
+L45  95% B: changed     0 px, outside the visible eyeball 0, eyeball visible 206 px
+L45  95% C: changed     0 px, outside the visible eyeball 0, eyeball visible 206 px
+L45 100% B: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+L45 100% C: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+R45   0% B: changed     0 px, outside the visible eyeball 0, eyeball visible 33744 px
+R45   0% C: changed     0 px, outside the visible eyeball 0, eyeball visible 33744 px
+R45  50% B: changed  1933 px, outside the visible eyeball 0, eyeball visible 14796 px
+R45  50% C: changed  3346 px, outside the visible eyeball 0, eyeball visible 14796 px
+R45  75% B: changed  1411 px, outside the visible eyeball 0, eyeball visible 5455 px
+R45  75% C: changed  2289 px, outside the visible eyeball 0, eyeball visible 5455 px
+R45  85% B: changed   519 px, outside the visible eyeball 0, eyeball visible 1819 px
+R45  85% C: changed   829 px, outside the visible eyeball 4, eyeball visible 1819 px
+R45  85% C opening: outside 2
+R45  90% B: changed    96 px, outside the visible eyeball 0, eyeball visible 327 px
+R45  90% C: changed   162 px, outside the visible eyeball 0, eyeball visible 327 px
+R45  95% B: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+R45  95% C: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+R45 100% B: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+R45 100% C: changed     0 px, outside the visible eyeball 0, eyeball visible 0 px
+total changed pixels outside the visible eyeball: 11

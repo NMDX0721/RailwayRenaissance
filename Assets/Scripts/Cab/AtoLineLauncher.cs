@@ -65,13 +65,45 @@ namespace RailwayRenaissance.Cab
             foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (l.enabled) { l.enabled = false; muted.Add(l); }
 
+            // A card with a bar over everything: the start-up is long, and a bar reads as work, not as a hang.
+            RailwayRenaissance.World.WufengSite.Gentle = true;
+            StageLoad.Set(0f, "载入场景");
+            card = new LoadingCard("正在进入驾驶台");
+            for (int i = 0; i < 3; i++) { card.Tick(Time.unscaledDeltaTime); yield return null; }
+
+            StageLoad.Set(.02f, "读取角色手臂");
+            // the first-person arms are read from disk on first use (1.7 s in one frame): read them here, behind the card
+            var armsPath = CrewRoster.Of(0).body;
+            if (!string.IsNullOrEmpty(armsPath))
+            {
+                var arms = Resources.LoadAsync<GameObject>(armsPath);
+                while (!arms.isDone) yield return null;
+                armsHeld = arms.asset as GameObject;
+            }
             string target = TargetSceneName;
             var op = SceneManager.LoadSceneAsync(target, LoadSceneMode.Additive);
-            while (op != null && !op.isDone) yield return null;
+            while (op != null && !op.isDone) { StageLoad.Part(0f, .30f, op.progress / .9f); yield return null; }
             loaded = SceneManager.GetSceneByName(target);
-            if (loaded.IsValid()) { SceneManager.SetActiveScene(loaded); AtoLineRoute.Prepare(loaded); }
+            // the scene's own start-up (terrain, ground, grass) runs over several frames after it is loaded
+            yield return null;
+            while (RailwayRenaissance.World.WufengSite.Building) yield return null;
+            if (loaded.IsValid())
+            {
+                SceneManager.SetActiveScene(loaded);
+                StageLoad.Set(.82f, "整理线路");
+                yield return null;
+                AtoLineRoute.Prepare(loaded);
+            }
+            StageLoad.Set(.95f, "准备画面");
+            for (int i = 0; i < 6; i++) yield return null;     // the first frames compile shaders: keep the card up through them
+            StageLoad.Set(1f);
+            yield return null;
+            RailwayRenaissance.World.WufengSite.Gentle = false;
+            card?.Remove(); card = null;
             ready = true;
         }
+
+        LoadingCard card; GameObject armsHeld;
 
         void LateUpdate()
         {
@@ -82,8 +114,9 @@ namespace RailwayRenaissance.Cab
 
         void Update()
         {
+            card?.Tick(Time.unscaledDeltaTime);
             var k = UnityEngine.InputSystem.Keyboard.current;
-            if (!ready || closing || k == null) return;
+            if (!ready || closing || k == null || VNManager.WorldReadingActive) return;
             if (k.f10Key.wasPressedThisFrame) { Close(); return; }
             // Tab: call the tablet up over the world, or put it away. Not while the pause menu, a dialog, a reading page,
             // an instrument close-up, the mouse nest or a crash holds the screen; not while a text box on the tablet has the keys.
@@ -104,7 +137,7 @@ namespace RailwayRenaissance.Cab
             runningScale = Time.timeScale; Time.timeScale = 0f; AudioListener.pause = true;
             menu = new InteractPanel(PanelDock.Center, 520f, "已暂停");
             menu.Window(Resume, false);       // Esc is read here, so the press that opens the menu cannot also shut it
-            menu.Chips(new InteractPanel.Chip("继续 · Esc", Resume), new InteractPanel.Chip("平板 · Tab", () => { Resume(); HeldTablet.Raise(); }), new InteractPanel.Chip("返回平板 · F10", Close)).style.justifyContent = UnityEngine.UIElements.Justify.Center;
+            menu.Chips(new InteractPanel.Chip("继续 · Esc", Resume), new InteractPanel.Chip("拿出平板 · Tab", () => { Resume(); HeldTablet.Raise(); }), new InteractPanel.Chip("退出 3D 世界 · F10", Close)).style.justifyContent = UnityEngine.UIElements.Justify.Center;
             menu.Refresh();
         }
 
@@ -116,7 +149,7 @@ namespace RailwayRenaissance.Cab
 
         public void Close()
         {
-            if (closing) return;
+            if (closing || !ready) return;
             Resume();
             global::GameMainUI.HideOverlayImmediate();      // back to the tablet the old way: full screen, no window
             closing = true;

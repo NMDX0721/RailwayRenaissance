@@ -1,0 +1,848 @@
+{
+ "W0_B0": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 0,
+  "max_edge_mm": 6.73,
+  "max_stretch": 1.0,
+  "area": 113.5,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 5,
+    "eyeball": 1,
+    "lash": 2,
+    "skin": 4
+   },
+   "fill": {
+    "lash": 2
+   },
+   "skirt": {}
+  }
+ },
+ "W0_B25": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.31,
+  "max_stretch": 1.09,
+  "area": 97.1,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 16,
+    "skin": 8,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 15,
+    "eyeball": 50,
+    "skin": 1
+   }
+  }
+ },
+ "W0_B50": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.13,
+  "max_stretch": 1.19,
+  "area": 82.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 6,
+    "skin": 9,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 11,
+    "eyeball": 40,
+    "skin": 1
+   }
+  }
+ },
+ "W0_B75": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.07,
+  "max_stretch": 1.33,
+  "area": 71.1,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "fill": 1,
+    "skin": 12,
+    "wall": 2
+   },
+   "fill": {
+    "wall": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 48,
+    "skin": 6
+   }
+  }
+ },
+ "W0_B85": {
+  "flipped": {
+   "wall": 3,
+   "fill": 0,
+   "skirt": 4
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.07,
+  "max_stretch": 1.39,
+  "area": 68.7,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "skin": 14,
+    "wall": 2
+   },
+   "fill": {},
+   "skirt": {
+    "backing": 16,
+    "eyeball": 35,
+    "skin": 15
+   }
+  }
+ },
+ "W0_B90": {
+  "flipped": {
+   "wall": 4,
+   "fill": 0,
+   "skirt": 4
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.08,
+  "max_stretch": 1.43,
+  "area": 68.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "skin": 20,
+    "wall": 2
+   },
+   "fill": {},
+   "skirt": {
+    "backing": 16,
+    "eyeball": 41,
+    "skin": 21
+   }
+  }
+ },
+ "W0_B95": {
+  "flipped": {
+   "wall": 5,
+   "fill": 0,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.1,
+  "max_stretch": 1.46,
+  "area": 68.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 9,
+    "eyeball": 5,
+    "fill": 13,
+    "skin": 67,
+    "skirt": 14,
+    "wall": 14
+   },
+   "fill": {
+    "skin": 1,
+    "skirt": 1,
+    "wall": 13
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 35,
+    "fill": 1,
+    "skin": 30,
+    "skirt": 10,
+    "wall": 14
+   }
+  }
+ },
+ "W0_B100": {
+  "flipped": {
+   "wall": 7,
+   "fill": 1,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.12,
+  "max_stretch": 1.5,
+  "area": 68.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 12,
+    "eyeball": 8,
+    "fill": 10,
+    "skin": 103,
+    "skirt": 3,
+    "wall": 8
+   },
+   "fill": {
+    "skin": 10,
+    "wall": 10
+   },
+   "skirt": {
+    "backing": 18,
+    "eyeball": 33,
+    "skin": 57,
+    "skirt": 2,
+    "wall": 3
+   }
+  }
+ },
+ "W85_B0": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 0,
+  "max_edge_mm": 7.35,
+  "max_stretch": 1.58,
+  "area": 120.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 16,
+    "lash": 1,
+    "skin": 4
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {}
+  }
+ },
+ "W85_B25": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.66,
+  "max_stretch": 1.65,
+  "area": 107.0,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 16,
+    "lash": 1,
+    "skin": 8,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 15,
+    "eyeball": 50,
+    "skin": 1
+   }
+  }
+ },
+ "W85_B50": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.32,
+  "max_stretch": 1.69,
+  "area": 95.0,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 12,
+    "lash": 1,
+    "skin": 9,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 11,
+    "eyeball": 40,
+    "skin": 1
+   }
+  }
+ },
+ "W85_B75": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.06,
+  "max_stretch": 1.34,
+  "area": 73.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "skin": 12,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 48,
+    "skin": 6
+   }
+  }
+ },
+ "W85_B85": {
+  "flipped": {
+   "wall": 3,
+   "fill": 0,
+   "skirt": 4
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.07,
+  "max_stretch": 1.4,
+  "area": 68.9,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "fill": 1,
+    "skin": 14,
+    "wall": 2
+   },
+   "fill": {
+    "wall": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 35,
+    "skin": 15
+   }
+  }
+ },
+ "W85_B90": {
+  "flipped": {
+   "wall": 4,
+   "fill": 0,
+   "skirt": 4
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.08,
+  "max_stretch": 1.43,
+  "area": 68.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "fill": 1,
+    "skin": 20,
+    "wall": 2
+   },
+   "fill": {
+    "wall": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 41,
+    "skin": 21
+   }
+  }
+ },
+ "W85_B95": {
+  "flipped": {
+   "wall": 5,
+   "fill": 0,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.1,
+  "max_stretch": 1.46,
+  "area": 68.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 9,
+    "eyeball": 5,
+    "fill": 13,
+    "skin": 67,
+    "skirt": 14,
+    "wall": 14
+   },
+   "fill": {
+    "skin": 1,
+    "skirt": 1,
+    "wall": 13
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 35,
+    "fill": 1,
+    "skin": 30,
+    "skirt": 10,
+    "wall": 14
+   }
+  }
+ },
+ "W85_B100": {
+  "flipped": {
+   "wall": 7,
+   "fill": 1,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.12,
+  "max_stretch": 1.5,
+  "area": 68.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 12,
+    "eyeball": 8,
+    "fill": 10,
+    "skin": 103,
+    "skirt": 3,
+    "wall": 8
+   },
+   "fill": {
+    "skin": 10,
+    "wall": 10
+   },
+   "skirt": {
+    "backing": 18,
+    "eyeball": 33,
+    "skin": 57,
+    "skirt": 2,
+    "wall": 3
+   }
+  }
+ },
+ "W100_B0": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 0,
+  "max_edge_mm": 7.47,
+  "max_stretch": 1.77,
+  "area": 123.7,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 19,
+    "lash": 1,
+    "skin": 4
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {}
+  }
+ },
+ "W100_B25": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.74,
+  "max_stretch": 1.85,
+  "area": 110.9,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 16,
+    "lash": 1,
+    "skin": 8,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 15,
+    "eyeball": 50,
+    "skin": 1
+   }
+  }
+ },
+ "W100_B50": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.38,
+  "max_stretch": 1.89,
+  "area": 99.1,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 12,
+    "lash": 1,
+    "skin": 9,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 11,
+    "eyeball": 40,
+    "skin": 1
+   }
+  }
+ },
+ "W100_B75": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.06,
+  "max_stretch": 1.34,
+  "area": 73.9,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "skin": 12,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 48,
+    "skin": 6
+   }
+  }
+ },
+ "W100_B85": {
+  "flipped": {
+   "wall": 3,
+   "fill": 0,
+   "skirt": 4
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.06,
+  "max_stretch": 1.4,
+  "area": 69.0,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "fill": 1,
+    "skin": 14,
+    "wall": 2
+   },
+   "fill": {
+    "wall": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 35,
+    "skin": 15
+   }
+  }
+ },
+ "W100_B90": {
+  "flipped": {
+   "wall": 4,
+   "fill": 0,
+   "skirt": 4
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.08,
+  "max_stretch": 1.43,
+  "area": 68.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 6,
+    "eyeball": 5,
+    "fill": 1,
+    "skin": 20,
+    "wall": 2
+   },
+   "fill": {
+    "wall": 1
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 41,
+    "skin": 21
+   }
+  }
+ },
+ "W100_B95": {
+  "flipped": {
+   "wall": 5,
+   "fill": 0,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.1,
+  "max_stretch": 1.46,
+  "area": 68.2,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 9,
+    "eyeball": 5,
+    "fill": 13,
+    "skin": 67,
+    "skirt": 14,
+    "wall": 14
+   },
+   "fill": {
+    "skin": 1,
+    "skirt": 1,
+    "wall": 13
+   },
+   "skirt": {
+    "backing": 16,
+    "eyeball": 35,
+    "fill": 1,
+    "skin": 30,
+    "skirt": 10,
+    "wall": 14
+   }
+  }
+ },
+ "W100_B100": {
+  "flipped": {
+   "wall": 7,
+   "fill": 1,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.12,
+  "max_stretch": 1.5,
+  "area": 68.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 12,
+    "eyeball": 8,
+    "fill": 10,
+    "skin": 103,
+    "skirt": 3,
+    "wall": 8
+   },
+   "fill": {
+    "skin": 10,
+    "wall": 10
+   },
+   "skirt": {
+    "backing": 18,
+    "eyeball": 33,
+    "skin": 57,
+    "skirt": 2,
+    "wall": 3
+   }
+  }
+ },
+ "Smile44_B0": {
+  "flipped": {
+   "wall": 1,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 0,
+  "max_edge_mm": 6.6,
+  "max_stretch": 1.55,
+  "area": 117.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 5,
+    "eyeball": 1,
+    "lash": 2,
+    "skin": 4
+   },
+   "fill": {
+    "lash": 2
+   },
+   "skirt": {}
+  }
+ },
+ "MouthA80_B0": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 0,
+  "max_edge_mm": 6.73,
+  "max_stretch": 1.0,
+  "area": 113.5,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 5,
+    "eyeball": 1,
+    "lash": 2,
+    "skin": 4
+   },
+   "fill": {
+    "lash": 2
+   },
+   "skirt": {}
+  }
+ },
+ "Smile44_B50": {
+  "flipped": {
+   "wall": 1,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.13,
+  "max_stretch": 1.38,
+  "area": 87.9,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 6,
+    "skin": 22,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 11,
+    "eyeball": 40,
+    "skin": 1
+   }
+  }
+ },
+ "MouthA80_B50": {
+  "flipped": {
+   "wall": 0,
+   "fill": 0,
+   "skirt": 0
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.13,
+  "max_stretch": 1.19,
+  "area": 82.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 10,
+    "eyeball": 6,
+    "skin": 9,
+    "wall": 2
+   },
+   "fill": {
+    "lash": 1
+   },
+   "skirt": {
+    "backing": 11,
+    "eyeball": 40,
+    "skin": 1
+   }
+  }
+ },
+ "Smile44_B100": {
+  "flipped": {
+   "wall": 7,
+   "fill": 1,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.12,
+  "max_stretch": 1.5,
+  "area": 73.8,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 12,
+    "eyeball": 8,
+    "fill": 1,
+    "skin": 94,
+    "skirt": 2,
+    "wall": 16
+   },
+   "fill": {
+    "skin": 3,
+    "wall": 1
+   },
+   "skirt": {
+    "backing": 18,
+    "eyeball": 33,
+    "skin": 68,
+    "skirt": 2,
+    "wall": 2
+   }
+  }
+ },
+ "MouthA80_B100": {
+  "flipped": {
+   "wall": 7,
+   "fill": 1,
+   "skirt": 6
+  },
+  "collapsed": 1,
+  "max_edge_mm": 6.12,
+  "max_stretch": 1.5,
+  "area": 68.6,
+  "crossing_pairs": {
+   "wall": {
+    "backing": 12,
+    "eyeball": 8,
+    "fill": 10,
+    "skin": 103,
+    "skirt": 3,
+    "wall": 8
+   },
+   "fill": {
+    "skin": 10,
+    "wall": 10
+   },
+   "skirt": {
+    "backing": 18,
+    "eyeball": 33,
+    "skin": 57,
+    "skirt": 2,
+    "wall": 3
+   }
+  }
+ },
+ "seam": {
+  "wall_vertices": 66,
+  "exact_copies": 60,
+  "max_drift_exact_mm": 0.0,
+  "interpolated": 6,
+  "max_gap_interpolated_mm": 0.0
+ }
+}

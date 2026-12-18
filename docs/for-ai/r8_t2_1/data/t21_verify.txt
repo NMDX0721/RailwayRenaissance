@@ -1,0 +1,17 @@
+VERIFY A=0.00 | Teeth_Upper: in front of first skin surface 0 verts | Teeth_Lower: in front of first skin surface 0 verts | Gum_Upper: in front of first skin surface 0 verts | Gum_Lower: in front of first skin surface 0 verts
+VERIFY A=0.00 opposing penetration: lowerTeeth in upperTeeth 0, upperTeeth in lowerTeeth 0, lowerTeeth in upperGum 0, lowerGum in upperTeeth 0, upperTeeth in lowerGum 0, upperGum in lowerTeeth 0
+VERIFY A=0.25 | Teeth_Upper: in front of first skin surface 1503 verts (max 45.4 mm = visible through the opened mouth) | Teeth_Lower: in front of first skin surface 0 verts | Gum_Upper: in front of first skin surface 48 verts (max 41.5 mm = visible through the opened mouth) | Gum_Lower: in front of first skin surface 0 verts
+VERIFY A=0.25 opposing penetration: lowerTeeth in upperTeeth 0, upperTeeth in lowerTeeth 0, lowerTeeth in upperGum 0, lowerGum in upperTeeth 0, upperTeeth in lowerGum 0, upperGum in lowerTeeth 0
+VERIFY A=0.50 | Teeth_Upper: in front of first skin surface 3607 verts (max 47.1 mm = visible through the opened mouth) | Teeth_Lower: in front of first skin surface 0 verts | Gum_Upper: in front of first skin surface 166 verts (max 42.1 mm = visible through the opened mouth) | Gum_Lower: in front of first skin surface 0 verts
+VERIFY A=0.50 opposing penetration: lowerTeeth in upperTeeth 0, upperTeeth in lowerTeeth 0, lowerTeeth in upperGum 0, lowerGum in upperTeeth 0, upperTeeth in lowerGum 0, upperGum in lowerTeeth 0
+VERIFY A=0.75 | Teeth_Upper: in front of first skin surface 5772 verts (max 47.3 mm = visible through the opened mouth) | Teeth_Lower: in front of first skin surface 0 verts | Gum_Upper: in front of first skin surface 337 verts (max 42.1 mm = visible through the opened mouth) | Gum_Lower: in front of first skin surface 0 verts
+VERIFY A=0.75 opposing penetration: lowerTeeth in upperTeeth 0, upperTeeth in lowerTeeth 0, lowerTeeth in upperGum 0, lowerGum in upperTeeth 0, upperTeeth in lowerGum 0, upperGum in lowerTeeth 0
+VERIFY A=1.00 | Teeth_Upper: in front of first skin surface 5931 verts (max 47.3 mm = visible through the opened mouth) | Teeth_Lower: in front of first skin surface 0 verts | Gum_Upper: in front of first skin surface 498 verts (max 42.1 mm = visible through the opened mouth) | Gum_Lower: in front of first skin surface 0 verts
+VERIFY A=1.00 opposing penetration: lowerTeeth in upperTeeth 0, upperTeeth in lowerTeeth 0, lowerTeeth in upperGum 0, lowerGum in upperTeeth 0, upperTeeth in lowerGum 0, upperGum in lowerTeeth 0
+VERIFY rigid: pairwise distance spread of the lower dentition over A=0..1 (mm): teeth 0.02221, gum 0.02177
+VERIFY representative lower vertices (incisal top, most labial, +x molar, -x molar, gum bottom): displacement from rest at A=0/.25/.5/.75/1
+   v0 (-2.0,-72.8,1484.3): 0.00, 1.62, 3.23, 4.85, 6.46
+   v1 (-2.0,-74.5,1481.5): 0.00, 1.66, 3.33, 4.99, 6.66
+   v2 (20.4,-50.5,1480.7): 0.00, 1.17, 2.35, 3.52, 4.69
+   v3 (-20.4,-50.5,1480.7): 0.00, 1.17, 2.35, 3.52, 4.69
+   v4 (10.3,-67.1,1474.7): 0.00, 1.56, 3.11, 4.67, 6.22

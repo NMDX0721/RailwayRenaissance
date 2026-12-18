@@ -43,15 +43,18 @@ public static class StoryArchiveCatalog
     }
     public static readonly CgInfo[] Cgs =
     {
-        new CgInfo { id = "cg_day0_leave",   title = "启程·0721 升空",     condition = "启程时解锁",   imagePath = "cg/cg_day0_leave"   }, // ❌
-        new CgInfo { id = "cg_tea_meet",     title = "初会·嘉颖徐",       condition = "会面嘉颖徐时解锁",   imagePath = "cg/cg_tea_meet"     }, // ❌
-        new CgInfo { id = "cg_first_night",  title = "客舱·岁月初语",     condition = "启程首夜解锁",   imagePath = "cg/cg_first_night"  }, // ❌
-        new CgInfo { id = "cg_chase",        title = "边境·三面合围",     condition = "边境危机时解锁",   imagePath = "cg/cg_chase"        }, // ❌
-        new CgInfo { id = "cg_arrest",       title = "边境·引擎盖上",     condition = "边境被扣时解锁",   imagePath = "cg/cg_arrest"       }, // ❌
-        new CgInfo { id = "cg_village",      title = "雾峰·初见黄昏",     condition = "抵达雾峰村时解锁",   imagePath = "cg/cg_village"      }, // ❌
-        new CgInfo { id = "cg_team_night",   title = "旧人·灯下重逢",     condition = "团队集合时解锁",   imagePath = "cg/cg_team_night"   }, // ❌
-        new CgInfo { id = "cg_first_run",    title = "首班车·驶离站台",   condition = "序章首班车",       imagePath = "cg/cg_first_run"    }, // ❌
-        new CgInfo { id = "cg_museum",       title = "铁路博物馆",        condition = "好感度 > 90 解锁", imagePath = "cg/cg_museum"       }, // ❌
+        new CgInfo { id = "cg_day0_leave",   title = "启程·0721 升空",     condition = "启程时解锁",   imagePath = "cg/cg_day0_leave"   },
+        new CgInfo { id = "cg_tea_meet",     title = "初会·嘉颖徐",       condition = "会面嘉颖徐时解锁",   imagePath = "cg/cg_tea_meet"     },
+        new CgInfo { id = "cg_first_night",  title = "客舱·岁月初语",     condition = "启程首夜解锁",   imagePath = "cg/cg_first_night"  },
+        new CgInfo { id = "cg_chase",        title = "边境·三面合围",     condition = "边境危机时解锁",   imagePath = "cg/cg_chase"        },
+        new CgInfo { id = "cg_arrest",       title = "边境·引擎盖上",     condition = "边境被扣时解锁",   imagePath = "cg/cg_arrest"       },
+        new CgInfo { id = "cg_village",      title = "雾峰·初见黄昏",     condition = "抵达雾峰村时解锁",   imagePath = "cg/cg_village"      },
+        new CgInfo { id = "cg_team_night",   title = "旧人·灯下重逢",     condition = "团队集合时解锁",   imagePath = "cg/cg_team_night"   },
+        new CgInfo { id = "cg_first_ignition", title = "耕牛·首次启动",    condition = "第一次检修点火成功后解锁", imagePath = "cg/cg_first_ignition" },
+        new CgInfo { id = "cg_first_run",    title = "首班车·驶离站台",   condition = "序章首班车",       imagePath = "cg/cg_first_run"    },
+        new CgInfo { id = "cg_irondragon_evidence", title = "铁龙·公开证据", condition = "运营后篇揭露铁龙计划时解锁", imagePath = "cg/cg_irondragon_evidence" },
+        new CgInfo { id = "cg_spring_arrives", title = "春天来了",         condition = "运营后篇结尾解锁", imagePath = "cg/cg_spring_arrives" },
+        new CgInfo { id = "cg_museum",       title = "铁路博物馆",        condition = "好感度 > 90 解锁", imagePath = "cg/cg_museum"       },
     };
     public static readonly ArchiveInfo[] Characters =
     {
@@ -95,6 +98,11 @@ public static class StoryArchiveCatalog
         new MusicInfo { id = "wf_station_morning", title = "雾峰晨露",              category = "BGM",  clipName = "wf_station_morning", condition = "进入雾峰 3D 走廊解锁" },
         new MusicInfo { id = "wf_corridor_cruise", title = "轨缝上的春风",          category = "BGM",  clipName = "wf_corridor_cruise", condition = "驾驶 NF-5K 巡航雾峰走廊解锁" },
         new MusicInfo { id = "wf_dusk_sakura",     title = "粉暮与站灯",            category = "BGM",  clipName = "wf_dusk_sakura",     condition = "雾峰走廊黄昏站灯亮起解锁" },
+        new MusicInfo { id = "wf_night_depot",     title = "地沟守夜人",            category = "BGM",  clipName = "wf_night_depot",     condition = "雾峰走廊夜间站场与地沟守夜解锁" },
+        new MusicInfo { id = "wf_mouse_scale",     title = "二十厘米的站台",        category = "BGM",  clipName = "wf_mouse_scale",     condition = "按 M 键切换五鼠 0.20 m 视角解锁" },
+        new MusicInfo { id = "wf_chashan_terrace", title = "茶山午后",              category = "BGM",  clipName = "wf_chashan_terrace", condition = "抵达 K8+000 茶山站区段解锁" },
+        new MusicInfo { id = "wf_gully_patrol",    title = "溪谷与道尺",            category = "BGM",  clipName = "wf_gully_patrol",    condition = "徒步巡检 K2+100/K3+500/K5+200 溪谷解锁" },
+        new MusicInfo { id = "wf_sand_alert",      title = "欠超高与暗涌",          category = "BGM",  clipName = "wf_sand_alert",      condition = "急弯欠超高预警或沙能渗透险情解锁" },
     };
     public static readonly SceneInfo[] SceneEntries =
     {

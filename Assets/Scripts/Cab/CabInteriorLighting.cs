@@ -166,7 +166,7 @@ namespace RailwayRenaissance.Cab
             if (chimeSource == null) { chimeSource = gameObject.AddComponent<AudioSource>(); chimeSource.spatialBlend = 0; chimeSource.volume = .5f; }
             const int rate = 44100; float[] f = { 880f, 660f }; var data = new float[(int)(rate * 1.4f)];
             for (int n = 0; n < 2; n++) for (int i = 0; i < rate * .65f; i++) { int idx = (int)(n * rate * .7f) + i; if (idx >= data.Length) break; float t = i / (float)rate; data[idx] += Mathf.Sin(2 * Mathf.PI * f[n] * t) * Mathf.Exp(-t * 4.2f) * .5f; }
-            var clip = AudioClip.Create("ApproachChime", data.Length, 1, rate, false); clip.SetData(data, 0); chimeSource.PlayOneShot(clip);
+            var clip = AudioClip.Create("ApproachChime", data.Length, 1, rate, false); clip.SetData(data, 0); chimeSource.PlayOneShot(clip, GameData.EffectsLevel);
         }
         void Awake() { Apply(); }
         void OnEnable() { Apply(); }

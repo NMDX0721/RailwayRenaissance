@@ -1,0 +1,20 @@
+{
+ "slit_px": 1736,
+ "slit_exposed": {
+  "A": 1736,
+  "B": 1736,
+  "C": 0
+ },
+ "outside_exposed": {
+  "A": 3038,
+  "B": 2421,
+  "C": 3038
+ },
+ "geom": {
+  "verts": 1910,
+  "near_or_below_skin_lt0p3mm": 0,
+  "below_skin": 0,
+  "patch_hair_intersecting_pairs": 917,
+  "patch_skin_intersecting_pairs": 0
+ }
+}

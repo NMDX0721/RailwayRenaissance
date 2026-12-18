@@ -43,6 +43,7 @@ namespace RailwayRenaissance.UI.Tablet.Account
         private string _phone = string.Empty;
         private int _codeFails; // 当前这条验证码连续输错的次数
         private string _verifiedPhone; // 已通过验证码校验的手机号：回退再前进时不必重新消耗验证码
+        private string _lastSentCode;
         private string _password = string.Empty;
         private string _nickname = "旅人";
         private int _avatar;
@@ -329,11 +330,13 @@ namespace RailwayRenaissance.UI.Tablet.Account
             RoundAll(region, 14);
             region.style.marginRight = 10;
             row.Add(region);
-            var phoneField = Field("手机号", false, 11, _phone);
+            var phoneField = Field("手机号", false, 11, _phone, TouchScreenKeyboardType.NumberPad);
             phoneField.name = "wizard-phone";
+            SystemShell.TabletChineseInputRules.Preserve(phoneField);
             phoneField.style.flexGrow = 1;
             row.Add(phoneField);
             _body.Add(row);
+            phoneField.schedule.Execute(() => phoneField.Focus()).ExecuteLater(80);
 
             var err = ErrorLabel();
             _body.Add(err);
@@ -372,36 +375,15 @@ namespace RailwayRenaissance.UI.Tablet.Account
 
             _body.Add(Title("输入验证码", "验证码已发送至 " + AccountService.DefaultRegion.Substring(AccountService.DefaultRegion.IndexOf('+')) + " " + _phone));
 
-            var codeField = Field("6 位验证码", false, 6, string.Empty);
+            var codeField = Field("6 位验证码", false, 6, string.Empty, TouchScreenKeyboardType.NumberPad);
             codeField.name = "wizard-code";
-            codeField.RegisterValueChangedCallback(evt =>
-            {
-                string digits = OnlyDigits(evt.newValue);
-                if (digits != evt.newValue) codeField.SetValueWithoutNotify(digits);
-            });
+            SystemShell.TabletChineseInputRules.Preserve(codeField);
             _body.Add(codeField);
 
             var err = ErrorLabel();
             _body.Add(err);
-            codeField.RegisterValueChangedCallback(_ => err.text = string.Empty);
 
-            var resend = Secondary("重新获取", () => { });
-            resend.name = "wizard-resend";
-            _body.Add(resend);
-            resend.clicked += () =>
-            {
-                if (Time.realtimeSinceStartup < _resendReadyAt) return;
-                SendCode();
-                err.text = string.Empty;
-            };
-            _timer = resend.schedule.Execute(() =>
-            {
-                float left = _resendReadyAt - Time.realtimeSinceStartup;
-                resend.text = left > 0 ? $"重新获取（{Mathf.CeilToInt(left)}s）" : "重新获取";
-                resend.SetEnabled(left <= 0);
-            }).Every(500);
-
-            _body.Add(Primary("下一步", () =>
+            Action submitCode = () =>
             {
                 string e = AccountService.VerifyCode(_phone, codeField.value);
                 if (e != null)
@@ -421,7 +403,57 @@ namespace RailwayRenaissance.UI.Tablet.Account
                 _verifiedPhone = _phone;
                 err.text = string.Empty;
                 Go(_index + 1);
-            }));
+            };
+
+            codeField.RegisterValueChangedCallback(evt =>
+            {
+                err.text = string.Empty;
+                string digits = OnlyDigits(evt.newValue);
+                if (digits != evt.newValue) codeField.SetValueWithoutNotify(digits);
+                if (digits.Length == 6)
+                    codeField.schedule.Execute(() => submitCode()).ExecuteLater(40);
+            });
+            codeField.schedule.Execute(() => codeField.Focus()).ExecuteLater(80);
+
+            var actionRow = new VisualElement();
+            actionRow.style.flexDirection = FlexDirection.Row;
+            actionRow.style.alignItems = Align.Center;
+            actionRow.style.marginTop = 8;
+
+            var resend = Secondary("重新获取", () => { });
+            resend.name = "wizard-resend";
+            resend.style.flexGrow = 1;
+            resend.style.marginTop = 0;
+            actionRow.Add(resend);
+
+            var quickFill = Secondary("填入验证码", () =>
+            {
+                if (!string.IsNullOrEmpty(_lastSentCode))
+                    codeField.value = _lastSentCode;
+            });
+            quickFill.name = "wizard-code-autofill";
+            quickFill.style.marginTop = 0;
+            quickFill.style.marginLeft = 10;
+            quickFill.style.paddingLeft = 18;
+            quickFill.style.paddingRight = 18;
+            quickFill.style.color = TabletTheme.AccentOnLight;
+            actionRow.Add(quickFill);
+            _body.Add(actionRow);
+
+            resend.clicked += () =>
+            {
+                if (Time.realtimeSinceStartup < _resendReadyAt) return;
+                SendCode();
+                err.text = string.Empty;
+            };
+            _timer = resend.schedule.Execute(() =>
+            {
+                float left = _resendReadyAt - Time.realtimeSinceStartup;
+                resend.text = left > 0 ? $"重新获取（{Mathf.CeilToInt(left)}s）" : "重新获取";
+                resend.SetEnabled(left <= 0);
+            }).Every(500);
+
+            _body.Add(Primary("下一步", submitCode));
         }
 
         private void BuildPassword()
@@ -518,13 +550,15 @@ namespace RailwayRenaissance.UI.Tablet.Account
             customHolder.RegisterCallback<ClickEvent>(_ =>
             {
                 if (!TabletFilePicker.Available) { Toast("当前平台不支持选择本地图片"); return; }
-                string path = TabletFilePicker.PickImage("选择头像图片");
-                if (string.IsNullOrEmpty(path)) return;
-                var tex = TabletAvatar.LoadAndCrop(path, out string perr);
-                if (tex == null) { Toast(perr ?? "读取图片失败"); return; }
-                if (_avatarPreview != null) UnityEngine.Object.Destroy(_avatarPreview);
-                _avatarPreview = tex; _avatarImage = path;
-                refreshAvatars();
+                TabletFilePicker.PickImageAsync("选择头像图片", path =>
+                {
+                    if (string.IsNullOrEmpty(path)) return;
+                    var tex = TabletAvatar.LoadAndCrop(path, out string perr);
+                    if (tex == null) { Toast(perr ?? "读取图片失败"); return; }
+                    if (_avatarPreview != null) UnityEngine.Object.Destroy(_avatarPreview);
+                    _avatarPreview = tex; _avatarImage = path;
+                    refreshAvatars();
+                });
             });
             avatarRow.Add(customHolder);
             refreshAvatars = () =>
@@ -587,6 +621,7 @@ namespace RailwayRenaissance.UI.Tablet.Account
         {
             _codeFails = 0;
             string code = AccountService.IssueCode(_phone);
+            _lastSentCode = code;
             _resendReadyAt = Time.realtimeSinceStartup + 30f;
             string body = $"【小米】你的验证码是 {code}，5 分钟内有效。请勿向他人泄露。";
             // 有系统通知可用时，验证码只走系统横幅；向导自带的深色短信条只在没有通知出口时兜底，避免两个弹窗叠在一起
@@ -722,12 +757,16 @@ namespace RailwayRenaissance.UI.Tablet.Account
             return (row, v => { value = v; paint(); });
         }
 
-        private TextField Field(string placeholder, bool password, int maxLength, string value)
+        private TextField Field(string placeholder, bool password, int maxLength, string value, TouchScreenKeyboardType keyboardType = TouchScreenKeyboardType.Default)
         {
             var tf = new TextField { value = value ?? string.Empty };
             if (maxLength > 0) tf.maxLength = maxLength;
             tf.isPasswordField = password;
             if (password) tf.maskChar = '•';
+            tf.keyboardType = keyboardType;
+            tf.isDelayed = false;
+            tf.selectAllOnFocus = false;
+            tf.selectAllOnMouseUp = false;
             tf.textEdition.placeholder = placeholder;
             tf.textEdition.hidePlaceholderOnFocus = true;
             tf.style.height = 52;

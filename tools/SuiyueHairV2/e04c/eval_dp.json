@@ -1,0 +1,2523 @@
+{
+ "weights": [
+  0.0,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  0.3,
+  0.35,
+  0.4,
+  0.45,
+  0.5,
+  0.55,
+  0.6,
+  0.65,
+  0.7,
+  0.75,
+  0.8,
+  0.85,
+  0.9,
+  0.95,
+  1.0
+ ],
+ "region_faces": 3892,
+ "rows": {
+  "B2A_t2": [
+   {
+    "t": 0.0,
+    "flip": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 0
+    },
+    "rot90": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 0
+    },
+    "area3": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 0
+    },
+    "edge3": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 2,
+     "after": 2,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 2,
+     "before_visible": 2
+    },
+    "aperture_base": 0.999,
+    "aperture_after": 0.999,
+    "eye_faces_visible_base": 690,
+    "eye_faces_visible_after": 690
+   },
+   {
+    "t": 0.05,
+    "flip": {
+     "before": 2,
+     "after": 1,
+     "new": 1,
+     "resolved": 2,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 2
+    },
+    "rot90": {
+     "before": 35,
+     "after": 0,
+     "new": 0,
+     "resolved": 35,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 34
+    },
+    "area3": {
+     "before": 65,
+     "after": 0,
+     "new": 0,
+     "resolved": 65,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 58
+    },
+    "edge3": {
+     "before": 4,
+     "after": 0,
+     "new": 0,
+     "resolved": 4,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 24,
+     "after": 2,
+     "new": 0,
+     "resolved": 22,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 2,
+     "before_visible": 20
+    },
+    "aperture_base": 0.978,
+    "aperture_after": 0.949,
+    "eye_faces_visible_base": 643,
+    "eye_faces_visible_after": 691
+   },
+   {
+    "t": 0.1,
+    "flip": {
+     "before": 15,
+     "after": 1,
+     "new": 1,
+     "resolved": 15,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 3
+    },
+    "rot90": {
+     "before": 49,
+     "after": 1,
+     "new": 0,
+     "resolved": 48,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 33
+    },
+    "area3": {
+     "before": 87,
+     "after": 0,
+     "new": 0,
+     "resolved": 87,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 65
+    },
+    "edge3": {
+     "before": 18,
+     "after": 0,
+     "new": 0,
+     "resolved": 18,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 43,
+     "after": 3,
+     "new": 1,
+     "resolved": 41,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 3,
+     "before_visible": 36
+    },
+    "aperture_base": 0.938,
+    "aperture_after": 0.9,
+    "eye_faces_visible_base": 611,
+    "eye_faces_visible_after": 692
+   },
+   {
+    "t": 0.15,
+    "flip": {
+     "before": 11,
+     "after": 1,
+     "new": 1,
+     "resolved": 11,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 57,
+     "after": 1,
+     "new": 0,
+     "resolved": 56,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 30
+    },
+    "area3": {
+     "before": 116,
+     "after": 1,
+     "new": 0,
+     "resolved": 115,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 63
+    },
+    "edge3": {
+     "before": 52,
+     "after": 0,
+     "new": 0,
+     "resolved": 52,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 45,
+     "after": 3,
+     "new": 1,
+     "resolved": 43,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 3,
+     "before_visible": 26
+    },
+    "aperture_base": 0.88,
+    "aperture_after": 0.852,
+    "eye_faces_visible_base": 586,
+    "eye_faces_visible_after": 692
+   },
+   {
+    "t": 0.2,
+    "flip": {
+     "before": 16,
+     "after": 2,
+     "new": 2,
+     "resolved": 16,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 63,
+     "after": 1,
+     "new": 0,
+     "resolved": 62,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 28
+    },
+    "area3": {
+     "before": 124,
+     "after": 0,
+     "new": 0,
+     "resolved": 124,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 59
+    },
+    "edge3": {
+     "before": 76,
+     "after": 0,
+     "new": 0,
+     "resolved": 76,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 48,
+     "after": 6,
+     "new": 4,
+     "resolved": 46,
+     "persistent": 2,
+     "new_visible": 4,
+     "after_visible": 6,
+     "before_visible": 33
+    },
+    "aperture_base": 0.84,
+    "aperture_after": 0.805,
+    "eye_faces_visible_base": 569,
+    "eye_faces_visible_after": 693
+   },
+   {
+    "t": 0.25,
+    "flip": {
+     "before": 22,
+     "after": 3,
+     "new": 3,
+     "resolved": 22,
+     "persistent": 0,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 68,
+     "after": 6,
+     "new": 5,
+     "resolved": 67,
+     "persistent": 1,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 25
+    },
+    "area3": {
+     "before": 156,
+     "after": 1,
+     "new": 0,
+     "resolved": 155,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 56
+    },
+    "edge3": {
+     "before": 105,
+     "after": 0,
+     "new": 0,
+     "resolved": 105,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 52,
+     "after": 6,
+     "new": 6,
+     "resolved": 52,
+     "persistent": 0,
+     "new_visible": 6,
+     "after_visible": 6,
+     "before_visible": 32
+    },
+    "aperture_base": 0.778,
+    "aperture_after": 0.757,
+    "eye_faces_visible_base": 548,
+    "eye_faces_visible_after": 691
+   },
+   {
+    "t": 0.3,
+    "flip": {
+     "before": 28,
+     "after": 4,
+     "new": 4,
+     "resolved": 28,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 2
+    },
+    "rot90": {
+     "before": 75,
+     "after": 5,
+     "new": 4,
+     "resolved": 74,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 22
+    },
+    "area3": {
+     "before": 173,
+     "after": 1,
+     "new": 0,
+     "resolved": 172,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 58
+    },
+    "edge3": {
+     "before": 124,
+     "after": 0,
+     "new": 0,
+     "resolved": 124,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 71,
+     "after": 4,
+     "new": 4,
+     "resolved": 71,
+     "persistent": 0,
+     "new_visible": 4,
+     "after_visible": 4,
+     "before_visible": 29
+    },
+    "aperture_base": 0.714,
+    "aperture_after": 0.715,
+    "eye_faces_visible_base": 537,
+    "eye_faces_visible_after": 689
+   },
+   {
+    "t": 0.35,
+    "flip": {
+     "before": 29,
+     "after": 6,
+     "new": 6,
+     "resolved": 29,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 1
+    },
+    "rot90": {
+     "before": 77,
+     "after": 9,
+     "new": 8,
+     "resolved": 76,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 21
+    },
+    "area3": {
+     "before": 189,
+     "after": 2,
+     "new": 0,
+     "resolved": 187,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 59
+    },
+    "edge3": {
+     "before": 135,
+     "after": 0,
+     "new": 0,
+     "resolved": 135,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 75,
+     "after": 10,
+     "new": 10,
+     "resolved": 75,
+     "persistent": 0,
+     "new_visible": 10,
+     "after_visible": 10,
+     "before_visible": 28
+    },
+    "aperture_base": 0.636,
+    "aperture_after": 0.667,
+    "eye_faces_visible_base": 525,
+    "eye_faces_visible_after": 676
+   },
+   {
+    "t": 0.4,
+    "flip": {
+     "before": 30,
+     "after": 13,
+     "new": 13,
+     "resolved": 30,
+     "persistent": 0,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 1
+    },
+    "rot90": {
+     "before": 80,
+     "after": 23,
+     "new": 22,
+     "resolved": 79,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 20
+    },
+    "area3": {
+     "before": 212,
+     "after": 2,
+     "new": 0,
+     "resolved": 210,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 67
+    },
+    "edge3": {
+     "before": 158,
+     "after": 0,
+     "new": 0,
+     "resolved": 158,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 87,
+     "after": 10,
+     "new": 10,
+     "resolved": 87,
+     "persistent": 0,
+     "new_visible": 10,
+     "after_visible": 10,
+     "before_visible": 29
+    },
+    "aperture_base": 0.553,
+    "aperture_after": 0.608,
+    "eye_faces_visible_base": 514,
+    "eye_faces_visible_after": 647
+   },
+   {
+    "t": 0.45,
+    "flip": {
+     "before": 31,
+     "after": 17,
+     "new": 17,
+     "resolved": 31,
+     "persistent": 0,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 84,
+     "after": 44,
+     "new": 42,
+     "resolved": 82,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 248,
+     "after": 2,
+     "new": 0,
+     "resolved": 246,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 92
+    },
+    "edge3": {
+     "before": 185,
+     "after": 0,
+     "new": 0,
+     "resolved": 185,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 82,
+     "after": 8,
+     "new": 8,
+     "resolved": 82,
+     "persistent": 0,
+     "new_visible": 8,
+     "after_visible": 8,
+     "before_visible": 24
+    },
+    "aperture_base": 0.511,
+    "aperture_after": 0.558,
+    "eye_faces_visible_base": 507,
+    "eye_faces_visible_after": 615
+   },
+   {
+    "t": 0.5,
+    "flip": {
+     "before": 39,
+     "after": 22,
+     "new": 22,
+     "resolved": 39,
+     "persistent": 0,
+     "new_visible": 3,
+     "after_visible": 3,
+     "before_visible": 5
+    },
+    "rot90": {
+     "before": 91,
+     "after": 77,
+     "new": 73,
+     "resolved": 87,
+     "persistent": 4,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 24
+    },
+    "area3": {
+     "before": 299,
+     "after": 2,
+     "new": 0,
+     "resolved": 297,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 131
+    },
+    "edge3": {
+     "before": 217,
+     "after": 0,
+     "new": 0,
+     "resolved": 217,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 87,
+     "after": 9,
+     "new": 9,
+     "resolved": 87,
+     "persistent": 0,
+     "new_visible": 8,
+     "after_visible": 8,
+     "before_visible": 28
+    },
+    "aperture_base": 0.482,
+    "aperture_after": 0.521,
+    "eye_faces_visible_base": 505,
+    "eye_faces_visible_after": 579
+   },
+   {
+    "t": 0.55,
+    "flip": {
+     "before": 41,
+     "after": 31,
+     "new": 31,
+     "resolved": 41,
+     "persistent": 0,
+     "new_visible": 5,
+     "after_visible": 5,
+     "before_visible": 5
+    },
+    "rot90": {
+     "before": 93,
+     "after": 106,
+     "new": 101,
+     "resolved": 88,
+     "persistent": 5,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 24
+    },
+    "area3": {
+     "before": 540,
+     "after": 2,
+     "new": 0,
+     "resolved": 538,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 366
+    },
+    "edge3": {
+     "before": 259,
+     "after": 0,
+     "new": 0,
+     "resolved": 259,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 95,
+     "after": 11,
+     "new": 11,
+     "resolved": 95,
+     "persistent": 0,
+     "new_visible": 10,
+     "after_visible": 10,
+     "before_visible": 42
+    },
+    "aperture_base": 0.449,
+    "aperture_after": 0.471,
+    "eye_faces_visible_base": 502,
+    "eye_faces_visible_after": 554
+   },
+   {
+    "t": 0.6,
+    "flip": {
+     "before": 43,
+     "after": 35,
+     "new": 35,
+     "resolved": 43,
+     "persistent": 0,
+     "new_visible": 6,
+     "after_visible": 6,
+     "before_visible": 6
+    },
+    "rot90": {
+     "before": 96,
+     "after": 122,
+     "new": 116,
+     "resolved": 90,
+     "persistent": 6,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 24
+    },
+    "area3": {
+     "before": 573,
+     "after": 2,
+     "new": 0,
+     "resolved": 571,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 396
+    },
+    "edge3": {
+     "before": 285,
+     "after": 0,
+     "new": 0,
+     "resolved": 285,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 99,
+     "after": 10,
+     "new": 10,
+     "resolved": 99,
+     "persistent": 0,
+     "new_visible": 10,
+     "after_visible": 10,
+     "before_visible": 46
+    },
+    "aperture_base": 0.415,
+    "aperture_after": 0.427,
+    "eye_faces_visible_base": 495,
+    "eye_faces_visible_after": 530
+   },
+   {
+    "t": 0.65,
+    "flip": {
+     "before": 47,
+     "after": 40,
+     "new": 40,
+     "resolved": 47,
+     "persistent": 0,
+     "new_visible": 5,
+     "after_visible": 5,
+     "before_visible": 9
+    },
+    "rot90": {
+     "before": 98,
+     "after": 131,
+     "new": 125,
+     "resolved": 92,
+     "persistent": 6,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 596,
+     "after": 2,
+     "new": 0,
+     "resolved": 594,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 416
+    },
+    "edge3": {
+     "before": 302,
+     "after": 0,
+     "new": 0,
+     "resolved": 302,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 120,
+     "after": 10,
+     "new": 10,
+     "resolved": 120,
+     "persistent": 0,
+     "new_visible": 10,
+     "after_visible": 10,
+     "before_visible": 53
+    },
+    "aperture_base": 0.34,
+    "aperture_after": 0.348,
+    "eye_faces_visible_base": 486,
+    "eye_faces_visible_after": 509
+   },
+   {
+    "t": 0.7,
+    "flip": {
+     "before": 52,
+     "after": 41,
+     "new": 41,
+     "resolved": 52,
+     "persistent": 0,
+     "new_visible": 8,
+     "after_visible": 8,
+     "before_visible": 8
+    },
+    "rot90": {
+     "before": 101,
+     "after": 149,
+     "new": 143,
+     "resolved": 95,
+     "persistent": 6,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 614,
+     "after": 3,
+     "new": 1,
+     "resolved": 612,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 429
+    },
+    "edge3": {
+     "before": 308,
+     "after": 0,
+     "new": 0,
+     "resolved": 308,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 131,
+     "after": 13,
+     "new": 13,
+     "resolved": 131,
+     "persistent": 0,
+     "new_visible": 13,
+     "after_visible": 13,
+     "before_visible": 47
+    },
+    "aperture_base": 0.289,
+    "aperture_after": 0.301,
+    "eye_faces_visible_base": 477,
+    "eye_faces_visible_after": 482
+   },
+   {
+    "t": 0.75,
+    "flip": {
+     "before": 54,
+     "after": 42,
+     "new": 42,
+     "resolved": 54,
+     "persistent": 0,
+     "new_visible": 7,
+     "after_visible": 7,
+     "before_visible": 6
+    },
+    "rot90": {
+     "before": 104,
+     "after": 172,
+     "new": 166,
+     "resolved": 98,
+     "persistent": 6,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 20
+    },
+    "area3": {
+     "before": 642,
+     "after": 3,
+     "new": 1,
+     "resolved": 640,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 455
+    },
+    "edge3": {
+     "before": 322,
+     "after": 0,
+     "new": 0,
+     "resolved": 322,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 149,
+     "after": 27,
+     "new": 27,
+     "resolved": 149,
+     "persistent": 0,
+     "new_visible": 21,
+     "after_visible": 21,
+     "before_visible": 52
+    },
+    "aperture_base": 0.252,
+    "aperture_after": 0.238,
+    "eye_faces_visible_base": 469,
+    "eye_faces_visible_after": 443
+   },
+   {
+    "t": 0.8,
+    "flip": {
+     "before": 58,
+     "after": 45,
+     "new": 44,
+     "resolved": 57,
+     "persistent": 1,
+     "new_visible": 7,
+     "after_visible": 7,
+     "before_visible": 6
+    },
+    "rot90": {
+     "before": 108,
+     "after": 186,
+     "new": 180,
+     "resolved": 102,
+     "persistent": 6,
+     "new_visible": 3,
+     "after_visible": 3,
+     "before_visible": 22
+    },
+    "area3": {
+     "before": 671,
+     "after": 3,
+     "new": 1,
+     "resolved": 669,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 486
+    },
+    "edge3": {
+     "before": 331,
+     "after": 0,
+     "new": 0,
+     "resolved": 331,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 161,
+     "after": 57,
+     "new": 57,
+     "resolved": 161,
+     "persistent": 0,
+     "new_visible": 28,
+     "after_visible": 28,
+     "before_visible": 58
+    },
+    "aperture_base": 0.228,
+    "aperture_after": 0.166,
+    "eye_faces_visible_base": 462,
+    "eye_faces_visible_after": 387
+   },
+   {
+    "t": 0.85,
+    "flip": {
+     "before": 65,
+     "after": 53,
+     "new": 51,
+     "resolved": 63,
+     "persistent": 2,
+     "new_visible": 8,
+     "after_visible": 9,
+     "before_visible": 7
+    },
+    "rot90": {
+     "before": 113,
+     "after": 212,
+     "new": 205,
+     "resolved": 106,
+     "persistent": 7,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 683,
+     "after": 4,
+     "new": 2,
+     "resolved": 681,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 495
+    },
+    "edge3": {
+     "before": 349,
+     "after": 0,
+     "new": 0,
+     "resolved": 349,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 154,
+     "after": 78,
+     "new": 77,
+     "resolved": 153,
+     "persistent": 1,
+     "new_visible": 29,
+     "after_visible": 30,
+     "before_visible": 52
+    },
+    "aperture_base": 0.198,
+    "aperture_after": 0.121,
+    "eye_faces_visible_base": 451,
+    "eye_faces_visible_after": 306
+   },
+   {
+    "t": 0.9,
+    "flip": {
+     "before": 76,
+     "after": 68,
+     "new": 65,
+     "resolved": 73,
+     "persistent": 3,
+     "new_visible": 13,
+     "after_visible": 14,
+     "before_visible": 11
+    },
+    "rot90": {
+     "before": 119,
+     "after": 240,
+     "new": 229,
+     "resolved": 108,
+     "persistent": 11,
+     "new_visible": 3,
+     "after_visible": 3,
+     "before_visible": 30
+    },
+    "area3": {
+     "before": 697,
+     "after": 4,
+     "new": 2,
+     "resolved": 695,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 520
+    },
+    "edge3": {
+     "before": 364,
+     "after": 0,
+     "new": 0,
+     "resolved": 364,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 162,
+     "after": 145,
+     "new": 143,
+     "resolved": 160,
+     "persistent": 2,
+     "new_visible": 55,
+     "after_visible": 57,
+     "before_visible": 42
+    },
+    "aperture_base": 0.173,
+    "aperture_after": 0.051,
+    "eye_faces_visible_base": 433,
+    "eye_faces_visible_after": 154
+   },
+   {
+    "t": 0.95,
+    "flip": {
+     "before": 99,
+     "after": 87,
+     "new": 80,
+     "resolved": 92,
+     "persistent": 7,
+     "new_visible": 13,
+     "after_visible": 14,
+     "before_visible": 23
+    },
+    "rot90": {
+     "before": 132,
+     "after": 294,
+     "new": 277,
+     "resolved": 115,
+     "persistent": 17,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 40
+    },
+    "area3": {
+     "before": 710,
+     "after": 6,
+     "new": 4,
+     "resolved": 708,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 536
+    },
+    "edge3": {
+     "before": 391,
+     "after": 1,
+     "new": 0,
+     "resolved": 390,
+     "persistent": 1
+    },
+    "ix": {
+     "before": 230,
+     "after": 321,
+     "new": 312,
+     "resolved": 221,
+     "persistent": 9,
+     "new_visible": 91,
+     "after_visible": 93,
+     "before_visible": 50
+    },
+    "aperture_base": 0.131,
+    "aperture_after": 0.013,
+    "eye_faces_visible_base": 365,
+    "eye_faces_visible_after": 41
+   },
+   {
+    "t": 1.0,
+    "flip": {
+     "before": 191,
+     "after": 129,
+     "new": 112,
+     "resolved": 174,
+     "persistent": 17,
+     "new_visible": 3,
+     "after_visible": 3,
+     "before_visible": 31
+    },
+    "rot90": {
+     "before": 235,
+     "after": 369,
+     "new": 320,
+     "resolved": 186,
+     "persistent": 49,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 59
+    },
+    "area3": {
+     "before": 732,
+     "after": 9,
+     "new": 6,
+     "resolved": 729,
+     "persistent": 3,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 552
+    },
+    "edge3": {
+     "before": 430,
+     "after": 4,
+     "new": 3,
+     "resolved": 429,
+     "persistent": 1
+    },
+    "ix": {
+     "before": 966,
+     "after": 687,
+     "new": 665,
+     "resolved": 944,
+     "persistent": 22,
+     "new_visible": 230,
+     "after_visible": 230,
+     "before_visible": 93
+    },
+    "aperture_base": 0.001,
+    "aperture_after": 0.0,
+    "eye_faces_visible_base": 1,
+    "eye_faces_visible_after": 1
+   }
+  ],
+  "B2A_t4": [
+   {
+    "t": 0.0,
+    "flip": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 0
+    },
+    "rot90": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 0
+    },
+    "area3": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 0
+    },
+    "edge3": {
+     "before": 0,
+     "after": 0,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 2,
+     "after": 2,
+     "new": 0,
+     "resolved": 0,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 2,
+     "before_visible": 2
+    },
+    "aperture_base": 0.999,
+    "aperture_after": 0.999,
+    "eye_faces_visible_base": 690,
+    "eye_faces_visible_after": 690
+   },
+   {
+    "t": 0.05,
+    "flip": {
+     "before": 2,
+     "after": 1,
+     "new": 1,
+     "resolved": 2,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 2
+    },
+    "rot90": {
+     "before": 35,
+     "after": 0,
+     "new": 0,
+     "resolved": 35,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 34
+    },
+    "area3": {
+     "before": 65,
+     "after": 0,
+     "new": 0,
+     "resolved": 65,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 58
+    },
+    "edge3": {
+     "before": 4,
+     "after": 0,
+     "new": 0,
+     "resolved": 4,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 24,
+     "after": 2,
+     "new": 0,
+     "resolved": 22,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 2,
+     "before_visible": 20
+    },
+    "aperture_base": 0.978,
+    "aperture_after": 0.949,
+    "eye_faces_visible_base": 643,
+    "eye_faces_visible_after": 690
+   },
+   {
+    "t": 0.1,
+    "flip": {
+     "before": 15,
+     "after": 0,
+     "new": 0,
+     "resolved": 15,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 3
+    },
+    "rot90": {
+     "before": 49,
+     "after": 1,
+     "new": 0,
+     "resolved": 48,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 33
+    },
+    "area3": {
+     "before": 87,
+     "after": 0,
+     "new": 0,
+     "resolved": 87,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 65
+    },
+    "edge3": {
+     "before": 18,
+     "after": 0,
+     "new": 0,
+     "resolved": 18,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 43,
+     "after": 3,
+     "new": 1,
+     "resolved": 41,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 3,
+     "before_visible": 36
+    },
+    "aperture_base": 0.938,
+    "aperture_after": 0.9,
+    "eye_faces_visible_base": 611,
+    "eye_faces_visible_after": 691
+   },
+   {
+    "t": 0.15,
+    "flip": {
+     "before": 11,
+     "after": 0,
+     "new": 0,
+     "resolved": 11,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 57,
+     "after": 1,
+     "new": 0,
+     "resolved": 56,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 30
+    },
+    "area3": {
+     "before": 116,
+     "after": 0,
+     "new": 0,
+     "resolved": 116,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 63
+    },
+    "edge3": {
+     "before": 52,
+     "after": 0,
+     "new": 0,
+     "resolved": 52,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 45,
+     "after": 3,
+     "new": 1,
+     "resolved": 43,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 3,
+     "before_visible": 26
+    },
+    "aperture_base": 0.88,
+    "aperture_after": 0.851,
+    "eye_faces_visible_base": 586,
+    "eye_faces_visible_after": 692
+   },
+   {
+    "t": 0.2,
+    "flip": {
+     "before": 16,
+     "after": 2,
+     "new": 2,
+     "resolved": 16,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 63,
+     "after": 1,
+     "new": 0,
+     "resolved": 62,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 28
+    },
+    "area3": {
+     "before": 124,
+     "after": 1,
+     "new": 0,
+     "resolved": 123,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 59
+    },
+    "edge3": {
+     "before": 76,
+     "after": 0,
+     "new": 0,
+     "resolved": 76,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 48,
+     "after": 6,
+     "new": 4,
+     "resolved": 46,
+     "persistent": 2,
+     "new_visible": 4,
+     "after_visible": 6,
+     "before_visible": 33
+    },
+    "aperture_base": 0.84,
+    "aperture_after": 0.802,
+    "eye_faces_visible_base": 569,
+    "eye_faces_visible_after": 692
+   },
+   {
+    "t": 0.25,
+    "flip": {
+     "before": 22,
+     "after": 2,
+     "new": 2,
+     "resolved": 22,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 68,
+     "after": 1,
+     "new": 0,
+     "resolved": 67,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 25
+    },
+    "area3": {
+     "before": 156,
+     "after": 1,
+     "new": 0,
+     "resolved": 155,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 56
+    },
+    "edge3": {
+     "before": 105,
+     "after": 0,
+     "new": 0,
+     "resolved": 105,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 52,
+     "after": 6,
+     "new": 6,
+     "resolved": 52,
+     "persistent": 0,
+     "new_visible": 6,
+     "after_visible": 6,
+     "before_visible": 32
+    },
+    "aperture_base": 0.778,
+    "aperture_after": 0.754,
+    "eye_faces_visible_base": 548,
+    "eye_faces_visible_after": 694
+   },
+   {
+    "t": 0.3,
+    "flip": {
+     "before": 28,
+     "after": 1,
+     "new": 1,
+     "resolved": 28,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 2
+    },
+    "rot90": {
+     "before": 75,
+     "after": 1,
+     "new": 0,
+     "resolved": 74,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 22
+    },
+    "area3": {
+     "before": 173,
+     "after": 1,
+     "new": 0,
+     "resolved": 172,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 58
+    },
+    "edge3": {
+     "before": 124,
+     "after": 0,
+     "new": 0,
+     "resolved": 124,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 71,
+     "after": 8,
+     "new": 8,
+     "resolved": 71,
+     "persistent": 0,
+     "new_visible": 8,
+     "after_visible": 8,
+     "before_visible": 29
+    },
+    "aperture_base": 0.714,
+    "aperture_after": 0.707,
+    "eye_faces_visible_base": 537,
+    "eye_faces_visible_after": 695
+   },
+   {
+    "t": 0.35,
+    "flip": {
+     "before": 29,
+     "after": 1,
+     "new": 1,
+     "resolved": 29,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 1
+    },
+    "rot90": {
+     "before": 77,
+     "after": 2,
+     "new": 1,
+     "resolved": 76,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 21
+    },
+    "area3": {
+     "before": 189,
+     "after": 2,
+     "new": 0,
+     "resolved": 187,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 59
+    },
+    "edge3": {
+     "before": 135,
+     "after": 0,
+     "new": 0,
+     "resolved": 135,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 75,
+     "after": 6,
+     "new": 6,
+     "resolved": 75,
+     "persistent": 0,
+     "new_visible": 6,
+     "after_visible": 6,
+     "before_visible": 28
+    },
+    "aperture_base": 0.636,
+    "aperture_after": 0.661,
+    "eye_faces_visible_base": 525,
+    "eye_faces_visible_after": 695
+   },
+   {
+    "t": 0.4,
+    "flip": {
+     "before": 30,
+     "after": 3,
+     "new": 3,
+     "resolved": 30,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 1
+    },
+    "rot90": {
+     "before": 80,
+     "after": 5,
+     "new": 4,
+     "resolved": 79,
+     "persistent": 1,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 20
+    },
+    "area3": {
+     "before": 212,
+     "after": 2,
+     "new": 0,
+     "resolved": 210,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 67
+    },
+    "edge3": {
+     "before": 158,
+     "after": 0,
+     "new": 0,
+     "resolved": 158,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 87,
+     "after": 6,
+     "new": 6,
+     "resolved": 87,
+     "persistent": 0,
+     "new_visible": 6,
+     "after_visible": 6,
+     "before_visible": 29
+    },
+    "aperture_base": 0.553,
+    "aperture_after": 0.615,
+    "eye_faces_visible_base": 514,
+    "eye_faces_visible_after": 688
+   },
+   {
+    "t": 0.45,
+    "flip": {
+     "before": 31,
+     "after": 7,
+     "new": 7,
+     "resolved": 31,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 4
+    },
+    "rot90": {
+     "before": 84,
+     "after": 15,
+     "new": 13,
+     "resolved": 82,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 248,
+     "after": 2,
+     "new": 0,
+     "resolved": 246,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 92
+    },
+    "edge3": {
+     "before": 185,
+     "after": 0,
+     "new": 0,
+     "resolved": 185,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 82,
+     "after": 12,
+     "new": 12,
+     "resolved": 82,
+     "persistent": 0,
+     "new_visible": 12,
+     "after_visible": 12,
+     "before_visible": 24
+    },
+    "aperture_base": 0.511,
+    "aperture_after": 0.57,
+    "eye_faces_visible_base": 507,
+    "eye_faces_visible_after": 678
+   },
+   {
+    "t": 0.5,
+    "flip": {
+     "before": 39,
+     "after": 9,
+     "new": 9,
+     "resolved": 39,
+     "persistent": 0,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 5
+    },
+    "rot90": {
+     "before": 91,
+     "after": 25,
+     "new": 23,
+     "resolved": 89,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 24
+    },
+    "area3": {
+     "before": 299,
+     "after": 2,
+     "new": 0,
+     "resolved": 297,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 131
+    },
+    "edge3": {
+     "before": 217,
+     "after": 0,
+     "new": 0,
+     "resolved": 217,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 87,
+     "after": 16,
+     "new": 16,
+     "resolved": 87,
+     "persistent": 0,
+     "new_visible": 16,
+     "after_visible": 16,
+     "before_visible": 28
+    },
+    "aperture_base": 0.482,
+    "aperture_after": 0.531,
+    "eye_faces_visible_base": 505,
+    "eye_faces_visible_after": 664
+   },
+   {
+    "t": 0.55,
+    "flip": {
+     "before": 41,
+     "after": 13,
+     "new": 13,
+     "resolved": 41,
+     "persistent": 0,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 5
+    },
+    "rot90": {
+     "before": 93,
+     "after": 39,
+     "new": 37,
+     "resolved": 91,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 24
+    },
+    "area3": {
+     "before": 540,
+     "after": 2,
+     "new": 0,
+     "resolved": 538,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 366
+    },
+    "edge3": {
+     "before": 259,
+     "after": 0,
+     "new": 0,
+     "resolved": 259,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 95,
+     "after": 15,
+     "new": 15,
+     "resolved": 95,
+     "persistent": 0,
+     "new_visible": 14,
+     "after_visible": 14,
+     "before_visible": 42
+    },
+    "aperture_base": 0.449,
+    "aperture_after": 0.488,
+    "eye_faces_visible_base": 502,
+    "eye_faces_visible_after": 648
+   },
+   {
+    "t": 0.6,
+    "flip": {
+     "before": 43,
+     "after": 17,
+     "new": 17,
+     "resolved": 43,
+     "persistent": 0,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 6
+    },
+    "rot90": {
+     "before": 96,
+     "after": 48,
+     "new": 46,
+     "resolved": 94,
+     "persistent": 2,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 24
+    },
+    "area3": {
+     "before": 573,
+     "after": 2,
+     "new": 0,
+     "resolved": 571,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 396
+    },
+    "edge3": {
+     "before": 285,
+     "after": 0,
+     "new": 0,
+     "resolved": 285,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 99,
+     "after": 16,
+     "new": 16,
+     "resolved": 99,
+     "persistent": 0,
+     "new_visible": 15,
+     "after_visible": 15,
+     "before_visible": 46
+    },
+    "aperture_base": 0.415,
+    "aperture_after": 0.426,
+    "eye_faces_visible_base": 495,
+    "eye_faces_visible_after": 636
+   },
+   {
+    "t": 0.65,
+    "flip": {
+     "before": 47,
+     "after": 24,
+     "new": 24,
+     "resolved": 47,
+     "persistent": 0,
+     "new_visible": 4,
+     "after_visible": 4,
+     "before_visible": 9
+    },
+    "rot90": {
+     "before": 98,
+     "after": 56,
+     "new": 54,
+     "resolved": 96,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 596,
+     "after": 2,
+     "new": 0,
+     "resolved": 594,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 416
+    },
+    "edge3": {
+     "before": 302,
+     "after": 0,
+     "new": 0,
+     "resolved": 302,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 120,
+     "after": 18,
+     "new": 18,
+     "resolved": 120,
+     "persistent": 0,
+     "new_visible": 17,
+     "after_visible": 17,
+     "before_visible": 53
+    },
+    "aperture_base": 0.34,
+    "aperture_after": 0.363,
+    "eye_faces_visible_base": 486,
+    "eye_faces_visible_after": 622
+   },
+   {
+    "t": 0.7,
+    "flip": {
+     "before": 52,
+     "after": 28,
+     "new": 28,
+     "resolved": 52,
+     "persistent": 0,
+     "new_visible": 4,
+     "after_visible": 4,
+     "before_visible": 8
+    },
+    "rot90": {
+     "before": 101,
+     "after": 65,
+     "new": 63,
+     "resolved": 99,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 614,
+     "after": 2,
+     "new": 0,
+     "resolved": 612,
+     "persistent": 2,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 429
+    },
+    "edge3": {
+     "before": 308,
+     "after": 0,
+     "new": 0,
+     "resolved": 308,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 131,
+     "after": 20,
+     "new": 20,
+     "resolved": 131,
+     "persistent": 0,
+     "new_visible": 19,
+     "after_visible": 19,
+     "before_visible": 47
+    },
+    "aperture_base": 0.289,
+    "aperture_after": 0.331,
+    "eye_faces_visible_base": 477,
+    "eye_faces_visible_after": 608
+   },
+   {
+    "t": 0.75,
+    "flip": {
+     "before": 54,
+     "after": 31,
+     "new": 31,
+     "resolved": 54,
+     "persistent": 0,
+     "new_visible": 5,
+     "after_visible": 5,
+     "before_visible": 6
+    },
+    "rot90": {
+     "before": 104,
+     "after": 73,
+     "new": 71,
+     "resolved": 102,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 20
+    },
+    "area3": {
+     "before": 642,
+     "after": 3,
+     "new": 1,
+     "resolved": 640,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 455
+    },
+    "edge3": {
+     "before": 322,
+     "after": 0,
+     "new": 0,
+     "resolved": 322,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 149,
+     "after": 30,
+     "new": 30,
+     "resolved": 149,
+     "persistent": 0,
+     "new_visible": 24,
+     "after_visible": 24,
+     "before_visible": 52
+    },
+    "aperture_base": 0.252,
+    "aperture_after": 0.276,
+    "eye_faces_visible_base": 469,
+    "eye_faces_visible_after": 583
+   },
+   {
+    "t": 0.8,
+    "flip": {
+     "before": 58,
+     "after": 33,
+     "new": 31,
+     "resolved": 56,
+     "persistent": 2,
+     "new_visible": 4,
+     "after_visible": 4,
+     "before_visible": 6
+    },
+    "rot90": {
+     "before": 108,
+     "after": 88,
+     "new": 86,
+     "resolved": 106,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 22
+    },
+    "area3": {
+     "before": 671,
+     "after": 3,
+     "new": 1,
+     "resolved": 669,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 486
+    },
+    "edge3": {
+     "before": 331,
+     "after": 0,
+     "new": 0,
+     "resolved": 331,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 161,
+     "after": 45,
+     "new": 45,
+     "resolved": 161,
+     "persistent": 0,
+     "new_visible": 32,
+     "after_visible": 32,
+     "before_visible": 58
+    },
+    "aperture_base": 0.228,
+    "aperture_after": 0.217,
+    "eye_faces_visible_base": 462,
+    "eye_faces_visible_after": 525
+   },
+   {
+    "t": 0.85,
+    "flip": {
+     "before": 65,
+     "after": 39,
+     "new": 36,
+     "resolved": 62,
+     "persistent": 3,
+     "new_visible": 4,
+     "after_visible": 5,
+     "before_visible": 7
+    },
+    "rot90": {
+     "before": 113,
+     "after": 119,
+     "new": 109,
+     "resolved": 103,
+     "persistent": 10,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 23
+    },
+    "area3": {
+     "before": 683,
+     "after": 3,
+     "new": 1,
+     "resolved": 681,
+     "persistent": 2,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 495
+    },
+    "edge3": {
+     "before": 349,
+     "after": 0,
+     "new": 0,
+     "resolved": 349,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 154,
+     "after": 93,
+     "new": 91,
+     "resolved": 152,
+     "persistent": 2,
+     "new_visible": 25,
+     "after_visible": 27,
+     "before_visible": 52
+    },
+    "aperture_base": 0.198,
+    "aperture_after": 0.14,
+    "eye_faces_visible_base": 451,
+    "eye_faces_visible_after": 391
+   },
+   {
+    "t": 0.9,
+    "flip": {
+     "before": 76,
+     "after": 56,
+     "new": 49,
+     "resolved": 69,
+     "persistent": 7,
+     "new_visible": 6,
+     "after_visible": 6,
+     "before_visible": 11
+    },
+    "rot90": {
+     "before": 119,
+     "after": 159,
+     "new": 143,
+     "resolved": 103,
+     "persistent": 16,
+     "new_visible": 3,
+     "after_visible": 4,
+     "before_visible": 30
+    },
+    "area3": {
+     "before": 697,
+     "after": 4,
+     "new": 2,
+     "resolved": 695,
+     "persistent": 2,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 520
+    },
+    "edge3": {
+     "before": 364,
+     "after": 0,
+     "new": 0,
+     "resolved": 364,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 162,
+     "after": 181,
+     "new": 178,
+     "resolved": 159,
+     "persistent": 3,
+     "new_visible": 61,
+     "after_visible": 61,
+     "before_visible": 42
+    },
+    "aperture_base": 0.173,
+    "aperture_after": 0.072,
+    "eye_faces_visible_base": 433,
+    "eye_faces_visible_after": 203
+   },
+   {
+    "t": 0.95,
+    "flip": {
+     "before": 99,
+     "after": 70,
+     "new": 60,
+     "resolved": 89,
+     "persistent": 10,
+     "new_visible": 5,
+     "after_visible": 5,
+     "before_visible": 23
+    },
+    "rot90": {
+     "before": 132,
+     "after": 218,
+     "new": 195,
+     "resolved": 109,
+     "persistent": 23,
+     "new_visible": 0,
+     "after_visible": 0,
+     "before_visible": 40
+    },
+    "area3": {
+     "before": 710,
+     "after": 4,
+     "new": 2,
+     "resolved": 708,
+     "persistent": 2,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 536
+    },
+    "edge3": {
+     "before": 391,
+     "after": 0,
+     "new": 0,
+     "resolved": 391,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 230,
+     "after": 381,
+     "new": 373,
+     "resolved": 222,
+     "persistent": 8,
+     "new_visible": 109,
+     "after_visible": 109,
+     "before_visible": 50
+    },
+    "aperture_base": 0.131,
+    "aperture_after": 0.018,
+    "eye_faces_visible_base": 365,
+    "eye_faces_visible_after": 68
+   },
+   {
+    "t": 1.0,
+    "flip": {
+     "before": 191,
+     "after": 97,
+     "new": 79,
+     "resolved": 173,
+     "persistent": 18,
+     "new_visible": 4,
+     "after_visible": 4,
+     "before_visible": 31
+    },
+    "rot90": {
+     "before": 235,
+     "after": 305,
+     "new": 250,
+     "resolved": 180,
+     "persistent": 55,
+     "new_visible": 1,
+     "after_visible": 1,
+     "before_visible": 59
+    },
+    "area3": {
+     "before": 732,
+     "after": 4,
+     "new": 2,
+     "resolved": 730,
+     "persistent": 2,
+     "new_visible": 2,
+     "after_visible": 2,
+     "before_visible": 552
+    },
+    "edge3": {
+     "before": 430,
+     "after": 2,
+     "new": 2,
+     "resolved": 430,
+     "persistent": 0
+    },
+    "ix": {
+     "before": 966,
+     "after": 724,
+     "new": 706,
+     "resolved": 948,
+     "persistent": 18,
+     "new_visible": 210,
+     "after_visible": 211,
+     "before_visible": 93
+    },
+    "aperture_base": 0.001,
+    "aperture_after": 0.0,
+    "eye_faces_visible_base": 1,
+    "eye_faces_visible_after": 4
+   }
+  ]
+ },
+ "gaps_t1": {
+  "base": [
+   {
+    "x": 21.2,
+    "gap_z_mm": 8.67,
+    "rest_gap_z_mm": 8.67,
+    "dy_mm": -1.2
+   },
+   {
+    "x": 27.0,
+    "gap_z_mm": 17.21,
+    "rest_gap_z_mm": 17.21,
+    "dy_mm": -1.28
+   },
+   {
+    "x": 32.9,
+    "gap_z_mm": 24.1,
+    "rest_gap_z_mm": 24.1,
+    "dy_mm": -0.59
+   },
+   {
+    "x": 38.7,
+    "gap_z_mm": 28.03,
+    "rest_gap_z_mm": 28.03,
+    "dy_mm": -1.63
+   },
+   {
+    "x": 44.5,
+    "gap_z_mm": 29.02,
+    "rest_gap_z_mm": 29.02,
+    "dy_mm": -2.48
+   },
+   {
+    "x": 50.3,
+    "gap_z_mm": 28.62,
+    "rest_gap_z_mm": 28.62,
+    "dy_mm": -2.52
+   },
+   {
+    "x": 56.2,
+    "gap_z_mm": 25.61,
+    "rest_gap_z_mm": 25.61,
+    "dy_mm": -0.02
+   },
+   {
+    "x": 62.0,
+    "gap_z_mm": 6.51,
+    "rest_gap_z_mm": 8.34,
+    "dy_mm": 0.35
+   }
+  ],
+  "B2A_t2": [
+   {
+    "x": 21.2,
+    "gap_z_mm": -0.83,
+    "rest_gap_z_mm": 8.67,
+    "dy_mm": -1.44
+   },
+   {
+    "x": 27.0,
+    "gap_z_mm": -1.03,
+    "rest_gap_z_mm": 17.21,
+    "dy_mm": -1.7
+   },
+   {
+    "x": 32.9,
+    "gap_z_mm": -0.48,
+    "rest_gap_z_mm": 24.1,
+    "dy_mm": -1.6
+   },
+   {
+    "x": 38.7,
+    "gap_z_mm": -0.78,
+    "rest_gap_z_mm": 28.03,
+    "dy_mm": -1.69
+   },
+   {
+    "x": 44.5,
+    "gap_z_mm": -0.97,
+    "rest_gap_z_mm": 29.02,
+    "dy_mm": -2.16
+   },
+   {
+    "x": 50.3,
+    "gap_z_mm": -1.2,
+    "rest_gap_z_mm": 28.62,
+    "dy_mm": -2.43
+   },
+   {
+    "x": 56.2,
+    "gap_z_mm": -0.3,
+    "rest_gap_z_mm": 25.61,
+    "dy_mm": -0.47
+   },
+   {
+    "x": 62.0,
+    "gap_z_mm": -0.28,
+    "rest_gap_z_mm": 8.34,
+    "dy_mm": 0.11
+   }
+  ],
+  "B2A_t4": [
+   {
+    "x": 21.2,
+    "gap_z_mm": -0.83,
+    "rest_gap_z_mm": 8.67,
+    "dy_mm": -1.44
+   },
+   {
+    "x": 27.0,
+    "gap_z_mm": -1.03,
+    "rest_gap_z_mm": 17.21,
+    "dy_mm": -1.7
+   },
+   {
+    "x": 32.9,
+    "gap_z_mm": -0.48,
+    "rest_gap_z_mm": 24.1,
+    "dy_mm": -1.6
+   },
+   {
+    "x": 38.7,
+    "gap_z_mm": -0.78,
+    "rest_gap_z_mm": 28.03,
+    "dy_mm": -1.69
+   },
+   {
+    "x": 44.5,
+    "gap_z_mm": -0.97,
+    "rest_gap_z_mm": 29.02,
+    "dy_mm": -2.16
+   },
+   {
+    "x": 50.3,
+    "gap_z_mm": -1.2,
+    "rest_gap_z_mm": 28.62,
+    "dy_mm": -2.43
+   },
+   {
+    "x": 56.2,
+    "gap_z_mm": -0.3,
+    "rest_gap_z_mm": 25.61,
+    "dy_mm": -0.47
+   },
+   {
+    "x": 62.0,
+    "gap_z_mm": -0.28,
+    "rest_gap_z_mm": 8.34,
+    "dy_mm": 0.11
+   }
+  ]
+ },
+ "aperture": {
+  "base": [
+   0.999,
+   0.978,
+   0.938,
+   0.88,
+   0.84,
+   0.778,
+   0.714,
+   0.636,
+   0.553,
+   0.511,
+   0.482,
+   0.449,
+   0.415,
+   0.34,
+   0.289,
+   0.252,
+   0.228,
+   0.198,
+   0.173,
+   0.131,
+   0.001
+  ],
+  "B2A_t2": [
+   0.999,
+   0.949,
+   0.9,
+   0.852,
+   0.805,
+   0.757,
+   0.715,
+   0.667,
+   0.608,
+   0.558,
+   0.521,
+   0.471,
+   0.427,
+   0.348,
+   0.301,
+   0.238,
+   0.166,
+   0.121,
+   0.051,
+   0.013,
+   0.0
+  ],
+  "B2A_t4": [
+   0.999,
+   0.949,
+   0.9,
+   0.851,
+   0.802,
+   0.754,
+   0.707,
+   0.661,
+   0.615,
+   0.57,
+   0.531,
+   0.488,
+   0.426,
+   0.363,
+   0.331,
+   0.276,
+   0.217,
+   0.14,
+   0.072,
+   0.018,
+   0.0
+  ]
+ }
+}

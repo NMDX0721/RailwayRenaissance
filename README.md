@@ -2,7 +2,7 @@
 
 # Railway Renaissance: Sand Energy Impact
 
-[![Unity](https://img.shields.io/badge/Unity-6000.5.0f1-000000?logo=unity&logoColor=white)](https://unity.com)
+[![Unity](https://img.shields.io/badge/Unity-6000.6.9f1-000000?logo=unity&logoColor=white)](https://unity.com)
 [![C#](https://img.shields.io/badge/C%23-.NET%208.0-512BD4?logo=csharp&logoColor=white)](https://dotnet.microsoft.com)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android-4B5320)](https://github.com/NMDX0721/RailwayRenaissance)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -507,7 +507,7 @@ The game is structured around an implicit three-layer time model: daily decision
 ## Getting Started
 
 > [!TIP]
-> Requires [Unity 6000.5.0f1](https://unity.com) and Git. Press <kbd>Esc</kbd> to return to the title screen at any time.
+> Requires [Unity 6000.6.9f1](https://unity.com) and Git. Press <kbd>Esc</kbd> to return to the title screen at any time.
 
 ```bash
 git clone https://github.com/NMDX721/RailwayRenaissance.git

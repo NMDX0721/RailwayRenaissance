@@ -23,7 +23,7 @@ namespace RailwayRenaissance.Cab
             }
         }
         public void InvalidateLampCache() { lamps = null; previousSignature = int.MinValue; }   // call after lights are added or removed in the editor
-        void LateUpdate() { RefreshIfChanged(); }
+        void LateUpdate() { if (!global::GameMainUI.OverlayWorldCovered) RefreshIfChanged(); }
         static int Quantise(Color c) => Mathf.RoundToInt(c.r * 24f) * 961 + Mathf.RoundToInt(c.g * 24f) * 31 + Mathf.RoundToInt(c.b * 24f);
         public bool RefreshIfChanged()
         {

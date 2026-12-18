@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using RailwayRenaissance.Characters;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using RailwayRenaissance.UI.Interact;
 
 namespace RailwayRenaissance.World
 {
@@ -115,10 +117,58 @@ namespace RailwayRenaissance.World
             }
         }
 
-        void Update() => RestorePose();
+        // A visual preference for this third-person instance only. No save, actor id,
+        // first-person paws, dimensions or interaction rules are changed.
+        MouseCrewSkin crew;
+        public MouseCrewSkin AlternateSkin => crew && crew.isActiveAndEnabled ? crew : null;
+        public MouseCrewLook Appearance => crew ? crew.appearance : MouseCrewLook.Tuanzi;
+        public float? AlternateThirdPersonPivot => crew ? crew.CrownHeight * .92f + crew.VisualFloorOffset : (float?)null;
+
+        public bool TrySelectAppearance(MouseCrewLook next)
+        {
+            if (Appearance == next) return true;
+            MouseCrewSkin replacement = null;
+            if (next != MouseCrewLook.Tuanzi)
+            {
+                var asset = Resources.Load<GameObject>("World/MouseCrew/" + next);
+                var prefab = asset ? asset.GetComponent<MouseCrewSkin>() : null;
+                if (!prefab || prefab.appearance != next) return false;
+                replacement = Instantiate(prefab, transform, false);
+                replacement.Bind();
+            }
+            RestorePose();
+            if (crew)
+            {
+                crew.gameObject.SetActive(false);
+                Destroy(crew.gameObject);
+            }
+            crew = replacement;
+            transform.localScale = Vector3.one;
+            if (crew) crew.AlignVisualFloor(transform.position);
+            rig.gameObject.SetActive(crew == null);
+            activeClip = null;
+            landingCompression = 0f;
+            yawKnown = false;
+            return true;
+        }
+
+        void Update()
+        {
+            RestorePose();
+            var kb = Keyboard.current;
+            if (kb == null || InteractPanel.ModalShown || traversal.Kind != WorldTraversalKind.None) return;
+            // This component is active only on foot outdoors, never at the cab light controls.
+            int direction = kb.rightBracketKey.wasPressedThisFrame ? 1 : kb.leftBracketKey.wasPressedThisFrame ? -1 : 0;
+            if (direction != 0)
+            {
+                const int count = (int)MouseCrewLook.Doubao + 1;
+                TrySelectAppearance((MouseCrewLook)(((int)Appearance + direction + count) % count));
+            }
+        }
 
         void OnDisable()
         {
+            if (crew) crew.ResetMotion();
             RestorePose();
             grounded = true;
             landingCompression = 0f;
@@ -136,6 +186,13 @@ namespace RailwayRenaissance.World
 
         public void Present(float speed, bool onGround, float verticalSpeed, float dt, WorldTraversal action, float progress)
         {
+            if (crew)
+            {
+                traversal = action;
+                crew.AlignVisualFloor(transform.position);
+                crew.Present(speed, onGround, verticalSpeed, dt, action, progress);
+                return;
+            }
             var lib = Motions;
             this.speed = speed;
             vertical = verticalSpeed;
@@ -240,6 +297,7 @@ namespace RailwayRenaissance.World
         // Also called after explicit Animation.Sample by the editor frame review.
         public void ApplyPose()
         {
+            if (crew) return;
             RestorePose();
             for (int i = 0; i < joints.Length; i++) animatedRotations[i] = joints[i].localRotation;
             posed = true;

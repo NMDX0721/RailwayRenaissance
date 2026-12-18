@@ -342,7 +342,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             BuildShelfSection(scroll, win, "先民复兴热播 · 站台回响", "车务保线日常播送最高频次的官方音轨", new[] { "platform", "iron_and_ash", "morning", "determination" });
 
             // 货架分区 2：雾峰线 3D 走廊原声
-            BuildShelfSection(scroll, win, "雾峰线 3D 走廊 · 四时原声", "晨露樱花、轨缝春风与粉暮站灯实景配乐", new[] { "wf_station_morning", "wf_corridor_cruise", "wf_dusk_sakura" });
+            BuildShelfSection(scroll, win, "雾峰线 3D 走廊 · 四时原声", "雾峰 3D 走廊八首全集：晨露、春风、粉暮、守夜、五鼠、茶山、溪谷与暗涌", new[] { "wf_station_morning", "wf_corridor_cruise", "wf_dusk_sakura", "wf_night_depot", "wf_mouse_scale", "wf_chashan_terrace", "wf_gully_patrol", "wf_sand_alert" });
 
             // 货架分区 3：大漠沿线风貌
             BuildShelfSection(scroll, win, "大漠沿线风貌 · 荒原巡程", "飞越荒原与穿越关山时的全景环境配乐", new[] { "cloud_rail", "first_light", "borderline", "silence" });

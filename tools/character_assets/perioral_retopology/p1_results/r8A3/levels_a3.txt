@@ -1,0 +1,28 @@
+LV a3 w=0 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 0
+FLIPW 0.0 all 0 new 0
+STR new max 1.0 n>3 0 n>2 0
+LV a3 w=0.25 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW at [ 20.4 -61.2 -19.6] old mat 0
+FLIPW at [-37.8 -63.5   1.7] old mat 0
+FLIPW 0.25 all 2 new 0
+STR new max 1.53 n>3 0 n>2 0
+LV a3 w=0.5 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW at [ 20.4 -61.2 -19.6] old mat 0
+FLIPW at [-37.8 -63.5   1.7] old mat 0
+FLIPW 0.5 all 2 new 0
+STR new max 2.32 n>3 0 n>2 2
+LV a3 w=0.75 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW at [-15.  -45.5 -31.9] old mat 0
+FLIPW at [-35.9 -51.4 -12.9] old mat 0
+FLIPW at [ 20.4 -61.2 -19.6] old mat 0
+FLIPW at [-37.8 -63.5   1.7] old mat 0
+FLIPW 0.75 all 4 new 0
+STR new max 3.24 n>3 1 n>2 8
+LV a3 w=1 self 0 vs_rest 0 {} nonman 1 teeth_vis_cams 20
+FLIPW at [-15.  -45.5 -31.9] old mat 0
+FLIPW at [-35.9 -51.4 -12.9] old mat 0
+FLIPW at [ 36.7 -45.7 -15.1] old mat 0
+FLIPW at [ 20.4 -61.2 -19.6] old mat 0
+FLIPW at [-37.8 -63.5   1.7] old mat 0
+FLIPW 1.0 all 5 new 0
+STR new max 4.19 n>3 3 n>2 16

@@ -1,0 +1,483 @@
+== Seat_Pair_L1
+Seat_Pair_L1 at (0.000, 0.000, 3.950) 
+  Passenger_Seat_Base at (0.000, 0.000, 3.950) box (-0.735, 0.000, 3.815)..(-0.365, 0.376, 4.085) verts 2110 read False sub 2 pieces 19 
+  Passenger_Seat_Base at (0.000, 0.000, 3.950) box (-1.210, 0.000, 3.815)..(-0.840, 0.376, 4.085) verts 2097 read False sub 2 pieces 19 
+  Seat_Swivel at (-0.600, 0.000, 3.950) RotatingSeat
+    Passenger_Armrest at (0.000, 0.000, 3.950) box (-0.372, 0.395, 3.785)..(-0.328, 0.726, 4.145) verts 664 read False sub 2 pieces 4 [(-0.37, 0.68, 3.79)..(-0.33, 0.72, 4.15)] [(-0.36, 0.72, 3.82)..(-0.34, 0.73, 3.85)] [(-0.37, 0.66, 3.96)..(-0.33, 0.68, 4.06)] [(-0.36, 0.40, 4.00)..(-0.34, 0.67, 4.02)] 
+    Passenger_Armrest at (0.000, 0.000, 3.950) box (-0.872, 0.395, 3.785)..(-0.828, 0.726, 4.145) verts 657 read False sub 2 pieces 4 [(-0.87, 0.68, 3.79)..(-0.83, 0.72, 4.15)] [(-0.86, 0.72, 3.82)..(-0.84, 0.73, 3.85)] [(-0.87, 0.66, 3.96)..(-0.83, 0.68, 4.06)] [(-0.86, 0.40, 4.00)..(-0.84, 0.67, 4.02)] 
+    Passenger_Back_Cushion at (0.000, 0.000, 3.950) box (-0.815, 0.552, 4.046)..(-0.385, 1.127, 4.203) verts 1537 read False sub 1 pieces 1 
+    Passenger_Closed_Tray at (0.000, 0.000, 3.950) box (-0.770, 0.541, 4.167)..(-0.430, 0.929, 4.270) verts 1704 read False sub 8 pieces 26 
+    Passenger_Headrest at (0.000, 0.000, 3.950) box (-0.800, 1.056, 4.174)..(-0.400, 1.207, 4.276) verts 886 read False sub 1 pieces 1 
+    Passenger_Headrest_Print at (0.000, 0.000, 3.950) box (-0.805, 1.104, 4.173)..(-0.396, 1.211, 4.281) verts 506 read False sub 2 pieces 1 
+    Passenger_Seat_Cushion at (0.000, 0.000, 3.950) box (-0.830, 0.410, 3.700)..(-0.370, 0.546, 4.171) verts 1756 read False sub 1 pieces 1 
+    Passenger_Seat_Frame at (0.000, 0.000, 3.950) box (-0.790, 0.374, 3.744)..(-0.391, 1.011, 4.300) verts 893 read False sub 1 pieces 9 [(-0.45, 0.38, 3.76)..(-0.41, 0.41, 4.12)] [(-0.79, 0.38, 3.76)..(-0.75, 0.41, 4.12)] [(-0.72, 0.37, 3.84)..(-0.49, 0.40, 4.07)] [(-0.41, 0.38, 3.74)..(-0.39, 0.40, 3.76)] [(-0.41, 0.37, 3.75)..(-0.39, 0.39, 3.93)] [(-0.75, 0.99, 4.22)..(-0.73, 1.01, 4.29)] [(-0.41, 0.38, 3.90)..(-0.39, 0.40, 3.92)] [(-0.74, 0.98, 4.28)..(-0.46, 1.00, 4.30)] [(-0.47, 0.99, 4.22)..(-0.45, 1.01, 4.29)] 
+    Passenger_Seat_Shell at (0.000, 0.000, 3.950) box (-0.835, 0.378, 3.697)..(-0.365, 1.156, 4.253) verts 1095 read False sub 2 pieces 4 [(-0.84, 0.50, 4.10)..(-0.37, 1.16, 4.25)] [(-0.83, 0.38, 3.70)..(-0.37, 0.45, 4.19)] [(-0.79, 0.66, 4.19)..(-0.42, 0.95, 4.24)] [(-0.61, 0.39, 4.10)..(-0.59, 0.60, 4.19)] 
+  Seat_Swivel at (-1.075, 0.000, 3.950) RotatingSeat
+    Passenger_Armrest at (0.000, 0.000, 3.950) box (-1.337, 0.395, 3.785)..(-1.293, 0.726, 4.145) verts 648 read False sub 2 pieces 4 [(-1.34, 0.68, 3.79)..(-1.29, 0.72, 4.15)] [(-1.33, 0.72, 3.82)..(-1.30, 0.73, 3.85)] [(-1.33, 0.66, 3.96)..(-1.30, 0.68, 4.06)] [(-1.33, 0.40, 4.00)..(-1.30, 0.67, 4.02)] 
+    Passenger_Back_Cushion at (0.000, 0.000, 3.950) box (-1.290, 0.552, 4.046)..(-0.860, 1.127, 4.203) verts 1575 read False sub 1 pieces 1 
+    Passenger_Closed_Tray at (0.000, 0.000, 3.950) box (-1.245, 0.541, 4.167)..(-0.905, 1.034, 4.270) verts 1784 read False sub 9 pieces 27 
+    Passenger_Headrest at (0.000, 0.000, 3.950) box (-1.275, 1.056, 4.174)..(-0.875, 1.207, 4.276) verts 901 read False sub 1 pieces 1 
+    Passenger_Headrest_Print at (0.000, 0.000, 3.950) box (-1.280, 1.104, 4.173)..(-0.871, 1.211, 4.281) verts 506 read False sub 2 pieces 1 
+    Passenger_Seat_Cushion at (0.000, 0.000, 3.950) box (-1.305, 0.410, 3.700)..(-0.845, 0.546, 4.171) verts 1760 read False sub 1 pieces 1 
+    Passenger_Seat_Frame at (0.000, 0.000, 3.950) box (-1.265, 0.374, 3.744)..(-0.866, 0.407, 4.120) verts 720 read False sub 1 pieces 6 [(-0.92, 0.38, 3.76)..(-0.89, 0.41, 4.12)] [(-1.26, 0.38, 3.76)..(-1.23, 0.41, 4.12)] [(-1.19, 0.37, 3.84)..(-0.96, 0.40, 4.07)] [(-0.88, 0.38, 3.74)..(-0.87, 0.40, 3.76)] [(-0.88, 0.37, 3.75)..(-0.87, 0.39, 3.93)] [(-0.88, 0.38, 3.90)..(-0.87, 0.40, 3.92)] 
+    Passenger_Seat_Shell at (0.000, 0.000, 3.950) box (-1.310, 0.378, 3.697)..(-0.840, 1.156, 4.253) verts 1126 read False sub 2 pieces 4 [(-1.31, 0.50, 4.10)..(-0.84, 1.16, 4.25)] [(-1.31, 0.38, 3.70)..(-0.84, 0.45, 4.19)] [(-1.26, 0.66, 4.19)..(-0.89, 0.95, 4.24)] [(-1.09, 0.39, 4.10)..(-1.06, 0.60, 4.19)] 
+  Seat_Occluder at (-0.833, 0.606, 3.998) BoxCollider
+== Blind_L1
+Blind_L1 at (0.000, 1.875, 3.900) 
+  Window_Blind at (0.000, 1.875, 3.900) box (-1.342, 1.821, 3.435)..(-1.302, 1.879, 4.365) verts 620 read False sub 3 pieces 4 [(-1.33, 1.83, 3.46)..(-1.32, 1.87, 4.34)] [(-1.32, 1.82, 3.88)..(-1.32, 1.82, 3.92)] [(-1.33, 1.83, 3.45)..(-1.31, 1.83, 4.35)] [(-1.34, 1.87, 3.44)..(-1.30, 1.88, 4.36)] 
+== Blind_R1
+Blind_R1 at (0.000, 1.875, 3.900) 
+  Window_Blind at (0.000, 1.875, 3.900) box (1.302, 1.802, 3.435)..(1.342, 1.881, 4.365) verts 620 read False sub 3 pieces 4 [(1.32, 1.81, 3.46)..(1.33, 1.87, 4.34)] [(1.32, 1.80, 3.88)..(1.32, 1.81, 3.92)] [(1.31, 1.81, 3.45)..(1.33, 1.81, 4.35)] [(1.30, 1.87, 3.44)..(1.34, 1.88, 4.36)] 
+== Passenger_Passage_Door_Pivot
+Passenger_Passage_Door_Pivot at (-0.385, 0.000, 1.876) CabPassageDoor
+  Passenger_Passage_Door_Lower at (0.000, 0.525, 1.910) box (-0.388, 0.030, 1.888)..(0.388, 1.020, 1.933) verts 308 read True sub 1 pieces 1 BoxCollider
+  Passenger_Passage_Door_Glass at (0.000, 1.400, 1.910) box (-0.295, 1.050, 1.906)..(0.295, 1.750, 1.915) verts 24 read True sub 1 pieces 1 BoxCollider
+  Passage_Finish at (-0.385, 0.000, 1.876) 
+    Leaf_Stile at (-0.346, 1.445, 1.910) box (-0.388, 1.020, 1.888)..(-0.304, 1.870, 1.933) verts 290 read True sub 1 pieces 1 BoxCollider
+    Window_Seal at (-0.300, 1.400, 1.910) box (-0.308, 1.040, 1.900)..(-0.293, 1.760, 1.921) verts 291 read True sub 1 pieces 1 BoxCollider
+    Window_Bead at (-0.311, 1.400, 1.910) box (-0.316, 1.025, 1.896)..(-0.306, 1.775, 1.925) verts 286 read True sub 1 pieces 1 BoxCollider
+    Leaf_Stile at (0.346, 1.445, 1.910) box (0.304, 1.020, 1.888)..(0.388, 1.870, 1.933) verts 290 read True sub 1 pieces 1 BoxCollider
+    Window_Seal at (0.300, 1.400, 1.910) box (0.293, 1.040, 1.900)..(0.308, 1.760, 1.921) verts 291 read True sub 1 pieces 1 BoxCollider
+    Window_Bead at (0.311, 1.400, 1.910) box (0.306, 1.025, 1.896)..(0.316, 1.775, 1.925) verts 286 read True sub 1 pieces 1 BoxCollider
+    Leaf_Head at (0.000, 1.810, 1.910) box (-0.388, 1.750, 1.888)..(0.388, 1.870, 1.933) verts 286 read True sub 1 pieces 1 BoxCollider
+    Leaf_Window_Sill at (0.000, 1.035, 1.910) box (-0.388, 1.020, 1.888)..(0.388, 1.050, 1.933) verts 288 read True sub 1 pieces 1 BoxCollider
+    Window_Seal at (0.000, 1.048, 1.910) box (-0.305, 1.040, 1.900)..(0.305, 1.055, 1.921) verts 294 read True sub 1 pieces 1 BoxCollider
+    Window_Seal at (0.000, 1.753, 1.910) box (-0.305, 1.745, 1.900)..(0.305, 1.760, 1.921) verts 294 read True sub 1 pieces 1 BoxCollider
+    Kick_Plate at (0.000, 0.170, 1.881) box (-0.330, 0.075, 1.878)..(0.330, 0.265, 1.884) verts 294 read True sub 1 pieces 1 BoxCollider
+    Kick_Plate at (0.000, 0.170, 1.939) box (-0.330, 0.075, 1.936)..(0.330, 0.265, 1.942) verts 294 read True sub 1 pieces 1 BoxCollider
+    Handle_Rose at (0.290, 0.965, 1.884) box (0.265, 0.940, 1.880)..(0.315, 0.990, 1.887) verts 88 read True sub 1 pieces 1 BoxCollider
+    Lock_Rose at (0.290, 0.885, 1.885) box (0.273, 0.868, 1.883)..(0.307, 0.902, 1.887) verts 88 read True sub 1 pieces 1 BoxCollider
+    Key_Slot at (0.290, 0.885, 1.882) box (0.288, 0.877, 1.882)..(0.292, 0.893, 1.883) verts 294 read True sub 1 pieces 1 BoxCollider
+    Continuous_Lever at (0.290, 0.965, 1.882) box (0.172, 0.957, 1.842)..(0.298, 0.973, 1.882) verts 368 read True sub 1 pieces 1 BoxCollider
+    Handle_Rose at (0.290, 0.965, 1.937) box (0.265, 0.940, 1.933)..(0.315, 0.990, 1.940) verts 88 read True sub 1 pieces 1 BoxCollider
+    Lock_Rose at (0.290, 0.885, 1.935) box (0.273, 0.868, 1.933)..(0.307, 0.902, 1.937) verts 88 read True sub 1 pieces 1 BoxCollider
+    Key_Slot at (0.290, 0.885, 1.938) box (0.288, 0.877, 1.938)..(0.292, 0.893, 1.939) verts 294 read True sub 1 pieces 1 BoxCollider
+    Continuous_Lever at (0.290, 0.965, 1.938) box (0.172, 0.957, 1.938)..(0.298, 0.973, 1.978) verts 368 read True sub 1 pieces 1 BoxCollider
+    Hinge_Leaf at (-0.367, 0.360, 1.883) box (-0.386, 0.310, 1.879)..(-0.349, 0.410, 1.887) verts 216 read True sub 1 pieces 1 BoxCollider
+    Hinge_Knuckle at (-0.385, 0.360, 1.876) box (-0.397, 0.316, 1.864)..(-0.373, 0.404, 1.888) verts 88 read True sub 1 pieces 1 BoxCollider
+    Hinge_Leaf at (-0.367, 1.020, 1.883) box (-0.386, 0.970, 1.879)..(-0.349, 1.070, 1.887) verts 216 read True sub 1 pieces 1 BoxCollider
+    Hinge_Knuckle at (-0.385, 1.020, 1.876) box (-0.397, 0.976, 1.864)..(-0.373, 1.064, 1.888) verts 88 read True sub 1 pieces 1 BoxCollider
+    Hinge_Leaf at (-0.367, 1.690, 1.883) box (-0.386, 1.640, 1.879)..(-0.349, 1.740, 1.887) verts 216 read True sub 1 pieces 1 BoxCollider
+    Hinge_Knuckle at (-0.385, 1.690, 1.876) box (-0.397, 1.646, 1.864)..(-0.373, 1.734, 1.888) verts 88 read True sub 1 pieces 1 BoxCollider
+  Door__Blind at (0.000, 0.000, 0.000) box (-0.299, 1.607, 1.838)..(0.299, 1.735, 1.880) verts 442 read False sub 3 pieces 7 [(0.27, 1.71, 1.85)..(0.29, 1.72, 1.87)] [(-0.29, 1.71, 1.85)..(-0.27, 1.72, 1.87)] [(0.29, 1.70, 1.85)..(0.30, 1.74, 1.88)] [(-0.30, 1.70, 1.85)..(-0.29, 1.74, 1.88)] [(-0.27, 1.70, 1.84)..(0.27, 1.74, 1.88)] [(0.20, 1.62, 1.87)..(0.21, 1.70, 1.87)] [(0.20, 1.61, 1.87)..(0.21, 1.62, 1.88)] 
+  Door__Frame at (0.000, 0.000, 0.000) box (-0.365, 0.980, 1.866)..(0.365, 1.820, 1.888) verts 928 read False sub 3 pieces 14 
+  Door__Mesh at (0.000, 0.000, 0.000) box (-0.306, 1.047, 1.870)..(0.306, 1.753, 1.882) verts 1680 read False sub 1 pieces 47 
+  Door__Sign at (0.000, 0.000, 0.000) box (-0.023, 1.825, 1.886)..(0.023, 1.870, 1.888) verts 24 read False sub 2 pieces 1 
+  Door_Kick_Plate at (0.000, 0.120, 1.910) box (-0.365, 0.040, 1.886)..(0.365, 0.200, 1.935) verts 24 read True sub 1 pieces 1 
+  Door_Seam at (-0.210, 0.605, 1.910) box (-0.213, 0.259, 1.886)..(-0.207, 0.951, 1.935) verts 24 read True sub 1 pieces 1 
+  Door_Seam at (0.210, 0.605, 1.910) box (0.207, 0.259, 1.886)..(0.213, 0.951, 1.935) verts 24 read True sub 1 pieces 1 
+== Left_Door_Pivot
+Left_Door_Pivot at (1.447, 0.000, 1.840) CabSideDoor
+  Left_Door_Leaf_Frame at (1.478, 0.980, 1.490) box (1.478, 0.018, 1.138)..(1.478, 1.943, 1.843) verts 112 read True sub 1 pieces 1 
+  Left_Door_Lower_Steel at (1.448, 0.590, 1.490) box (1.421, 0.050, 1.170)..(1.476, 1.130, 1.810) verts 96 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Window_Stile at (1.448, 1.500, 1.205) box (1.421, 1.115, 1.160)..(1.476, 1.885, 1.250) verts 96 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Window_Stile at (1.448, 1.500, 1.775) box (1.421, 1.115, 1.730)..(1.476, 1.885, 1.820) verts 96 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Top_Rail at (1.448, 1.883, 1.490) box (1.421, 1.830, 1.170)..(1.476, 1.935, 1.810) verts 96 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Window_Painted_Spandrel at (1.477, 1.490, 1.490) box (1.480, 1.100, 1.205)..(1.480, 1.880, 1.775) verts 112 read True sub 1 pieces 1 
+  Left_Door_Window_Metal_Press_Lip at (1.477, 1.490, 1.490) box (1.481, 1.118, 1.233)..(1.481, 1.863, 1.748) verts 112 read True sub 1 pieces 1 
+  Left_Door_Window_Frame at (1.477, 1.490, 1.490) box (1.479, 1.123, 1.238)..(1.479, 1.858, 1.743) verts 112 read True sub 1 pieces 1 
+  Left_Door_Window_Recess_Return at (1.477, 1.490, 1.490) box (1.432, 1.153, 1.268)..(1.477, 1.828, 1.713) verts 112 read True sub 1 pieces 1 
+  Left_Door_Window_Inner_Finishing_Lip at (1.477, 1.490, 1.490) box (1.432, 1.138, 1.253)..(1.432, 1.843, 1.728) verts 112 read True sub 1 pieces 1 
+  Left_Door_Window_Fill at (1.477, 1.490, 1.490) box (1.467, 1.153, 1.268)..(1.467, 1.828, 1.713) verts 56 read True sub 1 pieces 1 
+  Left_Door_Latch at (1.490, 1.000, 1.220) box (1.478, 0.983, 1.160)..(1.503, 1.018, 1.280) verts 24 read True sub 1 pieces 1 BoxCollider
+  Door_Cream_Lower_Band at (1.478, 0.315, 1.490) box (1.477, 0.280, 1.175)..(1.479, 0.350, 1.805) verts 24 read True sub 1 pieces 1 BoxCollider
+  Door_Red_Band at (1.478, 0.365, 1.490) box (1.477, 0.350, 1.175)..(1.479, 0.380, 1.805) verts 24 read True sub 1 pieces 1 BoxCollider
+  Door_Cream_Upper_Band at (1.478, 0.400, 1.490) box (1.477, 0.380, 1.175)..(1.479, 0.420, 1.805) verts 24 read True sub 1 pieces 1 BoxCollider
+  Door_Sill_Pinstripe at (1.478, 1.110, 1.490) box (1.477, 1.093, 1.175)..(1.479, 1.128, 1.805) verts 24 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Inner_Lining at (1.417, 0.590, 1.490) box (1.416, 0.070, 1.190)..(1.419, 1.110, 1.790) verts 24 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Inner_Handle at (1.400, 0.990, 1.240) box (1.388, 0.978, 1.190)..(1.412, 1.003, 1.290) verts 24 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Lock_Case at (1.414, 0.970, 1.220) box (1.404, 0.910, 1.190)..(1.424, 1.030, 1.250) verts 24 read True sub 1 pieces 1 BoxCollider
+  Left_Door_Lock_Bolt at (1.448, 0.970, 1.153) box (1.437, 0.958, 1.131)..(1.459, 0.983, 1.176) verts 24 read True sub 1 pieces 1 BoxCollider
+  Exterior_Handle_Details at (1.447, 0.000, 1.840) 
+    Handle_Escutcheon at (1.489, 1.000, 1.220) box (1.485, 0.920, 1.192)..(1.493, 1.080, 1.248) verts 24 read True sub 1 pieces 1 
+    Escutcheon_Gasket at (1.484, 1.000, 1.220) box (1.482, 0.916, 1.188)..(1.486, 1.084, 1.252) verts 24 read True sub 1 pieces 1 
+    Handle_Standoff at (1.510, 1.000, 1.175) box (1.489, 0.993, 1.168)..(1.530, 1.007, 1.182) verts 88 read True sub 1 pieces 1 
+    Handle_Standoff at (1.510, 1.000, 1.265) box (1.489, 0.993, 1.258)..(1.530, 1.007, 1.272) verts 88 read True sub 1 pieces 1 
+    Rounded_Grip at (1.530, 1.000, 1.220) box (1.522, 0.992, 1.168)..(1.538, 1.008, 1.272) verts 88 read True sub 1 pieces 1 
+    Lock_Barrel at (1.495, 0.951, 1.220) box (1.489, 0.940, 1.209)..(1.501, 0.962, 1.231) verts 88 read True sub 1 pieces 1 
+    Keyway at (1.502, 0.951, 1.220) box (1.501, 0.945, 1.219)..(1.503, 0.957, 1.221) verts 24 read True sub 1 pieces 1 
+    Handle_Base_Screw at (1.493, 0.934, 1.220) box (1.489, 0.931, 1.217)..(1.496, 0.938, 1.224) verts 88 read True sub 1 pieces 1 
+    Handle_Base_Screw at (1.493, 1.066, 1.220) box (1.489, 1.063, 1.217)..(1.496, 1.070, 1.224) verts 88 read True sub 1 pieces 1 
+  EntryRef_GrabBar at (1.400, 1.120, 1.241) box (1.387, 0.620, 1.228)..(1.413, 1.620, 1.254) verts 88 read True sub 1 pieces 1 
+  EntryRef_GrabStandoff at (1.418, 0.660, 1.241) box (1.400, 0.652, 1.233)..(1.436, 0.668, 1.249) verts 88 read True sub 1 pieces 1 
+  EntryRef_GrabStandoff at (1.418, 1.580, 1.241) box (1.400, 1.572, 1.233)..(1.436, 1.588, 1.249) verts 88 read True sub 1 pieces 1 
+  EntryRef_Bezel at (1.447, 0.000, 1.840) box (1.424, 1.106, 1.221)..(1.436, 1.875, 1.760) verts 432 read True sub 1 pieces 1 
+== Toilet_Module_v1
+Toilet_Module_v1 at (0.000, 0.000, 0.000) ToiletWaterSlosh,WashroomLitter,ToiletBowlFlush,ToiletBasinWater
+  Shell_Lower_Blue_Shell_R at (0.000, 0.000, 0.000) box (-1.450, 0.020, 17.500)..(-1.440, 0.280, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Cream_Waist_Lower_R at (-1.445, 0.315, 18.350) box (-1.450, 0.280, 17.500)..(-1.440, 0.350, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Red_Waist_Line_R at (-1.445, 0.365, 18.350) box (-1.450, 0.350, 17.500)..(-1.440, 0.380, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Cream_Waist_Upper_R at (-1.445, 0.400, 18.350) box (-1.450, 0.380, 17.500)..(-1.440, 0.420, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Blue_Belt_Shell_R at (0.000, 0.000, 0.000) box (-1.450, 0.420, 17.500)..(-1.440, 1.080, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Window_Sill_R at (-1.445, 1.110, 18.350) box (-1.450, 1.080, 17.500)..(-1.440, 1.140, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Blue_Cant_Rail_R at (-1.445, 1.975, 18.350) box (-1.450, 1.920, 17.500)..(-1.440, 2.030, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Cream_Roof_Edge_R at (-1.445, 2.065, 18.350) box (-1.450, 2.030, 17.500)..(-1.440, 2.100, 19.200) verts 24 read True sub 1 pieces 1 
+  Sill_Pinstripe_R at (-1.453, 1.110, 18.350) box (-1.455, 1.093, 17.500)..(-1.451, 1.128, 19.200) verts 24 read True sub 1 pieces 1 
+  Rain_Rail_R at (-1.482, 2.018, 18.185) box (-1.500, 2.009, 17.170)..(-1.465, 2.027, 19.200) verts 24 read True sub 1 pieces 1 
+  Gutter_Upstand_R at (-1.468, 2.036, 18.185) box (-1.472, 2.019, 17.170)..(-1.464, 2.053, 19.200) verts 24 read True sub 1 pieces 1 
+  Gutter_Downturned_End_R at (-1.493, 1.999, 19.140) box (-1.502, 1.987, 19.131)..(-1.484, 2.011, 19.149) verts 24 read True sub 1 pieces 1 
+  Shell_Lower_Blue_Shell_L at (0.000, 0.000, 0.000) box (1.440, 0.020, 17.500)..(1.450, 0.280, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Cream_Waist_Lower_L at (1.445, 0.315, 18.350) box (1.440, 0.280, 17.500)..(1.450, 0.350, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Red_Waist_Line_L at (1.445, 0.365, 18.350) box (1.440, 0.350, 17.500)..(1.450, 0.380, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Cream_Waist_Upper_L at (1.445, 0.400, 18.350) box (1.440, 0.380, 17.500)..(1.450, 0.420, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Blue_Belt_Shell_L at (0.000, 0.000, 0.000) box (1.440, 0.420, 17.500)..(1.450, 1.080, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Window_Sill_L at (1.445, 1.110, 18.350) box (1.440, 1.080, 17.500)..(1.450, 1.140, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Blue_Cant_Rail_L at (1.445, 1.975, 18.350) box (1.440, 1.920, 17.500)..(1.450, 2.030, 19.200) verts 24 read True sub 1 pieces 1 
+  Shell_Cream_Roof_Edge_L at (1.445, 2.065, 18.350) box (1.440, 2.030, 17.500)..(1.450, 2.100, 19.200) verts 24 read True sub 1 pieces 1 
+  Sill_Pinstripe_L at (1.453, 1.110, 18.350) box (1.451, 1.093, 17.500)..(1.455, 1.128, 19.200) verts 24 read True sub 1 pieces 1 
+  Liner_Lower_L at (1.370, 0.520, 18.350) box (1.353, 0.000, 17.500)..(1.388, 1.040, 19.200) verts 24 read True sub 1 pieces 1 
+  Rain_Rail_L at (1.482, 2.018, 18.185) box (1.465, 2.009, 17.170)..(1.500, 2.027, 19.200) verts 24 read True sub 1 pieces 1 
+  Gutter_Upstand_L at (1.468, 2.036, 18.185) box (1.464, 2.019, 17.170)..(1.472, 2.053, 19.200) verts 24 read True sub 1 pieces 1 
+  Gutter_Downturned_End_L at (1.493, 1.999, 19.140) box (1.484, 1.987, 19.131)..(1.502, 2.011, 19.149) verts 24 read True sub 1 pieces 1 
+  Roof_Seam_Cover at (0.000, 0.000, 0.000) box (-1.430, 2.152, 17.440)..(1.430, 2.506, 17.560) verts 196 read True sub 1 pieces 1 
+  Wall_Upper_R at (-1.450, 1.530, 18.350) box (-1.490, 1.130, 17.500)..(-1.410, 1.930, 19.200) verts 24 read True sub 1 pieces 1 
+  Wall_Upper_L_Below at (1.450, 1.230, 18.350) box (1.410, 1.130, 17.500)..(1.490, 1.330, 19.200) verts 24 read True sub 1 pieces 1 
+  Wall_Upper_L_Above at (1.450, 1.850, 18.350) box (1.410, 1.770, 17.500)..(1.490, 1.930, 19.200) verts 24 read True sub 1 pieces 1 
+  Wall_Upper_L_Fore at (1.450, 1.550, 17.800) box (1.410, 1.330, 17.500)..(1.490, 1.770, 18.100) verts 24 read True sub 1 pieces 1 
+  Wall_Upper_L_Aft at (1.450, 1.550, 18.900) box (1.410, 1.330, 18.600)..(1.490, 1.770, 19.200) verts 24 read True sub 1 pieces 1 
+  Window_Glass_In at (1.436, 1.550, 18.350) box (1.436, 1.330, 18.100)..(1.436, 1.770, 18.600) verts 108 read True sub 1 pieces 1 
+  Window_Bezel_In at (1.381, 1.550, 18.350) box (1.381, 1.275, 18.045)..(1.381, 1.825, 18.655) verts 216 read True sub 1 pieces 1 
+  Window_Glass_Sheen at (1.433, 1.550, 18.350) box (1.433, 1.330, 18.100)..(1.433, 1.770, 18.600) verts 108 read True sub 1 pieces 1 
+  Window_Frame_Ring at (1.497, 1.550, 18.350) box (1.497, 1.296, 18.066)..(1.497, 1.804, 18.634) verts 216 read True sub 1 pieces 1 
+  Window_Corner_Fill at (1.497, 1.550, 18.350) box (1.410, 1.330, 18.100)..(1.490, 1.770, 18.600) verts 384 read True sub 1 pieces 4 [(1.41, 1.69, 18.52)..(1.49, 1.77, 18.60)] [(1.41, 1.69, 18.10)..(1.49, 1.77, 18.19)] [(1.41, 1.33, 18.10)..(1.49, 1.42, 18.19)] [(1.41, 1.33, 18.52)..(1.49, 1.42, 18.60)] 
+  Window_Ext_Fore at (1.491, 1.550, 17.800) box (1.490, 1.330, 17.500)..(1.493, 1.770, 18.100) verts 24 read True sub 1 pieces 1 
+  Window_Ext_Aft at (1.491, 1.550, 18.900) box (1.490, 1.330, 18.600)..(1.493, 1.770, 19.200) verts 24 read True sub 1 pieces 1 
+  Barrel_Roof_Toilet at (0.000, 0.000, 0.000) box (-1.450, 2.100, 17.500)..(1.450, 2.484, 19.200) verts 132 read True sub 1 pieces 1 
+  Ceiling_Arch at (0.000, 0.000, 0.000) box (-1.410, 1.990, 17.460)..(1.410, 2.380, 19.200) verts 70 read True sub 1 pieces 1 
+  Front_Wall_Arch_Fill at (0.000, 0.000, 0.000) box (0.510, 2.000, 17.455)..(1.450, 2.359, 17.455) verts 100 read True sub 1 pieces 1 
+  Floor at (0.000, -0.045, 18.350) box (-1.400, -0.090, 17.500)..(1.400, 0.000, 19.200) verts 24 read True sub 1 pieces 1 
+  Passage_Mat at (-0.455, 0.005, 18.213) box (-1.300, 0.000, 17.275)..(0.390, 0.010, 19.150) verts 24 read True sub 1 pieces 1 
+  Cell_Floor_Mat at (0.890, 0.005, 18.350) box (0.430, 0.000, 17.545)..(1.350, 0.010, 19.155) verts 24 read True sub 1 pieces 1 
+  Cell_Skirting_Window at (1.343, 0.045, 18.350) box (1.336, 0.005, 17.545)..(1.350, 0.085, 19.155) verts 24 read True sub 1 pieces 1 
+  Cell_Skirting_Rear at (0.890, 0.045, 19.148) box (0.430, 0.005, 19.141)..(1.350, 0.085, 19.155) verts 24 read True sub 1 pieces 1 
+  Floor_Drain at (0.000, 0.006, 0.000) 
+    Drain_Moat at (0.890, 0.011, 18.200) box (0.815, 0.010, 18.125)..(0.965, 0.011, 18.275) verts 24 read True sub 1 pieces 1 
+    Drain_Frame_N at (0.890, 0.013, 18.277) box (0.805, 0.011, 18.269)..(0.975, 0.015, 18.285) verts 24 read True sub 1 pieces 1 
+    Drain_Frame_S at (0.890, 0.013, 18.123) box (0.805, 0.011, 18.115)..(0.975, 0.015, 18.131) verts 24 read True sub 1 pieces 1 
+    Drain_Frame_E at (0.967, 0.013, 18.200) box (0.959, 0.011, 18.131)..(0.975, 0.015, 18.269) verts 24 read True sub 1 pieces 1 
+    Drain_Frame_W at (0.813, 0.013, 18.200) box (0.805, 0.011, 18.131)..(0.821, 0.015, 18.269) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.824, 0.013, 18.200) box (0.820, 0.011, 18.130)..(0.828, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.841, 0.013, 18.200) box (0.836, 0.011, 18.130)..(0.845, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.857, 0.013, 18.200) box (0.853, 0.011, 18.130)..(0.861, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.874, 0.013, 18.200) box (0.869, 0.011, 18.130)..(0.878, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.890, 0.013, 18.200) box (0.886, 0.011, 18.130)..(0.894, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.907, 0.013, 18.200) box (0.902, 0.011, 18.130)..(0.911, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.923, 0.013, 18.200) box (0.919, 0.011, 18.130)..(0.927, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.940, 0.013, 18.200) box (0.935, 0.011, 18.130)..(0.944, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Bar at (0.956, 0.013, 18.200) box (0.952, 0.011, 18.130)..(0.960, 0.014, 18.270) verts 24 read True sub 1 pieces 1 
+    Drain_Cross_Rib at (0.890, 0.012, 18.200) box (0.821, 0.011, 18.196)..(0.959, 0.013, 18.204) verts 24 read True sub 1 pieces 1 
+    Drain_Corner_Screw at (0.813, 0.015, 18.123) box (0.809, 0.015, 18.119)..(0.817, 0.016, 18.127) verts 88 read True sub 1 pieces 1 
+    Drain_Corner_Screw at (0.813, 0.015, 18.277) box (0.809, 0.015, 18.273)..(0.817, 0.016, 18.281) verts 88 read True sub 1 pieces 1 
+    Drain_Corner_Screw at (0.967, 0.015, 18.123) box (0.963, 0.015, 18.119)..(0.971, 0.016, 18.127) verts 88 read True sub 1 pieces 1 
+    Drain_Corner_Screw at (0.967, 0.015, 18.277) box (0.963, 0.015, 18.273)..(0.971, 0.016, 18.281) verts 88 read True sub 1 pieces 1 
+  Waste_Bin at (1.235, 0.000, 18.240) ToiletBin
+    Waste_Bin_Shell at (1.235, 0.000, 18.240) box (1.132, 0.000, 18.137)..(1.338, 0.304, 18.343) verts 360 read True sub 1 pieces 1 
+    Waste_Bin_Bag at (1.235, 0.000, 18.240) box (1.126, 0.040, 18.131)..(1.344, 0.314, 18.349) verts 240 read True sub 1 pieces 1 
+    Trash_0 (off) at (1.235, 0.000, 18.240) box (1.205, -0.028, 18.213)..(1.262, 0.025, 18.269) verts 648 read True sub 1 pieces 1 
+    Trash_1 (off) at (1.235, 0.000, 18.240) box (1.199, -0.037, 18.203)..(1.272, 0.033, 18.276) verts 648 read True sub 1 pieces 1 
+    Trash_2 (off) at (1.235, 0.000, 18.240) box (1.201, -0.032, 18.208)..(1.266, 0.029, 18.274) verts 648 read True sub 1 pieces 1 
+    Trash_3 (off) at (1.235, 0.000, 18.240) box (1.205, -0.032, 18.210)..(1.264, 0.033, 18.272) verts 420 read True sub 1 pieces 1 
+    Trash_4 (off) at (1.235, 0.000, 18.240) box (1.205, -0.051, 18.210)..(1.265, 0.052, 18.270) verts 280 read True sub 1 pieces 1 
+    Trash_5 (off) at (1.235, 0.000, 18.240) box (1.202, -0.041, 18.207)..(1.268, 0.044, 18.273) verts 224 read True sub 1 pieces 1 
+    Trash_6 (off) at (1.235, 0.000, 18.240) box (1.195, -0.011, 18.213)..(1.276, 0.008, 18.267) verts 320 read True sub 1 pieces 1 
+    Trash_7 (off) at (1.235, 0.000, 18.240) box (1.194, -0.038, 18.203)..(1.271, 0.034, 18.280) verts 648 read True sub 1 pieces 1 
+    Trash_8 (off) at (1.235, 0.000, 18.240) box (1.201, -0.036, 18.204)..(1.271, 0.032, 18.275) verts 648 read True sub 1 pieces 1 
+    Trash_9 (off) at (1.235, 0.000, 18.240) box (1.202, -0.031, 18.209)..(1.265, 0.028, 18.273) verts 648 read True sub 1 pieces 1 
+    Trash_10 (off) at (1.235, 0.000, 18.240) box (1.205, -0.032, 18.210)..(1.264, 0.033, 18.272) verts 420 read True sub 1 pieces 1 
+    Trash_11 (off) at (1.235, 0.000, 18.240) box (1.205, -0.051, 18.210)..(1.265, 0.052, 18.270) verts 280 read True sub 1 pieces 1 
+    Trash_12 (off) at (1.235, 0.000, 18.240) box (1.202, -0.041, 18.207)..(1.268, 0.044, 18.273) verts 224 read True sub 1 pieces 1 
+    Trash_13 (off) at (1.235, 0.000, 18.240) box (1.195, -0.011, 18.213)..(1.276, 0.008, 18.267) verts 320 read True sub 1 pieces 1 
+    Trash_14 (off) at (1.235, 0.000, 18.240) box (1.196, -0.037, 18.204)..(1.270, 0.033, 18.279) verts 648 read True sub 1 pieces 1 
+    Trash_15 (off) at (1.235, 0.000, 18.240) box (1.202, -0.035, 18.205)..(1.270, 0.031, 18.274) verts 648 read True sub 1 pieces 1 
+    Trash_16 (off) at (1.235, 0.000, 18.240) box (1.203, -0.030, 18.210)..(1.264, 0.027, 18.272) verts 648 read True sub 1 pieces 1 
+    Trash_17 (off) at (1.235, 0.000, 18.240) box (1.205, -0.032, 18.210)..(1.264, 0.033, 18.272) verts 420 read True sub 1 pieces 1 
+    Trash_18 (off) at (1.235, 0.000, 18.240) box (1.205, -0.051, 18.210)..(1.265, 0.052, 18.270) verts 280 read True sub 1 pieces 1 
+    Trash_19 (off) at (1.235, 0.000, 18.240) box (1.202, -0.041, 18.207)..(1.268, 0.044, 18.273) verts 224 read True sub 1 pieces 1 
+    Trash_20 (off) at (1.235, 0.000, 18.240) box (1.195, -0.011, 18.213)..(1.276, 0.008, 18.267) verts 320 read True sub 1 pieces 1 
+    Trash_21 (off) at (1.235, 0.000, 18.240) box (1.197, -0.036, 18.205)..(1.269, 0.032, 18.278) verts 648 read True sub 1 pieces 1 
+    Trash_22 (off) at (1.235, 0.000, 18.240) box (1.203, -0.034, 18.207)..(1.269, 0.029, 18.273) verts 648 read True sub 1 pieces 1 
+    Trash_23 (off) at (1.235, 0.000, 18.240) box (1.204, -0.029, 18.212)..(1.263, 0.026, 18.271) verts 648 read True sub 1 pieces 1 
+    Trash_24 (off) at (1.235, 0.000, 18.240) box (1.205, -0.032, 18.210)..(1.264, 0.033, 18.272) verts 420 read True sub 1 pieces 1 
+    Trash_25 (off) at (1.235, 0.000, 18.240) box (1.205, -0.051, 18.210)..(1.265, 0.052, 18.270) verts 280 read True sub 1 pieces 1 
+    Trash_26 (off) at (1.235, 0.000, 18.240) box (1.202, -0.041, 18.207)..(1.268, 0.044, 18.273) verts 224 read True sub 1 pieces 1 
+    Trash_27 (off) at (1.235, 0.000, 18.240) box (1.195, -0.011, 18.213)..(1.276, 0.008, 18.267) verts 320 read True sub 1 pieces 1 
+  Waste_Bin_Foot at (1.235, 0.010, 18.240) box (1.133, 0.000, 18.138)..(1.338, 0.020, 18.343) verts 88 read True sub 1 pieces 1 
+  Litter_Floor_0 (off) at (0.580, 0.034, 18.340) box (0.544, -0.003, 18.303)..(0.617, 0.067, 18.376) verts 648 read True sub 1 pieces 1 LitterPiece
+    Holo_Action_Litter_0 at (0.580, 0.149, 18.340) HoloAction
+  Litter_Floor_1 (off) at (0.740, 0.034, 17.920) box (0.682, -0.014, 17.883)..(0.799, 0.082, 17.957) verts 280 read True sub 1 pieces 1 LitterPiece
+    Holo_Action_Litter_1 at (0.827, 0.058, 17.923) HoloAction
+  Litter_Floor_2 (off) at (1.130, 0.034, 18.050) box (1.076, -0.024, 18.008)..(1.189, 0.094, 18.095) verts 648 read True sub 1 pieces 1 LitterPiece
+    Holo_Action_Litter_2 at (1.137, 0.018, 17.929) HoloAction
+  Litter_Floor_3 (off) at (0.620, 0.034, 18.600) box (0.567, -0.017, 18.552)..(0.673, 0.087, 18.648) verts 420 read True sub 1 pieces 1 LitterPiece
+    Holo_Action_Litter_3 at (0.554, 0.079, 18.668) HoloAction
+  Litter_Floor_4 (off) at (1.120, 0.034, 18.360) box (1.080, 0.004, 18.324)..(1.158, 0.065, 18.399) verts 320 read True sub 1 pieces 1 LitterPiece
+    Holo_Action_Litter_4 at (1.177, 0.019, 18.292) HoloAction
+  Holo_Action_Bin_Throw at (1.215, 0.460, 18.240) HoloAction
+  Holo_Action_Bin_Empty at (1.215, 0.560, 18.240) HoloAction
+  Holo_Action_Call_Cleaner at (0.370, 1.300, 17.660) HoloAction
+  Threshold_Strip_Cell at (0.410, 0.007, 17.960) box (0.370, 0.000, 17.600)..(0.450, 0.014, 18.320) verts 24 read True sub 1 pieces 1 
+  Underframe_Continuation at (0.000, -0.190, 18.353) box (-1.225, -0.315, 17.500)..(1.225, -0.065, 19.205) verts 96 read True sub 1 pieces 1 
+  Front_Wall_Low at (0.980, 0.530, 17.500) box (0.510, 0.000, 17.455)..(1.450, 1.060, 17.545) verts 24 read True sub 1 pieces 1 
+  Front_Wall_Up at (0.980, 1.590, 17.500) box (0.510, 1.060, 17.455)..(1.450, 2.120, 17.545) verts 24 read True sub 1 pieces 1 
+  Rear_Corner at (0.000, 0.000, 0.000) 
+    Cell_Cove_Ceiling at (0.000, 0.000, 0.000) box (0.433, 2.080, 17.568)..(1.347, 2.361, 19.132) verts 2600 read False sub 1 pieces 4 [(0.50, 2.12, 17.57)..(1.28, 2.36, 17.74)] [(0.50, 2.12, 18.96)..(1.28, 2.36, 19.13)] [(0.43, 2.29, 17.64)..(0.61, 2.36, 19.07)] [(1.17, 2.08, 17.64)..(1.35, 2.16, 19.07)] 
+    Cell_Round_Cream at (0.000, 0.000, 0.000) box (0.430, 0.012, 17.565)..(1.350, 2.000, 19.135) verts 308 read False sub 1 pieces 7 [(0.43, 0.01, 17.57)..(0.50, 2.00, 17.64)] [(1.28, 0.01, 17.57)..(1.35, 2.00, 17.64)] [(0.43, 0.01, 19.07)..(0.50, 2.00, 19.14)] [(1.28, 0.01, 19.07)..(1.35, 2.00, 19.14)] [(0.50, 0.01, 17.57)..(1.28, 0.06, 17.61)] [(0.50, 0.01, 19.09)..(1.28, 0.06, 19.14)] [(1.31, 0.01, 17.64)..(1.35, 0.06, 19.07)] 
+    Rear_Corner_Ceiling at (0.000, 0.000, 0.000) box (0.380, 1.960, 17.187)..(1.450, 2.364, 17.575) verts 3450 read False sub 1 pieces 1 
+    Rear_Corner_Cream at (0.000, 0.000, 0.000) box (0.390, 1.060, 17.455)..(0.510, 2.367, 17.575) verts 84 read False sub 1 pieces 1 
+    Rear_Corner_Liner at (0.000, 0.000, 0.000) box (0.390, 0.000, 17.455)..(0.510, 1.060, 17.575) verts 84 read False sub 1 pieces 1 
+  Partition_Stub_Low at (0.410, 0.530, 17.588) box (0.390, 0.000, 17.575)..(0.430, 1.060, 17.600) verts 24 read True sub 1 pieces 1 
+  Partition_Stub_Up at (0.410, 1.730, 17.588) box (0.390, 1.060, 17.575)..(0.430, 2.400, 17.600) verts 24 read True sub 1 pieces 1 
+  Partition_Rear_Low at (0.410, 0.530, 18.738) box (0.390, 0.000, 18.320)..(0.430, 1.060, 19.155) verts 24 read True sub 1 pieces 1 
+  Partition_Rear_Up at (0.410, 1.730, 18.738) box (0.390, 1.060, 18.320)..(0.430, 2.400, 19.155) verts 24 read True sub 1 pieces 1 
+  Partition_Header at (0.410, 2.200, 17.960) box (0.390, 2.000, 17.600)..(0.430, 2.400, 18.320) verts 24 read True sub 1 pieces 1 
+  Lining_Front_Low at (0.890, 0.530, 17.555) box (0.430, 0.000, 17.545)..(1.350, 1.060, 17.565) verts 24 read True sub 1 pieces 1 
+  Lining_Front_Up at (0.890, 1.590, 17.555) box (0.430, 1.060, 17.545)..(1.350, 2.120, 17.565) verts 24 read True sub 1 pieces 1 
+  Lining_Rear_Low at (0.890, 0.530, 19.145) box (0.430, 0.000, 19.135)..(1.350, 1.060, 19.155) verts 24 read True sub 1 pieces 1 
+  Lining_Rear_Up at (0.890, 1.590, 19.145) box (0.430, 1.060, 19.135)..(1.350, 2.120, 19.155) verts 24 read True sub 1 pieces 1 
+  Lining_Side_Low at (1.370, 0.530, 18.350) box (1.353, 0.000, 17.565)..(1.388, 1.060, 19.135) verts 24 read True sub 1 pieces 1 
+  Lining_Side_Below at (1.395, 1.195, 18.350) box (1.385, 1.060, 17.565)..(1.405, 1.330, 19.135) verts 24 read True sub 1 pieces 1 
+  Lining_Side_Above at (1.395, 1.895, 18.350) box (1.385, 1.770, 17.565)..(1.405, 2.020, 19.135) verts 24 read True sub 1 pieces 1 
+  Lining_Side_Fore at (1.395, 1.550, 17.833) box (1.385, 1.330, 17.565)..(1.405, 1.770, 18.100) verts 24 read True sub 1 pieces 1 
+  Lining_Side_Aft at (1.395, 1.550, 18.868) box (1.385, 1.330, 18.600)..(1.405, 1.770, 19.135) verts 24 read True sub 1 pieces 1 
+  Toilet_Door at (0.000, 0.000, 0.000) ToiletSlidingDoor
+    Door_Louvre_Back at (0.391, 0.310, 17.960) box (0.388, 0.210, 17.710)..(0.394, 0.410, 18.210) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Slat at (0.389, 0.225, 17.960) box (0.376, 0.214, 17.725)..(0.402, 0.236, 18.195) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Slat at (0.389, 0.259, 17.960) box (0.376, 0.248, 17.725)..(0.402, 0.270, 18.195) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Slat at (0.389, 0.293, 17.960) box (0.376, 0.282, 17.725)..(0.402, 0.304, 18.195) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Slat at (0.389, 0.327, 17.960) box (0.376, 0.316, 17.725)..(0.402, 0.338, 18.195) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Slat at (0.389, 0.361, 17.960) box (0.376, 0.350, 17.725)..(0.402, 0.372, 18.195) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Slat at (0.389, 0.395, 17.960) box (0.376, 0.384, 17.725)..(0.402, 0.406, 18.195) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Frame_Top at (0.392, 0.415, 17.960) box (0.382, 0.408, 17.700)..(0.402, 0.422, 18.220) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Frame_Bot at (0.392, 0.205, 17.960) box (0.382, 0.198, 17.700)..(0.402, 0.212, 18.220) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Frame_L at (0.392, 0.310, 17.707) box (0.382, 0.198, 17.700)..(0.402, 0.422, 17.714) verts 24 read True sub 1 pieces 1 
+    Door_Louvre_Frame_R at (0.392, 0.310, 18.213) box (0.382, 0.198, 18.206)..(0.402, 0.422, 18.220) verts 24 read True sub 1 pieces 1 
+    Door_Edge_Seal at (0.410, 1.000, 18.308) box (0.395, 0.050, 18.301)..(0.425, 1.950, 18.315) verts 24 read True sub 1 pieces 1 
+    Door_Glass at (0.000, 0.000, 0.000) box (0.386, 1.254, 17.788)..(0.391, 1.786, 18.012) verts 192 read False sub 1 pieces 1 
+    Door_Leaf at (0.000, 0.000, 0.000) box (0.389, 0.020, 17.600)..(0.428, 2.000, 18.320) verts 384 read False sub 1 pieces 3 [(0.39, 0.02, 17.60)..(0.43, 2.00, 18.32)] [(0.39, 0.85, 17.68)..(0.39, 1.95, 18.24)] [(0.39, 0.33, 17.68)..(0.39, 0.95, 18.24)] 
+    Door_Steel at (0.000, 0.000, 0.000) box (0.344, 0.020, 17.599)..(0.430, 2.000, 18.321) verts 1072 read False sub 1 pieces 8 [(0.39, 0.02, 17.62)..(0.43, 0.18, 18.30)] [(0.39, 0.73, 18.19)..(0.39, 1.23, 18.25)] [(0.36, 0.79, 18.21)..(0.39, 0.81, 18.23)] [(0.36, 1.15, 18.21)..(0.39, 1.17, 18.23)] [(0.34, 0.74, 18.21)..(0.37, 1.22, 18.23)] [(0.39, 0.02, 18.31)..(0.43, 2.00, 18.32)] [(0.39, 0.02, 17.60)..(0.43, 2.00, 17.61)] [(0.38, 1.24, 17.77)..(0.39, 1.80, 18.03)] 
+    Holo_Action_Door_Passage at (0.340, 1.080, 18.200) HoloAction
+    Holo_Action_Door_Cell at (0.490, 1.080, 18.200) HoloAction
+  Sign_Face at (0.000, 0.000, 0.000) box (0.385, 2.115, 17.770)..(0.385, 2.225, 18.150) verts 4 read False sub 1 pieces 1 
+  Sign_Plate at (0.000, 0.000, 0.000) box (0.386, 2.105, 17.760)..(0.394, 2.235, 18.160) verts 96 read False sub 1 pieces 1 
+  Sign_Steel at (0.000, 0.000, 0.000) box (0.384, 2.090, 17.745)..(0.398, 2.250, 18.175) verts 368 read False sub 1 pieces 1 
+  Hot_Water_Bay at (0.000, 0.000, 0.000) 
+    Bay_Button_Green at (0.000, 0.000, 0.000) box (0.290, 1.554, 18.656)..(0.300, 1.583, 18.685) verts 80 read False sub 1 pieces 1 
+    Bay_Button_Red at (0.000, 0.000, 0.000) box (0.290, 1.554, 18.776)..(0.300, 1.583, 18.805) verts 80 read False sub 1 pieces 1 
+    Bay_Dark at (0.000, 0.000, 0.000) box (0.298, 1.095, 18.643)..(0.304, 1.555, 18.817) verts 192 read False sub 1 pieces 2 [(0.30, 1.10, 18.64)..(0.30, 1.36, 18.82)] [(0.30, 1.46, 18.64)..(0.30, 1.56, 18.82)] 
+    Bay_Led_Amber at (0.000, 0.000, 0.000) box (0.297, 1.463, 18.674)..(0.301, 1.475, 18.786) verts 288 read False sub 1 pieces 3 [(0.30, 1.46, 18.67)..(0.30, 1.48, 18.69)] [(0.30, 1.46, 18.72)..(0.30, 1.48, 18.74)] [(0.30, 1.46, 18.77)..(0.30, 1.48, 18.79)] 
+    Bay_Pillar_Cream at (0.000, 0.000, 0.000) box (0.285, 1.060, 18.340)..(0.390, 2.378, 19.120) verts 136 read False sub 1 pieces 1 
+    Bay_Pillar_Liner at (0.000, 0.000, 0.000) box (0.285, 0.020, 18.340)..(0.390, 1.060, 19.120) verts 428 read False sub 1 pieces 1 
+    Bay_Rim at (0.000, 0.000, 0.000) box (0.283, 0.944, 18.592)..(0.312, 1.656, 18.868) verts 216 read False sub 1 pieces 1 
+    Bay_Steel at (0.000, 0.000, 0.000) box (0.263, 0.969, 18.608)..(0.386, 1.631, 18.852) verts 2200 read False sub 1 pieces 23 
+  Text at (0.293, 1.530, 18.793) TextMesh,WorldTextDepth
+  Text at (0.293, 1.530, 18.673) TextMesh,WorldTextDepth
+  Text at (0.293, 1.484, 18.733) TextMesh,WorldTextDepth
+  Door_Track at (0.394, 2.022, 17.950) box (0.383, 2.012, 17.600)..(0.405, 2.032, 18.300) verts 24 read True sub 1 pieces 1 
+  Door_Track_Rear at (0.414, 2.022, 18.718) box (0.404, 2.012, 18.300)..(0.424, 2.032, 19.135) verts 24 read True sub 1 pieces 1 
+  Toilet_Fixtures at (0.000, 0.000, 0.000) 
+    Basin at (0.000, 0.000, 0.000) box (0.656, 0.620, 17.565)..(1.124, 0.911, 17.929) verts 2115 read False sub 4 pieces 9 [(0.66, 0.71, 17.57)..(1.12, 0.87, 17.93)] [(0.66, 0.86, 17.57)..(1.12, 0.91, 17.59)] [(0.74, 0.69, 17.57)..(1.04, 0.71, 17.65)] [(0.83, 0.74, 17.69)..(0.95, 0.75, 17.80)] [(0.86, 0.72, 17.71)..(0.92, 0.74, 17.78)] [(0.86, 0.74, 17.71)..(0.92, 0.74, 17.78)] [(0.87, 0.84, 17.60)..(0.92, 0.85, 17.60)] [(0.73, 0.62, 17.58)..(0.75, 0.71, 17.68)] [(1.03, 0.62, 17.58)..(1.05, 0.71, 17.68)] 
+    Basin_Tap at (0.000, 0.000, 0.000) box (0.844, 0.866, 17.591)..(0.936, 0.982, 17.780) verts 1344 read False sub 2 pieces 4 [(0.87, 0.92, 17.62)..(0.91, 0.98, 17.78)] [(0.84, 0.87, 17.59)..(0.94, 0.90, 17.68)] [(0.87, 0.89, 17.61)..(0.91, 0.94, 17.66)] [(0.87, 0.91, 17.75)..(0.91, 0.92, 17.78)] 
+    Basin_Tap_Lever at (0.000, 0.000, 0.000) box (0.898, 0.915, 17.627)..(1.001, 0.973, 17.659) verts 222 read False sub 1 pieces 2 [(0.90, 0.92, 17.63)..(0.98, 0.97, 17.66)] [(0.96, 0.95, 17.63)..(1.00, 0.97, 17.66)] 
+    Basin_Trap at (0.000, 0.000, 0.000) box (0.856, -0.034, 17.565)..(0.924, 0.722, 17.773) verts 687 read False sub 1 pieces 4 [(0.87, 0.44, 17.61)..(0.91, 0.72, 17.76)] [(0.86, 0.70, 17.72)..(0.92, 0.72, 17.77)] [(0.86, -0.03, 17.58)..(0.92, 0.03, 17.59)] [(0.86, 0.43, 17.57)..(0.92, 0.49, 17.58)] 
+    Ceiling_Light at (0.000, 0.000, -0.400) box (0.740, 2.280, 17.798)..(1.040, 2.340, 18.102) verts 832 read False sub 2 pieces 5 [(0.74, 2.28, 17.80)..(1.04, 2.34, 18.10)] [(0.98, 2.28, 18.04)..(1.00, 2.29, 18.06)] [(0.78, 2.32, 18.04)..(0.80, 2.33, 18.06)] [(0.78, 2.32, 17.84)..(0.80, 2.33, 17.86)] [(0.98, 2.28, 17.84)..(1.00, 2.29, 17.86)] 
+    Ceiling_Light_Diffuser at (0.000, 0.000, -0.400) box (0.773, 2.279, 17.832)..(1.006, 2.327, 18.068) verts 273 read False sub 1 pieces 1 
+    Grab_Rail at (0.000, 0.000, 0.000) box (1.288, 0.864, 18.424)..(1.350, 0.936, 19.076) verts 1178 read False sub 1 pieces 9 [(1.29, 0.88, 18.44)..(1.35, 0.92, 19.06)] [(1.33, 0.86, 18.42)..(1.35, 0.94, 18.50)] [(1.33, 0.86, 19.00)..(1.35, 0.94, 19.08)] [(1.30, 0.89, 18.59)..(1.35, 0.91, 18.61)] [(1.34, 0.87, 18.57)..(1.35, 0.93, 18.63)] [(1.30, 0.88, 18.58)..(1.31, 0.92, 18.62)] [(1.30, 0.89, 18.89)..(1.35, 0.91, 18.91)] [(1.34, 0.87, 18.87)..(1.35, 0.93, 18.93)] [(1.30, 0.88, 18.88)..(1.31, 0.92, 18.92)] 
+    Mirror at (0.000, 0.000, 0.000) box (0.686, 1.196, 17.568)..(1.094, 1.804, 17.587) verts 799 read False sub 3 pieces 6 [(0.71, 1.22, 17.57)..(1.07, 1.78, 17.57)] [(0.69, 1.20, 17.57)..(1.09, 1.80, 17.58)] [(0.71, 1.77, 17.58)..(0.72, 1.78, 17.59)] [(0.71, 1.22, 17.58)..(0.72, 1.23, 17.59)] [(1.06, 1.77, 17.58)..(1.07, 1.78, 17.59)] [(1.06, 1.22, 17.58)..(1.07, 1.23, 17.59)] 
+    Paper_Holder at (0.000, 0.000, 0.000) box (1.228, 0.585, 18.521)..(1.350, 0.786, 18.719) verts 915 read False sub 3 pieces 7 [(1.23, 0.64, 18.58)..(1.35, 0.76, 18.67)] [(1.23, 0.59, 18.58)..(1.25, 0.69, 18.67)] [(1.34, 0.62, 18.53)..(1.35, 0.78, 18.72)] [(1.25, 0.62, 18.52)..(1.35, 0.78, 18.53)] [(1.25, 0.62, 18.71)..(1.35, 0.78, 18.72)] [(1.25, 0.78, 18.52)..(1.35, 0.79, 18.72)] [(1.27, 0.67, 18.57)..(1.31, 0.72, 18.67)] 
+    Soap_Dispenser at (0.000, 0.000, 0.000) box (1.210, 1.035, 17.566)..(1.310, 1.245, 17.669) verts 557 read False sub 3 pieces 3 [(1.22, 1.04, 17.58)..(1.30, 1.21, 17.67)] [(1.21, 1.04, 17.57)..(1.31, 1.25, 17.58)] [(1.25, 1.08, 17.67)..(1.27, 1.18, 17.67)] 
+    Soap_Pump at (0.000, 0.000, 0.000) box (1.234, 1.216, 17.597)..(1.286, 1.262, 17.669) verts 294 read False sub 2 pieces 2 [(1.25, 1.24, 17.62)..(1.27, 1.26, 17.67)] [(1.23, 1.22, 17.60)..(1.29, 1.25, 17.65)] 
+    Toilet_Bowl at (0.000, 0.000, 0.000) box (0.694, 0.010, 18.400)..(1.086, 0.480, 19.136) verts 5364 read False sub 4 pieces 4 [(0.71, 0.38, 18.99)..(1.07, 0.48, 19.14)] [(0.69, 0.01, 18.40)..(1.09, 0.41, 18.99)] [(0.73, 0.01, 18.76)..(0.79, 0.04, 18.81)] [(0.99, 0.01, 18.76)..(1.05, 0.04, 18.81)] 
+    Toilet_Cistern at (0.000, 0.000, 0.000) box (0.665, 0.300, 18.965)..(1.115, 0.988, 19.145) verts 674 read False sub 2 pieces 5 [(0.78, 0.97, 19.02)..(0.85, 0.99, 19.09)] [(0.94, 0.97, 19.03)..(0.99, 0.99, 19.08)] [(1.08, 0.30, 19.11)..(1.10, 0.52, 19.13)] [(0.68, 0.47, 18.98)..(1.10, 0.94, 19.14)] [(0.67, 0.94, 18.97)..(1.12, 0.97, 19.15)] 
+    Toilet_Lid at (0.000, 0.000, 0.000) box (0.686, 0.434, 18.946)..(1.094, 1.030, 19.009) verts 262 read False sub 1 pieces 1 
+    Toilet_Seat at (0.000, 0.000, 0.000) box (0.680, 0.398, 18.395)..(1.100, 0.449, 19.003) verts 804 read False sub 3 pieces 5 [(0.68, 0.41, 18.40)..(1.10, 0.44, 19.00)] [(0.76, 0.42, 18.97)..(0.80, 0.45, 19.00)] [(0.98, 0.42, 18.97)..(1.02, 0.45, 19.00)] [(0.78, 0.40, 18.43)..(0.80, 0.41, 18.46)] [(0.98, 0.40, 18.43)..(1.00, 0.41, 18.46)] 
+    Vent_Grille at (0.000, 0.000, 0.000) box (0.700, 1.820, 19.105)..(1.080, 1.980, 19.136) verts 1170 read False sub 2 pieces 7 [(0.70, 1.82, 19.13)..(1.08, 1.98, 19.14)] [(0.73, 1.84, 19.10)..(1.06, 1.86, 19.13)] [(0.73, 1.87, 19.10)..(1.06, 1.88, 19.13)] [(0.73, 1.89, 19.10)..(1.06, 1.91, 19.13)] [(0.73, 1.92, 19.10)..(1.06, 1.93, 19.13)] [(0.73, 1.94, 19.10)..(1.06, 1.96, 19.13)] [(0.72, 1.84, 19.12)..(1.06, 1.96, 19.13)] 
+    Ceiling_Light at (0.000, 0.000, 0.400) box (0.740, 2.280, 18.598)..(1.040, 2.340, 18.902) verts 832 read False sub 2 pieces 5 [(0.74, 2.28, 18.60)..(1.04, 2.34, 18.90)] [(0.98, 2.28, 18.84)..(1.00, 2.29, 18.86)] [(0.78, 2.32, 18.84)..(0.80, 2.33, 18.86)] [(0.78, 2.32, 18.64)..(0.80, 2.33, 18.66)] [(0.98, 2.28, 18.64)..(1.00, 2.29, 18.66)] 
+    Ceiling_Light_Diffuser_2 at (0.000, 0.000, 0.400) box (0.773, 2.279, 18.632)..(1.006, 2.327, 18.868) verts 273 read False sub 1 pieces 1 
+  Mirror_Plane at (0.890, 1.500, 17.569) PlanarMirror
+  Toilet_Tap at (0.000, 0.000, 0.000) ToiletTap
+  Tap_Lever_Pivot at (0.902, 0.925, 17.637) 
+  Tap_Stream (off) at (0.890, 0.905, 17.762) box (0.886, -0.095, 17.758)..(0.895, 0.905, 17.767) verts 8 read True sub 1 pieces 2 [(0.89, -0.10, 17.76)..(0.89, 0.91, 17.76)] [(0.89, -0.10, 17.76)..(0.89, 0.91, 17.77)] 
+  Tap_Ripple (off) at (0.890, 0.749, 17.762) box (0.848, 0.749, 17.720)..(0.933, 0.749, 17.805) verts 4 read True sub 1 pieces 1 
+  Holo_Action_Tap at (0.950, 1.020, 17.657) HoloAction
+  Toilet_Soap at (0.000, 0.000, 0.000) ToiletSoap
+  Soap_Dollop (off) at (0.000, 0.000, 0.000) box (-0.500, -0.500, -0.500)..(0.500, 0.500, 0.500) verts 515 read True sub 1 pieces 1 
+  Holo_Action_Soap at (1.260, 1.310, 17.641) HoloAction
+  Bowl_Water at (0.890, 0.290, 18.703) box (0.770, 0.290, 18.516)..(1.010, 0.290, 18.890) verts 513 read True sub 1 pieces 1 
+  Holo_Action_Flush at (0.890, 1.020, 18.930) HoloAction
+  Basin_Water (off) at (0.890, 0.747, 17.747) box (0.830, 0.747, 17.689)..(0.950, 0.747, 17.806) verts 513 read True sub 1 pieces 1 
+  Basin_Puddle (off) at (0.890, 0.013, 17.930) box (-0.110, 0.013, 16.930)..(1.890, 0.013, 18.930) verts 513 read True sub 1 pieces 1 
+  Basin_Plug at (0.890, 0.763, 17.747) 
+    Plug_Seal at (0.890, 0.760, 17.747) box (0.856, 0.758, 17.713)..(0.925, 0.762, 17.782) verts 88 read True sub 1 pieces 1 
+    Plug_Cap at (0.890, 0.765, 17.747) box (0.858, 0.763, 17.715)..(0.923, 0.767, 17.780) verts 88 read True sub 1 pieces 1 
+    Plug_Stem at (0.890, 0.749, 17.747) box (0.886, 0.735, 17.743)..(0.895, 0.763, 17.752) verts 88 read True sub 1 pieces 1 
+  Basin_Lift_Rod at (0.890, 0.930, 17.670) 
+    Rod_Shaft at (0.890, 0.965, 17.670) box (0.888, 0.930, 17.668)..(0.892, 1.000, 17.672) verts 88 read True sub 1 pieces 1 
+    Rod_Knob at (0.890, 1.004, 17.670) box (0.880, 0.997, 17.660)..(0.900, 1.011, 17.680) verts 515 read True sub 1 pieces 1 
+    Rod_Collar at (0.890, 0.928, 17.670) box (0.884, 0.924, 17.664)..(0.896, 0.932, 17.676) verts 88 read True sub 1 pieces 1 
+  Basin_Scale_Ring at (0.890, 0.790, 17.747) box (0.726, 0.790, 17.619)..(1.055, 0.790, 17.876) verts 128 read True sub 1 pieces 1 
+  Basin_Droplet_0 at (1.100, 0.868, 17.830) box (1.098, 0.867, 17.828)..(1.102, 0.868, 17.832) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_1 at (0.710, 0.868, 17.825) box (0.707, 0.866, 17.822)..(0.713, 0.869, 17.828) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_2 at (1.016, 0.868, 17.583) box (1.013, 0.866, 17.579)..(1.020, 0.869, 17.586) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_3 at (0.988, 0.868, 17.912) box (0.986, 0.866, 17.910)..(0.990, 0.869, 17.915) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_4 at (0.717, 0.868, 17.654) box (0.714, 0.866, 17.651)..(0.721, 0.869, 17.657) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_5 at (1.111, 0.868, 17.684) box (1.109, 0.867, 17.682)..(1.113, 0.868, 17.686) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_6 at (0.739, 0.868, 17.896) box (0.736, 0.866, 17.894)..(0.742, 0.869, 17.899) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_7 at (0.841, 0.868, 17.600) box (0.838, 0.866, 17.596)..(0.845, 0.869, 17.603) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_8 at (1.078, 0.868, 17.878) box (1.076, 0.866, 17.875)..(1.081, 0.869, 17.880) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_9 at (0.671, 0.868, 17.768) box (0.668, 0.866, 17.765)..(0.674, 0.869, 17.771) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_10 at (1.041, 0.868, 17.630) box (1.039, 0.867, 17.628)..(1.043, 0.868, 17.632) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_11 at (0.862, 0.868, 17.922) box (0.860, 0.866, 17.920)..(0.865, 0.869, 17.925) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_12 at (0.727, 0.868, 17.604) box (0.724, 0.866, 17.601)..(0.731, 0.869, 17.608) verts 515 read True sub 1 pieces 1 
+  Basin_Droplet_13 at (1.079, 0.868, 17.785) box (1.077, 0.866, 17.783)..(1.081, 0.869, 17.787) verts 515 read True sub 1 pieces 1 
+  Splashback_Droplet_0 at (0.720, 0.905, 17.591) box (0.718, 0.901, 17.590)..(0.722, 0.909, 17.592) verts 515 read True sub 1 pieces 1 
+  Splashback_Droplet_1 at (0.796, 0.933, 17.591) box (0.794, 0.927, 17.590)..(0.798, 0.939, 17.592) verts 515 read True sub 1 pieces 1 
+  Splashback_Droplet_2 at (0.858, 0.926, 17.591) box (0.856, 0.918, 17.590)..(0.860, 0.934, 17.592) verts 515 read True sub 1 pieces 1 
+  Splashback_Droplet_3 at (0.934, 0.919, 17.591) box (0.932, 0.915, 17.590)..(0.936, 0.923, 17.592) verts 515 read True sub 1 pieces 1 
+  Splashback_Droplet_4 at (0.996, 0.912, 17.591) box (0.994, 0.906, 17.590)..(0.998, 0.918, 17.592) verts 515 read True sub 1 pieces 1 
+  Splashback_Droplet_5 at (1.072, 0.905, 17.591) box (1.070, 0.897, 17.590)..(1.074, 0.913, 17.592) verts 515 read True sub 1 pieces 1 
+  Soap_Smear at (0.995, 0.867, 17.662) box (0.980, 0.866, 17.653)..(1.010, 0.868, 17.671) verts 515 read True sub 1 pieces 1 
+  Basin_Overflow (off) at (0.890, 0.866, 17.900) box (0.886, -0.134, 17.896)..(0.895, 0.866, 17.905) verts 8 read True sub 1 pieces 2 [(0.89, -0.13, 17.90)..(0.89, 0.87, 17.90)] [(0.89, -0.13, 17.90)..(0.89, 0.87, 17.90)] 
+  Holo_Action_Plug at (0.890, 1.040, 17.670) HoloAction
+  Toilet_Light at (0.890, 2.220, 18.350) Light
+  Mirror_Light_Bar at (0.890, 1.880, 17.593) box (0.720, 1.871, 17.571)..(1.060, 1.889, 17.616) verts 24 read True sub 1 pieces 1 
+  Mirror_Light_Lens at (0.890, 1.869, 17.593) box (0.735, 1.867, 17.575)..(1.045, 1.871, 17.611) verts 24 read True sub 1 pieces 1 
+  Toilet_Mirror_Light at (0.890, 1.860, 17.665) Light
+  Passage_Light at (0.000, 2.220, 18.500) Light
+  Vestibule_Liner_Up_L at (-1.404, 1.560, 18.075) box (-1.410, 1.060, 17.000)..(-1.398, 2.060, 19.150) verts 24 read True sub 1 pieces 1 
+  Vestibule_Liner_Low_L at (-1.404, 0.530, 18.060) box (-1.410, 0.000, 16.970)..(-1.398, 1.060, 19.150) verts 24 read True sub 1 pieces 1 
+  Vestibule_Liner_Up_R at (1.404, 1.560, 17.225) box (1.398, 1.060, 17.000)..(1.410, 2.060, 17.450) verts 24 read True sub 1 pieces 1 
+  Vestibule_Liner_Rear_Up at (-0.945, 1.560, 19.146) box (-1.400, 1.060, 19.140)..(-0.490, 2.060, 19.152) verts 24 read True sub 1 pieces 1 
+  Vestibule_Liner_Ceiling at (0.000, 0.000, 0.000) box (-1.400, 2.077, 17.400)..(1.400, 2.377, 17.470) verts 58 read True sub 1 pieces 1 
+  Vestibule_Liner_Rear_Vault at (0.000, 0.000, 0.000) box (-1.400, 2.060, 19.149)..(1.400, 2.377, 19.149) verts 58 read True sub 1 pieces 1 
+  Vestibule_Liner_Rear_Low at (-0.945, 0.530, 19.146) box (-1.400, 0.000, 19.140)..(-0.490, 1.060, 19.152) verts 24 read True sub 1 pieces 1 
+  Vestibule_Downlight_C at (-0.300, 2.367, 19.000) box (-0.355, 2.363, 18.945)..(-0.245, 2.371, 19.055) verts 88 read True sub 1 pieces 1 
+  Vestibule_Light_C at (-0.300, 2.339, 19.000) Light
+  Vestibule_Downlight_D at (-0.300, 2.367, 17.800) box (-0.355, 2.363, 17.745)..(-0.245, 2.371, 17.855) verts 88 read True sub 1 pieces 1 
+  Vestibule_Light_D at (-0.300, 2.339, 17.800) Light
+  Vestibule_Downlight_E at (0.950, 2.296, 16.750) box (0.875, 2.290, 16.675)..(1.025, 2.302, 16.825) verts 24 read True sub 1 pieces 1 
+  Vestibule_Light_E at (0.950, 2.266, 16.750) Light
+  Vestibule_Downlight_F at (-0.300, 2.367, 18.400) box (-0.355, 2.363, 18.345)..(-0.245, 2.371, 18.455) verts 88 read True sub 1 pieces 1 
+  Vestibule_Light_F at (-0.300, 2.339, 18.400) Light
+  Rear_Door_Parts at (0.000, 0.000, 0.000) GangwayDoor
+    Door_Frame at (0.000, 0.000, 0.000) box (-0.500, 0.000, 19.140)..(0.500, 2.100, 19.185) verts 200 read False sub 1 pieces 1 
+    Door_Header at (0.000, 0.000, 0.000) box (-0.450, 1.899, 19.165)..(0.450, 2.018, 19.185) verts 192 read False sub 1 pieces 2 [(-0.45, 1.91, 19.17)..(0.45, 2.02, 19.19)] [(-0.45, 1.90, 19.17)..(0.45, 1.91, 19.19)] 
+    Door_Orange at (0.000, 0.000, 0.000) box (-0.450, 0.022, 19.113)..(0.450, 0.025, 19.127) verts 24 read False sub 1 pieces 1 
+    Door_Steel at (0.000, 0.000, 0.000) box (-0.480, 0.000, 19.080)..(0.480, 2.022, 19.320) verts 1016 read False sub 1 pieces 32 
+    Door_Leaf_Group at (0.000, 0.000, 0.000) 
+  Vestibule_Strip_L at (-0.640, 2.341, 18.350) box (-0.665, 2.333, 17.600)..(-0.615, 2.349, 19.100) verts 24 read True sub 1 pieces 1 
+  Vestibule_Strip_R at (0.040, 2.374, 18.350) box (0.015, 2.369, 17.600)..(0.065, 2.379, 19.100) verts 24 read True sub 1 pieces 1 
+  Vestibule_Fill_Light at (-0.150, 1.450, 18.150) Light
+  Gangway_Link_Rig at (0.000, 0.000, 0.000) GangwayLink,GangwayWormholeFX
+    End_A at (0.000, 0.000, 19.240) 
+    End_B at (0.000, 0.000, 20.060) 
+    Gangway_Lamp at (0.000, 2.045, 19.640) Light
+    Gangway_Downlight at (0.000, 2.075, 19.640) box (-0.060, 2.071, 19.580)..(0.060, 2.079, 19.700) verts 88 read True sub 1 pieces 1 
+    Bellows_Ring_0 at (0.000, 0.000, 19.240) box (-0.575, 0.069, 19.240)..(0.575, 2.155, 19.343) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_1 at (0.000, 0.000, 19.343) box (-0.575, 0.069, 19.343)..(0.575, 2.155, 19.445) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_2 at (0.000, 0.000, 19.445) box (-0.575, 0.069, 19.445)..(0.575, 2.155, 19.548) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_3 at (0.000, 0.000, 19.548) box (-0.575, 0.069, 19.548)..(0.575, 2.155, 19.650) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_4 at (0.000, 0.000, 19.650) box (-0.575, 0.069, 19.650)..(0.575, 2.155, 19.753) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_5 at (0.000, 0.000, 19.753) box (-0.575, 0.069, 19.753)..(0.575, 2.155, 19.855) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_6 at (0.000, 0.000, 19.855) box (-0.575, 0.069, 19.855)..(0.575, 2.155, 19.958) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_7 at (0.000, 0.000, 19.958) box (-0.575, 0.069, 19.958)..(0.575, 2.155, 20.060) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_8 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_9 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_10 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_11 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_12 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_13 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_14 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_15 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_16 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_17 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_18 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_19 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_20 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_21 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_22 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Bellows_Ring_23 (off) at (0.000, 0.000, 0.000) box (-0.575, 0.069, 0.000)..(0.575, 2.155, 0.100) verts 872 read False sub 1 pieces 1 
+    Gangway_Wormhole_Volume at (0.000, 0.000, 0.000) Volume
+    Wormhole_Trigger at (0.000, 1.050, 19.650) BoxCollider
+    Tread_A at (0.000, 0.000, 19.240) box (-0.480, 0.000, 19.240)..(0.480, 0.027, 19.790) verts 576 read False sub 1 pieces 21 
+    Tread_B at (0.000, -0.004, 20.060) box (-0.480, -0.004, 19.510)..(0.480, 0.023, 20.060) verts 576 read False sub 1 pieces 21 
+    Bridge_Octagon at (0.000, 0.000, 19.650) box (-0.320, 0.024, 19.420)..(0.320, 0.034, 19.880) verts 32 read False sub 1 pieces 1 
+== CabRear_Group_WallHorn
+CabRear_Group_WallHorn at (0.000, 0.000, 0.000) HoloLabelTarget,BoxCollider
+  WallHorn__Horn at (0.000, 0.000, 0.000) box (-0.050, 1.962, 1.760)..(0.050, 2.062, 1.870) verts 712 read False sub 4 pieces 13 
+== CabRear_Group_FoldSeat
+CabRear_Group_FoldSeat at (0.000, 0.000, 0.000) 
+  FoldSeat__Frame at (0.000, 0.000, 0.000) box (-0.960, 0.440, 1.807)..(-0.560, 1.040, 1.858) verts 752 read False sub 4 pieces 13 
+  CabRear_Group_FoldSeat_Pivot at (-0.760, 0.500, 1.815) CabFoldSeat,HoloLabelTarget,BoxCollider
+    FoldSeat__Pan at (0.000, 2.315, 1.315) box (-0.936, 0.495, 1.753)..(-0.584, 0.840, 1.815) verts 440 read False sub 3 pieces 4 [(-0.93, 0.50, 1.77)..(-0.59, 0.84, 1.82)] [(-0.91, 0.52, 1.75)..(-0.61, 0.82, 1.77)] [(-0.60, 0.50, 1.76)..(-0.58, 0.53, 1.82)] [(-0.94, 0.50, 1.76)..(-0.92, 0.53, 1.82)] 
+    Holo_Action_Rear_Fold_Seat at (-0.760, 0.800, 1.700) HoloAction
+== CabRear_Group_Switch
+CabRear_Group_Switch at (0.000, 0.000, 0.000) HoloLabelTarget,BoxCollider
+  Switch__Lamps at (0.000, 0.000, 0.000) box (0.557, 1.185, 1.835)..(1.044, 1.211, 1.846) verts 880 read False sub 4 pieces 10 [(0.56, 1.19, 1.84)..(0.58, 1.21, 1.84)] [(0.79, 1.19, 1.84)..(0.81, 1.21, 1.84)] [(1.02, 1.19, 1.84)..(1.04, 1.21, 1.84)] [(0.56, 1.18, 1.84)..(0.58, 1.21, 1.85)] [(0.67, 1.18, 1.84)..(0.70, 1.21, 1.85)] [(0.79, 1.18, 1.84)..(0.81, 1.21, 1.85)] [(0.90, 1.18, 1.84)..(0.93, 1.21, 1.85)] [(1.02, 1.18, 1.84)..(1.04, 1.21, 1.85)] [(0.67, 1.19, 1.84)..(0.70, 1.21, 1.84)] [(0.90, 1.19, 1.84)..(0.93, 1.21, 1.84)] 
+  Switch__Plate at (0.000, 0.000, 0.000) box (0.470, 1.080, 1.844)..(1.130, 1.680, 1.858) verts 504 read False sub 4 pieces 14 
+  Switch__Toggles at (0.000, 0.000, 0.000) box (0.555, 1.260, 1.811)..(1.045, 1.550, 1.846) verts 2728 read False sub 2 pieces 43 
+  CabRear_Group_Lever_Cabin at (0.570, 1.530, 1.838) CabRearSwitch,HoloLabelTarget,BoxCollider
+    Switch__Lever_Cabin at (0.000, 0.000, 0.000) box (0.564, 1.527, 1.811)..(0.576, 1.546, 1.839) verts 92 read False sub 1 pieces 2 [(0.57, 1.53, 1.82)..(0.57, 1.54, 1.84)] [(0.56, 1.53, 1.81)..(0.58, 1.55, 1.82)] 
+    Holo_Action_Rear_Cabin_Light at (0.570, 1.550, 1.778) HoloAction
+== StartupControlsWithoutKey
+StartupControlsWithoutKey at (0.180, 0.837, 0.060) CabStartupControls,HoloLabelTarget,BoxCollider,RecessMarker
+  Captive_Panel_Screw at (0.290, 0.841, 0.107) box (0.287, 0.840, 0.104)..(0.293, 0.842, 0.110) verts 1056 read False sub 1 pieces 1 
+  Captive_Panel_Screw.001 at (0.290, 0.841, 0.013) box (0.287, 0.840, 0.010)..(0.293, 0.842, 0.016) verts 1056 read False sub 1 pieces 1 
+  Captive_Panel_Screw.002 at (0.070, 0.841, 0.107) box (0.067, 0.840, 0.104)..(0.073, 0.842, 0.110) verts 1056 read False sub 1 pieces 1 
+  Captive_Panel_Screw.003 at (0.070, 0.841, 0.013) box (0.067, 0.840, 0.010)..(0.073, 0.842, 0.016) verts 1056 read False sub 1 pieces 1 
+  Engine_Running_Lens at (0.155, 0.844, 0.027) box (0.151, 0.841, 0.022)..(0.160, 0.846, 0.031) verts 1056 read False sub 1 pieces 1 
+  Fixed_Key_Bezel at (0.253, 0.845, 0.060) box (0.238, 0.840, 0.045)..(0.268, 0.850, 0.075) verts 2208 read False sub 1 pieces 1 BoxCollider,CabStartupClickTarget
+  Key_Turn_Pivot at (0.253, 0.853, 0.060) 
+  Keyway_Dark_Floor at (0.253, 0.832, 0.060) box (0.245, 0.831, 0.052)..(0.261, 0.832, 0.068) verts 1056 read False sub 1 pieces 1 
+  Legend_主控钥匙 at (0.253, 0.841, 0.092) box (0.243, 0.841, 0.090)..(0.263, 0.841, 0.094) verts 1144 read False sub 1 pieces 1 
+  Legend_关       开 at (0.253, 0.841, 0.031) box (0.242, 0.841, 0.029)..(0.264, 0.841, 0.033) verts 404 read False sub 1 pieces 1 
+  Legend_关 / 开 at (0.110, 0.841, 0.031) box (0.103, 0.841, 0.029)..(0.117, 0.841, 0.033) verts 408 read False sub 1 pieces 1 
+  Legend_柴油机启动 at (0.180, 0.841, 0.092) box (0.168, 0.841, 0.090)..(0.192, 0.841, 0.094) verts 1557 read False sub 1 pieces 1 
+  Legend_燃油泵 at (0.110, 0.841, 0.092) box (0.103, 0.841, 0.090)..(0.117, 0.841, 0.094) verts 1662 read False sub 1 pieces 1 
+  Legend_电源 at (0.205, 0.841, 0.014) box (0.202, 0.841, 0.012)..(0.208, 0.841, 0.016) verts 794 read False sub 1 pieces 1 
+  Legend_运行 at (0.155, 0.841, 0.014) box (0.152, 0.841, 0.012)..(0.158, 0.841, 0.016) verts 649 read False sub 1 pieces 1 
+  Master_Power_Lens at (0.205, 0.844, 0.027) box (0.201, 0.841, 0.022)..(0.210, 0.846, 0.031) verts 1056 read False sub 1 pieces 1 
+  Pump_Selector at (0.110, 0.854, 0.060) box (0.099, 0.846, 0.046)..(0.121, 0.862, 0.074) verts 213 read False sub 1 pieces 1 BoxCollider,CabStartupClickTarget
+  Pump_Selector_Base at (0.110, 0.844, 0.060) box (0.096, 0.841, 0.046)..(0.124, 0.847, 0.074) verts 1056 read False sub 1 pieces 1 
+  Rear_Terminal_Enclosure at (0.180, 0.816, 0.060) box (0.071, 0.799, 0.013)..(0.289, 0.833, 0.107) verts 218 read False sub 1 pieces 1 
+  Removable_Panel at (0.180, 0.837, 0.060) box (0.060, 0.833, 0.002)..(0.300, 0.840, 0.118) verts 218 read False sub 1 pieces 1 
+  Screw_Driver_Slot at (0.290, 0.843, 0.107) box (0.288, 0.842, 0.107)..(0.292, 0.843, 0.107) verts 259 read False sub 1 pieces 1 
+  Screw_Driver_Slot.001 at (0.290, 0.843, 0.013) box (0.288, 0.842, 0.013)..(0.292, 0.843, 0.013) verts 259 read False sub 1 pieces 1 
+  Screw_Driver_Slot.002 at (0.070, 0.843, 0.107) box (0.068, 0.842, 0.107)..(0.072, 0.843, 0.107) verts 259 read False sub 1 pieces 1 
+  Screw_Driver_Slot.003 at (0.070, 0.843, 0.013) box (0.068, 0.842, 0.013)..(0.072, 0.843, 0.013) verts 259 read False sub 1 pieces 1 
+  Starter_Bezel at (0.180, 0.843, 0.060) box (0.165, 0.840, 0.045)..(0.195, 0.845, 0.075) verts 1056 read False sub 1 pieces 1 
+  Starter_Button at (0.180, 0.849, 0.060) box (0.169, 0.842, 0.049)..(0.191, 0.856, 0.071) verts 1056 read False sub 1 pieces 1 BoxCollider,CabStartupClickTarget
+  MasterKey(Clone) (off) at (0.180, 0.837, 0.060) 
+Wiper_Spindle_-1 at (-0.375, 1.190, -0.676) box (-0.398, 1.168, -0.691)..(-0.353, 1.213, -0.661) verts 88 read True sub 1 pieces 1 CapsuleCollider
+Wiper_Spring_Arm_-1 at (-0.425, 1.370, -0.651) box (-0.484, 1.187, -0.682)..(-0.366, 1.553, -0.620) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Parallel_Link_-1 at (-0.400, 1.370, -0.651) box (-0.454, 1.188, -0.680)..(-0.346, 1.552, -0.622) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Blade_Spine_-1 at (-0.475, 1.560, -0.624) box (-0.537, 1.278, -0.668)..(-0.413, 1.842, -0.579) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Rubber_Blade_-1 at (-0.475, 1.560, -0.615) box (-0.534, 1.279, -0.657)..(-0.416, 1.841, -0.572) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Blade_Coupling_-1 at (-0.475, 1.550, -0.626) box (-0.489, 1.537, -0.632)..(-0.462, 1.564, -0.620) verts 88 read True sub 1 pieces 1 CapsuleCollider
+Wiper_Spindle_1 at (0.735, 1.190, -0.676) box (0.713, 1.168, -0.691)..(0.758, 1.213, -0.661) verts 88 read True sub 1 pieces 1 CapsuleCollider
+Wiper_Spring_Arm_1 at (0.685, 1.370, -0.651) box (0.626, 1.187, -0.682)..(0.744, 1.553, -0.620) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Parallel_Link_1 at (0.710, 1.370, -0.651) box (0.656, 1.188, -0.680)..(0.764, 1.552, -0.622) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Blade_Spine_1 at (0.635, 1.560, -0.624) box (0.573, 1.278, -0.668)..(0.697, 1.842, -0.579) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Rubber_Blade_1 at (0.635, 1.560, -0.615) box (0.576, 1.279, -0.657)..(0.694, 1.841, -0.572) verts 24 read True sub 1 pieces 1 BoxCollider
+Wiper_Blade_Coupling_1 at (0.635, 1.550, -0.626) box (0.622, 1.537, -0.632)..(0.649, 1.564, -0.620) verts 88 read True sub 1 pieces 1 CapsuleCollider
+Horn_Push at (0.850, 0.852, 0.300) box (0.839, 0.848, 0.289)..(0.861, 0.856, 0.311) verts 960 read False sub 1 pieces 1 
+Horn_Push_Bezel at (0.850, 0.846, 0.300) box (0.835, 0.844, 0.285)..(0.865, 0.849, 0.315) verts 192 read False sub 1 pieces 1 
+ACTION 阅读灯 x192 at (-1.045, 1.740, 8.378) under Reading_Lamp range 1.1 dir None
+ACTION 水龙头 x4 at (0.950, 1.020, 17.657) under Toilet_Module_v1 range 1.4 dir None
+ACTION 座椅后移 x8 at (0.909, 0.300, 22.502) under Driver_Seat_Pivot range 1.5 dir None
+ACTION 行李 x96 at (1.000, 1.800, 30.700) under Saloon_Luggage_Bins_v1 range 1.5 dir Up
+ACTION 折叠座椅 x4 at (-0.760, 0.800, 23.000) under CabRear_Group_FoldSeat_Pivot range 1.6 dir None
+ACTION 倒垃圾 x4 at (1.215, 0.560, 39.540) under Toilet_Module_v1 range 1.4 dir None
+ACTION 座椅前移 x8 at (-1.091, 0.300, 22.092) under Assistant_Seat_Pivot range 1.5 dir None
+ACTION 提拉杆 x4 at (0.890, 1.040, 38.970) under Toilet_Module_v1 range 1.3 dir None
+ACTION 顶灯 x8 at (0.000, 2.200, 33.900) under Saloon_Ceiling_Switch range 2.4 dir None
+ACTION 呼叫乘务 x8 at (0.640, 0.980, 23.465) under Saloon_Holo_v1 range 1.5 dir None
+ACTION 冲水 x4 at (0.890, 1.020, 40.230) under Toilet_Module_v1 range 1.5 dir None
+ACTION 洗手液 x4 at (1.260, 1.310, 38.941) under Toilet_Module_v1 range 1.3 dir None
+ACTION 丢垃圾 x4 at (1.215, 0.460, 39.540) under Toilet_Module_v1 range 1.4 dir None
+ACTION 呼叫保洁 x4 at (-0.370, 1.300, 21.640) under Toilet_Module_v1 range 1.5 dir None
+ACTION 洗手间门 x8 at (0.490, 1.080, 39.500) under Toilet_Door range 1.5 dir None
+ACTION 室内灯 x4 at (0.570, 1.550, 23.078) under CabRear_Group_Lever_Cabin range 1.6 dir None
+ACTION 打开配电箱 x2 at (1.255, 0.600, 59.017) under CabRear_Group_CabinetLow range 1.7 dir Right
+ACTION 推门 x4 at (0.385, 0.350, 37.024) under Saloon_Holo_v1 range 2.8 dir Right
+ACTION 施加手刹 x2 at (-0.990, 0.810, 59.830) under Parking_Brake_Selector range 1.6 dir Rotate
+ACTION 拧开锁扣 x2 at (0.950, 0.430, 0.595) under Cab_Service_Fittings range 1.7 dir RotateBack

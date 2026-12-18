@@ -84,7 +84,7 @@ namespace RailwayRenaissance.Cab
             level = Mathf.MoveTowards(level, on ? 1f : 0f, Time.unscaledDeltaTime * (on ? 14f : 6f));
             if (voice != null)
             {
-                voice.volume = level * .55f; voice.pitch = Mathf.Lerp(.93f, 1f, level);
+                voice.volume = level * .55f * GameData.EffectsLevel; voice.pitch = Mathf.Lerp(.93f, 1f, level);
                 if (level > 0f && !voice.isPlaying) voice.Play(); else if (level <= 0f && voice.isPlaying) voice.Stop();
             }
             if (on) CabEngineState.ActiveInstance?.TriggerHorn();

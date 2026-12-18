@@ -20,7 +20,7 @@ public static class AtoTestLineBuilder
     static readonly (string,double)[] Markers={("RouteStart",0),("Marker_250",250),("Marker_650",650),("StopTarget",900),("Marker_900",900),("RouteEnd",1200)};
 
     // ---------------------------------------------------------------- kit: textures, materials, prefabs
-    [MenuItem("Railway/ATO/Build Track Kit")]
+    [MenuItem("Tools/Ato/Build Track Kit")]
     public static void BuildKit()
     {
         System.IO.Directory.CreateDirectory(MatDir);System.IO.Directory.CreateDirectory(PrefabDir);
@@ -110,7 +110,7 @@ public static class AtoTestLineBuilder
     // The same piece list as a route for the vehicle: straight line, rail height follows the pieces' rises exactly.
     public static CabReviewTrack TrackFor((string,int)[] plan)=>AtoLineRoute.TrackFor(plan);
 
-    [MenuItem("Railway/ATO/Build Test Line")]
+    [MenuItem("Tools/Ato/Build Test Line")]
     public static void Build()=>Assemble("ATO_Test_Line",FlatLine);
 
     // Batch entry: kit, then both scenes, with bounds reported.

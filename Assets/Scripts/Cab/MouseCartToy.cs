@@ -89,7 +89,7 @@ namespace RailwayRenaissance.Cab
                 chime = AudioClip.Create("MouseBell", data.Length, 1, rate, false); chime.SetData(data, 0);
             }
             if (voice == null) { var at = bell != null ? bell.gameObject : gameObject; voice = at.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = .7f; voice.minDistance = .8f; voice.maxDistance = 12f; }
-            voice.PlayOneShot(chime, .7f);
+            voice.PlayOneShot(chime, .7f * GameData.EffectsLevel);
         }
 
         public override void Scroll(int part, float notches) => SetHeight(height + notches * .03f);

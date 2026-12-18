@@ -1,0 +1,835 @@
+{
+ "inner corner (x=27)|0": {
+  "station": "inner corner (x=27)",
+  "blink": 0,
+  "upper_edge_y_z": [
+   4.71,
+   7.38
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.0,
+  "lower_edge_y_z": [
+   -5.94,
+   7.32
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.6,
+  "gap_3d_mm": 10.64,
+  "apparent_front_gap_mm(y_up - y_low)": 10.64,
+  "depth_offset_z_up_minus_low_mm": 0.06,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "inner corner (x=27)|50": {
+  "station": "inner corner (x=27)",
+  "blink": 50,
+  "upper_edge_y_z": [
+   0.45,
+   7.47
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.2,
+  "lower_edge_y_z": [
+   -4.39,
+   7.29
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.55,
+  "gap_3d_mm": 4.85,
+  "apparent_front_gap_mm(y_up - y_low)": 4.85,
+  "depth_offset_z_up_minus_low_mm": 0.18,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "inner corner (x=27)|75": {
+  "station": "inner corner (x=27)",
+  "blink": 75,
+  "upper_edge_y_z": [
+   -1.67,
+   7.52
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.48,
+  "lower_edge_y_z": [
+   -3.62,
+   7.28
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.45,
+  "gap_3d_mm": 1.97,
+  "apparent_front_gap_mm(y_up - y_low)": 1.95,
+  "depth_offset_z_up_minus_low_mm": 0.23,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "inner corner (x=27)|85": {
+  "station": "inner corner (x=27)",
+  "blink": 85,
+  "upper_edge_y_z": [
+   -2.52,
+   7.53
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.61,
+  "lower_edge_y_z": [
+   -3.31,
+   7.28
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.42,
+  "gap_3d_mm": 0.83,
+  "apparent_front_gap_mm(y_up - y_low)": 0.79,
+  "depth_offset_z_up_minus_low_mm": 0.25,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "inner corner (x=27)|90": {
+  "station": "inner corner (x=27)",
+  "blink": 90,
+  "upper_edge_y_z": [
+   -2.95,
+   7.54
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.65,
+  "lower_edge_y_z": [
+   -3.16,
+   7.28
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.41,
+  "gap_3d_mm": 0.34,
+  "apparent_front_gap_mm(y_up - y_low)": 0.21,
+  "depth_offset_z_up_minus_low_mm": 0.27,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "inner corner (x=27)|95": {
+  "station": "inner corner (x=27)",
+  "blink": 95,
+  "upper_edge_y_z": [
+   -3.37,
+   7.55
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.7,
+  "lower_edge_y_z": [
+   -3.01,
+   7.27
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.39,
+  "gap_3d_mm": 0.46,
+  "apparent_front_gap_mm(y_up - y_low)": -0.37,
+  "depth_offset_z_up_minus_low_mm": 0.28,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "inner corner (x=27)|100": {
+  "station": "inner corner (x=27)",
+  "blink": 100,
+  "upper_edge_y_z": [
+   -3.8,
+   7.56
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.74,
+  "lower_edge_y_z": [
+   -2.85,
+   7.27
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.38,
+  "gap_3d_mm": 0.99,
+  "apparent_front_gap_mm(y_up - y_low)": -0.95,
+  "depth_offset_z_up_minus_low_mm": 0.29,
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|0": {
+  "station": "nasal quarter (x=18)",
+  "blink": 0,
+  "upper_edge_y_z": [
+   8.75,
+   7.79
+  ],
+  "upper_edge_depth_vs_disc_mm": -0.0,
+  "lower_edge_y_z": [
+   -13.66,
+   9.28
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.6,
+  "gap_3d_mm": 22.46,
+  "apparent_front_gap_mm(y_up - y_low)": 22.41,
+  "depth_offset_z_up_minus_low_mm": -1.49,
+  "lash_root_to_upper_edge_mm": 2.22,
+  "lash_forward_of_upper_edge_mm": 2.91,
+  "lash_y_range": [
+   8.23,
+   9.64
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|50": {
+  "station": "nasal quarter (x=18)",
+  "blink": 50,
+  "upper_edge_y_z": [
+   1.21,
+   8.1
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.89,
+  "lower_edge_y_z": [
+   -9.1,
+   7.35
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.3,
+  "gap_3d_mm": 10.33,
+  "apparent_front_gap_mm(y_up - y_low)": 10.3,
+  "depth_offset_z_up_minus_low_mm": 0.76,
+  "lash_root_to_upper_edge_mm": 2.23,
+  "lash_forward_of_upper_edge_mm": 2.54,
+  "lash_y_range": [
+   0.66,
+   1.8
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|75": {
+  "station": "nasal quarter (x=18)",
+  "blink": 75,
+  "upper_edge_y_z": [
+   -2.56,
+   8.26
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.1,
+  "lower_edge_y_z": [
+   -6.81,
+   7.18
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.94,
+  "gap_3d_mm": 4.39,
+  "apparent_front_gap_mm(y_up - y_low)": 4.25,
+  "depth_offset_z_up_minus_low_mm": 1.08,
+  "lash_root_to_upper_edge_mm": 2.24,
+  "lash_forward_of_upper_edge_mm": 2.36,
+  "lash_y_range": [
+   -3.12,
+   -2.12
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|85": {
+  "station": "nasal quarter (x=18)",
+  "blink": 85,
+  "upper_edge_y_z": [
+   -4.07,
+   8.33
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.66,
+  "lower_edge_y_z": [
+   -5.9,
+   7.11
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.24,
+  "gap_3d_mm": 2.2,
+  "apparent_front_gap_mm(y_up - y_low)": 1.83,
+  "depth_offset_z_up_minus_low_mm": 1.22,
+  "lash_root_to_upper_edge_mm": 2.23,
+  "lash_forward_of_upper_edge_mm": 2.29,
+  "lash_y_range": [
+   -4.63,
+   -3.68
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|90": {
+  "station": "nasal quarter (x=18)",
+  "blink": 90,
+  "upper_edge_y_z": [
+   -4.82,
+   8.36
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.7,
+  "lower_edge_y_z": [
+   -5.44,
+   7.08
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.37,
+  "gap_3d_mm": 1.42,
+  "apparent_front_gap_mm(y_up - y_low)": 0.62,
+  "depth_offset_z_up_minus_low_mm": 1.28,
+  "lash_root_to_upper_edge_mm": 2.21,
+  "lash_forward_of_upper_edge_mm": 2.25,
+  "lash_y_range": [
+   -5.39,
+   -4.47
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|95": {
+  "station": "nasal quarter (x=18)",
+  "blink": 95,
+  "upper_edge_y_z": [
+   -5.58,
+   8.39
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.63,
+  "lower_edge_y_z": [
+   -4.98,
+   7.04
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.39,
+  "gap_3d_mm": 1.47,
+  "apparent_front_gap_mm(y_up - y_low)": -0.59,
+  "depth_offset_z_up_minus_low_mm": 1.35,
+  "lash_root_to_upper_edge_mm": 2.2,
+  "lash_forward_of_upper_edge_mm": 2.21,
+  "lash_y_range": [
+   -6.14,
+   -5.25
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "nasal quarter (x=18)|100": {
+  "station": "nasal quarter (x=18)",
+  "blink": 100,
+  "upper_edge_y_z": [
+   -6.33,
+   8.42
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.4,
+  "lower_edge_y_z": [
+   -4.53,
+   7.01
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.34,
+  "gap_3d_mm": 2.29,
+  "apparent_front_gap_mm(y_up - y_low)": -1.8,
+  "depth_offset_z_up_minus_low_mm": 1.41,
+  "lash_root_to_upper_edge_mm": 2.18,
+  "lash_forward_of_upper_edge_mm": 2.18,
+  "lash_y_range": [
+   -6.9,
+   -6.03
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|0": {
+  "station": "centre (x=6.5)",
+  "blink": 0,
+  "upper_edge_y_z": [
+   13.14,
+   9.47
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.6,
+  "lower_edge_y_z": [
+   -15.65,
+   6.0
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.0,
+  "gap_3d_mm": 29.0,
+  "apparent_front_gap_mm(y_up - y_low)": 28.79,
+  "depth_offset_z_up_minus_low_mm": 3.47,
+  "lash_root_to_upper_edge_mm": 0.69,
+  "lash_forward_of_upper_edge_mm": 0.78,
+  "lash_y_range": [
+   11.18,
+   13.47
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|50": {
+  "station": "centre (x=6.5)",
+  "blink": 50,
+  "upper_edge_y_z": [
+   2.79,
+   9.37
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.26,
+  "lower_edge_y_z": [
+   -10.79,
+   6.05
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.21,
+  "gap_3d_mm": 13.97,
+  "apparent_front_gap_mm(y_up - y_low)": 13.57,
+  "depth_offset_z_up_minus_low_mm": 3.32,
+  "lash_root_to_upper_edge_mm": 0.6,
+  "lash_forward_of_upper_edge_mm": 0.68,
+  "lash_y_range": [
+   1.3,
+   3.21
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|75": {
+  "station": "centre (x=6.5)",
+  "blink": 75,
+  "upper_edge_y_z": [
+   -2.39,
+   9.32
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.21,
+  "lower_edge_y_z": [
+   -8.36,
+   6.15
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.96,
+  "gap_3d_mm": 6.75,
+  "apparent_front_gap_mm(y_up - y_low)": 5.96,
+  "depth_offset_z_up_minus_low_mm": 3.17,
+  "lash_root_to_upper_edge_mm": 0.58,
+  "lash_forward_of_upper_edge_mm": 0.63,
+  "lash_y_range": [
+   -3.63,
+   -1.92
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|85": {
+  "station": "centre (x=6.5)",
+  "blink": 85,
+  "upper_edge_y_z": [
+   -4.46,
+   9.3
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.73,
+  "lower_edge_y_z": [
+   -7.32,
+   6.15
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.2,
+  "gap_3d_mm": 4.25,
+  "apparent_front_gap_mm(y_up - y_low)": 2.86,
+  "depth_offset_z_up_minus_low_mm": 3.14,
+  "lash_root_to_upper_edge_mm": 0.58,
+  "lash_forward_of_upper_edge_mm": 0.62,
+  "lash_y_range": [
+   -5.61,
+   -3.97
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|90": {
+  "station": "centre (x=6.5)",
+  "blink": 90,
+  "upper_edge_y_z": [
+   -5.5,
+   9.29
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.99,
+  "lower_edge_y_z": [
+   -6.8,
+   6.16
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.17,
+  "gap_3d_mm": 3.39,
+  "apparent_front_gap_mm(y_up - y_low)": 1.3,
+  "depth_offset_z_up_minus_low_mm": 3.13,
+  "lash_root_to_upper_edge_mm": 0.58,
+  "lash_forward_of_upper_edge_mm": 0.61,
+  "lash_y_range": [
+   -6.6,
+   -5.0
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|95": {
+  "station": "centre (x=6.5)",
+  "blink": 95,
+  "upper_edge_y_z": [
+   -6.53,
+   9.27
+  ],
+  "upper_edge_depth_vs_disc_mm": 5.25,
+  "lower_edge_y_z": [
+   -6.28,
+   6.16
+  ],
+  "lower_edge_depth_vs_disc_mm": 2.06,
+  "gap_3d_mm": 3.12,
+  "apparent_front_gap_mm(y_up - y_low)": -0.25,
+  "depth_offset_z_up_minus_low_mm": 3.11,
+  "lash_root_to_upper_edge_mm": 0.58,
+  "lash_forward_of_upper_edge_mm": 0.6,
+  "lash_y_range": [
+   -7.58,
+   -6.02
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "centre (x=6.5)|100": {
+  "station": "centre (x=6.5)",
+  "blink": 100,
+  "upper_edge_y_z": [
+   -7.57,
+   9.26
+  ],
+  "upper_edge_depth_vs_disc_mm": 5.29,
+  "lower_edge_y_z": [
+   -5.76,
+   6.16
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.93,
+  "gap_3d_mm": 3.59,
+  "apparent_front_gap_mm(y_up - y_low)": -1.8,
+  "depth_offset_z_up_minus_low_mm": 3.1,
+  "lash_root_to_upper_edge_mm": 0.59,
+  "lash_forward_of_upper_edge_mm": 0.59,
+  "lash_y_range": [
+   -8.57,
+   -7.05
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|0": {
+  "station": "outer quarter (x=-5)",
+  "blink": 0,
+  "upper_edge_y_z": [
+   13.69,
+   4.43
+  ],
+  "upper_edge_depth_vs_disc_mm": 1.6,
+  "lower_edge_y_z": [
+   -14.01,
+   1.36
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.0,
+  "gap_3d_mm": 27.86,
+  "apparent_front_gap_mm(y_up - y_low)": 27.69,
+  "depth_offset_z_up_minus_low_mm": 3.07,
+  "lash_root_to_upper_edge_mm": 0.77,
+  "lash_forward_of_upper_edge_mm": 1.01,
+  "lash_y_range": [
+   12.36,
+   14.51
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|50": {
+  "station": "outer quarter (x=-5)",
+  "blink": 50,
+  "upper_edge_y_z": [
+   4.23,
+   4.33
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.1,
+  "lower_edge_y_z": [
+   -8.97,
+   1.3
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.77,
+  "gap_3d_mm": 13.55,
+  "apparent_front_gap_mm(y_up - y_low)": 13.2,
+  "depth_offset_z_up_minus_low_mm": 3.03,
+  "lash_root_to_upper_edge_mm": 0.68,
+  "lash_forward_of_upper_edge_mm": 0.8,
+  "lash_y_range": [
+   2.92,
+   4.97
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|75": {
+  "station": "outer quarter (x=-5)",
+  "blink": 75,
+  "upper_edge_y_z": [
+   -0.5,
+   4.28
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.24,
+  "lower_edge_y_z": [
+   -6.46,
+   1.27
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.2,
+  "gap_3d_mm": 6.67,
+  "apparent_front_gap_mm(y_up - y_low)": 5.96,
+  "depth_offset_z_up_minus_low_mm": 3.01,
+  "lash_root_to_upper_edge_mm": 0.64,
+  "lash_forward_of_upper_edge_mm": 0.69,
+  "lash_y_range": [
+   -1.79,
+   0.2
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|85": {
+  "station": "outer quarter (x=-5)",
+  "blink": 85,
+  "upper_edge_y_z": [
+   -2.4,
+   4.26
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.69,
+  "lower_edge_y_z": [
+   -5.45,
+   1.26
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.01,
+  "gap_3d_mm": 4.29,
+  "apparent_front_gap_mm(y_up - y_low)": 3.06,
+  "depth_offset_z_up_minus_low_mm": 3.01,
+  "lash_root_to_upper_edge_mm": 0.62,
+  "lash_forward_of_upper_edge_mm": 0.65,
+  "lash_y_range": [
+   -3.68,
+   -1.71
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|90": {
+  "station": "outer quarter (x=-5)",
+  "blink": 90,
+  "upper_edge_y_z": [
+   -3.34,
+   4.25
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.69,
+  "lower_edge_y_z": [
+   -4.95,
+   1.25
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.83,
+  "gap_3d_mm": 3.4,
+  "apparent_front_gap_mm(y_up - y_low)": 1.61,
+  "depth_offset_z_up_minus_low_mm": 3.0,
+  "lash_root_to_upper_edge_mm": 0.61,
+  "lash_forward_of_upper_edge_mm": 0.63,
+  "lash_y_range": [
+   -4.63,
+   -2.67
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|95": {
+  "station": "outer quarter (x=-5)",
+  "blink": 95,
+  "upper_edge_y_z": [
+   -4.29,
+   4.24
+  ],
+  "upper_edge_depth_vs_disc_mm": 4.23,
+  "lower_edge_y_z": [
+   -4.45,
+   1.25
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.1,
+  "gap_3d_mm": 3.0,
+  "apparent_front_gap_mm(y_up - y_low)": 0.16,
+  "depth_offset_z_up_minus_low_mm": 3.0,
+  "lash_root_to_upper_edge_mm": 0.6,
+  "lash_forward_of_upper_edge_mm": 0.61,
+  "lash_y_range": [
+   -5.57,
+   -3.62
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer quarter (x=-5)|100": {
+  "station": "outer quarter (x=-5)",
+  "blink": 100,
+  "upper_edge_y_z": [
+   -5.23,
+   4.23
+  ],
+  "upper_edge_depth_vs_disc_mm": 3.9,
+  "lower_edge_y_z": [
+   -3.94,
+   1.24
+  ],
+  "lower_edge_depth_vs_disc_mm": 1.51,
+  "gap_3d_mm": 3.26,
+  "apparent_front_gap_mm(y_up - y_low)": -1.29,
+  "depth_offset_z_up_minus_low_mm": 2.99,
+  "lash_root_to_upper_edge_mm": 0.59,
+  "lash_forward_of_upper_edge_mm": 0.59,
+  "lash_y_range": [
+   -6.51,
+   -4.57
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer corner (x=-14)|0": {
+  "station": "outer corner (x=-14)",
+  "blink": 0,
+  "upper_edge_y_z": [
+   2.36,
+   -6.85
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.0,
+  "lower_edge_y_z": [
+   -4.62,
+   -6.18
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.0,
+  "gap_3d_mm": 7.01,
+  "apparent_front_gap_mm(y_up - y_low)": 6.98,
+  "depth_offset_z_up_minus_low_mm": -0.67,
+  "lash_root_to_upper_edge_mm": 7.39,
+  "lash_forward_of_upper_edge_mm": 3.25,
+  "lash_y_range": [
+   9.31,
+   11.32
+  ],
+  "disc_in_front_of_skin_max_mm": 1.6,
+  "disc_in_front_of_skin_at_y": 10.8
+ },
+ "outer corner (x=-14)|50": {
+  "station": "outer corner (x=-14)",
+  "blink": 50,
+  "upper_edge_y_z": [
+   0.5,
+   -6.23
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.61,
+  "lower_edge_y_z": [
+   -2.76,
+   -6.4
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.01,
+  "gap_3d_mm": 3.27,
+  "apparent_front_gap_mm(y_up - y_low)": 3.26,
+  "depth_offset_z_up_minus_low_mm": 0.17,
+  "lash_root_to_upper_edge_mm": 4.17,
+  "lash_forward_of_upper_edge_mm": 2.7,
+  "lash_y_range": [
+   3.96,
+   5.29
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer corner (x=-14)|75": {
+  "station": "outer corner (x=-14)",
+  "blink": 75,
+  "upper_edge_y_z": [
+   -0.43,
+   -5.92
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.79,
+  "lower_edge_y_z": [
+   -1.84,
+   -6.51
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.01,
+  "gap_3d_mm": 1.52,
+  "apparent_front_gap_mm(y_up - y_low)": 1.4,
+  "depth_offset_z_up_minus_low_mm": 0.59,
+  "lash_root_to_upper_edge_mm": 2.82,
+  "lash_forward_of_upper_edge_mm": 2.42,
+  "lash_y_range": [
+   1.28,
+   2.28
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer corner (x=-14)|85": {
+  "station": "outer corner (x=-14)",
+  "blink": 85,
+  "upper_edge_y_z": [
+   -0.8,
+   -5.8
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.86,
+  "lower_edge_y_z": [
+   -1.46,
+   -6.56
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.02,
+  "gap_3d_mm": 1.0,
+  "apparent_front_gap_mm(y_up - y_low)": 0.66,
+  "depth_offset_z_up_minus_low_mm": 0.76,
+  "lash_root_to_upper_edge_mm": 2.42,
+  "lash_forward_of_upper_edge_mm": 2.31,
+  "lash_y_range": [
+   0.22,
+   1.07
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer corner (x=-14)|90": {
+  "station": "outer corner (x=-14)",
+  "blink": 90,
+  "upper_edge_y_z": [
+   -0.99,
+   -5.74
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.9,
+  "lower_edge_y_z": [
+   -1.28,
+   -6.58
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.02,
+  "gap_3d_mm": 0.89,
+  "apparent_front_gap_mm(y_up - y_low)": 0.29,
+  "depth_offset_z_up_minus_low_mm": 0.84,
+  "lash_root_to_upper_edge_mm": 2.28,
+  "lash_forward_of_upper_edge_mm": 2.26,
+  "lash_y_range": [
+   -0.32,
+   0.47
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer corner (x=-14)|95": {
+  "station": "outer corner (x=-14)",
+  "blink": 95,
+  "upper_edge_y_z": [
+   -1.17,
+   -5.68
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.94,
+  "lower_edge_y_z": [
+   -1.09,
+   -6.6
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.02,
+  "gap_3d_mm": 0.93,
+  "apparent_front_gap_mm(y_up - y_low)": -0.08,
+  "depth_offset_z_up_minus_low_mm": 0.92,
+  "lash_root_to_upper_edge_mm": 2.19,
+  "lash_forward_of_upper_edge_mm": 2.2,
+  "lash_y_range": [
+   -0.85,
+   -0.13
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ },
+ "outer corner (x=-14)|100": {
+  "station": "outer corner (x=-14)",
+  "blink": 100,
+  "upper_edge_y_z": [
+   -1.36,
+   -5.62
+  ],
+  "upper_edge_depth_vs_disc_mm": 0.97,
+  "lower_edge_y_z": [
+   -0.91,
+   -6.62
+  ],
+  "lower_edge_depth_vs_disc_mm": 0.03,
+  "gap_3d_mm": 1.1,
+  "apparent_front_gap_mm(y_up - y_low)": -0.45,
+  "depth_offset_z_up_minus_low_mm": 1.01,
+  "lash_root_to_upper_edge_mm": 2.15,
+  "lash_forward_of_upper_edge_mm": 2.15,
+  "lash_y_range": [
+   -1.39,
+   -0.74
+  ],
+  "disc_in_front_of_skin_max_mm": 0.0,
+  "disc_in_front_of_skin_at_y": null
+ }
+}

@@ -1,0 +1,21 @@
+[T22C] Suiyue_Gum_Lower verts 2561 tris 4680 submeshes 1 materials 1 normals 2561 tangents 2561 uv 2561 colours (0, 255, 0, 255) nonHeadWeights 0 keys [0:Mouth_Smile,1:Mouth_Sad,2:Mouth_Pout,3:Mouth_A,4:Mouth_I,5:Mouth_U,6:Mouth_E,7:Mouth_O] shader RailwayRenaissance/AnimeTeethGum supported True shaderMessages 0 shadows On/True
+[T22C] Suiyue_Gum_Upper verts 2535 tris 4632 submeshes 1 materials 1 normals 2535 tangents 2535 uv 2535 colours (0, 255, 0, 255) nonHeadWeights 0 keys [] shader RailwayRenaissance/AnimeTeethGum supported True shaderMessages 0 shadows On/True
+[T22C] Suiyue_Teeth_Lower verts 8734 tris 15496 submeshes 1 materials 1 normals 8734 tangents 8734 uv 8734 colours (0, 255, 0, 255) nonHeadWeights 0 keys [0:Mouth_Smile,1:Mouth_Sad,2:Mouth_Pout,3:Mouth_A,4:Mouth_I,5:Mouth_U,6:Mouth_E,7:Mouth_O] shader RailwayRenaissance/AnimeTeethGum supported True shaderMessages 0 shadows On/True
+[T22C] Suiyue_Teeth_Upper verts 8734 tris 15496 submeshes 1 materials 1 normals 8734 tangents 8734 uv 8734 colours (0, 255, 0, 255) nonHeadWeights 0 keys [] shader RailwayRenaissance/AnimeTeethGum supported True shaderMessages 0 shadows On/True
+[T22C] animator Suiyue_R8_T1 avatar Suiyue_R8_T1Avatar valid=True human=True
+[T22C] Suiyue_Gum_Lower A=0.25 max displacement 1.676 mm, internal distance change 0.0169 mm
+[T22C] Suiyue_Gum_Lower A=0.50 max displacement 3.352 mm, internal distance change 0.0226 mm
+[T22C] Suiyue_Gum_Lower A=0.75 max displacement 5.028 mm, internal distance change 0.0169 mm
+[T22C] Suiyue_Gum_Lower A=1.00 max displacement 6.704 mm, internal distance change 0.0003 mm
+[T22C] Suiyue_Gum_Upper A=0.25 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Gum_Upper A=0.50 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Gum_Upper A=0.75 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Gum_Upper A=1.00 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Teeth_Lower A=0.25 max displacement 1.669 mm, internal distance change 0.0159 mm
+[T22C] Suiyue_Teeth_Lower A=0.50 max displacement 3.338 mm, internal distance change 0.0211 mm
+[T22C] Suiyue_Teeth_Lower A=0.75 max displacement 5.008 mm, internal distance change 0.0158 mm
+[T22C] Suiyue_Teeth_Lower A=1.00 max displacement 6.677 mm, internal distance change 0.0004 mm
+[T22C] Suiyue_Teeth_Upper A=0.25 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Teeth_Upper A=0.50 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Teeth_Upper A=0.75 max displacement 0.000 mm, internal distance change 0.0000 mm
+[T22C] Suiyue_Teeth_Upper A=1.00 max displacement 0.000 mm, internal distance change 0.0000 mm

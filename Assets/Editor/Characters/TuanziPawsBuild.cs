@@ -10,7 +10,7 @@ public static class TuanziPawsBuild
 {
     const string Path = "Assets/Resources/World/TuanziPaws.asset";
 
-    [MenuItem("Railway Renaissance/Build Tuanzi Paws")]
+    [MenuItem("RailwayRenaissance/Characters/Build Tuanzi Paws")]
     public static void Build()
     {
         var prefab = Resources.Load<GameObject>("World/Tuanzi");

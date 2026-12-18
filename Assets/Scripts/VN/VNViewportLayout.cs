@@ -62,8 +62,10 @@ public sealed class VNViewportLayout : MonoBehaviour
             var body=progress.Q("progress-capsule-body");if(body!=null)body.style.left=body.style.right=radius;
             foreach(var cap in progress.Query<VNCapsuleEnd>().ToList())cap.style.width=radius;
         }
-        Bounds("menu-bar", null, right + 10, top + 10, null);
-        Bounds("menu-expanded", null, right + 10, top + 64, null);
+        float menuRight = right + 10f;
+        float menuTop = top + 10f;
+        Bounds("menu-bar", null, menuRight, menuTop, null);
+        Bounds("menu-expanded", null, menuRight, menuTop + 54f, null);
         Bounds("vn-story-signal", left + 14, null, top + 16, null);
         ReadingBox?.SetReadingHitSize(touch ? hit : 44);
         Bounds("phone-bar", left, right, top + 18, null);

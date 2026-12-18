@@ -1,0 +1,77 @@
+{
+ "down_0mm": {
+  "L": {
+   "window": 11112,
+   "exposed": 6071,
+   "pct": 54.6
+  },
+  "R": {
+   "window": 11125,
+   "exposed": 7523,
+   "pct": 67.6
+  },
+  "front_face_box_hidden_by_hair_pct": 68.5,
+  "hair_min_z": 1.115,
+  "bbox_z_check": 1.761
+ },
+ "down_5mm": {
+  "L": {
+   "window": 11112,
+   "exposed": 5001,
+   "pct": 45.0
+  },
+  "R": {
+   "window": 11125,
+   "exposed": 6529,
+   "pct": 58.7
+  },
+  "front_face_box_hidden_by_hair_pct": 72.7,
+  "hair_min_z": 1.11,
+  "bbox_z_check": 1.756
+ },
+ "down_10mm": {
+  "L": {
+   "window": 11112,
+   "exposed": 3767,
+   "pct": 33.9
+  },
+  "R": {
+   "window": 11125,
+   "exposed": 5379,
+   "pct": 48.4
+  },
+  "front_face_box_hidden_by_hair_pct": 76.3,
+  "hair_min_z": 1.105,
+  "bbox_z_check": 1.751
+ },
+ "down_15mm": {
+  "L": {
+   "window": 11112,
+   "exposed": 2592,
+   "pct": 23.3
+  },
+  "R": {
+   "window": 11125,
+   "exposed": 4170,
+   "pct": 37.5
+  },
+  "front_face_box_hidden_by_hair_pct": 79.4,
+  "hair_min_z": 1.1,
+  "bbox_z_check": 1.746
+ },
+ "down_20mm": {
+  "L": {
+   "window": 11112,
+   "exposed": 1520,
+   "pct": 13.7
+  },
+  "R": {
+   "window": 11125,
+   "exposed": 3077,
+   "pct": 27.7
+  },
+  "front_face_box_hidden_by_hair_pct": 82.0,
+  "hair_min_z": 1.095,
+  "bbox_z_check": 1.741
+ }
+}

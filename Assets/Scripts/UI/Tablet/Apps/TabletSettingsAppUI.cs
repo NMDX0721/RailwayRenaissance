@@ -376,7 +376,9 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             if (SubPageParent(currentSettingsCategory) != currentSettingsCategory)
             {
-                var back = new VisualElement { name = "settings-subpage-back", pickingMode = PickingMode.Position };
+                Action goToParent = () => switchCategory(SubPageParent(currentSettingsCategory));
+                var back = new VisualElement { name = "settings-subpage-back", pickingMode = PickingMode.Position, userData = goToParent };
+                back.AddToClassList("tablet-local-back");
                 back.style.position = Position.Absolute;
                 back.style.left = 22; back.style.top = 10; back.style.width = 44; back.style.height = 44;
                 back.style.alignItems = Align.Center; back.style.justifyContent = Justify.Center;
@@ -384,7 +386,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 back.style.borderBottomLeftRadius = back.style.borderBottomRightRadius = 22;
                 AddRowFeedback(back);
                 back.Add(new TabletIconElement(TabletIconKind.Back, 28f, InkPrimary) { pickingMode = PickingMode.Ignore });
-                back.RegisterCallback<ClickEvent>(_ => switchCategory(SubPageParent(currentSettingsCategory)));
+                back.RegisterCallback<ClickEvent>(_ => goToParent());
                 headerBar.Add(back);
             }
             if (currentSettingsCategory == 97)
@@ -1423,8 +1425,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         AddSectionHeader(rightPane, "息屏与锁屏样式");
         var card = BuildWhiteCard();
-        card.Add(BuildWhiteRow("锁屏时钟", "主体历 / 公历 双排时钟", null, false));
-        card.Add(BuildWhiteRow("解锁方式", "轻触屏幕或按空格解锁", null, false));
+        card.Add(BuildWhiteRow("锁屏壁纸", "雾峰 · 蓝调时刻", null, false));
+        card.Add(BuildWhiteRow("解锁方式", "亮屏后轻触、上滑或按空格进入", null, false));
         rightPane.Add(card);
     }
 
@@ -1945,6 +1947,10 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         AddSectionHeader(rightPane, "画面渲染");
         var card = BuildWhiteCard();
 
+        // the presets of the 3D scenes; the single items are tuned on the driving settings page
+        card.Add(BuildInfoRow("画面质量", RailwayRenaissance.Cab.AtoRenderQuality.LevelNames[RailwayRenaissance.Cab.AtoRenderQuality.Level],
+            "点按切换预设；3D 场景生效，细项在驾驶设置里调", () => { RailwayRenaissance.Cab.AtoRenderQuality.CycleLevel(); RefreshCurrentPage(); }));
+
         card.Add(BuildToggleRow("全屏模式", "以全屏方式运行游戏", Screen.fullScreen, v => Screen.fullScreen = v));
 
         bool vsyncOn = QualitySettings.vSyncCount > 0;
@@ -2379,8 +2385,8 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         AddSectionHeader(page, "屏幕锁定");
         var credCard = BuildWhiteCard();
         credCard.name = "settings-lock-credential-card";
-        credCard.Add(BuildInfoRow("锁屏方式", "轻触解锁", "轻触屏幕或按空格键进入桌面"));
-        credCard.Add(BuildInfoRow("面容数据", "未录入", "此终端未录入任何生物识别数据"));
+        credCard.Add(BuildInfoRow("锁屏方式", "动作确认", "亮屏后轻触、上滑或按空格键进入"));
+        credCard.Add(BuildInfoRow("面容动画", "情景演出", "游戏内演出，使用角色视角和系统状态"));
         credCard.Add(BuildInfoRow("PIN 码与图案", "未设置", "未设置锁屏密码"));
         page.Add(credCard);
 

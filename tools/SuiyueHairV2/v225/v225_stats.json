@@ -1,0 +1,53 @@
+{
+ "P1": {
+  "slit_px": 1790,
+  "slit_area_px_at_step": 1790,
+  "exposed_A": 1790,
+  "exposed_C": 0,
+  "exposed45_A": 89,
+  "exposed45_C": 0,
+  "pts45": 1790,
+  "outside_A": 3250,
+  "outside_C": 3250,
+  "verts": 1950,
+  "tris": 1946,
+  "below_skin": 0,
+  "near_skin_lt0p3mm": 0,
+  "hair_overlap_pairs": 890,
+  "skin_overlap_pairs": 0
+ },
+ "P2": {
+  "slit_px": 142,
+  "slit_area_px_at_step": 142,
+  "exposed_A": 142,
+  "exposed_C": 0,
+  "exposed45_A": 22,
+  "exposed45_C": 22,
+  "pts45": 142,
+  "outside_A": 3667,
+  "outside_C": 3631,
+  "verts": 318,
+  "tris": 316,
+  "below_skin": 0,
+  "near_skin_lt0p3mm": 0,
+  "hair_overlap_pairs": 166,
+  "skin_overlap_pairs": 0
+ },
+ "P3": {
+  "slit_px": 386,
+  "slit_area_px_at_step": 386,
+  "exposed_A": 386,
+  "exposed_C": 0,
+  "exposed45_A": 0,
+  "exposed45_C": 0,
+  "pts45": 386,
+  "outside_A": 454,
+  "outside_C": 357,
+  "verts": 484,
+  "tris": 482,
+  "below_skin": 0,
+  "near_skin_lt0p3mm": 0,
+  "hair_overlap_pairs": 278,
+  "skin_overlap_pairs": 0
+ }
+}

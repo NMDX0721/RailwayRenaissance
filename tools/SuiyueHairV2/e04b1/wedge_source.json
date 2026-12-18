@@ -1,0 +1,32 @@
+{
+ "baseline_E02B": {
+  "region_faces": 9426,
+  "faces_big": 794,
+  "faces_touching_group": 360,
+  "shear_edges": 599,
+  "shear_edges_touching_group": 209,
+  "shear_edges_inside_piece": 390,
+  "shear_edges_static_to_moving": 391,
+  "threshold_mm": 6
+ },
+ "step1": {
+  "region_faces": 9426,
+  "faces_big": 804,
+  "faces_touching_group": 368,
+  "shear_edges": 609,
+  "shear_edges_touching_group": 215,
+  "shear_edges_inside_piece": 394,
+  "shear_edges_static_to_moving": 377,
+  "threshold_mm": 6
+ },
+ "step2": {
+  "region_faces": 9426,
+  "faces_big": 833,
+  "faces_touching_group": 397,
+  "shear_edges": 636,
+  "shear_edges_touching_group": 243,
+  "shear_edges_inside_piece": 393,
+  "shear_edges_static_to_moving": 400,
+  "threshold_mm": 6
+ }
+}

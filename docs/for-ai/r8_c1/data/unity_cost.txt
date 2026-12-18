@@ -1,0 +1,10 @@
+[C1] cost round 0 Baseline renderers 5 materialSlots 6 shaderPassesSum 24 msPerFrame 4.51
+[C1] cost round 0 Vestibule renderers 6 materialSlots 7 shaderPassesSum 28 msPerFrame 1.89
+[C1] cost round 0 Full renderers 11 materialSlots 12 shaderPassesSum 48 msPerFrame 1.88
+[C1] cost round 1 Full renderers 11 materialSlots 12 shaderPassesSum 48 msPerFrame 1.90
+[C1] cost round 1 Vestibule renderers 6 materialSlots 7 shaderPassesSum 28 msPerFrame 1.85
+[C1] cost round 1 Baseline renderers 5 materialSlots 6 shaderPassesSum 24 msPerFrame 1.87
+[C1] cost round 2 Baseline renderers 5 materialSlots 6 shaderPassesSum 24 msPerFrame 1.81
+[C1] cost round 2 Vestibule renderers 6 materialSlots 7 shaderPassesSum 28 msPerFrame 1.84
+[C1] cost round 2 Full renderers 11 materialSlots 12 shaderPassesSum 48 msPerFrame 2.52
+[C1] done

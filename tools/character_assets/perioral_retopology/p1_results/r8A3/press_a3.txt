@@ -1,0 +1,9 @@
+PRESS lift A 0.0 stretch max 1.31 self 0 vsrest 0
+PRESS stretch A 0.0 stretch max 1.25 self 0 vsrest 0
+PRESS tuck A 0.0 stretch max 1.21 self 0 vsrest 0
+PRESS lift A 0.5 stretch max 2.31 self 0 vsrest 0
+PRESS stretch A 0.5 stretch max 2.32 self 0 vsrest 0
+PRESS tuck A 0.5 stretch max 2.32 self 0 vsrest 0
+PRESS lift A 1.0 stretch max 4.18 self 0 vsrest 0
+PRESS stretch A 1.0 stretch max 4.19 self 0 vsrest 0
+PRESS tuck A 1.0 stretch max 4.19 self 0 vsrest 0

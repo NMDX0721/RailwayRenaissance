@@ -47,6 +47,7 @@ public partial class VNManager
 
     private void Update()
     {
+        if (uiDoc == null || uiDoc.rootVisualElement.style.display == DisplayStyle.None) return;
         UpdateReadingPresentation();
         clickedButtonThisFrame = false; // 每帧重置按钮标记
 
@@ -219,7 +220,8 @@ public partial class VNManager
 
         // 鼠标推进已迁移到 OnRootPointerDown（UI Toolkit 事件驱动，帧序安全）。
         // 键盘：空格短按推进 / 长按加速；Shift+方向 = 快进/回退（上方已处理）
-        bool spaceDown = LegacyInputAdapter.GetKey(KeyCode.Space);
+        bool spaceDown = LegacyInputAdapter.GetKey(KeyCode.Space)
+            || (!AndroidGamepadRuntime.VirtualCursorOwnsSouthButton && UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.buttonSouth.isPressed);
         if (spaceDown && !spaceHeld)
         {
             spaceHeld = true;

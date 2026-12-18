@@ -1,0 +1,84 @@
+{
+ "0": {
+  "strip_x_near_skin_excluding_ring_neighbours": 0,
+  "visible_strip_triangles": {
+   "front": 24,
+   "q45": 24
+  },
+  "triangles": 276
+ },
+ "25": {
+  "strip_x_near_skin_excluding_ring_neighbours": 0,
+  "visible_strip_triangles": {
+   "front": 17,
+   "q45": 17
+  },
+  "triangles": 276
+ },
+ "50": {
+  "strip_x_near_skin_excluding_ring_neighbours": 0,
+  "visible_strip_triangles": {
+   "front": 1,
+   "q45": 5
+  },
+  "triangles": 276
+ },
+ "75": {
+  "strip_x_near_skin_excluding_ring_neighbours": 0,
+  "visible_strip_triangles": {
+   "front": 4,
+   "q45": 11
+  },
+  "triangles": 276
+ },
+ "100": {
+  "strip_x_near_skin_excluding_ring_neighbours": 0,
+  "visible_strip_triangles": {
+   "front": 5,
+   "q45": 21
+  },
+  "triangles": 276
+ },
+ "row_steps": {
+  "A0_row1_mean_step_xyz_mm": [
+   0.03,
+   0.71,
+   0.07
+  ],
+  "A0_row1_lower_arc_mean_step_mm": [
+   -0.01,
+   0.61,
+   -1.23
+  ],
+  "A0_row2_mean_step_xyz_mm": [
+   0.03,
+   0.72,
+   0.07
+  ],
+  "A0_row2_lower_arc_mean_step_mm": [
+   -0.02,
+   0.61,
+   -1.25
+  ],
+  "A100_row1_mean_step_xyz_mm": [
+   0.01,
+   0.76,
+   0.09
+  ],
+  "A100_row1_lower_arc_mean_step_mm": [
+   -0.01,
+   0.63,
+   -1.18
+  ],
+  "A100_row2_mean_step_xyz_mm": [
+   0.01,
+   0.76,
+   0.09
+  ],
+  "A100_row2_lower_arc_mean_step_mm": [
+   -0.02,
+   0.62,
+   -1.22
+  ]
+ }
+}

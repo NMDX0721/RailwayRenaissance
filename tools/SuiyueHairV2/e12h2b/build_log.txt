@@ -1,0 +1,27 @@
+builder with default options reproduces the committed H2-B1 asset: True
+==== B20
+rim spec: 62 paired points, 31 ring columns, 7 fill faces; max bone-weight difference inside a combination 0.0044
+winding: 30 quads face the aperture, 0 face away with the file order -> kept
+UV seam: 6 triangle corners re-mapped to the chart of their triangle
+new vertices 130; wall 60 tris, fill 7 tris, skirt 0 tris
+protection vs F2: original positions/normals/uv identical True; original 6 submeshes identical True; max original blendshape delta difference 0.00E+000; shape count 20 -> 20
+new vertices: max |Blink - (Blink_L + Blink_R)| 0.00000 mm
+new vertices: max mouth-key delta 0.00000 mm
+==== B24r
+rim spec: 72 paired points, 36 ring columns, 7 fill faces; max bone-weight difference inside a combination 0.0044
+winding: 35 quads face the aperture, 0 face away with the file order -> kept
+UV seam: 6 triangle corners re-mapped to the chart of their triangle
+new vertices 150; wall 70 tris, fill 7 tris, skirt 0 tris
+protection vs F2: original positions/normals/uv identical True; original 6 submeshes identical True; max original blendshape delta difference 0.00E+000; shape count 20 -> 20
+new vertices: max |Blink - (Blink_L + Blink_R)| 0.00000 mm
+new vertices: max mouth-key delta 0.00000 mm
+==== B24
+rim spec: 72 paired points, 36 ring columns, 7 fill faces; max bone-weight difference inside a combination 0.0044
+back edge fold while blinking: upper 0.50, lower 0.00; columns with weight > 0.01: 23/36
+winding: 35 quads face the aperture, 0 face away with the file order -> kept
+diagonals: 15 of 35 quads use the other diagonal
+UV seam: 6 triangle corners re-mapped to the chart of their triangle
+new vertices 150; wall 70 tris, fill 7 tris, skirt 0 tris
+protection vs F2: original positions/normals/uv identical True; original 6 submeshes identical True; max original blendshape delta difference 0.00E+000; shape count 20 -> 20
+new vertices: max |Blink - (Blink_L + Blink_R)| 0.00000 mm
+new vertices: max mouth-key delta 0.00000 mm

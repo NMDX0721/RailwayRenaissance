@@ -1,0 +1,11 @@
+灌木评审记录（编辑器内估计，非打包版性能）
+time=2026-12-06 15:54 gpu=NVIDIA GeForce RTX 5070 Ti Laptop GPU render=2560x1440 msaa=4 renderScale=1
+spots: A=(2066.25, 21.12, -2108.14) scale=1.03 friends=15 s=5128 | B=(622.16, 12.88, -1969.28) scale=0.89 friends=13 s=3460
+shrubModels(index:tri L0/L1/L2) 18:20456/4432/759 19:20501/4818/801 20:28019/5932/964 21:25146/5500/908 22:22903/4879/583 23:15478/3494/467 24:4445/903/202 25:6853/1416/274 26:20452/4049/694 27:25963/5104/788
+shrubMeshKB=35210
+1_close: visibleShrubInstances=673 visibleTriangles=1400008 byLod(inst/tri)=L0:26/585891 L1:89/416862 L2:558/397255 drawCalls=30 shadowCasterCalls=20 shadowCasterTriangles=1002753 frameMs=24.29 (range 22.78..27.77) frameMsNoShrub=21.99 (range 20.97..24.13) wholeFrameDiffMs=2.30
+2_mid: visibleShrubInstances=1692 visibleTriangles=2213773 byLod(inst/tri)=L0:28/629098 L1:112/466260 L2:1552/1118415 drawCalls=30 shadowCasterCalls=20 shadowCasterTriangles=1095358 frameMs=66.68 (range 65.55..68.00) frameMsNoShrub=65.70 (range 64.65..66.85) wholeFrameDiffMs=0.99
+3_low_backlit: visibleShrubInstances=1798 visibleTriangles=2601020 byLod(inst/tri)=L0:33/724078 L1:168/746477 L2:1597/1130465 drawCalls=30 shadowCasterCalls=20 shadowCasterTriangles=1470555 frameMs=79.29 (range 77.64..87.39) frameMsNoShrub=78.03 (range 76.73..79.61) wholeFrameDiffMs=1.27
+4_window: visibleShrubInstances=1684 visibleTriangles=2010506 byLod(inst/tri)=L0:25/563240 L1:74/306875 L2:1585/1140391 drawCalls=29 shadowCasterCalls=19 shadowCasterTriangles=870115 frameMs=35.14 (range 33.58..37.67) frameMsNoShrub=33.44 (range 31.28..38.29) wholeFrameDiffMs=1.70
+5_dusk: visibleShrubInstances=84 visibleTriangles=720720 byLod(inst/tri)=L0:21/445914 L1:63/274806 L2:0/0 drawCalls=19 shadowCasterCalls=19 shadowCasterTriangles=720720 frameMs=21.52 (range 20.51..26.17) frameMsNoShrub=19.95 (range 19.05..23.71) wholeFrameDiffMs=1.57
+6_mouse_eye: visibleShrubInstances=1818 visibleTriangles=2378314 byLod(inst/tri)=L0:26/600976 L1:139/617511 L2:1653/1159827 drawCalls=29 shadowCasterCalls=19 shadowCasterTriangles=1218487 frameMs=35.71 (range 34.19..42.57) frameMsNoShrub=33.41 (range 30.98..35.09) wholeFrameDiffMs=2.30

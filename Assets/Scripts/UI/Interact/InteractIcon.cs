@@ -7,7 +7,7 @@ namespace RailwayRenaissance.UI.Interact
     public enum Icon
     {
         None, Sun, SunBright, SunSoft, Book, Alert, ZoneFront, ZoneRear, Moon, Cloud, Sunset, LowSun, Headlight, Off, Marker, Ditch, Flash,
-        TailLeft, TailRight, Power, Gear, Lamp, Cab, Car, Outside, Wheel, Walk, Run, Sprint, Wrench, Clock, Desk, Door, Gauge
+        TailLeft, TailRight, Power, Gear, Lamp, Cab, Car, Outside, Wheel, Walk, Run, Sprint, Wrench, Clock, Desk, Door, Gauge, Mouse, Pixels, Edges, Layers, Shade, Level1, Level2, Level3, Speaker, Note, Expand
     }
 
     // Line icons defined once as strokes in a square from -1 to 1 (y downwards); drawn by UI Toolkit's painter for screen panels and
@@ -73,7 +73,21 @@ namespace RailwayRenaissance.UI.Interact
                 case Icon.Clock: O(0, 0, .72f); L(0, -.44f, 0, 0, .34f, .18f); break;
                 case Icon.Desk: L(-.84f, .12f, .84f, .12f); L(-.64f, .12f, -.64f, .76f); L(.64f, .12f, .64f, .76f); L(-.3f, .12f, -.06f, -.5f, .36f, -.64f); Arc(.4f, -.42f, .24f, 190f, 370f); break;
                 case Icon.Door: L(-.52f, .8f, -.52f, -.8f, .52f, -.8f, .52f, .8f); L(-.78f, .8f, .78f, .8f); D(.24f, .04f, .09f); break;
+                case Icon.Level1: case Icon.Level2: case Icon.Level3:
+                {
+                    int level = icon - Icon.Level1 + 1;
+                    for (int i = 0; i < 3; i++) { float x = -.52f + i * .52f, top = .3f - i * .42f; if (i < level) { L(x - .08f, .62f, x - .08f, top); L(x, .62f, x, top); L(x + .08f, .62f, x + .08f, top); } else D(x, .56f, .09f); }
+                    break;
+                }
+                case Icon.Speaker: L(-.8f, -.26f, -.44f, -.26f, -.02f, -.66f, -.02f, .66f, -.44f, .26f, -.8f, .26f, -.8f, -.26f); Arc(0, 0, .38f, -45f, 45f); Arc(0, 0, .72f, -48f, 48f); break;
+                case Icon.Note: O(-.4f, .48f, .24f); O(.46f, .32f, .24f); L(-.16f, .48f, -.16f, -.52f, .7f, -.72f, .7f, .32f); break;
+                case Icon.Expand: L(-.78f, -.3f, -.78f, -.7f, -.3f, -.7f); L(.3f, -.7f, .78f, -.7f, .78f, -.3f); L(.78f, .3f, .78f, .7f, .3f, .7f); L(-.3f, .7f, -.78f, .7f, -.78f, .3f); break;
                 case Icon.Gauge: Arc(0, .16f, .72f, 160f, 380f); L(0, .16f, .36f, -.24f); D(0, .16f, .12f); break;
+                case Icon.Mouse: Arc(0, -.28f, .46f, 180f, 360f); L(.46f, -.28f, .46f, .3f); Arc(0, .3f, .46f, 0f, 180f); L(-.46f, .3f, -.46f, -.28f); L(0, -.74f, 0, -.14f); D(-.2f, -.36f, .12f); break;
+                case Icon.Pixels: for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) D(i * .5f, j * .5f, (i + j & 1) == 0 ? .18f : .1f); break;
+                case Icon.Edges: L(-.8f, .7f, -.8f, .3f, -.4f, .3f, -.4f, -.1f, 0, -.1f, 0, -.5f, .4f, -.5f, .4f, -.8f); L(-.5f, .78f, .8f, -.52f); break;
+                case Icon.Layers: L(0, -.78f, .84f, -.34f, 0, .1f, -.84f, -.34f, 0, -.78f); L(-.84f, .06f, 0, .5f, .84f, .06f); L(-.84f, .44f, 0, .88f, .84f, .44f); break;
+                case Icon.Shade: O(-.18f, -.18f, .48f); Arc(.16f, .16f, .52f, -45f, 135f); L(.2f, .66f, .66f, .2f); break;
             }
             return list;
         }

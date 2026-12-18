@@ -66,6 +66,34 @@ MAT_DEFS = [
 ]
 
 
+# station area (building exterior, platform section, bench, lamp) lives in its own module
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import station_area  # noqa: E402
+
+EXTRA_MATS = [
+    ("Mat_TimberDark", (0.27, 0.16, 0.10)),
+    ("Mat_FieldStoneA", (0.60, 0.55, 0.47)),
+    ("Mat_FieldStoneB", (0.49, 0.45, 0.40)),
+    ("Mat_FieldStoneC", (0.69, 0.62, 0.52)),
+    ("Mat_RoofTileA", (0.68, 0.30, 0.18)),
+    ("Mat_RoofTileB", (0.54, 0.22, 0.14)),
+    ("Mat_RoofTileC", (0.76, 0.39, 0.22)),
+    ("Mat_TinPatch", (0.60, 0.63, 0.64)),
+    ("Mat_MossPatch", (0.45, 0.46, 0.22)),
+    ("Mat_PaintBlue", (0.27, 0.41, 0.56)),
+    ("Mat_PaintBlueDark", (0.18, 0.28, 0.41)),
+    ("Mat_LampGreen", (0.14, 0.28, 0.23)),
+    ("Mat_Mortar", (0.40, 0.36, 0.32)),
+    ("Mat_PaverA", (0.66, 0.59, 0.55)),
+    ("Mat_PaverB", (0.58, 0.51, 0.49)),
+    ("Mat_PaverC", (0.72, 0.65, 0.57)),
+    ("Mat_ExtPlaster", (0.93, 0.80, 0.62)),
+    ("Mat_StoneTrim", (0.70, 0.60, 0.48)),
+    ("Mat_ExtGlass", (0.62, 0.42, 0.22)),
+]
+MAT_DEFS = MAT_DEFS + EXTRA_MATS
+
+
 def u2b(x: float, y: float, z: float) -> Vector:
     """Convert Unity local coordinates (x=Right, y=Up, z=-s) into Blender XYZ.
     Note: Blender FBX (axis_forward='-Z', axis_up='Y') maps RH->LH by negating FBX X in Unity,
@@ -359,203 +387,207 @@ def build_wufeng_station(mats):
     m_signw = ensure_mat_slot(bm, om, mats["Mat_SignWufengWall"])
     m_tmtbl = ensure_mat_slot(bm, om, mats["Mat_Timetable"])
     m_clk = ensure_mat_slot(bm, om, mats["Mat_ClockFace"])
+    m_plas = ensure_mat_slot(bm, om, mats["Mat_Plaster"])
+    m_wht = ensure_mat_slot(bm, om, mats["Mat_WhitePaint"])
+    m_red = ensure_mat_slot(bm, om, mats["Mat_RedSignal"])
+    m_grn = ensure_mat_slot(bm, om, mats["Mat_GreenSignal"])
+    m_amb = ensure_mat_slot(bm, om, mats["Mat_AmberSignal"])
 
     w, l, wall_h = 5.4, 14.6, 3.35
     wt = 0.26
     floor_y = 0.16
-    # Stepped granite plinth + interior timber floor
-    add_box(bm, (0.0, 0.08, 0.0), (w + 0.28, 0.16, l + 0.28), m_gran)
-    add_box(bm, (0.0, 0.12, 0.0), (w - wt * 1.4, 0.08, l - wt * 1.4), m_timb)
-    # Hollowed stone-block walls (South, North, East, and West with open doorway z=-0.92..+0.92 & mouse hole z=1.27..1.63)
-    add_box(bm, (0.0, floor_y + (wall_h - floor_y) * 0.5, -l * 0.5 + wt * 0.5), (w, wall_h - floor_y, wt), m_stblk)
-    add_box(bm, (0.0, floor_y + (wall_h - floor_y) * 0.5, l * 0.5 - wt * 0.5), (w, wall_h - floor_y, wt), m_stblk)
-    add_box(bm, (w * 0.5 - wt * 0.5, floor_y + (wall_h - floor_y) * 0.5, 0.0), (wt, wall_h - floor_y, l - 2 * wt), m_stblk)
-
-    wx = -w * 0.5 + wt * 0.5
-    # West (-X) south segment (z = -7.04 .. -0.92)
-    add_box(bm, (wx, floor_y + (wall_h - floor_y) * 0.5, -3.98), (wt, wall_h - floor_y, 6.12), m_stblk)
-    # West (-X) lintel above doorway (z = -0.92 .. +0.92, y = 2.36 .. 3.35)
-    add_box(bm, (wx, 2.855, 0.0), (wt, 0.99, 1.84), m_stblk)
-    # West (-X) pillar between doorway and mouse hole (z = +0.92 .. +1.27)
-    add_box(bm, (wx, floor_y + (wall_h - floor_y) * 0.5, 1.095), (wt, wall_h - floor_y, 0.35), m_stblk)
-    # West (-X) lintel above mouse hole (z = +1.27 .. +1.63, y = 0.52 .. 3.35)
-    add_box(bm, (wx, 1.935, 1.45), (wt, 2.83, 0.36), m_stblk)
-    # West (-X) north segment (z = +1.63 .. +7.04)
-    add_box(bm, (wx, floor_y + (wall_h - floor_y) * 0.5, 4.335), (wt, wall_h - floor_y, 5.41), m_stblk)
-
-    # Interior partition wall at z = 0.0 with 1.60 m central archway dividing Dispatch Room (North +Z) & Station Hall (South -Z)
+    tx = -w * 0.5
+    exterior, clock_at = station_area.build_station_exterior(sys.modules[__name__], mats)
+    skip_uv = set()
+    # raised planked floor, partition with its archway, ceiling tie beams
+    add_box(bm, (0.0, 0.145, 0.0), (w - wt * 1.6, 0.04, l - wt * 1.6), m_timb)
     add_box(bm, (-1.62, floor_y + (wall_h - floor_y) * 0.5, 0.0), (1.64, wall_h - floor_y, 0.16), m_stblk)
     add_box(bm, (1.62, floor_y + (wall_h - floor_y) * 0.5, 0.0), (1.64, wall_h - floor_y, 0.16), m_stblk)
     add_box(bm, (0.0, 2.80, 0.0), (1.60, 1.10, 0.16), m_stblk)
     add_box(bm, (-0.80, 1.21, 0.0), (0.08, 2.10, 0.20), m_timb)
     add_box(bm, (0.80, 1.21, 0.0), (0.08, 2.10, 0.20), m_timb)
     add_box(bm, (0.0, 2.24, 0.0), (1.68, 0.10, 0.20), m_timb)
-
-    # Interior ceiling tie beams
     for bz in (-4.8, -2.4, 2.4, 4.8):
-        add_box(bm, (0.0, wall_h - 0.10, bz), (w - 2 * wt, 0.14, 0.16), m_timb)
+        add_box(bm, (0.0, 3.06, bz), (w - 2 * wt, 0.16, 0.18), m_timb)
 
-    # Corner stone pilasters & stringcourse
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            add_box(bm, (sx * (w * 0.5 + 0.03), wall_h * 0.5 + 0.14, sz * (l * 0.5 - 0.20)), (0.38, wall_h - 0.18, 0.38), m_gran)
-    add_box(bm, (0.0, wall_h - 0.05, 0.0), (w + 0.18, 0.14, l + 0.18), m_gran)
-
-    # Gable triangles (Z = -l/2 and +l/2) + pitched terracotta clay tile roof + brick chimney
-    ridge_h = 1.95
+    # ---- Walkable 3D Interior Shell & Refined Props (Component-by-Component Upgrade) ----
+    # 0) Interior warm plaster lining + timber wainscoting & baseboard + ceiling slats
+    in_x = w * 0.5 - wt - 0.012
+    in_z = l * 0.5 - wt - 0.012
+    add_box(bm, (in_x, 2.24, 0.0), (0.024, 2.16, l - 2 * wt - 0.04), m_plas)
+    add_box(bm, (in_x - 0.008, 0.66, 0.0), (0.028, 1.00, l - 2 * wt - 0.04), m_timb)
+    add_box(bm, (in_x - 0.016, 1.16, 0.0), (0.036, 0.05, l - 2 * wt - 0.04), m_timb)
     for sz in (-1, 1):
-        z_g = sz * (l * 0.5 - 0.15)
-        g_poly = [(-w * 0.5, wall_h), (w * 0.5, wall_h), (0.0, wall_h + ridge_h)]
-        add_prism_extrude(bm, g_poly, "z", z_g - 0.15, z_g + 0.15, m_stblk)
-        # Small gable vent window
-        add_box(bm, (0.0, wall_h + 0.78, sz * (l * 0.5 + 0.04)), (0.36, 0.56, 0.10), m_timb)
-        # Slanted bargeboards
-        add_box(bm, (-w * 0.28, wall_h + ridge_h * 0.50, sz * (l * 0.5 + 0.52)), (3.35, 0.16, 0.12), m_timb, rot_euler_u=(0.0, 0.0, 0.62))
-        add_box(bm, (w * 0.28, wall_h + ridge_h * 0.50, sz * (l * 0.5 + 0.52)), (3.35, 0.16, 0.12), m_timb, rot_euler_u=(0.0, 0.0, -0.62))
-
-    # Gable clay-tile roof slopes + overhang + exposed rafters
-    add_box(bm, (-w * 0.29, wall_h + ridge_h * 0.48, 0.0), (3.55, 0.16, l + 1.35), m_tera, rot_euler_u=(0.0, 0.0, 0.61))
-    add_box(bm, (w * 0.29, wall_h + ridge_h * 0.48, 0.0), (3.55, 0.16, l + 1.35), m_tera, rot_euler_u=(0.0, 0.0, -0.61))
-    add_box(bm, (0.0, wall_h + ridge_h + 0.08, 0.0), (0.28, 0.22, l + 1.45), m_tera)
-    for sx in (-1, 1):
-        for r_z in [i * 1.15 - l * 0.46 for i in range(13)]:
-            add_box(bm, (sx * (w * 0.5 + 0.34), wall_h - 0.06, r_z), (0.82, 0.10, 0.09), m_timb, rot_euler_u=(0.0, 0.0, -sx * 0.25))
-
-    # Weathered red-brick chimney
-    add_box(bm, (-0.85, wall_h + 1.65, 2.65), (0.62, 1.35, 0.62), m_brik)
-    add_box(bm, (-0.85, wall_h + 2.34, 2.65), (0.76, 0.14, 0.76), m_gran)
-
-    # Track-facing facade (-X): stone steps, open-swung timber double door, 4 multi-pane windows, overhanging canopy
-    tx = -w * 0.5
-    add_box(bm, (tx - 0.55, 0.08, 0.0), (1.15, 0.16, 2.85), m_gran)
-    # Open doorway timber jambs & transom
-    add_box(bm, (tx - 0.04, 1.26, -0.96), (0.34, 2.20, 0.10), m_timb)
-    add_box(bm, (tx - 0.04, 1.26, 0.96), (0.34, 2.20, 0.10), m_timb)
-    add_box(bm, (tx - 0.04, 2.38, 0.0), (0.34, 0.12, 2.02), m_timb)
-    # Two open-swung door leaves tucked cleanly into interior jambs (leaving 1.84m passage clear)
-    add_box(bm, (tx + 0.58, 1.18, -0.90), (0.82, 2.04, 0.06), m_timb)
-    add_box(bm, (tx + 0.58, 1.18, 0.90), (0.82, 2.04, 0.06), m_timb)
-    # Mouse Entry Hole timber frame (z = +1.45, 0.36m x 0.36m) + exterior mouse entry ramp
-    add_box(bm, (tx - 0.02, 0.34, 1.26), (0.32, 0.38, 0.05), m_timb)
-    add_box(bm, (tx - 0.02, 0.34, 1.64), (0.32, 0.38, 0.05), m_timb)
-    add_box(bm, (tx - 0.02, 0.54, 1.45), (0.32, 0.06, 0.44), m_timb)
-    add_box(bm, (tx - 0.46, 0.08, 1.45), (0.95, 0.06, 0.36), m_timb, rot_euler_u=(0.0, 0.0, 0.16))
-
+        add_box(bm, (0.0, 2.24, sz * in_z), (w - 2 * wt - 0.04, 2.16, 0.024), m_plas)
+        add_box(bm, (0.0, 0.66, sz * (in_z - 0.008)), (w - 2 * wt - 0.04, 1.00, 0.028), m_timb)
+        add_box(bm, (0.0, 1.16, sz * (in_z - 0.016)), (w - 2 * wt - 0.04, 0.05, 0.036), m_timb)
+    add_box(bm, (-in_x, 2.24, -3.98), (0.024, 2.16, 6.08), m_plas)
+    add_box(bm, (-in_x + 0.008, 0.66, -3.98), (0.028, 1.00, 6.08), m_timb)
+    add_box(bm, (-in_x, 2.24, 4.34), (0.024, 2.16, 5.36), m_plas)
+    add_box(bm, (-in_x + 0.008, 0.66, 4.34), (0.028, 1.00, 5.36), m_timb)
+    # Cream plaster ceiling (y=3.16, cleanly hiding exterior stringcourse) + perimeter crown molding
+    add_box(bm, (0.0, 3.16, 0.0), (w - 2 * wt, 0.06, l - 2 * wt), m_plas)
+    add_box(bm, (in_x - 0.02, 3.11, 0.0), (0.06, 0.08, l - 2 * wt), m_timb)
+    add_box(bm, (-in_x + 0.02, 3.11, 0.0), (0.06, 0.08, l - 2 * wt), m_timb)
+    for sz in (-1, 1):
+        add_box(bm, (0.0, 3.11, sz * (in_z - 0.02)), (w - 2 * wt, 0.08, 0.06), m_timb)
+    # Interior framed windows & soft curtains on West wall (matching exterior positions) + North wall window
     for dz in (-4.8, -2.5, 2.5, 4.8):
-        add_box(bm, (tx - 0.07, 1.04, dz), (0.18, 0.12, 1.52), m_gran)
-        add_box(bm, (tx - 0.07, 2.44, dz), (0.18, 0.14, 1.52), m_gran)
-        add_box(bm, (tx - 0.04, 1.74, dz), (0.12, 1.30, 1.40), m_timb)
-        add_box(bm, (tx - 0.085, 1.74, dz), (0.04, 1.10, 1.20), m_win)
-        add_box(bm, (tx - 0.105, 1.74, dz), (0.04, 1.14, 0.06), m_timb)
-        add_box(bm, (tx - 0.105, 1.74, dz), (0.04, 0.06, 1.24), m_timb)
+        add_box(bm, (-in_x + 0.028, 1.74, dz), (0.04, 1.26, 1.44), m_timb)
+        add_box(bm, (-in_x + 0.036, 1.74, dz), (0.03, 1.12, 1.28), m_win)
+        add_box(bm, (-in_x + 0.055, 1.08, dz), (0.10, 0.06, 1.54), m_timb)
+        add_box(bm, (-in_x + 0.065, 2.42, dz), (0.04, 0.05, 1.66), m_stee)
+        add_box(bm, (-in_x + 0.055, 1.74, dz - 0.58), (0.05, 1.24, 0.24), m_wht)
+        add_box(bm, (-in_x + 0.055, 1.74, dz + 0.58), (0.05, 1.24, 0.24), m_wht)
+    # North wall window above dispatch area (x=-0.35, z=+in_z)
+    add_box(bm, (-0.35, 1.82, in_z - 0.028), (1.36, 1.18, 0.04), m_timb)
+    add_box(bm, (-0.35, 1.82, in_z - 0.036), (1.20, 1.04, 0.03), m_win)
+    add_box(bm, (-0.35, 1.21, in_z - 0.055), (1.46, 0.06, 0.10), m_timb)
+    add_box(bm, (-0.35, 2.46, in_z - 0.065), (1.56, 0.05, 0.04), m_stee)
+    add_box(bm, (-0.90, 1.82, in_z - 0.055), (0.24, 1.16, 0.05), m_wht)
+    add_box(bm, (0.20, 1.82, in_z - 0.055), (0.24, 1.16, 0.05), m_wht)
 
-    # Integrated facade awning/canopy with dark steel posts & curved brackets
-    can_y = 2.95
-    add_box(bm, (tx - 1.35, can_y, 0.0), (2.75, 0.12, l + 0.3), m_tera, rot_euler_u=(0.0, 0.0, 0.12))
-    add_box(bm, (tx - 2.68, can_y - 0.18, 0.0), (0.08, 0.18, l + 0.34), m_timb)
-    for cz in (-5.6, -1.65, 1.65, 5.6):
-        add_box(bm, (tx - 2.35, 1.40, cz), (0.14, 2.80, 0.14), m_stee)
-        add_box(bm, (tx - 1.20, can_y - 0.16, cz), (2.40, 0.10, 0.10), m_stee)
-        add_box(bm, (tx - 1.90, can_y - 0.56, cz), (0.95, 0.08, 0.08), m_stee, rot_euler_u=(0.0, 0.0, 0.65))
+    # 1) Dispatch Desk (x=0.60, z=3.20): twin pedestals, drawers + metal pulls, beveled top, rotary phone, green-shade lamp, timetable & armchair
+    dx, dz = 0.60, 3.20
+    add_box(bm, (dx, floor_y + 0.63, dz), (1.24, 0.05, 2.10), m_timb)
+    add_box(bm, (dx, floor_y + 0.30, dz - 0.72), (1.06, 0.60, 0.56), m_timb)
+    add_box(bm, (dx, floor_y + 0.30, dz + 0.72), (1.06, 0.60, 0.56), m_timb)
+    add_box(bm, (dx + 0.42, floor_y + 0.30, dz), (0.10, 0.56, 0.90), m_timb)
+    for pz in (dz - 0.72, dz + 0.72):
+        for dy in (0.16, 0.36, 0.52):
+            add_box(bm, (dx - 0.54, floor_y + dy, pz), (0.03, 0.12, 0.46), m_timb)
+            add_box(bm, (dx - 0.565, floor_y + dy, pz), (0.02, 0.025, 0.12), m_stee)
+    add_box(bm, (dx - 0.10, floor_y + 0.662, dz + 0.12), (0.48, 0.012, 0.64), m_wht)
+    add_box(bm, (dx - 0.24, floor_y + 0.72, dz - 0.48), (0.10, 0.12, 0.10), m_blue)
+    add_box(bm, (dx + 0.18, floor_y + 0.71, dz - 0.62), (0.20, 0.10, 0.22), m_stee)
+    add_box(bm, (dx + 0.18, floor_y + 0.78, dz - 0.62), (0.08, 0.05, 0.24), m_stee)
+    add_box(bm, (dx + 0.28, floor_y + 0.68, dz + 0.55), (0.22, 0.05, 0.22), m_stee)
+    add_box(bm, (dx + 0.32, floor_y + 0.85, dz + 0.55), (0.04, 0.34, 0.04), m_stee)
+    add_box(bm, (dx + 0.24, floor_y + 1.00, dz + 0.55), (0.28, 0.10, 0.28), m_grn)
+    add_box(bm, (dx + 0.24, floor_y + 0.94, dz + 0.55), (0.12, 0.06, 0.12), m_lamp)
+    cx, cz = 1.48, 3.20
+    add_box(bm, (cx, floor_y + 0.44, cz), (0.48, 0.05, 0.48), m_timb)
+    for lx in (-0.20, 0.20):
+        for lz in (-0.20, 0.20):
+            add_box(bm, (cx + lx, floor_y + 0.22, cz + lz), (0.05, 0.44, 0.05), m_timb)
+    add_box(bm, (cx + 0.21, floor_y + 0.72, cz), (0.05, 0.52, 0.48), m_timb)
+    add_box(bm, (cx, floor_y + 0.62, cz - 0.22), (0.44, 0.04, 0.05), m_timb)
+    add_box(bm, (cx, floor_y + 0.62, cz + 0.22), (0.44, 0.04, 0.05), m_timb)
 
-    skip_uv = set()
-    # Timetable bulletin board framed on left of doorway (at z = -1.42)
-    add_box(bm, (tx - 0.05, 1.65, -1.42), (0.08, 1.04, 0.88), m_timb)
-    f_tt = add_quad_u(
-        bm,
-        [(tx - 0.10, 1.20, -1.04), (tx - 0.10, 1.20, -1.80), (tx - 0.10, 2.10, -1.80), (tx - 0.10, 2.10, -1.04)],
-        m_tmtbl,
-        [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
-    )
-    skip_uv.add(f_tt)
+    # Mouse Desk Ramp (slatted timber ramp with cleats + stepped railway manuals)
+    add_box(bm, (-0.38, floor_y + 0.33, 3.88), (0.98, 0.04, 0.28), m_timb, rot_euler_u=(0.0, 0.0, 0.64))
+    for ci in range(5):
+        t_c = -0.36 + ci * 0.18
+        add_box(bm, (-0.38 + t_c * 0.80, floor_y + 0.35 + t_c * 0.60, 3.88), (0.025, 0.022, 0.26), m_stee, rot_euler_u=(0.0, 0.0, 0.64))
+    add_box(bm, (-0.08, floor_y + 0.07, 3.88), (0.36, 0.14, 0.28), m_red)
+    add_box(bm, (-0.06, floor_y + 0.20, 3.88), (0.32, 0.12, 0.26), m_blue)
 
-    # Stone gable wall plaque "雾 峰" facing -X above canopy (at z = -5.4, y = 3.22) and South gable -Z
-    f_wq = add_quad_u(
-        bm,
-        [(tx - 0.12, 2.98, -4.55), (tx - 0.12, 2.98, -6.15), (tx - 0.12, 3.46, -6.15), (tx - 0.12, 3.46, -4.55)],
-        m_signw,
-        [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
-    )
-    skip_uv.add(f_wq)
-    # South gable (-Z) stone plaque facing camera approaching from +s=south
-    gz_s = l * 0.5 + 0.06
-    f_sg = add_quad_u(
-        bm,
-        [(-0.82, 3.15, gz_s), (0.82, 3.15, gz_s), (0.82, 3.65, gz_s), (-0.82, 3.65, gz_s)],
-        m_signw,
-        [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
-    )
-    skip_uv.add(f_sg)
+    # 2) Strategy Board (East wall, z=4.60): molded wood frame, chalk ledge, grid lines, colored status cards
+    bx = in_x - 0.04
+    add_box(bm, (bx, 1.68, 4.60), (0.06, 1.18, 1.88), m_timb)
+    add_box(bm, (bx - 0.03, 1.68, 4.60), (0.03, 0.98, 1.68), m_blue)
+    add_box(bm, (bx - 0.06, 1.10, 4.60), (0.08, 0.05, 1.88), m_timb)
+    for gz in (4.05, 4.60, 5.15):
+        add_box(bm, (bx - 0.048, 1.68, gz), (0.01, 0.94, 0.02), m_wht)
+    add_box(bm, (bx - 0.05, 1.88, 3.92), (0.015, 0.22, 0.30), m_amb)
+    add_box(bm, (bx - 0.05, 1.86, 4.35), (0.015, 0.22, 0.30), m_grn)
+    add_box(bm, (bx - 0.05, 1.54, 4.88), (0.015, 0.20, 0.28), m_red)
+    add_box(bm, (bx - 0.05, 1.86, 5.26), (0.015, 0.22, 0.26), m_wht)
 
-    # Circular station wall clock facing -X above door/canopy (at z = 0.0, y = 2.66)
-    clk_z, clk_y = 0.0, 2.66
-    add_tapered_cylinder_u(bm, (tx - 0.02, clk_y, clk_z), (tx - 0.15, clk_y, clk_z), 0.42, 0.42, 28, m_stee)
-    segs = 28
-    dial_verts, dial_uvs = [], []
-    r_dial = 0.36
-    for i in range(segs):
-        ang = 2.0 * math.pi * i / segs
-        dz_p = math.cos(ang) * r_dial
-        dy_p = math.sin(ang) * r_dial
-        dial_verts.append(bm.verts.new(u2b(tx - 0.165, clk_y + dy_p, clk_z - dz_p)))
-        dial_uvs.append((0.5 + 0.5 * math.cos(ang), 0.5 + 0.5 * math.sin(ang)))
-    f_dial = bm.faces.new(dial_verts)
-    f_dial.material_index = m_clk
-    uv_layer = bm.loops.layers.uv.verify()
-    for lp, uv in zip(f_dial.loops, dial_uvs):
-        lp[uv_layer].uv = uv
-    skip_uv.add(f_dial)
+    # 3) Shortwave Radio & 4-Legged Side Table (x=1.70, z=1.40)
+    rx, rz = 1.70, 1.40
+    add_box(bm, (rx, floor_y + 0.68, rz), (0.74, 0.05, 0.86), m_timb)
+    add_box(bm, (rx, floor_y + 0.24, rz), (0.66, 0.03, 0.78), m_timb)
+    for lx in (-0.30, 0.30):
+        for lz in (-0.36, 0.36):
+            add_box(bm, (rx + lx, floor_y + 0.34, rz + lz), (0.05, 0.68, 0.05), m_timb)
+    add_box(bm, (rx, floor_y + 0.86, rz), (0.36, 0.30, 0.52), m_stee)
+    add_box(bm, (rx - 0.19, floor_y + 0.90, rz - 0.06), (0.02, 0.12, 0.28), m_lamp)
+    add_box(bm, (rx - 0.19, floor_y + 0.78, rz + 0.14), (0.03, 0.06, 0.06), m_wht)
+    add_box(bm, (rx - 0.19, floor_y + 0.78, rz - 0.16), (0.03, 0.06, 0.06), m_wht)
+    add_box(bm, (rx + 0.10, floor_y + 1.24, rz + 0.18), (0.02, 0.52, 0.02), m_stee, rot_euler_u=(0.15, 0.0, -0.10))
 
-    add_box(bm, (tx - 0.52, 2.52, 0.0), (0.28, 0.10, 0.28), m_lamp)
-    add_box(bm, (tx - 0.52, 2.48, -1.42), (0.18, 0.06, 0.18), m_blue)
+    # 4) Duty Sofa & Low Tea Table (x=1.45, z=5.75 & x=0.45, z=5.75)
+    sx, sz = 1.45, 5.75
+    add_box(bm, (sx, floor_y + 0.18, sz), (0.92, 0.24, 1.94), m_timb)
+    for cz_i in (-0.60, 0.0, 0.60):
+        add_box(bm, (sx - 0.04, floor_y + 0.36, sz + cz_i), (0.76, 0.14, 0.58), m_tera)
+        add_box(bm, (sx + 0.32, floor_y + 0.60, sz + cz_i), (0.18, 0.42, 0.56), m_tera)
+    add_box(bm, (sx, floor_y + 0.38, sz - 0.92), (0.88, 0.44, 0.12), m_timb)
+    add_box(bm, (sx, floor_y + 0.38, sz + 0.92), (0.88, 0.44, 0.12), m_timb)
+    add_box(bm, (sx + 0.14, floor_y + 0.50, sz - 0.62), (0.16, 0.24, 0.26), m_amb)
+    add_box(bm, (0.45, floor_y + 0.34, sz), (0.58, 0.04, 0.96), m_timb)
+    for lx in (-0.22, 0.22):
+        for lz in (-0.40, 0.40):
+            add_box(bm, (0.45 + lx, floor_y + 0.17, sz + lz), (0.04, 0.34, 0.04), m_timb)
+    add_box(bm, (0.45, floor_y + 0.42, sz), (0.16, 0.14, 0.16), m_wht)
+    add_box(bm, (0.42, floor_y + 0.40, sz - 0.24), (0.07, 0.07, 0.07), m_wht)
+    add_box(bm, (0.48, floor_y + 0.40, sz + 0.24), (0.07, 0.07, 0.07), m_wht)
 
-    # ---- Walkable 3D Interior Props (porting 2D Dispatch Room & Station Hall + Mouse Facilities) ----
-    # 1) Dispatch Room (North, z > 0): Dispatch Desk + Lamp + Timetable + Chair + Mouse Desk Ramp
-    add_box(bm, (0.60, floor_y + 0.31, 3.20), (1.10, 0.62, 1.95), m_timb)
-    add_box(bm, (0.60, floor_y + 0.64, 3.20), (1.22, 0.06, 2.08), m_timb)
-    add_box(bm, (0.85, floor_y + 0.72, 2.65), (0.24, 0.12, 0.24), m_stee)
-    add_box(bm, (0.85, floor_y + 0.94, 2.65), (0.26, 0.12, 0.26), m_lamp)
-    add_box(bm, (1.48, floor_y + 0.24, 3.20), (0.48, 0.48, 0.48), m_timb)
-    # Mouse Desk Ramp (from floor y=0.16 up to dispatch desk top y=0.82 at z=3.95)
-    add_box(bm, (-0.38, floor_y + 0.33, 3.88), (0.98, 0.05, 0.28), m_timb, rot_euler_u=(0.0, 0.0, 0.64))
-    add_box(bm, (-0.10, floor_y + 0.15, 3.88), (0.34, 0.30, 0.26), m_brik)
-    # 2) Strategy Board (East wall, z = 4.60)
-    add_box(bm, (w * 0.5 - wt - 0.04, 1.65, 4.60), (0.08, 1.15, 1.85), m_timb)
-    add_box(bm, (w * 0.5 - wt - 0.07, 1.65, 4.60), (0.04, 0.96, 1.64), m_blue)
-    # 3) Shortwave Radio & Table (North-East corner near partition, x=1.70, z=1.40)
-    add_box(bm, (1.70, floor_y + 0.36, 1.40), (0.72, 0.72, 0.85), m_timb)
-    add_box(bm, (1.70, floor_y + 0.86, 1.40), (0.34, 0.28, 0.48), m_stee)
-    add_box(bm, (1.70, floor_y + 0.88, 1.32), (0.06, 0.08, 0.22), m_lamp)
-    # 4) Duty Sofa / Rest Cot (North-East, x=1.45, z=5.75)
-    add_box(bm, (1.45, floor_y + 0.22, 5.75), (0.90, 0.44, 1.90), m_timb)
-    add_box(bm, (1.82, floor_y + 0.52, 5.75), (0.16, 0.42, 1.90), m_tera)
-    # 5) Mouse Warm Nest & Mouse Spin Wheel Stand (North-West, x=-1.85, z=5.85 & z=4.55)
-    add_box(bm, (-1.85, floor_y + 0.08, 5.85), (0.58, 0.16, 0.58), m_timb)
-    add_box(bm, (-1.85, floor_y + 0.17, 5.85), (0.44, 0.08, 0.44), m_tera)
-    add_box(bm, (-1.85, floor_y + 0.16, 4.55), (0.38, 0.06, 0.38), m_timb)
-    add_box(bm, (-2.00, floor_y + 0.36, 4.55), (0.06, 0.38, 0.08), m_stee)
+    # 5) Mouse Warm Nest & Mouse Spin Wheel Stand (x=-1.85, z=5.85 & z=4.55)
+    add_box(bm, (-1.85, floor_y + 0.04, 5.85), (0.62, 0.06, 0.62), m_timb)
+    add_box(bm, (-1.85, floor_y + 0.12, 5.56), (0.62, 0.14, 0.05), m_timb)
+    add_box(bm, (-1.85, floor_y + 0.12, 6.14), (0.62, 0.14, 0.05), m_timb)
+    add_box(bm, (-2.14, floor_y + 0.12, 5.85), (0.05, 0.14, 0.54), m_timb)
+    add_box(bm, (-1.85, floor_y + 0.11, 5.85), (0.48, 0.08, 0.48), m_tera)
+    add_box(bm, (-1.70, floor_y + 0.18, 5.76), (0.14, 0.08, 0.12), m_amb)
+    add_box(bm, (-1.94, floor_y + 0.16, 5.96), (0.12, 0.03, 0.12), m_wht)
+    add_box(bm, (-1.85, floor_y + 0.04, 4.55), (0.42, 0.05, 0.44), m_timb)
+    add_box(bm, (-2.01, floor_y + 0.24, 4.44), (0.05, 0.40, 0.05), m_stee, rot_euler_u=(-0.22, 0.0, 0.0))
+    add_box(bm, (-2.01, floor_y + 0.24, 4.66), (0.05, 0.40, 0.05), m_stee, rot_euler_u=(0.22, 0.0, 0.0))
 
-    # 6) Station Hall (South, z < 0): Order Commission Board (East wall, z=-2.20)
-    add_box(bm, (w * 0.5 - wt - 0.04, 1.65, -2.20), (0.08, 1.15, 1.75), m_timb)
-    add_box(bm, (w * 0.5 - wt - 0.07, 1.65, -2.20), (0.04, 0.96, 1.54), m_tera)
+    # 6) Station Hall (South, z < 0): Order Commission Board (East wall, z=-2.20) with pinned slips
+    add_box(bm, (bx, 1.68, -2.20), (0.06, 1.16, 1.78), m_timb)
+    add_box(bm, (bx - 0.03, 1.68, -2.20), (0.03, 0.96, 1.58), m_tera)
+    for oy, oz, om_idx in [(1.88, -2.68, m_wht), (1.84, -2.26, m_amb), (1.90, -1.80, m_wht), (1.48, -2.45, m_wht), (1.50, -1.96, m_grn)]:
+        add_box(bm, (bx - 0.05, oy, oz), (0.015, 0.26, 0.22), om_idx)
+
     # 7) Ticket Window & Finance Counter (x=0.75, z=-4.20)
-    add_box(bm, (0.75, floor_y + 0.48, -4.20), (0.95, 0.96, 2.30), m_timb)
-    add_box(bm, (0.32, floor_y + 1.38, -4.20), (0.12, 0.85, 2.15), m_timb)
-    # 8) Waiting Hall Bench (West side, x=-1.45, z=-5.40)
-    add_box(bm, (-1.45, floor_y + 0.22, -5.40), (0.62, 0.44, 2.10), m_timb)
-    # 9) Interior Hanging Warm Lamps (Dispatch Room & Station Hall)
+    tx_c, tz_c = 0.75, -4.20
+    add_box(bm, (tx_c, floor_y + 0.46, tz_c), (0.96, 0.92, 2.34), m_timb)
+    add_box(bm, (tx_c - 0.46, floor_y + 0.94, tz_c), (0.28, 0.05, 2.40), m_gran)
+    add_box(bm, (tx_c - 0.40, floor_y + 1.38, tz_c - 0.92), (0.10, 0.86, 0.36), m_timb)
+    add_box(bm, (tx_c - 0.40, floor_y + 1.38, tz_c + 0.92), (0.10, 0.86, 0.36), m_timb)
+    add_box(bm, (tx_c - 0.40, floor_y + 1.78, tz_c), (0.10, 0.12, 2.20), m_timb)
+    for bar_z in (-0.64, -0.42, -0.20, 0.20, 0.42, 0.64):
+        add_box(bm, (tx_c - 0.40, floor_y + 1.36, tz_c + bar_z), (0.025, 0.76, 0.025), m_stee)
+    add_box(bm, (tx_c + 0.06, floor_y + 0.96, tz_c - 0.42), (0.30, 0.06, 0.36), m_blue)
+    add_box(bm, (tx_c + 0.08, floor_y + 1.02, tz_c - 0.40), (0.28, 0.05, 0.34), m_red)
+    add_box(bm, (tx_c - 0.04, floor_y + 0.95, tz_c + 0.38), (0.22, 0.04, 0.34), m_timb)
+    add_box(bm, (tx_c + 0.82, floor_y + 0.44, tz_c), (0.36, 0.05, 0.36), m_timb)
+    for lx in (-0.13, 0.13):
+        for lz in (-0.13, 0.13):
+            add_box(bm, (tx_c + 0.82 + lx, floor_y + 0.22, tz_c + lz), (0.04, 0.44, 0.04), m_timb)
+
+    # 8) Waiting Hall Bench (x=-1.45, z=-5.40)
+    bx_h, bz_h = -1.45, -5.40
+    for sl_x in (-0.20, -0.06, 0.08, 0.22):
+        add_box(bm, (bx_h + sl_x, floor_y + 0.42, bz_h), (0.10, 0.04, 2.12), m_timb)
+    add_box(bm, (bx_h - 0.24, floor_y + 0.72, bz_h), (0.06, 0.34, 2.12), m_timb)
+    for bz_leg in (bz_h - 0.85, bz_h, bz_h + 0.85):
+        add_box(bm, (bx_h, floor_y + 0.20, bz_leg), (0.48, 0.40, 0.06), m_stee)
+
+    # 9) Smooth Conical Vintage Railway Enamel Hanging Lamps (Dispatch Room z=3.20 & Station Hall z=-3.40)
     for lz in (3.20, -3.40):
-        add_box(bm, (0.0, wall_h - 0.35, lz), (0.06, 0.55, 0.06), m_stee)
-        add_box(bm, (0.0, wall_h - 0.64, lz), (0.38, 0.14, 0.38), m_lamp)
+        add_tapered_cylinder_u(bm, (0.0, 3.16, lz), (0.0, 3.10, lz), 0.11, 0.08, 20, m_stee)  # ceiling canopy
+        add_tapered_cylinder_u(bm, (0.0, 3.10, lz), (0.0, 2.66, lz), 0.018, 0.018, 12, m_stee)  # drop rod
+        add_tapered_cylinder_u(bm, (0.0, 2.70, lz), (0.0, 2.62, lz), 0.045, 0.065, 20, m_stee)  # socket neck
+        add_tapered_cylinder_u(bm, (0.0, 2.64, lz), (0.0, 2.48, lz), 0.07, 0.34, 28, m_blue)    # conical enamel shade
+        add_tapered_cylinder_u(bm, (0.0, 2.62, lz), (0.0, 2.47, lz), 0.06, 0.32, 28, m_wht)     # white inner reflector
+        res = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.075, matrix=Matrix.Translation(u2b(0.0, 2.49, lz)))
+        for v_b in res["verts"]:
+            for f_b in v_b.link_faces:
+                f_b.material_index = m_lamp
 
     root = bpy.data.objects.new("WF_Station_Wufeng_Root", None)
     bpy.context.collection.objects.link(root)
-    finish_mesh_object("WF_Station_Wufeng_Mesh", bm, om, parent=root, box_uv_scale=1.2, skip_uv_faces=skip_uv)
+    exterior.finish("Exterior", parent=root)
+    finish_mesh_object("Interior", bm, om, parent=root, box_uv_scale=1.2, skip_uv_faces=skip_uv)
 
     clk_empty = bpy.data.objects.new("Clock_Center", None)
     bpy.context.collection.objects.link(clk_empty)
     clk_empty.parent = root
-    clk_empty.location = u2b(tx - 0.18, clk_y, clk_z)
+    clk_empty.location = u2b(*clock_at)
     export_fbx_and_blend("WF_Station_Wufeng")
 
 
@@ -593,25 +625,8 @@ def build_canopy_bay(mats):
 
 
 def build_platform_modules(mats):
-    # 10m section: origin at bottom-center of platform deck? No, origin at trackside edge (x=0), rail-top height (y=0), mid-z (z=0).
-    # Extends x=0..+5.0 m, y=-0.65..+0.55 m, z=-5.0..+5.0 m.
-    bm = bmesh.new()
-    om = []
-    m_conc = ensure_mat_slot(bm, om, mats["Mat_Concrete"])
-    m_gran = ensure_mat_slot(bm, om, mats["Mat_Granite"])
-    m_tact = ensure_mat_slot(bm, om, mats["Mat_Tactile"])
-
-    # Stone masonry lower apron wall (visible from 20 cm mouse scale!)
-    add_box(bm, (0.28, -0.09, 0.0), (0.56, 1.12, 10.0), m_gran)
-    # Main concrete platform slab with subtle 5m expansion groove
-    add_box(bm, (2.55, -0.05, -2.51), (4.88, 1.18, 4.97), m_conc)
-    add_box(bm, (2.55, -0.05, 2.51), (4.88, 1.18, 4.97), m_conc)
-    # Overhanging chamfered granite coping along trackside edge (x=0..0.38, y=0.45..0.57)
-    add_box(bm, (0.17, 0.51, 0.0), (0.38, 0.12, 10.0), m_gran)
-    # Raised yellow tactile strip
-    add_box(bm, (0.58, 0.562, 0.0), (0.38, 0.024, 9.96), m_tact)
-
-    finish_mesh_object("WF_Platform_Section_10m", bm, om, box_uv_scale=1.0)
+    # 10m section, origin on the trackside edge at rail-top height (see station_area)
+    station_area.build_platform_section(sys.modules[__name__], mats)
     export_fbx_and_blend("WF_Platform_Section_10m")
 
     # Ramp module: slopes from y=+0.55 down to y=-0.50 over z=0..4.6m
@@ -1031,37 +1046,16 @@ def build_station_sign(mats, stem: str, sign_mat_key: str):
     export_fbx_and_blend(stem)
 
 
-def build_props(mats):
-    # Bench
-    bm = bmesh.new()
-    om = []
-    m_timb = ensure_mat_slot(bm, om, mats["Mat_Timber"])
-    m_stee = ensure_mat_slot(bm, om, mats["Mat_Steel"])
-    for dz in (-0.68, 0.68):
-        add_box(bm, (0.0, 0.22, dz), (0.48, 0.44, 0.06), m_stee)
-        add_box(bm, (0.20, 0.62, dz), (0.06, 0.46, 0.06), m_stee, rot_euler_u=(0.0, 0.0, -0.14))
-        add_box(bm, (-0.02, 0.60, dz), (0.42, 0.05, 0.05), m_stee)  # armrest
-    for slat_x in (-0.17, -0.05, 0.07, 0.19):
-        add_box(bm, (slat_x, 0.45, 0.0), (0.09, 0.04, 1.72), m_timb)
-    for slat_y in (0.60, 0.72, 0.84):
-        add_box(bm, (0.21, slat_y, 0.0), (0.04, 0.09, 1.72), m_timb, rot_euler_u=(0.0, 0.0, -0.14))
-    finish_mesh_object("WF_Prop_Bench", bm, om, box_uv_scale=0.8)
+def build_station_furniture(mats):
+    station_area.build_bench(sys.modules[__name__], mats)
     export_fbx_and_blend("WF_Prop_Bench")
-
-    # Standing Lamp (overhangs toward -X)
     mats = reset_scene()
-    bm = bmesh.new()
-    om = []
-    m_stee = ensure_mat_slot(bm, om, mats["Mat_Steel"])
-    m_blue = ensure_mat_slot(bm, om, mats["Mat_EnamelBlue"])
-    m_lamp = ensure_mat_slot(bm, om, mats["Mat_LampWarm"])
-    add_tapered_cylinder_u(bm, (0.0, 0.0, 0.0), (0.0, 0.55, 0.0), 0.14, 0.10, 12, m_stee)
-    add_tapered_cylinder_u(bm, (0.0, 0.55, 0.0), (0.0, 4.05, 0.0), 0.07, 0.045, 12, m_stee)
-    add_box(bm, (-0.25, 4.05, 0.0), (0.58, 0.06, 0.06), m_stee)
-    add_tapered_cylinder_u(bm, (-0.48, 4.02, 0.0), (-0.48, 3.88, 0.0), 0.06, 0.22, 14, m_blue)
-    add_tapered_cylinder_u(bm, (-0.48, 3.89, 0.0), (-0.48, 3.74, 0.0), 0.11, 0.07, 12, m_lamp)
-    finish_mesh_object("WF_Prop_StandingLamp", bm, om, box_uv_scale=0.8)
+    station_area.build_standing_lamp(sys.modules[__name__], mats)
     export_fbx_and_blend("WF_Prop_StandingLamp")
+
+
+def build_props(mats):
+    build_station_furniture(mats)
 
     # Telegraph Pole (concrete collar, wooden pole, climbing pegs, crossarm, braces, 4 double-skirted ceramic insulators)
     mats = reset_scene()
@@ -1654,7 +1648,63 @@ def build_wayside_canon_kit(mats):
         export_fbx_and_blend(stem)
 
 
+def build_solid_3d_grass(mats):
+    """Export solid 3D V-folded grass cluster meshes (no alpha cards) for GPU-instanced URP terrain grass."""
+    specs = [
+        ("WF_Grass_Cluster_3D", 24, 0.36, 0.036, 0.42, 3101),
+        ("WF_Grass_Cluster_Tall_3D", 20, 0.58, 0.042, 0.55, 3209),
+    ]
+    for stem, blade_count, base_h, base_w, rad, seed in specs:
+        bm = bmesh.new()
+        om = []
+        m_lit = ensure_mat_slot(bm, om, mats["Mat_Broadleaf"])
+        m_dark = ensure_mat_slot(bm, om, mats["Mat_BroadleafDark"])
+        rng = random.Random(seed)
+        for i in range(blade_count):
+            ang = 2.0 * math.pi * i / blade_count + rng.uniform(-0.28, 0.28)
+            dist = rng.uniform(0.02, rad)
+            bx = math.cos(ang) * dist
+            bz = math.sin(ang) * dist
+            h = base_h * rng.uniform(0.72, 1.25)
+            w_b = base_w * rng.uniform(0.82, 1.18)
+            arch = h * rng.uniform(0.28, 0.55)
+            dx = math.cos(ang)
+            dz = math.sin(ang)
+            sx = -dz
+            sz = dx
+            mat_idx = m_lit if (i % 3 != 0) else m_dark
+
+            v_l = bm.verts.new(u2b(bx - sx * w_b, -0.02, bz - sz * w_b))
+            v_r = bm.verts.new(u2b(bx + sx * w_b, -0.02, bz + sz * w_b))
+            v_ml = bm.verts.new(u2b(bx + dx * arch * 0.42 - sx * w_b * 0.55, h * 0.54, bz + dz * arch * 0.42 - sz * w_b * 0.55))
+            v_mr = bm.verts.new(u2b(bx + dx * arch * 0.42 + sx * w_b * 0.55, h * 0.54, bz + dz * arch * 0.42 + sz * w_b * 0.55))
+            v_tip = bm.verts.new(u2b(bx + dx * arch, h, bz + dz * arch))
+            for tri in [(v_l, v_r, v_mr), (v_l, v_mr, v_ml), (v_ml, v_mr, v_tip)]:
+                f = bm.faces.new(tri)
+                f.material_index = mat_idx
+        finish_mesh_object(stem, bm, om, box_uv_scale=0.5)
+        export_fbx_and_blend(stem)
+
+
 def main():
+    if "--only-stage-b" in sys.argv:
+        mats = reset_scene()
+        build_wufeng_station(mats)
+        mats = reset_scene()
+        build_solid_3d_grass(mats)
+        print("WUFENG_BLENDER_STAGE_B_OK")
+        return
+
+    if "--only-station-area" in sys.argv:
+        mats = reset_scene()
+        build_wufeng_station(mats)
+        mats = reset_scene()
+        build_platform_modules(mats)
+        mats = reset_scene()
+        build_station_furniture(mats)
+        print("WUFENG_BLENDER_STATION_AREA_OK")
+        return
+
     if "--only-wufeng-station" in sys.argv:
         mats = reset_scene()
         build_wufeng_station(mats)

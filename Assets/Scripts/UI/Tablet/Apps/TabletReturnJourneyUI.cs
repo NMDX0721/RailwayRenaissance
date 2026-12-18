@@ -494,11 +494,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             topNav.style.marginBottom = 12;
             rootCol.Add(topNav);
 
-            var backBtn = new Button(() =>
+            void GoToOverview()
             {
                 returnJourneyInDetail = false;
                 BuildReturnJourneyApp(win);
-            }) { text = "❮ 返回章节总览" };
+            }
+            var backBtn = new Button(GoToOverview) { text = "❮ 返回章节总览", userData = (Action)GoToOverview };
+            backBtn.AddToClassList("tablet-local-back");
             backBtn.style.height = 34;
             backBtn.style.fontSize = 13; backBtn.style.unityFontDefinition = Fd();
             backBtn.style.backgroundColor = SurfaceCard;

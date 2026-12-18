@@ -1,0 +1,13 @@
+FULL body mesh vertices 234051 ; Eye_Wide moves 1689 vertices; displacement >0.05 mm: 1689 max 2.51 mm
+lab x (relative to left-eye centre, +x toward the nose / right eye): left-eye side x<60: 1133 right-eye side x>=60: 556
+ x[-30,60) verts 1133 y -21.3 24.6 z -27.8 19.8 max|d| 2.51
+ x[60,140) verts 556 y -21.7 24.5 z -27.2 19.8 max|d| 2.47
+overlap Wide with Blink100: 1611 vertices (of Wide 1689, of Blink100 4348)
+overlap Wide with BrowUp100: 0 vertices (of Wide 1689, of BrowUp100 870)
+overlap Wide with MouthO100: 0 vertices (of Wide 1689, of MouthO100 11452)
+overlap Wide with Smile44: 209 vertices (of Wide 1689, of Smile44 372)
+overlap Wide with MouthA80: 0 vertices (of Wide 1689, of MouthA80 10723)
+Brow_Up verts y range 26.4 57.6 ; Wide verts y range -21.7 24.6
+Mouth_O y range -99.5 -43.0
+Wide verts with |lab y|>26 (brow area): 0
+Wide verts also moved by Blink: 1611 ; Wide verts NOT moved by Blink: 78

@@ -15,7 +15,9 @@ using Object = UnityEngine.Object;
 [InitializeOnLoad]
 public static class InteractReview
 {
-    const string Key = "InteractReview.Pending", Dir = "tools/ato_track/review/interact";
+    const string Key = "InteractReview.Pending";
+    // INTERACT_OUT redirects the pictures, so a before/after pair does not overwrite the kept set
+    static readonly string Dir = Environment.GetEnvironmentVariable("INTERACT_OUT") ?? "tools/ato_track/review/interact";
     const int W = 1920, H = 1080, Settle = 24;
 
     static double deadline; static int stage, frame, shot; static bool prepared;
@@ -387,7 +389,17 @@ public static class InteractReview
             owner.GetType().GetMethod("ReviewPanel").Invoke(owner, null);
             if (f.GetValue(owner) is InteractPanel p) p.Open = true;
         }
-        Pages("25_settings", () => { var c = Context(); c.OpenSettings(); c.Pages(); });
+        for (int tab = 0; tab < 4; tab++)
+        {
+            int page = tab;
+            Pages("25_settings_" + new[] { "controls", "quality", "sound", "help" }[page], () =>
+            {
+                var c = Context(); c.OpenSettings();
+                typeof(CabContextInteraction).GetField("settingsTab", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(c, page);
+                typeof(CabContextInteraction).GetField("firstVisit", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(c, false);
+                c.Pages();
+            });
+        }
         Pages("26_equipment", () => { var c = Context(); c.ShowEquipmentInfo(Object.FindObjectsByType<CabSafetyEquipment>(FindObjectsSortMode.None).OrderBy(e => e.transform.position.z).First()); c.Pages(); });
         // each drawer of the rail on its own (one opens at a time)
         void Drawer(string name, Func<object> owner)

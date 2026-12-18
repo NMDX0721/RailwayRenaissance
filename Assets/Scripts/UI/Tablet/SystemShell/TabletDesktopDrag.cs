@@ -7,7 +7,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
 {
     /// <summary>
     /// 桌面图标拖动：长按图标拿起（半透明副本跟着手指），拖到别的格子、文件夹或屏幕边缘（翻页）后松手放下。
-    /// 只负责手势与副本；放到哪里、怎么改排布由使用方通过回调决定。手指在拿起前移动超过 10 像素就当作翻页，不触发拿起。
+    /// 只负责手势与副本；落点和排布由使用方决定。拿起前的明显移动会取消长按。
     /// </summary>
     public sealed class TabletDesktopDrag
     {
@@ -20,11 +20,11 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             public int index;
         }
 
-        // 防误触：长按更久才拿起，手指轻微抖动不算移动；文件夹只认中间一块；贴边翻页要停更久；拖出文件夹要明显离开面板
-        private const float HoldMs = 480f;
-        private const float MoveCancel = 18f;
-        private const float EdgeZone = 40f;
-        private const float EdgeHoldSeconds = 0.9f;
+        // 320ms 响应手感：按下微缩提示，轻微抖动不取消，拖起后防页面翻页抢占
+        private const float HoldMs = 320f;
+        private const float MoveCancel = 16f;
+        private const float EdgeZone = 44f;
+        private const long EdgeHoldMs = 550;
         private const float FolderCoreScale = 0.5f;
         private const float PanelExitMargin = 36f;
 
@@ -43,15 +43,17 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         private string _app;
         private bool _fromFolder;
         private int _pointerId = -1;
-        private float _edgeSince = -1f;
-        private float _lastEdgeFlip;
+        private IVisualElementScheduledItem _edgeFlip;
+        private int _edgeDirection;
+        private bool _overFolder;
 
         public bool Active { get; private set; }
 
         /// <param name="slots">按“是否从文件夹里拖”返回当前可放下的区域（世界坐标）。</param>
         /// <param name="onDrop">放下：应用名、命中的区域（没命中为 null）、是否从文件夹里拖出来。</param>
+        /// <param name="onActive">可选的拖动开始和结束通知。仅通过 Active 查询状态的调用方可传 null。</param>
         public TabletDesktopDrag(VisualElement host, Func<string, VisualElement> makeGhost, Func<bool, List<Slot>> slots,
-            Action<string, Slot?, bool> onDrop, Action<int> onEdge, Action<bool> onActive)
+            Action<string, Slot?, bool> onDrop, Action<int> onEdge, Action<bool> onActive = null)
         {
             _host = host; _makeGhost = makeGhost; _slots = slots; _onDrop = onDrop; _onEdge = onEdge; _onActive = onActive;
         }
@@ -60,32 +62,58 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         {
             int pid = -1;
             Vector2 down = Vector2.zero;
+            Vector2 curPos = Vector2.zero;
             IVisualElementScheduledItem hold = null;
 
             cell.RegisterCallback<PointerDownEvent>(e =>
             {
-                if (e.button != 0 || Active) return;
-                pid = e.pointerId; down = e.position;
+                if (e.button != 0 || Active || pid != -1) return;
+                pid = e.pointerId; down = e.position; curPos = e.position;
+                cell.style.scale = new Scale(new Vector3(0.93f, 0.93f, 1f));
                 hold?.Pause();
-                hold = cell.schedule.Execute(() => { if (pid != -1) Begin(cell, app, pid, down, fromFolder); }).StartingIn((long)HoldMs);
+                hold = cell.schedule.Execute(() => { if (pid != -1) Begin(cell, app, pid, curPos, fromFolder); }).StartingIn((long)HoldMs);
             });
             cell.RegisterCallback<PointerMoveEvent>(e =>
             {
                 if (e.pointerId != pid) return;
+                curPos = e.position;
                 if (!Active)
                 {
-                    if (((Vector2)e.position - down).sqrMagnitude > MoveCancel * MoveCancel) { hold?.Pause(); pid = -1; }
+                    if (((Vector2)e.position - down).sqrMagnitude > MoveCancel * MoveCancel)
+                    {
+                        hold?.Pause();
+                        pid = -1;
+                        cell.style.scale = new Scale(Vector3.one);
+                    }
                 }
-                else if (_source == cell) Move(e.position);
+                else if (_source == cell)
+                {
+                    Move(e.position);
+                    e.StopPropagation();
+                }
             });
             cell.RegisterCallback<PointerUpEvent>(e =>
             {
+                if (e.pointerId != pid) return;
                 hold?.Pause();
-                if (Active && _source == cell && e.pointerId == pid) End(e.position, true);
+                cell.style.scale = new Scale(Vector3.one);
+                if (Active && _source == cell)
+                {
+                    End(e.position, true);
+                    e.StopPropagation();
+                }
                 pid = -1;
             });
-            cell.RegisterCallback<PointerCancelEvent>(e => { hold?.Pause(); if (Active && _source == cell) End(e.position, false); pid = -1; });
-            cell.RegisterCallback<PointerCaptureOutEvent>(e => { if (Active && _source == cell) End(Vector2.zero, false); });
+            void Cancel(int pointerId)
+            {
+                if (pointerId != pid) return;
+                hold?.Pause();
+                pid = -1;
+                cell.style.scale = new Scale(Vector3.one);
+                if (Active && _source == cell) End(Vector2.zero, false);
+            }
+            cell.RegisterCallback<PointerCancelEvent>(e => Cancel(e.pointerId));
+            cell.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.target == cell) Cancel(e.pointerId); });
         }
 
         private void Begin(VisualElement cell, string app, int pointerId, Vector2 pos, bool fromFolder)
@@ -93,30 +121,31 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             if (Active) return;
             Active = true; _source = cell; _app = app; _fromFolder = fromFolder; _pointerId = pointerId;
             cell.CapturePointer(pointerId);
+            cell.style.scale = new Scale(Vector3.one);
             cell.style.opacity = 0.25f;
+            AndroidNative.HapticClick();
             _ghost = _makeGhost(app);
             if (_ghost != null)
             {
+                _ghost.usageHints = UsageHints.DynamicTransform;
                 _ghost.pickingMode = PickingMode.Ignore;
                 _ghost.style.position = Position.Absolute;
+                _ghost.style.left = _ghost.style.top = 0;
                 _ghost.style.scale = new Scale(new Vector3(1.18f, 1.18f, 1f));
                 _ghost.style.opacity = 0.92f;
                 _host.Add(_ghost);
                 _ghost.BringToFront();
-                PlaceGhost(pos);
+                Move(pos);
             }
-            _edgeSince = -1f;
             _onActive?.Invoke(true);
         }
 
         private void PlaceGhost(Vector2 world)
         {
             if (_ghost == null) return;
-            Vector2 origin = _host.worldBound.position;
-            var size = new Vector2(_ghost.resolvedStyle.width, _ghost.resolvedStyle.height);
-            if (float.IsNaN(size.x) || size.x < 1f) size = new Vector2(60f, 60f);
-            _ghost.style.left = world.x - origin.x - size.x * 0.5f;
-            _ghost.style.top = world.y - origin.y - size.y * 0.5f;
+            Vector2 local = _host.WorldToLocal(world);
+            _ghost.style.translate = new Translate(local.x - _ghost.style.width.value.value * 0.5f,
+                local.y - _ghost.style.height.value.value * 0.5f - 8f);
         }
 
         private Slot? Hit(Vector2 world)
@@ -141,18 +170,23 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             PlaceGhost(world);
             var hit = Hit(world);
             bool overFolder = hit.HasValue && hit.Value.kind == SlotKind.Folder;
-            if (_ghost != null) _ghost.style.scale = new Scale(overFolder ? new Vector3(0.8f, 0.8f, 1f) : new Vector3(1.18f, 1.18f, 1f));
+            if (_ghost != null && _overFolder != overFolder)
+            {
+                _overFolder = overFolder;
+                float scale = overFolder ? 0.8f : 1.18f;
+                _ghost.style.scale = new Scale(new Vector3(scale, scale, 1f));
+                AndroidNative.HapticTick();
+            }
 
             // 贴着屏幕左右边缘停一会儿：翻页，方便把图标拖到另一页
             Rect hostRect = _host.worldBound;
             int dir = world.x < hostRect.xMin + EdgeZone ? -1 : world.x > hostRect.xMax - EdgeZone ? 1 : 0;
-            if (dir == 0 || _fromFolder) { _edgeSince = -1f; return; }
-            if (_edgeSince < 0f) _edgeSince = Time.unscaledTime;
-            if (Time.unscaledTime - _edgeSince >= EdgeHoldSeconds && Time.unscaledTime - _lastEdgeFlip > 0.9f)
-            {
-                _lastEdgeFlip = Time.unscaledTime; _edgeSince = -1f;
-                _onEdge?.Invoke(dir);
-            }
+            if (_fromFolder) dir = 0;
+            if (dir == _edgeDirection) return;
+            _edgeDirection = dir;
+            _edgeFlip?.Pause();
+            if (dir != 0)
+                _edgeFlip = _host.schedule.Execute(() => { AndroidNative.HapticTick(); _onEdge?.Invoke(_edgeDirection); }).StartingIn(EdgeHoldMs);
         }
 
         private void End(Vector2 world, bool drop)
@@ -167,9 +201,14 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             }
             if (_ghost != null) { _ghost.RemoveFromHierarchy(); _ghost = null; }
             string app = _app; bool fromFolder = _fromFolder;
-            _source = null; _pointerId = -1; _edgeSince = -1f;
+            _source = null; _pointerId = -1;
+            _edgeFlip?.Pause();
+            _edgeDirection = 0;
+            _overFolder = false;
             _onActive?.Invoke(false);
-            if (drop) _onDrop?.Invoke(app, Hit(world), fromFolder);
+            var target = drop ? Hit(world) : null;
+            if (target.HasValue) AndroidNative.HapticTick();
+            if (drop) _onDrop?.Invoke(app, target, fromFolder);
         }
     }
 }

@@ -2291,7 +2291,10 @@ public class ScrollAreaCursor : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     static Texture2D LoadScrollCursor()
     {
-        byte[] pngData = File.ReadAllBytes(Path.Combine(Application.dataPath, "Resources/Cursors/cursor_resize_vertical.png"));
+        if (Application.isMobilePlatform) return null;
+        string path = Path.Combine(Application.dataPath, "Resources/Cursors/cursor_resize_vertical.png");
+        if (!File.Exists(path)) return null;
+        byte[] pngData = File.ReadAllBytes(path);
         if (pngData == null || pngData.Length == 0) return null;
 
         Texture2D src = new Texture2D(2, 2, TextureFormat.RGBA32, false);

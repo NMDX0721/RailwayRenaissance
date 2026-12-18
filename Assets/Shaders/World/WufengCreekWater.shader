@@ -73,6 +73,7 @@ Shader "Railway/World/CreekWater"
                 float _WaveAmp;
                 float _SpecularPower;
             CBUFFER_END
+            float _WufengRainIntensity;
 
             Varyings vert(Attributes IN)
             {
@@ -112,6 +113,17 @@ Shader "Railway/World/CreekWater"
                 half3 nrmA = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvA), _BumpScale);
                 half3 nrmB = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvB), _BumpScale * 0.75);
                 half3 nrmTS = normalize(half3(nrmA.xy + nrmB.xy, nrmA.z * nrmB.z));
+                if (_WufengRainIntensity > 0.03)
+                {
+                    float2 g = IN.positionWS.xz * 2.3;
+                    float2 c = floor(g), f = frac(g) - 0.5;
+                    float rnd = frac(sin(dot(c, float2(12.9898, 78.233))) * 43758.5453);
+                    float age = frac(_Time.y * 1.6 + rnd * 6.28);
+                    float dRing = length(f) - age * 0.45;
+                    float wave = sin(dRing * 40.0) * exp(-abs(dRing) * 14.0) * (1.0 - age);
+                    nrmTS.xy += normalize(f + 1e-4) * wave * 0.35 * _WufengRainIntensity;
+                    nrmTS = normalize(nrmTS);
+                }
 
                 float3x3 tbn = float3x3(normalize(IN.tangentWS), normalize(IN.bitangentWS), normalize(IN.normalWS));
                 float3 N = normalize(mul(nrmTS, tbn));

@@ -1,0 +1,30 @@
+GAP Upper yaw    0 pitch    0: holes 2 total   0.31 mm2; largest 0.31@x-0.0, 0.00@x+5.1 | specks 0 
+TRI Upper contact x-11.90: see-through  0.01 mm2, height 0.08 mm, max width 0.16 mm
+TRI Upper contact x -9.28: see-through  0.42 mm2, height 0.80 mm, max width 0.92 mm
+TRI Upper contact x -5.40: see-through  0.29 mm2, height 1.28 mm, max width 0.36 mm
+TRI Upper contact x +0.00: see-through  0.27 mm2, height 1.08 mm, max width 0.44 mm
+TRI Upper contact x +5.40: see-through  0.29 mm2, height 1.36 mm, max width 0.32 mm
+TRI Upper contact x +9.23: see-through  0.35 mm2, height 0.72 mm, max width 0.84 mm
+TRI Upper contact x+11.90: see-through  0.02 mm2, height 0.12 mm, max width 0.24 mm
+GAP Upper yaw   25 pitch    0: holes 2 total   0.03 mm2; largest 0.02@x+0.5, 0.00@x+0.4 | specks 0 
+GAP Upper yaw  -25 pitch    0: holes 1 total   0.03 mm2; largest 0.03@x-0.5 | specks 0 
+GAP Upper yaw   50 pitch    0: holes 1 total   0.03 mm2; largest 0.03@x+2.4 | specks 0 
+GAP Upper yaw  -50 pitch    0: holes 1 total   0.01 mm2; largest 0.01@x-2.4 | specks 0 
+GAP Upper yaw    0 pitch   20: holes 2 total   0.18 mm2; largest 0.17@x+0.0, 0.00@x+9.7 | specks 0 
+GAP Upper yaw    0 pitch  -20: holes 1 total   0.10 mm2; largest 0.10@x+0.0 | specks 0 
+GAP Lower yaw    0 pitch    0: holes 3 total   0.25 mm2; largest 0.12@x-3.9, 0.12@x+3.9, 0.00@x+0.1 | specks 0 
+TRI Lower contact x-10.91: see-through  0.06 mm2, height 0.12 mm, max width 0.76 mm
+TRI Lower contact x -7.71: see-through  0.69 mm2, height 1.00 mm, max width 1.36 mm
+TRI Lower contact x -3.90: see-through  0.11 mm2, height 0.64 mm, max width 0.24 mm
+TRI Lower contact x +0.00: see-through  0.06 mm2, height 0.36 mm, max width 0.24 mm
+TRI Lower contact x +3.90: see-through  0.10 mm2, height 0.60 mm, max width 0.24 mm
+TRI Lower contact x +7.71: see-through  0.68 mm2, height 1.00 mm, max width 1.36 mm
+TRI Lower contact x+10.91: see-through  0.06 mm2, height 0.12 mm, max width 0.76 mm
+GAP Lower yaw   25 pitch    0: holes 0 total   0.00 mm2; largest  | specks 0 
+GAP Lower yaw  -25 pitch    0: holes 0 total   0.00 mm2; largest  | specks 0 
+GAP Lower yaw   50 pitch    0: holes 2 total   0.02 mm2; largest 0.02@x+4.8, 0.00@x+4.8 | specks 0 
+GAP Lower yaw  -50 pitch    0: holes 1 total   0.07 mm2; largest 0.07@x-4.8 | specks 0 
+GAP Lower yaw    0 pitch   20: holes 4 total   0.07 mm2; largest 0.04@x+3.9, 0.04@x-3.9, 0.00@x+0.1, 0.00@x-0.1 | specks 0 
+GAP Lower yaw    0 pitch  -20: holes 3 total   0.06 mm2; largest 0.03@x+3.9, 0.03@x-3.9, 0.00@x+7.9 | specks 0 
+GAP-LINGUAL Upper: 18 tongue-side views, speck islands total 0
+GAP-LINGUAL Lower: 18 tongue-side views, speck islands total 0

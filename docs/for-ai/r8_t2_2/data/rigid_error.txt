@@ -1,0 +1,12 @@
+RIGIDERR Suiyue_Teeth_Lower
+  Mouth_A: angle 4.970 deg, end-pose rigid residual max 0.00012 mm; w=0.25: max 0.0543 mm mean 0.0465 mm; w=0.5: max 0.0724 mm mean 0.0620 mm; w=0.75: max 0.0543 mm mean 0.0465 mm
+  Mouth_I: angle 1.657 deg, end-pose rigid residual max 0.00012 mm; w=0.25: max 0.0060 mm mean 0.0052 mm; w=0.5: max 0.0081 mm mean 0.0069 mm; w=0.75: max 0.0060 mm mean 0.0052 mm
+  Mouth_U: angle 2.438 deg, end-pose rigid residual max 0.00012 mm; w=0.25: max 0.0131 mm mean 0.0112 mm; w=0.5: max 0.0174 mm mean 0.0149 mm; w=0.75: max 0.0131 mm mean 0.0112 mm
+  Mouth_E: angle 3.092 deg, end-pose rigid residual max 0.00012 mm; w=0.25: max 0.0210 mm mean 0.0180 mm; w=0.5: max 0.0280 mm mean 0.0240 mm; w=0.75: max 0.0210 mm mean 0.0180 mm
+  Mouth_O: angle 4.753 deg, end-pose rigid residual max 0.00012 mm; w=0.25: max 0.0497 mm mean 0.0425 mm; w=0.5: max 0.0662 mm mean 0.0567 mm; w=0.75: max 0.0497 mm mean 0.0425 mm
+RIGIDERR Suiyue_Gum_Lower
+  Mouth_A: angle 4.970 deg, end-pose rigid residual max 0.00016 mm; w=0.25: max 0.0545 mm mean 0.0476 mm; w=0.5: max 0.0727 mm mean 0.0634 mm; w=0.75: max 0.0545 mm mean 0.0476 mm
+  Mouth_I: angle 1.657 deg, end-pose rigid residual max 0.00013 mm; w=0.25: max 0.0061 mm mean 0.0053 mm; w=0.5: max 0.0081 mm mean 0.0070 mm; w=0.75: max 0.0061 mm mean 0.0053 mm
+  Mouth_U: angle 2.438 deg, end-pose rigid residual max 0.00014 mm; w=0.25: max 0.0131 mm mean 0.0115 mm; w=0.5: max 0.0175 mm mean 0.0153 mm; w=0.75: max 0.0131 mm mean 0.0115 mm
+  Mouth_E: angle 3.093 deg, end-pose rigid residual max 0.00013 mm; w=0.25: max 0.0211 mm mean 0.0184 mm; w=0.5: max 0.0282 mm mean 0.0246 mm; w=0.75: max 0.0211 mm mean 0.0184 mm
+  Mouth_O: angle 4.753 deg, end-pose rigid residual max 0.00014 mm; w=0.25: max 0.0499 mm mean 0.0435 mm; w=0.5: max 0.0665 mm mean 0.0580 mm; w=0.75: max 0.0499 mm mean 0.0435 mm

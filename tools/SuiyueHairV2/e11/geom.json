@@ -1,0 +1,2147 @@
+{
+ "C": {
+  "B0": {
+   "intersections": {},
+   "front": {
+    "eye_visible_mm2": 1045.9,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.15
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 974.8,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.12
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 454.4,
+    "eye_pieces": 11,
+    "eye_fragments_lt1mm2": 10,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.06
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 0,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B25": {
+   "intersections": {},
+   "front": {
+    "eye_visible_mm2": 774.8,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.23
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 725.9,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.13
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 339.6,
+    "eye_pieces": 9,
+    "eye_fragments_lt1mm2": 8,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.04
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 0,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B50": {
+   "intersections": {},
+   "front": {
+    "eye_visible_mm2": 503.7,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "eye-skin": 1.98
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 473.9,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "eye-skin": 1.88
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 220.3,
+    "eye_pieces": 5,
+    "eye_fragments_lt1mm2": 4,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.46
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 2,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B75": {
+   "intersections": {
+    "eye-skin": {
+     "all": 3,
+     "new": 3,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       27.6,
+       27.6
+      ],
+      [
+       -3.6,
+       -3.6
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 9,
+     "visible_bbox_x_y": [
+      [
+       29.5,
+       31.1
+      ],
+      [
+       -3.4,
+       -2.8
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 232.3,
+    "eye_pieces": 4,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "eye-skin": 4.01
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 221.2,
+    "eye_pieces": 6,
+    "eye_fragments_lt1mm2": 5,
+    "near_coplanar_mm2": {
+     "eye-skin": 4.49
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 99.5,
+    "eye_pieces": 4,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.74
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 4,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B85": {
+   "intersections": {
+    "eye-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 6,
+     "visible_bbox_x_y": [
+      [
+       -14.1,
+       28.8
+      ],
+      [
+       -3.4,
+       -0.4
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 22,
+     "new": 22,
+     "new_visible": 11,
+     "visible_bbox_x_y": [
+      [
+       28.6,
+       31.2
+      ],
+      [
+       -3.6,
+       -0.8
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 123.3,
+    "eye_pieces": 7,
+    "eye_fragments_lt1mm2": 6,
+    "near_coplanar_mm2": {
+     "eye-skin": 4.38
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 119.2,
+    "eye_pieces": 8,
+    "eye_fragments_lt1mm2": 7,
+    "near_coplanar_mm2": {
+     "eye-skin": 4.93
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 51.3,
+    "eye_pieces": 8,
+    "eye_fragments_lt1mm2": 7,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.56
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 4,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B90": {
+   "intersections": {
+    "eye-skin": {
+     "all": 42,
+     "new": 42,
+     "new_visible": 30,
+     "visible_bbox_x_y": [
+      [
+       -16.5,
+       27.7
+      ],
+      [
+       -3.3,
+       -0.2
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 61,
+     "new": 61,
+     "new_visible": 35,
+     "visible_bbox_x_y": [
+      [
+       -17.1,
+       31.9
+      ],
+      [
+       -3.9,
+       0.1
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 68.8,
+    "eye_pieces": 10,
+    "eye_fragments_lt1mm2": 9,
+    "near_coplanar_mm2": {
+     "eye-skin": 4.83
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 68.0,
+    "eye_pieces": 12,
+    "eye_fragments_lt1mm2": 11,
+    "near_coplanar_mm2": {
+     "eye-skin": 5.58
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 27.3,
+    "eye_pieces": 7,
+    "eye_fragments_lt1mm2": 6,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.63
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 6,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B95": {
+   "intersections": {
+    "skin-skin": {
+     "all": 134,
+     "new": 134,
+     "new_visible": 67,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.6
+      ],
+      [
+       -4.0,
+       0.9
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 80,
+     "new": 80,
+     "new_visible": 21,
+     "visible_bbox_x_y": [
+      [
+       -15.4,
+       -14.0
+      ],
+      [
+       -1.2,
+       -0.9
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 17.4,
+    "eye_pieces": 16,
+    "eye_fragments_lt1mm2": 15,
+    "near_coplanar_mm2": {
+     "eye-skin": 5.06
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 20.3,
+    "eye_pieces": 18,
+    "eye_fragments_lt1mm2": 17,
+    "near_coplanar_mm2": {
+     "eye-skin": 5.87
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 5.6,
+    "eye_pieces": 9,
+    "eye_fragments_lt1mm2": 8,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.51
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 7,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 281,
+     "new": 281,
+     "new_visible": 151,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.9
+      ],
+      [
+       -6.4,
+       0.3
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 253,
+     "new": 253,
+     "new_visible": 40,
+     "visible_bbox_x_y": [
+      [
+       -15.2,
+       -3.0
+      ],
+      [
+       -5.0,
+       -1.1
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 5,
+    "eye_fragments_lt1mm2": 5,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.47
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 5,
+    "eye_fragments_lt1mm2": 5,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.99
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {}
+   },
+   "front_visible_skin": {
+    "flipped_tris": 12,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "Wide85_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 179,
+     "new": 179,
+     "new_visible": 61,
+     "visible_bbox_x_y": [
+      [
+       -17.6,
+       33.9
+      ],
+      [
+       -4.2,
+       0.2
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 149,
+     "new": 149,
+     "new_visible": 72,
+     "visible_bbox_x_y": [
+      [
+       -16.1,
+       17.7
+      ],
+      [
+       -5.4,
+       -0.4
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 6.8,
+    "eye_pieces": 19,
+    "eye_fragments_lt1mm2": 16,
+    "near_coplanar_mm2": {
+     "eye-skin": 3.81
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 6.9,
+    "eye_pieces": 18,
+    "eye_fragments_lt1mm2": 15,
+    "near_coplanar_mm2": {
+     "eye-skin": 4.64
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 3.0,
+    "eye_pieces": 6,
+    "eye_fragments_lt1mm2": 4,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.45
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 13,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "Smile44_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 280,
+     "new": 280,
+     "new_visible": 145,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.9
+      ],
+      [
+       -6.3,
+       0.3
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 255,
+     "new": 255,
+     "new_visible": 22,
+     "visible_bbox_x_y": [
+      [
+       -15.0,
+       -5.1
+      ],
+      [
+       -4.2,
+       -1.1
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.05
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.07
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {}
+   },
+   "front_visible_skin": {
+    "flipped_tris": 8,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "MouthA80_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 281,
+     "new": 281,
+     "new_visible": 151,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.9
+      ],
+      [
+       -6.4,
+       0.3
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 253,
+     "new": 253,
+     "new_visible": 40,
+     "visible_bbox_x_y": [
+      [
+       -15.2,
+       -3.0
+      ],
+      [
+       -5.0,
+       -1.1
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 5,
+    "eye_fragments_lt1mm2": 5,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.47
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 5,
+    "eye_fragments_lt1mm2": 5,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.99
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {}
+   },
+   "front_visible_skin": {
+    "flipped_tris": 12,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  }
+ },
+ "B1": {
+  "B0": {
+   "intersections": {},
+   "front": {
+    "eye_visible_mm2": 872.6,
+    "eye_pieces": 94,
+    "eye_fragments_lt1mm2": 93,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.14
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 812.9,
+    "eye_pieces": 33,
+    "eye_fragments_lt1mm2": 32,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.12
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 381.8,
+    "eye_pieces": 17,
+    "eye_fragments_lt1mm2": 16,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.06
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 0,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B25": {
+   "intersections": {
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 5,
+     "visible_bbox_x_y": [
+      [
+       -16.4,
+       -15.4
+      ],
+      [
+       6.6,
+       6.8
+      ]
+     ]
+    },
+    "eye-lash": {
+     "all": 17,
+     "new": 17,
+     "new_visible": 13,
+     "visible_bbox_x_y": [
+      [
+       -16.1,
+       -14.9
+      ],
+      [
+       5.2,
+       6.6
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 648.2,
+    "eye_pieces": 57,
+    "eye_fragments_lt1mm2": 56,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.47,
+     "eye-lash": 0.15
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 604.5,
+    "eye_pieces": 39,
+    "eye_fragments_lt1mm2": 38,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.86,
+     "eye-lash": 0.17
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 281.9,
+    "eye_pieces": 42,
+    "eye_fragments_lt1mm2": 41,
+    "near_coplanar_mm2": {
+     "eye-lash": 0.02,
+     "eye-skin": 0.01
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 0,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B50": {
+   "intersections": {
+    "lash-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 7,
+     "visible_bbox_x_y": [
+      [
+       -17.0,
+       -16.8
+      ],
+      [
+       3.0,
+       3.3
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 6,
+     "new": 6,
+     "new_visible": 6,
+     "visible_bbox_x_y": [
+      [
+       -15.0,
+       -14.9
+      ],
+      [
+       4.3,
+       4.5
+      ]
+     ]
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 420.0,
+    "eye_pieces": 34,
+    "eye_fragments_lt1mm2": 33,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.01,
+     "eye-skin": 0.07
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 394.3,
+    "eye_pieces": 38,
+    "eye_fragments_lt1mm2": 37,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.16,
+     "lash-skin": 0.04
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 181.6,
+    "eye_pieces": 5,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.04
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 2,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B75": {
+   "intersections": {
+    "lash-skin": {
+     "all": 44,
+     "new": 44,
+     "new_visible": 33,
+     "visible_bbox_x_y": [
+      [
+       -17.0,
+       22.4
+      ],
+      [
+       -1.7,
+       1.3
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 9,
+     "visible_bbox_x_y": [
+      [
+       29.5,
+       31.1
+      ],
+      [
+       -3.4,
+       -2.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 4,
+     "new": 4,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       -14.0,
+       -14.0
+      ],
+      [
+       -1.8,
+       -1.8
+      ]
+     ]
+    },
+    "eye-lash": {
+     "all": 2,
+     "new": 2,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 186.2,
+    "eye_pieces": 29,
+    "eye_fragments_lt1mm2": 27,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.14,
+     "eye-skin": 0.01
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 177.3,
+    "eye_pieces": 38,
+    "eye_fragments_lt1mm2": 37,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.12
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 78.9,
+    "eye_pieces": 4,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.04,
+     "eye-skin": 0.01
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 4,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B85": {
+   "intersections": {
+    "lash-skin": {
+     "all": 54,
+     "new": 54,
+     "new_visible": 45,
+     "visible_bbox_x_y": [
+      [
+       -17.0,
+       22.5
+      ],
+      [
+       -3.2,
+       0.5
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 22,
+     "new": 22,
+     "new_visible": 12,
+     "visible_bbox_x_y": [
+      [
+       28.6,
+       31.2
+      ],
+      [
+       -3.6,
+       -0.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 5,
+     "new": 5,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       -14.1,
+       -14.1
+      ],
+      [
+       -1.4,
+       -1.4
+      ]
+     ]
+    },
+    "eye-lash": {
+     "all": 2,
+     "new": 2,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 89.2,
+    "eye_pieces": 23,
+    "eye_fragments_lt1mm2": 20,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.21,
+     "eye-skin": 0.02
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 86.5,
+    "eye_pieces": 35,
+    "eye_fragments_lt1mm2": 34,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.18
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 36.4,
+    "eye_pieces": 15,
+    "eye_fragments_lt1mm2": 13,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.09
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 5,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B90": {
+   "intersections": {
+    "lash-skin": {
+     "all": 42,
+     "new": 42,
+     "new_visible": 35,
+     "visible_bbox_x_y": [
+      [
+       -16.9,
+       22.5
+      ],
+      [
+       -3.9,
+       0.1
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 61,
+     "new": 61,
+     "new_visible": 35,
+     "visible_bbox_x_y": [
+      [
+       -17.1,
+       31.9
+      ],
+      [
+       -3.9,
+       0.1
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 6,
+     "new": 6,
+     "new_visible": 0
+    },
+    "eye-lash": {
+     "all": 3,
+     "new": 3,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 41.0,
+    "eye_pieces": 24,
+    "eye_fragments_lt1mm2": 20,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.45,
+     "eye-skin": 0.02
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 42.0,
+    "eye_pieces": 35,
+    "eye_fragments_lt1mm2": 33,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.66
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 15.5,
+    "eye_pieces": 14,
+    "eye_fragments_lt1mm2": 11,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.13
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 3,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B95": {
+   "intersections": {
+    "skin-skin": {
+     "all": 134,
+     "new": 134,
+     "new_visible": 57,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.6
+      ],
+      [
+       -4.0,
+       0.9
+      ]
+     ]
+    },
+    "lash-skin": {
+     "all": 42,
+     "new": 42,
+     "new_visible": 31,
+     "visible_bbox_x_y": [
+      [
+       -16.9,
+       22.5
+      ],
+      [
+       -4.7,
+       -0.3
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "eye-lash": {
+     "all": 5,
+     "new": 5,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 5.3,
+    "eye_pieces": 24,
+    "eye_fragments_lt1mm2": 21,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.55
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 9.4,
+    "eye_pieces": 28,
+    "eye_fragments_lt1mm2": 26,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.77
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 2.1,
+    "eye_pieces": 19,
+    "eye_fragments_lt1mm2": 18,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.16
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 5,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 281,
+     "new": 281,
+     "new_visible": 140,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.9
+      ],
+      [
+       -6.4,
+       0.3
+      ]
+     ]
+    },
+    "lash-skin": {
+     "all": 72,
+     "new": 72,
+     "new_visible": 56,
+     "visible_bbox_x_y": [
+      [
+       -16.8,
+       24.7
+      ],
+      [
+       -7.3,
+       -0.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "eye-lash": {
+     "all": 3,
+     "new": 3,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "lash-skin": 2.1
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "lash-skin": 1.91
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.2,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.75
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 10,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "Wide85_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 179,
+     "new": 179,
+     "new_visible": 52,
+     "visible_bbox_x_y": [
+      [
+       -17.6,
+       33.9
+      ],
+      [
+       -4.2,
+       0.2
+      ]
+     ]
+    },
+    "lash-skin": {
+     "all": 42,
+     "new": 42,
+     "new_visible": 37,
+     "visible_bbox_x_y": [
+      [
+       -16.8,
+       22.6
+      ],
+      [
+       -5.6,
+       -0.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "eye-lash": {
+     "all": 2,
+     "new": 2,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 3.6,
+    "eye_pieces": 8,
+    "eye_fragments_lt1mm2": 6,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.52
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 2.8,
+    "eye_pieces": 7,
+    "eye_fragments_lt1mm2": 6,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.41
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 2.2,
+    "eye_pieces": 12,
+    "eye_fragments_lt1mm2": 11,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.2
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 8,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "Smile44_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 280,
+     "new": 280,
+     "new_visible": 136,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.9
+      ],
+      [
+       -6.3,
+       0.3
+      ]
+     ]
+    },
+    "lash-skin": {
+     "all": 69,
+     "new": 69,
+     "new_visible": 43,
+     "visible_bbox_x_y": [
+      [
+       -16.8,
+       21.2
+      ],
+      [
+       -7.7,
+       -0.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "eye-lash": {
+     "all": 3,
+     "new": 3,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "lash-skin": 1.96
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "lash-skin": 1.78
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.1,
+    "eye_pieces": 2,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.58
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 7,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "MouthA80_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 281,
+     "new": 281,
+     "new_visible": 140,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.9
+      ],
+      [
+       -6.4,
+       0.3
+      ]
+     ]
+    },
+    "lash-skin": {
+     "all": 72,
+     "new": 72,
+     "new_visible": 56,
+     "visible_bbox_x_y": [
+      [
+       -16.8,
+       24.7
+      ],
+      [
+       -7.3,
+       -0.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "eye-lash": {
+     "all": 3,
+     "new": 3,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "lash-skin": 2.1
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "lash-skin": 1.91
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.2,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "lash-skin": 0.75
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 10,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  }
+ },
+ "D": {
+  "B0": {
+   "intersections": {
+    "backing-skin": {
+     "all": 50,
+     "new": 0,
+     "new_visible": 0
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 979.2,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.15
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 919.4,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.14,
+     "eye-skin": 0.12
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 423.5,
+    "eye_pieces": 28,
+    "eye_fragments_lt1mm2": 27,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.01,
+     "eye-skin": 0.06
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 0,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B25": {
+   "intersections": {
+    "backing-skin": {
+     "all": 55,
+     "new": 55,
+     "new_visible": 11,
+     "visible_bbox_x_y": [
+      [
+       -16.7,
+       39.2
+      ],
+      [
+       -5.9,
+       7.2
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 3,
+     "visible_bbox_x_y": [
+      [
+       -16.3,
+       -15.3
+      ],
+      [
+       6.4,
+       7.0
+      ]
+     ]
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 708.4,
+    "eye_pieces": 2,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.01,
+     "eye-skin": 0.46
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 668.4,
+    "eye_pieces": 2,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.81,
+     "backing-skin": 0.7
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 303.8,
+    "eye_pieces": 14,
+    "eye_fragments_lt1mm2": 13,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.24,
+     "eye-skin": 0.01
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 0,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B50": {
+   "intersections": {
+    "backing-skin": {
+     "all": 45,
+     "new": 45,
+     "new_visible": 10,
+     "visible_bbox_x_y": [
+      [
+       -16.7,
+       35.9
+      ],
+      [
+       -2.3,
+       3.4
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 438.2,
+    "eye_pieces": 2,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.06
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 417.7,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.68,
+     "eye-skin": 0.08
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 184.4,
+    "eye_pieces": 9,
+    "eye_fragments_lt1mm2": 8,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.09,
+     "eye-skin": 0.02
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 3,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B75": {
+   "intersections": {
+    "backing-skin": {
+     "all": 56,
+     "new": 56,
+     "new_visible": 8,
+     "visible_bbox_x_y": [
+      [
+       -16.7,
+       35.9
+      ],
+      [
+       -2.7,
+       1.5
+      ]
+     ]
+    },
+    "skin-skin": {
+     "all": 66,
+     "new": 66,
+     "new_visible": 62,
+     "visible_bbox_x_y": [
+      [
+       -13.1,
+       30.6
+      ],
+      [
+       -2.9,
+       2.8
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 4,
+     "new": 4,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       -14.0,
+       -14.0
+      ],
+      [
+       -1.8,
+       -1.8
+      ]
+     ]
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 168.6,
+    "eye_pieces": 3,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.01
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 167.4,
+    "eye_pieces": 4,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.05
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 67.3,
+    "eye_pieces": 4,
+    "eye_fragments_lt1mm2": 3,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.18
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 5,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B85": {
+   "intersections": {
+    "skin-skin": {
+     "all": 90,
+     "new": 90,
+     "new_visible": 75,
+     "visible_bbox_x_y": [
+      [
+       -18.9,
+       31.1
+      ],
+      [
+       -3.2,
+       3.9
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 63,
+     "new": 63,
+     "new_visible": 7,
+     "visible_bbox_x_y": [
+      [
+       -16.7,
+       38.8
+      ],
+      [
+       -2.3,
+       0.7
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 5,
+     "new": 5,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       -14.1,
+       -14.1
+      ],
+      [
+       -1.4,
+       -1.4
+      ]
+     ]
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 61.0,
+    "eye_pieces": 7,
+    "eye_fragments_lt1mm2": 5,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.09,
+     "eye-skin": 0.02
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 68.8,
+    "eye_pieces": 10,
+    "eye_fragments_lt1mm2": 9,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.29
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 21.5,
+    "eye_pieces": 4,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.13
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 7,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B90": {
+   "intersections": {
+    "skin-skin": {
+     "all": 103,
+     "new": 103,
+     "new_visible": 78,
+     "visible_bbox_x_y": [
+      [
+       -18.9,
+       31.5
+      ],
+      [
+       -4.4,
+       3.6
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 62,
+     "new": 62,
+     "new_visible": 12,
+     "visible_bbox_x_y": [
+      [
+       -16.7,
+       36.4
+      ],
+      [
+       -21.5,
+       0.9
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 6,
+     "new": 6,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       -14.1,
+       -14.1
+      ],
+      [
+       -1.2,
+       -1.2
+      ]
+     ]
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 11.8,
+    "eye_pieces": 8,
+    "eye_fragments_lt1mm2": 7,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.43,
+     "eye-skin": 0.03
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 26.8,
+    "eye_pieces": 11,
+    "eye_fragments_lt1mm2": 10,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.97
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 2.4,
+    "eye_pieces": 6,
+    "eye_fragments_lt1mm2": 6,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.11
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 6,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B95": {
+   "intersections": {
+    "skin-skin": {
+     "all": 148,
+     "new": 148,
+     "new_visible": 101,
+     "visible_bbox_x_y": [
+      [
+       -18.9,
+       33.6
+      ],
+      [
+       -5.2,
+       3.3
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 62,
+     "new": 62,
+     "new_visible": 12,
+     "visible_bbox_x_y": [
+      [
+       -16.7,
+       36.4
+      ],
+      [
+       -21.7,
+       0.5
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 7,
+     "new": 7,
+     "new_visible": 0
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.4,
+    "eye_pieces": 9,
+    "eye_fragments_lt1mm2": 9,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.85
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 3.5,
+    "eye_pieces": 12,
+    "eye_fragments_lt1mm2": 11,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.02,
+     "backing-skin": 2.08
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.08
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 8,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 212,
+     "new": 212,
+     "new_visible": 100,
+     "visible_bbox_x_y": [
+      [
+       -19.0,
+       33.8
+      ],
+      [
+       -6.5,
+       3.0
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 69,
+     "new": 69,
+     "new_visible": 10,
+     "visible_bbox_x_y": [
+      [
+       -16.6,
+       36.5
+      ],
+      [
+       -21.5,
+       0.0
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 0
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 1.42,
+     "eye-skin": 0.02
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {
+     "backing-skin": 3.43
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.07
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 5,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "Wide85_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 82,
+     "new": 82,
+     "new_visible": 31,
+     "visible_bbox_x_y": [
+      [
+       -17.7,
+       33.8
+      ],
+      [
+       -5.5,
+       1.0
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 69,
+     "new": 69,
+     "new_visible": 10,
+     "visible_bbox_x_y": [
+      [
+       -16.6,
+       36.5
+      ],
+      [
+       -21.5,
+       0.0
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 1,
+     "visible_bbox_x_y": [
+      [
+       -14.1,
+       -14.1
+      ],
+      [
+       -0.9,
+       -0.9
+      ]
+     ]
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 3.4,
+    "eye_pieces": 16,
+    "eye_fragments_lt1mm2": 15,
+    "near_coplanar_mm2": {
+     "backing-skin": 1.42,
+     "eye-skin": 0.05
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 4.8,
+    "eye_pieces": 12,
+    "eye_fragments_lt1mm2": 10,
+    "near_coplanar_mm2": {
+     "eye-skin": 0.02,
+     "backing-skin": 3.43
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.4,
+    "eye_pieces": 2,
+    "eye_fragments_lt1mm2": 2,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.07
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 7,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "Smile44_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 262,
+     "new": 262,
+     "new_visible": 107,
+     "visible_bbox_x_y": [
+      [
+       -19.0,
+       33.8
+      ],
+      [
+       -6.3,
+       3.0
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 69,
+     "new": 69,
+     "new_visible": 8,
+     "visible_bbox_x_y": [
+      [
+       -15.8,
+       36.5
+      ],
+      [
+       -21.5,
+       -1.6
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 0
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 2.49
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 5.87
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.07
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 8,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  },
+  "MouthA80_B100": {
+   "intersections": {
+    "skin-skin": {
+     "all": 212,
+     "new": 212,
+     "new_visible": 100,
+     "visible_bbox_x_y": [
+      [
+       -19.0,
+       33.8
+      ],
+      [
+       -6.5,
+       3.0
+      ]
+     ]
+    },
+    "backing-skin": {
+     "all": 69,
+     "new": 69,
+     "new_visible": 10,
+     "visible_bbox_x_y": [
+      [
+       -16.6,
+       36.5
+      ],
+      [
+       -21.5,
+       0.0
+      ]
+     ]
+    },
+    "eye-skin": {
+     "all": 9,
+     "new": 9,
+     "new_visible": 0
+    },
+    "backing-eye": {
+     "all": 3,
+     "new": 0,
+     "new_visible": 0
+    }
+   },
+   "front": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 1.42,
+     "eye-skin": 0.02
+    }
+   },
+   "outer45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 1,
+    "eye_fragments_lt1mm2": 1,
+    "near_coplanar_mm2": {
+     "backing-skin": 3.43
+    }
+   },
+   "inner45": {
+    "eye_visible_mm2": 0.0,
+    "eye_pieces": 0,
+    "eye_fragments_lt1mm2": 0,
+    "near_coplanar_mm2": {
+     "backing-skin": 0.07
+    }
+   },
+   "front_visible_skin": {
+    "flipped_tris": 5,
+    "edges_stretched_over_5x_and_over_4mm": 0
+   }
+  }
+ }
+}

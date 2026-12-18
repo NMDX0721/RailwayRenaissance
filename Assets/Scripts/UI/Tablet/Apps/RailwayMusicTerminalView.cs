@@ -1353,6 +1353,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 var hostField = new TextField("服务器 HTTPS 地址"); controls.Add(hostField);
                 var userField = new TextField("用户名"); controls.Add(userField);
                 var passwordField = new TextField("密码") { isPasswordField = true }; controls.Add(passwordField);
+                SystemShell.TabletChineseInputRules.Preserve(hostField, userField, passwordField);
                 Button(controls, "连接服务器", () => {
                     var parameters = new NeteaseLocalBridge.Parameters { host = hostField.value, username = userField.value, password = passwordField.value };
                     passwordField.value = "";
@@ -1483,6 +1484,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 ("SoundCloud 链接", "SoundCloud_Url") })
             {
                 var field = new TextField(pair.Item1) { value = PlayerPrefs.GetString(pair.Item2, "") }; otherSources.Add(field);
+                SystemShell.TabletChineseInputRules.Preserve(field);
                 Button(otherSources, "保存配置", () => { PlayerPrefs.SetString(pair.Item2, field.value.Trim()); PlayerPrefs.Save(); ShowToast("配置已保存，尚未验证连接"); });
             }
         }

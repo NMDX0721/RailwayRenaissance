@@ -407,6 +407,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps.MiChat
             var ttsToggle = new Toggle("启用真实 WAV TTS 语音合成与音频口型") { value = PlayerPrefs.GetInt(AITuberOnAirCore.PrefTtsEnabled, 0) == 1 };
             var ttsUrlField = new TextField("TTS 接口") { value = PlayerPrefs.GetString(AITuberOnAirCore.PrefTtsUrl, AITuberOnAirCore.DefaultTtsUrl) };
             var ttsVoiceField = new TextField("音色") { value = PlayerPrefs.GetString(AITuberOnAirCore.PrefTtsVoice, AITuberOnAirCore.DefaultTtsVoice) };
+            SystemShell.TabletChineseInputRules.Preserve(urlField, modelField, keyField, ttsUrlField, ttsVoiceField);
 
             var saveCfg = MakePill("保存设置", true, uiBold);
             saveCfg.style.marginTop = 8;

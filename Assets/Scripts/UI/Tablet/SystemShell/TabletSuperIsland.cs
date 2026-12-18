@@ -98,6 +98,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
 
         // 动效模拟心跳
         private int _tickCount = 0;
+        private VisualElement _compactEqualizer, _compactRecordDot;
         private bool _isExpanded = false;
         private IslandAppType _currentPrimaryType = IslandAppType.None;
         private IslandAppType _currentSecondaryType = IslandAppType.None;
@@ -295,7 +296,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         public void RegisterSession(IslandSession session)
         {
             if (session == null || session.AppType == IslandAppType.None) return;
-            // GameMainUI 每帧都会重新登记播放/遥测会话：外观没变就只换回调，不重建整座岛（否则每帧销毁重建 UI 树）
+            // 播放和遥测会定时登记会话，外观没变时保留现有 UI。
             string key = session.EffectiveKey;
             bool unchanged = _activeSessions.TryGetValue(key, out var existing) && SameVisual(existing, session);
             _activeSessions[key] = session;
@@ -621,7 +622,10 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             {
                 if (!_isExpanded)
                 {
-                    RenderCompactContent();
+                    if (_compactEqualizer != null)
+                        ApplyMicroEqualizer(_compactEqualizer);
+                    if (_compactRecordDot != null)
+                        _compactRecordDot.style.opacity = _tickCount % 8 < 4 ? 0.3f : 1f;
                 }
                 else if (!_morphing)
                 {
@@ -715,6 +719,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         private void RenderCompactContent()
         {
             if (!_activeSessions.TryGetValue(_primaryKey, out var s)) return;
+            _compactEqualizer = _compactRecordDot = null;
             _pillContainer.Clear();
 
             var leftBox = new VisualElement();
@@ -735,6 +740,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                     leftBox.Add(disc);
 
                     var eq = CreateMicroEqualizer(s.AccentColor);
+                    _compactEqualizer = eq;
                     eq.style.marginLeft = 6;
                     leftBox.Add(eq);
 
@@ -764,9 +770,11 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
                 case IslandAppType.Recorder:
                     // 🔴 呼吸红点 + 计时 (01:23) + 拾音振幅条
                     var recDot = CreateSignalDot(TabletTheme.SignalRed, pulsing: true);
+                    _compactRecordDot = recDot;
                     leftBox.Add(recDot);
 
                     var recWave = CreateMicroEqualizer(TabletTheme.SignalRed);
+                    _compactEqualizer = recWave;
                     recWave.style.marginLeft = 6;
                     leftBox.Add(recWave);
 
@@ -1537,19 +1545,28 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             box.style.alignItems = Align.FlexEnd;
             box.style.height = 12;
 
-            int[] heights = { 4 + (_tickCount % 3) * 3, 9 - ((_tickCount + 1) % 4) * 2, 6 + ((_tickCount + 2) % 3) * 2 };
             for (int i = 0; i < 3; i++)
             {
-                var bar = new VisualElement();
+                var bar = new VisualElement { usageHints = UsageHints.DynamicTransform };
                 bar.style.width = 2;
-                bar.style.height = Mathf.Clamp(heights[i], 3, 11);
+                bar.style.height = 11;
+                bar.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100));
                 bar.style.backgroundColor = barColor;
                 bar.style.borderTopLeftRadius = 1;
                 bar.style.borderTopRightRadius = 1;
                 bar.style.marginRight = 1;
                 box.Add(bar);
             }
+            ApplyMicroEqualizer(box);
             return box;
+        }
+
+        private void ApplyMicroEqualizer(VisualElement bars)
+        {
+            int phase = _tickCount / 6;
+            bars[0].style.scale = new Scale(new Vector2(1f, (4 + phase % 3 * 3) / 11f));
+            bars[1].style.scale = new Scale(new Vector2(1f, (9 - (phase + 1) % 4 * 2) / 11f));
+            bars[2].style.scale = new Scale(new Vector2(1f, (6 + (phase + 2) % 3 * 2) / 11f));
         }
 
         private VisualElement CreateSignalDot(Color dotColor, bool pulsing = false)

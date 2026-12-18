@@ -1,10 +1,34 @@
 # 雾峰线 Phase 1 3D 开放走廊（WufengCorridor_V1 · 8.32 km）
 
+## 动态天气、GPU 浅水物理、积雪足迹、实用雨伞与列车联动（2026-12-14）
+
+- **动态天气系统（默认开启自动连续演进）**：`CorridorWeatherController` 与 `CorridorWeatherState` 驱动 7 档气象（晴朗/多云/阴云/细雨/暴雨/小雪/暴雪）、昼夜温差、阵风方向与暴雨远雷；直接注入 `CorridorAtmosphereController.ApplyTime` 与 `WufengLight.hlsl` / `WufengWind.hlsl`，统一控制云量、太阳柔化、暗天站灯提前点亮以及室外地形/站房/岩石/草木湿润与坡度积雪。`F9` 循环天气、`F10` 开关自动流转；`WufengCorridorExploreUI`「摄影与天时」页签提供快选与客观气象读数；`WufengWorldReview.Batch` 锁定晴天保持基线零回归。
+- **高级实时浅水物理（Virtual Pipe Model）**：`CorridorSurfaceWater.compute` 与 `CorridorSurfaceWaterSim` 维护视点跟随滑动水文窗口（PC `256×256 @ 0.5 m` GPU Compute + `AsyncGPUReadback`，Android/无 ComputeShader 自动降档至同方程 CPU `128×128 @ 0.75 m`），按真实起伏地形高程、渗透率与屋顶/伞下遮蔽实时计算降雨汇流、洼地积水与日照蒸发，通过 `_WufengWaterSimMap` 在 `AnimeTerrain` / `AnimeStation` 渲染坡面径流 FlowMap 拉丝、水镜天空反射与多相位雨滴同心涟漪（启用后接管 `WufengSite` 静态 24 圆水洼）；`CorridorCreekWater` 同步暴雨涨水与暴雪霜冷。
+- **积雪踩踏足迹与踩水反馈**：`CorridorSnowTrailSim` 维护 `512×512`（移动端 `256×256`）滚动雪印/湿印贴图（`_WufengSnowTrailMap`），`CorridorFootstepFluidFX` 读取 `CorridorProtagonist` 真实脚骨与 `0.20 m` 五鼠坐标注入浅水波纹/水花/衰减湿靴印/积雪压痕，并在列车行经时压出轮轨雪槽，降雪时旧雪印自然回填。
+- **实用功能雨伞与隐性暴露结算**：`CorridorUmbrella` 运行时生成 8 骨长柄伞并挂接 `CorridorProtagonist.RightWrist`（`WorldActionWheel` 新增「撑伞/收伞」，上车/五鼠/翻越自动收伞），提供真实遮雨雪粒子、伞下干区+伞檐滴水、伞面听雨音效；隐性淋湿/寒意不在 UI 外显进度条，仅在未遮蔽暴露超阈值时最终作用于 `CrewVitals.SpendWeatherExposure`。
+- **NF-5K 列车联动**：`CabSimulationDriver` 新增 `WeatherRailGrip` 与 `WeatherAmbientC` 可选回调，按铁路「湿轨陷阱」模型动态调整轨面附着系数（细雨初湿最低约 `0.42`，暴雨冲刷回升至 `0.62`，`SandOn` 撒砂恢复）；`CabWindshieldWeather` + `CabWindshieldWeather.shader` 在前挡风玻璃渲染重力雨滴、风压流线、低温边角起霜与极坐标刮雨器清扫遮罩。
+- **程序化粒子与音效**：`CorridorPrecipitationFX` 与 `CorridorWeatherAudio` 全程实时生成（零静态预制与大体积音频），遵守 `GameData.EffectsLevel` 与室内低通滤波。
+- **专项验收**：`WufengWeatherWaterReview.Batch`（报告与截图在 `tools/world_review/weather_water_v1/`），Unity `6000.6.9f1` 批处理已零报错通过（`WATER_CONSERVATION_OK gpu=True err=0.00%`、`UMBRELLA_OK`、`SNOW_TRAIL_OK`、`CAB_LINK_OK lightRainGrip=0.42`、`WUFENG_WEATHER_WATER_REVIEW_OK`），且 `WufengWorldReview.Batch` 晴天基线零回归通过（`WUFENG_WORLD_REVIEW_OK`）。
+
+## 3D 动作轮盘
+
+林彪悍在车外步行时，可按 `K` 或点击屏幕右下角的「动作」打开独立轮盘。滚轮逐项循环，点击项目直接执行，中央按钮或回车执行当前高亮项，`Esc` 收起。轮盘打开时阻挡视角缩放和步行输入。伸左掌、伸右掌与竖中指走既有动作入口。三米内有岁月时，可切换目标使用她的挥手、浅笑、惊讶和恢复自然表情。
+
+`WorldActionWheelReview.Batch` 在已有走廊场景的隔离副本通过。合成键盘和滚轮输入覆盖呼出、循环选中、镜头距离隔离和回车确认。UI Toolkit 屏幕命中测试与指针事件覆盖入口按钮、目标切换和扇区按钮，确认触发岁月浅笑。报告在 `Library/WorldActionWheelReview/report.txt`。触屏设备仍待实机验证。
+
 ## 操控角色 1 · 林彪悍
 
-共享手势提供放松、整手抓握、指尖捏取、食指按键和拨杆抓握。交互方用 `SetInteractionHandPose(left, pose, weight)` 给左右手分别设置 0 到 1 的混合权重。手腕位置、交互对象动作及释放时机由交互方控制，离开交互时传 0 恢复角色动画。其他骨架可以调用 `SampleHandCurl(pose, digit)` 取得按近节到末节排列的弯曲角，再用 `ThumbOpposition(pose)` 调整拇指对掌。按键姿势保留食指伸展，抓握按指长给各指不同弯曲量。
+车外第三人称的竖中指手势为每个指节设置弯曲角。Blender 四根长指的 Bone Roll 以掌骨横向为依据，输出 Y/X 骨轴并关闭附加末端骨。Unity 在 `LateUpdate` 从缓存的局部静止旋转叠加手势，收拳用掌面校准的弯曲轴，伸掌才使用外展。拇指使用这副骨架标定的局部四元数关键帧，以 `Quaternion.Slerp` 先过渡对掌，再收紧近节和末节。收手反向经过这些阶段。参考 [Valve Skeleton Poser](https://valvesoftware.github.io/steamvr_unity_plugin/articles/Skeleton-Poser.html) 和 [Meta 手部姿势编辑](https://developers.meta.com/vr/documentation/unity/unity-isdk-creating-handgrab-poses/)。
 
-掌侧指节补入浅褶，手背关节增加局部起伏。指甲以各指末节骨的轴线定位，在蒙皮表面形成薄弧面并使用单独的肤粉色材质。手部皮肤使用低强度法线纹理和统一的底色。动作评审分别拍掌侧和手背。
+共享姿势库提供放松、整手抓握、指尖捏取、按键、拨杆、握拳、指向和竖中指。其他角色可调用 `SampleHandCurl(pose, digit)` 获取近端至末端的角度，再调用 `ThumbOpposition(pose)`。交互方通过 `SetInteractionHandPose(left, pose, weight)` 混合对应手的局部关节，手腕位置和释放时机仍由交互方控制。轮盘中的伸掌继续使用各手的展开姿势。
+
+先校准骨骼，再通过修正形变恢复屈曲指节体积。伸出的中指用绑定姿势的近节和末节蒙皮网格推导伸展方向，同时驱动中指根部体积修正。八处掌指关节形状在高屈曲时补手背隆起及掌侧压褶。握拳形状同时塑造大鱼际、小鱼际与掌心浅凹，并在腕口前淡出。掌根到腕口用渐变权重交接 Hand 和 Forearm。`RightGestureWrist` 随竖中指手势的转腕阶段混合，只缓和掌根贴近腕口的皮肤折痕，形变在布边前衰减。局部法线沿相连网格做平滑，由 Unity 从 FBX 导入。甲缘按连续遮罩切分原有皮肤三角形，沿交点插值 UV 和蒙皮权重，指甲和皮肤共用边界顶点。
+
+Unity 评审分别拍手背、两侧与掌侧。掌心正视机位以食指和小指的指根确定掌宽方向。定姿检查拇指末节在掌宽方向对指束的覆盖，记录指腹采样中心越过食指中线的距离，以及它与食指、无名指中节表面的最近采样距离。两次翻腕和保持帧检查网格相交。加 `-recordHandReview` 可在 `Library/ProtagonistConcept20261201/hand_recording` 输出 24 fps 连续帧，并逐帧检查抬手和收手期间的手指网格相交。
+
+左右手各有一根掌肉辅助骨，挂在腕骨下，分担拇指根部转动对虎口皮肤的牵拉。三节拇指主骨继续驱动指节，辅助骨只控制掌根软组织。Unity 检查其父骨和实际转角，并把辅助骨蒙皮区域纳入掌面穿模检测。
+
+重新分配已离开虎口的拇指皮肤权重时，以网格位置和两节指骨的实际弯折轴为准，修正旧模型中整块仍绑定到腕骨的皮肤。靠近虎口的顶点逐渐恢复腕骨和拇指骨的混合。旧权重对照见 `Library/protagonist_thumb_rebind_weights.log`，新版翻腕回归见 `Library/unity_thumb_edge_review.log`。
 
 FBX 检查在腕口范围找到 247 条皮肤与布料共用的边，未发现单独开放的皮肤边，并确认十根手指均有指甲材质面。详见 `Library/protagonist_cuff_nails_audit.log`。
 
@@ -32,7 +56,7 @@ Unity Play 在站台复验双手、双鞋、翻越和攀爬，截图汇总见 `L
 
 源裤腿蒙皮的大腿到小腿过渡落在膝骨以下。资产脚本把过渡重新对准膝轴，膝窝后侧采用稍宽的过渡带。攀爬时，大腿和小腿的轴向转动对齐实际屈膝平面，按各自屈曲角驱动两侧裤腿修正，支撑膝盖正面轮廓并收浅膝窝褶。Unity 同一帧对照开启和关闭修正的裤腿网格，并保留膝踝范围和鞋底接触检查。
 
-车外第三人称站定时，`J` 伸右掌，`Shift+J` 伸左掌，手指按各自方向摊开。Unity Play 通过相同入口复查五指三节骨骼和指尖间距，并保存掌心、手背及骨骼叠加图。手部独立子网格复用原底色，降低镜面高光和自发光；导入时按索引规模确认手部材质槽。 重新拟合指骨前，左右手的五条指链均已运行并拍照，最窄的相邻指尖引导点约 38.5 毫米。骨线末端是按末节方向外推的引导点。当时右手骨骼叠加图可见小指线偏向外侧，掌侧指根仍有局部硬褶。
+车外第三人称站定时，轮盘可分别选择伸右掌或伸左掌，手指按各自方向摊开。Unity Play 通过相同入口复查五指三节骨骼和指尖间距，并保存掌心、手背及骨骼叠加图。手部独立子网格复用原底色，降低镜面高光和自发光；导入时按索引规模确认手部材质槽。 重新拟合指骨前，左右手的五条指链均已运行并拍照，最窄的相邻指尖引导点约 38.5 毫米。骨线末端是按末节方向外推的引导点。当时右手骨骼叠加图可见小指线偏向外侧，掌侧指根仍有局部硬褶。
 
 每根手指的关节在自己的平面内弯曲，食指、无名指和小指使用不同的屈曲幅度。FBX 给双手十指的两节指关节提供独立体积修正，运行时按当前关节弯曲量逐个驱动，给线性蒙皮容易压扁的指节补回体积。手势验收对比同一姿势下启用修正与只用线性蒙皮的网格，同时复查翻腕、最终定姿和指缝。 `Library/unity_open_palm_final.log` 记录本轮导入了 20 个指节体积修正，开启前后定姿蒙皮网格最大位移为 1.62 毫米。
 
@@ -52,7 +76,7 @@ Unity Play 在站台复验双手、双鞋、翻越和攀爬，截图汇总见 `L
 
 衬衫下摆与裤腰的共边统一蒙皮，正面下摆更偏向骨盆权重，腹部弹力逐渐过渡到腰线。下摆、两侧袖口与指尖单独做受限的网格整形，指尖沿各自指轴收圆，撑腿时手指按关节自然分开。检查覆盖普通站立、连续 Play 中的力竭撑腿以及手部顶点相对裤面的有符号深度。
 
-车外第三人称的林彪悍站定时按 `K` 可播放右手竖中指。五指各有三节独立蒙皮骨，中指维持伸展，食指、无名指及小指分节收拢，拇指做对掌。抬手使用双关节手臂 IK，前臂分担手腕旋转。开始移动、起跳、挤行或力竭时结束手势。FBX 生成脚本按指尖的实际连通网格分配末节蒙皮，并沿实际连边平滑指根与手腕的权重、对齐 UV 接缝。下袖按原网格的衣袖和裤面分界清理残留的大腿权重，以免抬手时牵扯袖口。
+车外第三人称的林彪悍站定后可从轮盘播放右手竖中指。五指各有三节独立蒙皮骨，中指维持伸展，食指、无名指及小指分节收拢，拇指做对掌。抬手使用双关节手臂 IK，前臂分担手腕旋转。开始移动、起跳、挤行或力竭时结束手势。FBX 生成脚本按指尖的实际连通网格分配末节蒙皮，并沿实际连边平滑指根与手腕的权重、对齐 UV 接缝。下袖按原网格的衣袖和裤面分界清理残留的大腿权重，以免抬手时牵扯袖口。
 
 `ProtagonistImportSetup.BuildAndReview` 从车外第三人称的正常入口运行同一个手势，等待定姿后检查中指朝向、相对高度和三个收拢手指的关节角，在抬手翻腕途中另抓两帧，并输出正面、侧面及站台全身图 `Library/ProtagonistConcept20261201/protagonist_middle_finger_*.png`。关节数值和近景外观独立验收。 `Library/unity_world_character_hand_verified.log` 覆盖 0.64 米翻越、1.02 米攀爬、普通跳跃、两帧翻腕及中指定姿。翻腕帧手腕已分别抬升 0.32 米和 0.46 米，复核时关节方向偏折为 21.1° 与 32.0°。指缝近景仍可见局部暗边。
 
@@ -80,9 +104,19 @@ Windows Unity Play 复测见 `Library/unity_protagonist_stride_final.log`。采�
 
 从游戏的 ATO 线路入口进入雾峰走廊。角色栏第一个人类槽位显示「林彪悍」，下车后默认第一人称。停车时按 `X` 下车或从已打开的车门走出，按 `V`/`F5` 切换第一/第三人称，按 `F8` 进入/退出穿墙自由飞行视角（`Esc` 也可退出，`WASD` 移动、`E/空格` 升、`Q/Ctrl` 降、`Shift/Alt` 加速）。`WASD` 移动，`Shift` 跑步，`M` 切换人类/五鼠（`0.20 m`）尺度，`F6` 切换时段，`F7` 切换自动昼夜。上车、切换到五鼠尺度或回到第一人称时隐藏主角网格。
 
-> **2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植与五鼠设施（已编码导出，待关闭 Unity 锁文件后批处理复核）**：`build_wufeng_world_kit.py --only-wufeng-station` 导出镂空可进入的 `WF_Station_Wufeng.fbx`（`1.84 m` 双开大门 + 室内隔断拱门划分调度室/站务大厅、调度台、策略板、短波电台、值班沙发、委托公告板、售票账房窗口，以及 **五鼠专属 `0.36 m` 门洞 + 室外/爬桌双斜坡 + 五鼠暖窝 + 五鼠跑轮**）；`WufengStationBuilder.SetupWalkableWufengStationInterior` 配齐分段精准碰撞体防穿模、室内暖光与 10+ 交互锚点；新增 `CorridorInteractableAnchor.cs`、`CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（调度台/策略板/委托订单/车库人员/电台账房/休息日结 6 页签，严守政治压力与线路老化仅定性展示铁律）。
+> **2026-12-03 Stage B 第 1 步：站房室内接入列车同款 `AnimeInterior` 新海诚画风（已批处理通过）**：新增 `Assets/Scripts/World/WufengAnimeInterior.cs`（只读复用 `Shaders/AnimeInterior`，不改动列车侧代码），在 `WufengStationBuilder` 与 `WufengCorridorTrainBridge` 自动挂载；`build_wufeng_world_kit.py --only-wufeng-station` 升级暖白灰泥天顶+木角线与 4 根横梁、28 边平滑圆锥搪瓷吊灯+球形暖光灯泡、以及西/北墙木窗框与布帘。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_step1_anime.log`）零报错通过（`STATION_INTERIOR_OK anchors=10`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。
 
-> **2026-12-03 雾峰 3D 走廊专属配乐绑定与音乐 App 注册（[CorridorBgmController.cs](../../Assets/Scripts/World/CorridorBgmController.cs)）**：将《雾峰晨露》（`wf_station_morning.mp3`）、《轨缝上的春风》（`wf_corridor_cruise.mp3`）与《粉暮与站灯》（`wf_dusk_sakura.mp3`）全部落盘至 `Assets/Resources/bgm/`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView`（「雾峰线 3D 走廊 · 四时原声」货架）与 `MusicAlbumArtResolver` 注册可试听条目。`CorridorBgmController` 支持五鼠尺度/天时（含 `F6` 手动跳时加速淡切 `2.2s`）/行车迟滞防抖（`2.5 m/s` 进、`0.4 m/s` + `5.0s` 停稳退、`6.0s` 最小驻留）、等功率 `3.2s` 交叉淡入淡出、切回断点续播（`-1.5s`）、档案自动解锁及平板播放器静音让位。
+> **2026-12-07 沙能飞行器与浮空运输舰 3D 建模及高空动态编队（`build_sand_craft.py` + `CorridorSandCraftTraffic.cs`）**：参考序章 [hangar.png](../../Assets/Resources/bg/hangar.png)、[car_interior.png](../../Assets/Resources/bg/car_interior.png) 与 [cabin_interior.png](../../Assets/Resources/bg/cabin_interior.png)，由 Blender 5.2（[build_sand_craft.py](../../tools/world_assets/build_sand_craft.py)）导出无穿模、真中空含完整 0721 内饰的新海诚风 3D 资产至 `Assets/Resources/Models/World/`：1) `WF_SandCraft_Chollima.fbx`（156 部件，Solidify 实体壁厚 + 布尔真开窗 + 零穿模环形接缝肋/双金腰线；完整 0721 驾驶舱含双圆表/地图蓝屏/拨动开关/红急停/保温壶/金千里马摆件/后视镜中国结/双橄榄绿高背座椅，以及后部生活舱含隔断推拉门与电视/顶灯带/沙发抱枕/行李架四行李箱/木茶几酒瓶/观景大窗床铺与补给箱）；2) `WF_SandAirship_Cruiser.fbx`（72 部件，零穿模环形装甲肋与腰线）。[CorridorSandCraftTraffic.cs](../../Assets/Scripts/World/CorridorSandCraftTraffic.cs) 严守「0721 钴蓝为主角专属座驾」设定，高空 NPC 编队仅刷出民用银红、0309 工业灰与军绿巡逻涂装，使用 `Shaders/AnimeStation` 渲染并随 `SandRivalManager.GetPenetration("wufeng")` 动态缩放编队规模。
+
+> **2026-12-06 安卓手机端触控适配、全手柄深度对称体验、性能预算与一键 APK 打包（`AndroidGamepadRuntime.cs` + `CorridorMobileGamepadInput.cs` + `AndroidApkBuild.cs`）**：1) 新增全局 [AndroidGamepadRuntime.cs](../../Assets/Scripts/AndroidGamepadRuntime.cs)（`AfterSceneLoad` 自动挂载）：移动端锁定息屏常亮（`SleepTimeout.NeverSleep`）、横屏、默认 `60 FPS`、防 `CursorLockMode.Locked` 吞触控、`Application.lowMemory` 自动释放未用资源，并在登录/主菜单/VN/独立平板及 3D 弹窗期间提供全场景手柄虚拟光标；2) [CorridorMobileGamepadInput.cs](../../Assets/Scripts/World/CorridorMobileGamepadInput.cs) 支持触控↔手柄热切换、步行双指捏合缩放第三人称视距、顶部「动作」按钮直通 `WorldActionWheel`、NF-5K 一键启机/车门/大灯/换向/牵引±/制动±/鸣笛及震动反馈；3) [WorldActionWheel.cs](../../Assets/Scripts/World/WorldActionWheel.cs) 补齐手柄 `LB` 呼出/十字键切项/`A` 确认/`B` 关闭，并在触控 HUD 显式时自动避让右下角按钮；4) [CorridorTerrainStreamer.cs](../../Assets/Scripts/World/CorridorTerrainStreamer.cs) 在移动端自动下调 `QualitySettings.lodBias <= 0.65`、草地绘制距离 `<= 85 m` 与密度 `<= 0.55`、地形误差 `>= 8`；5) [LoginManager.cs](../../Assets/Scripts/LoginManager.cs) 与 [TraceLog.cs](../../Assets/Scripts/TraceLog.cs) 补齐移动端安全路径保护；[AndroidApkBuild.cs](../../Assets/Editor/AndroidApkBuild.cs) 新增 `Optimize Assets For Android`（`bgm/*` 安卓覆写 `Streaming + Vorbis 70%`，`Models/World` 覆写 `ASTC 6x6 1024px`，`Resources/bg` 与 `Resources/characters` 覆写 `ASTC 6x6` 并关闭 2D Mipmap 省 33% 显存）与 `Build Android APK (Test / Release)` 一键打包菜单。
+
+> **2026-12-06 3D 站场经营统一收口至 HyperOS 平板 · RDA（`GameMainUI.ShowOverlayRda` + `TabletRDAAppUI` 人员派岗/招募升级）**：`CorridorStationInteraction` 站房调度台/策略板/公告板/车库/电台/沙发 `[E]` 交互与 `WufengCorridorExploreUI` 按钮现直接抬起 3D 平板叠层并跳转至 `TabletRDAAppUI` 对应页面（订阅 `TabletRDAAppUI.OnDayEnded` 自动恢复活力/饱食并拨回次日 `07:30`，首次入场弹出 `Tab` 平板引导轻提示）；`GameMainUI` 在 3D 叠层下将 `"RDA"` 切回正式「站台纸本」图形化界面（不再显示旧 2D 像素探索）；`TabletRDAAppUI`「人员」页补齐 5 岗位一键调派（`AssignRole`）与三渠道招募（`RecruitByChannel`）；`WufengManagementUI` 保留第 7 页签「小卖部与茶摊」作临时补给入口。
+
+> **2026-12-06 2D→3D 经营闭环补齐（`VNManager` 主入口切换 + `WufengManagementUI` 7 页签升级）**：`VNManager.TransitionToGameplay` 在 `AtoLineLauncher.Available` 为真时直接打开 `"驾驶台"`（进入 3D `WufengCorridor_V1`，否则回退 2D `"巡线"`）；`GameData` 新增 `AddTrainCondition(int)`；`WufengManagementUI.cs` 升级为 7 页签：在「车库人员」补齐员工点选、5 岗位调派（`AssignRole`）、休假/返岗（`SetResting`）、技能培训（`Train`）与三渠道招聘（`RecruitByChannel`），并新增第 7 页签「小卖部与茶摊」（站台热便当、五鼠奶酪干粮、机车润滑检修包、信号电池手旗及李阿姨茶摊定性镇情/货主委托刷新，严守政治压力与老化不外显数值铁律）。
+
+> **2026-12-03 Stage B 雾峰站房可进入 3D 室内、2D 模拟经营全量移植、五鼠设施与全线实体 3D 草地（已批处理通过）**：`build_wufeng_world_kit.py --only-stage-b` 导出逐部件精细化 `WF_Station_Wufeng.fbx`（暖色灰泥内墙+木护墙板、抽屉拉手调度台+绿罩台灯+转盘电话、策略板粉笔槽+状态卡、短波电台四脚边桌、抱枕沙发+茶几茶具、委托公告板、售票铁栅栏与账本算盘、以及五鼠 `0.36 m` 门洞/室外与防滑爬桌双斜坡/奶酪暖窝/镂空木制跑轮）及 `WF_Grass_Cluster_3D.fbx` / `WF_Grass_Cluster_Tall_3D.fbx`；`WufengWorldMaterials` 将地形贴图升级为 `512×512` `RGB24` 哑光格式（彻底消除 Alpha 误作高光的泛白问题）并紧缩平铺；`WufengCorridorBuilder` 为全线 10 块地形挂载 GPU 实例化 `DetailPrototype` 实体 3D 草地并增设路堑山石露头；`WufengStationBuilder` 配齐分段防穿模碰撞与 10 处交互锚点，接入 `CorridorStationInteraction.cs` 与 `WufengManagementUI.cs`（6 页签模拟经营终端）。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_stage_b_rgb24.log`）零报错通过（`STATION_INTERIOR_OK anchors=10`、`SHOTS_OK count=14`、`WUFENG_WORLD_REVIEW_OK`）。
+
+> **2026-12-06 雾峰 3D 走廊专属配乐绑定与音乐 App 注册（[CorridorBgmController.cs](../../Assets/Scripts/World/CorridorBgmController.cs)）**：将《雾峰晨露》（`wf_station_morning.mp3`）、《轨缝上的春风》（`wf_corridor_cruise.mp3`）、《粉暮与站灯》（`wf_dusk_sakura.mp3`）、《地沟守夜人》（`wf_night_depot.mp3`，`20:00–05:30` 夜间站场）、《二十厘米的站台》（`wf_mouse_scale.mp3`，`M` 键 `0.20 m` 五鼠尺度探索）、《茶山午后》（`wf_chashan_terrace.mp3`，`K8+000` 茶山站区段）、《溪谷与道尺》（`wf_gully_patrol.mp3`，`K2+100`/`K3+500`/`K5+200` 溪谷徒步巡线）与《欠超高与暗涌》（`wf_sand_alert.mp3`，`CorridorBgmController.SetAlertActive` 险情最高优先级覆盖）**8/8 全曲目**落盘至 `Assets/Resources/bgm/`，并在 `StoryArchiveCatalog`、`TabletMusicAppUI`、`MusicMainStageView`（「雾峰线 3D 走廊 · 四时原声」货架）与 `MusicAlbumArtResolver`（`wf_night_depot`/`wf_sand_alert` → `night_cargo`、`wf_mouse_scale`/`wf_chashan_terrace` → `platform`、`wf_gully_patrol` → `iron_and_ash`）完成全量注册。`CorridorBgmController` 支持告警覆盖/五鼠尺度/天时（含 `F6` 手动跳时加速淡切 `2.2s`）/行车迟滞防抖（`2.5 m/s` 进、`0.4 m/s` + `5.0s` 停稳退、`6.0s` 最小驻留）/空间区段触发（`K8+000` 茶山站 `350–420 m`、`K2+100`/`K3+500`/`K5+200` 溪谷徒步巡线 `280–340 m`）、等功率 `3.2s` 交叉淡入淡出、切回断点续播（`-1.5s`）、档案自动解锁及平板播放器静音让位。
 
 > **2026-12-02 Meshy 多级 LOD（`LOD0/LOD1/LOD2`）与 4K/2K 高保真植被管线（已批处理通过）**：`process_meshy_foliage.py --run` 逐包解压处理并即时清理临时目录，导出樱花树（`LOD0` `320k` / `LOD1` `65k` / `LOD2` `38.6k` 面）、古樟大树（`LOD0` `240k` / `LOD1` `143k` / `LOD2` `138.8k` 面）、翠绿大树 `WF_Meshy_Lush_Tree`（`LOD0` `240k` / `LOD1` `55k` / `LOD2` `52.1k` 面）、油菜花丛（`LOD0` `110k` / `LOD1` `50.2k` 面）及 `4096×4096` Albedo + `2048×2048` Normal；`WufengStationBuilder` 与 `WufengCorridorBuilder` 通过 `SpawnMeshyLodInstance` 挂载 `LODGroup`（`CrossFade` 平滑过渡 + 仅 `LOD0` 投射阴影 + GPU Instancing），山坡原程序化松树位点同步替换为 `WF_Meshy_Lush_Tree`。Unity `6000.6.9f1` `WufengWorldReview.Batch`（`Library/unity_wufeng_meshy_lushtree.log`）零报错通过（`STATIC_GEO_OK`、`TRAIN_TRACK_OK`、`BOARDING_OK CAMERA_MODES_OK`、`EXPLORE_UI_OK`、`ATMOS_OK`、`PLAY_CONTROLLERS_OK`、`SHOTS_OK count=13`、`WUFENG_WORLD_REVIEW_OK`），13 张实拍图均已复核通过。
 
@@ -209,3 +243,104 @@ D3D11 在列车实景复验两种抓握和松手。门把的内侧主指与中�
 第一人称鼠爪肘腕调校。MousePawHand 保持原骨长，肘屈曲限在 18°–108°，肘的弯曲方向在伸手过程中连续平滑。腕屈伸上限 32°，抓握旋转由前臂和腕分担。TuanziPawsBuild 在肘、腕附近平滑相邻骨骼的蒙皮权重，手掌其余网格沿用原模。MousePawInteractionReview.Batch 逐步检查鼠门和布帘抓握的骨长与角度。
 
 团子第一人称手臂曲面精修。原模蒙皮提取时隔离躯干面片，沿原 UV 接缝共用几何邻域平滑手臂，细分后以原始法线为主补足局部过渡。肘部增加随上臂与前臂共同转动的蒙皮关节，承担关节中央顶点权重。抓握与捏布继续使用原贴图与爪型。Unity 检查通过 MousePawInteractionReview.Batch。
+
+## 雾峰站站台与站房外观升级（2026-12-04，Claude，未提交）
+
+- 几何：`tools/world_assets/station_area.py`（新）生成站房外观、站台段、长椅、立灯；`build_wufeng_world_kit.py -- --only-station-area` 只重出这四个 FBX。室内布局、碰撞通道（正门、五鼠洞）沿用原值；站房长雨棚按美术板改为门廊。
+- 画风：整个 `Station_Wufeng` 挂 `WufengAnimeInterior`。室外用新着色器 `Resources/Shaders/AnimeStation.shader`，名为 `Interior` 的部分仍用列车的 `AnimeInterior`。站区开关为 `PlayerPrefs "StationAnime"`（默认开），不再跟随“车内新海诚画风”；列车侧代码未改。
+- 审查：`WufengWorldReview.Batch` 增加 `station_A..I` 固定机位和 `look_plain / look_A_train / look_B_outdoor` 对照图，`SHOTS_OK`、`WUFENG_WORLD_REVIEW_OK` 通过；对照图副本在 `tools/world_review/station_look_compare_20261204/`。
+- 未验证：实际走进门、鼠钻洞和爬桌，交互点与面板，碰撞手感，帧率。
+- 未做：调度室室内、茶山站、美术板上的两间附属小屋、站台雨棚钢架换样式。
+
+### 同日追加（未提交）
+
+- 站房建模往写实调：毛石、瓦片、窗框、角石、檐槽、门廊柱都改细；灰泥与石材加表面颗粒法线（灰泥底图带受潮渐变，平铺会出横纹，所以不用底图）。改前模型与脚本备份在 `tools/world_review/station_model_v1_20261204/`。
+- 站房窗玻璃在室外画风下白天映天空、入夜亮灯。
+- 车外壳：`Assets/Scripts/World/TrainExteriorAnime.cs`（新，由走廊桥接挂载）套 `AnimeStation`。车壳内外是同一批网格，镜头在车里时还原，在车外时套上。列车侧代码未改。对照图在 `tools/world_review/train_look_20261204/`，`TRAIN_EXTERIOR_ANIME_OK materials=58`。
+- 未验证：游戏中实际上下车时的切换观感与卡顿、夜间车外观感、帧率。
+
+## 2026-12-04：速度表接入、远山草地画风、列车整列参考图（Claude，未提交）
+
+- 右侧机械速度表：`Assets/Scripts/Cab/CabSpeedometer.cs`，场景载入后自动挂到 `Speed_Needle_Pivot`。
+- 主台仍未接：四个警示灯（油压低、水温高、充电、故障，`Unbound_Warning_Lens_0..3`），通信/备用安装位为空。
+- 地形画风：`Assets/Resources/Shaders/AnimeTerrain.shader`（+ 同名 .mat，带实例化）；`Assets/Scripts/World/WufengAnimeLandscape.cs` 运行时给 10 块地形换材质，给 Meshy 树丛与岩石套 AnimeStation。开关同站区 `StationAnime`。TerrainData / TerrainLayer 资产未改。
+- 地面立体草 `Wufeng_Terrain_Grass3D` 改用 `Railway/World/AnimeFoliage`（项目材质改动，不随开关切换）。
+- 审查多出 `ANIME_LANDSCAPE_OK`；整列参考图在 `tools/world_review/train_reference_20261204/`，改前基线在 `tools/world_review/landscape_baseline_20261204/`。
+- 未验证：打包版本、帧率、游戏内开关切换。
+
+### 实体草与风（2026-12-04）
+
+用户要求：所有草要有实体，不能只是贴图；树和草随风有飘逸动作；建模要精细。分步做。
+
+- `WufengGrassField`：镜头周围约 62 m 实时撒叶片几何（实例化），避开轨道、土路和非地形碰撞体；开关同 `StationAnime`；开启时隐藏旧批次 `Meadow_Grass_Tufts`（不删除）。
+- `Resources/Shaders/AnimeGrass.shader` 与共用风场 `WufengWind.hlsl`；`AnimeStation` 增加 `_WindSway`，Meshy 树丛由 `WufengAnimeLandscape` 打开。
+- 评审动态帧：全局 `_WufengWindShift`；输出在 `tools/world_review/grass_wind_20261204/`。
+- 未做：树影跟随摆动、精细树模、远山实体树（现在仍是地形着色器画的树丛）；帧率与打包版未测。
+
+### 泥土地面、起伏与地上物（2026-12-04，取代上节的绿色草地做法）
+
+用户反馈：草太假；地面应是正常泥土（绿色由独立建模负责）；土地不一定平、也不一定空。
+
+- `AnimeTerrain` 改为泥土/岩石/道砟，不再画草色和树丛；`WufengSoil.hlsl` 供地形与土堆共用，并用法线扰动做坑洼。
+- 模型套件 `tools/world_assets/build_wufeng_vegetation.py` → `Resources/Vegetation/WF_Veg_Kit.fbx`（草丛、矮草、阔叶、三叶、穗草、枯草、花、碎石、石块、土包、土坷垃、灌木、枯灌丛、枯枝、树桩）。
+- `WufengGrassField` 种草本；`WufengGroundScatter` 撒起伏与地上物，并把悬空的路堑岩石下沉。均运行时生成、无碰撞体。
+- 脱轨弯道参考图：`tools/world_review/derail_curve_20261204/`（K1+890..K2+350，空线与整列各一组）。
+- 未做：真实改地形高度（TerrainData 含他人未提交改动）、远处实体乔木、树影摆动、茶垄绿块替换；帧率与打包版未测。
+
+### Android 移动端渲染与触控 HUD（2026-12-07）
+
+- `Assets/Scripts/UI/Interact/InteractGlass.cs`：移动端（`Application.isMobilePlatform`）跳过 UI Toolkit 自定义 `backdropFilter`（`LiquidGlassFrost`/`LiquidGlassFilter` + `Blur`），改用原生液态玻璃半透明底色与 `Rim` 亮边，解决 Android Vulkan/GLES3 下右侧半屏冻结、弹窗残影与加载卡背景穿透问题。
+- `Assets/Scripts/UI/Interact/LoadingCard.cs`：加载遮罩背景不透明度从 `0.94f` 改为 `1f`，防止无相机清屏阶段进度条光点重影。
+- `Assets/Scripts/AndroidGamepadRuntime.cs`：移动端启动前自动写入 `Cab.Interaction.Intro.v1 = 1`，跳过 PC 端「选一个顺手的交互键（E 键 / 鼠标左键）」首次弹窗。
+- `Assets/Scripts/World/CorridorMobileGamepadInput.cs`：触控 HUD 统一改用 `InteractGlass.Dress(..., blur: false)` + `InteractTheme.Label`，移除与原生左下/右下/右上重复叠压的旧状态条与按钮，改为顶部居中胶囊栏（`平板`/`视角`/`动作`/`五鼠`）与内收边距的拇指双推杆/圆形动作键布局（`牵引 ±` 竖排、`制动 ±` 横排、4 枚圆形车控键、`启机` 就绪自动隐藏）；虚拟摇杆与视角滑动同时支持**车外走廊步行**与**车内站立走动**（车内通过虚拟 `KeyboardState` 驱动 `AtoCameraViews`，右上小圆钮自动切换为「入座」）。
+
+### 沙艇体系（1 代沙梭 0721「沙子飞猪 / 千里马」Parts 1–5 & 3 代沙舰「沙鲸」原型 Part 6，2026-12-08）
+
+- **统一命名口径（2026-12-09 用户拍板）**：总称 **「沙艇」**；轻型高速穿梭机（如 0721「沙子飞猪 / 千里马」）称 **「沙梭」**；36 m 重型浮空运输/巡洋舰称 **「沙舰 / 重沙艇」**（正式对应第三代 **「沙鲸号 / 沙鲸计划」原型舰**）。对应完整四代分批民用谱系：0 代试验车「奇幻沙子」（2050）→ 1 代商用飞艇「沙子飞猪 / 0721」（2053）→ 2 代分批矩阵（2063「沙驴号」通勤首发 → 2064「沙鸡号」微车 / 「沙牛号」货运 → 2065「沙熊号」山区 SUV → 2066「沙燕号」双座轻型飞行沙梭 → 2068「沙鹤号」支线客运沙梭）→ 3 代重型沙舰「沙鲸号」（2076–2077 试车中，极寒 `-20°C` 续航跌至 47%）。
+- **军警特种沙艇双轨序列（2026-12-09 补齐）**：按年代错峰列装，对应三阶 6 星通缉——2 代民改警：1–2 星 **「沙犬号」**（2066，← 沙熊/沙驴基层巡逻）、3 星 **「沙隼号」**（2069，← 沙燕低空高速拦截，序章蓝徽追捕艇）、4 星 **「沙狼号」**（2071，2 代后期 ← 沙鹤跨区联勤重装拦截）；独立军用线：5 星 **「沙雕号」**（2073，2 代半独立重装突击炮艇，序章红星边防追捕艇）、6 星 **「沙鲲号」**（2077，3 代先导 ← 沙鲸平台军用化武装指挥沙舰）。当前已完成 3D 建模的资产为 `WF_SandCraft_Chollima.fbx`（1 代 0721）、`WF_SandShuttle_Swallow.fbx`（2 代沙燕号）、`WF_SandShuttle_Falcon.fbx`（2 代民改警沙隼号）、`WF_SandGunship_Eagle.fbx`（2 代半独立军用沙雕号）与 `WF_SandAirship_Cruiser.fbx`（3 代沙鲸原型）。
+- **沙能发动机序列（USET `US` 系列，2026-12-09 用户拍板）**：采用「工程代号 + 机械绰号」双轨命名——`US-10「火种」（Spark）`（1 代 0721 手工精装原型堆）、`US-22「响尾蛇 / 蜂鸟」（Sidewinder / Hummingbird）`（2 代民用主力：沙燕/沙鹤用；地面减配型 `US-22G` 装沙驴/沙熊，因流化硅床高频沙沙共振得名）、`US-25M「霹雳」（Thunderbolt）`（军警高功拦截专用：沙隼/沙狼/沙雕用）、`US-300「熔炉 / 巨兽」（Furnace / Leviathan）`（3 代沙鲸/沙鲲重型串联堆）。
+- **沙艇五大核心弱点（世界观与玩法对抗基准）**：1) **恶劣天气与强雷暴脆弱**（山谷浓雾盲航、电弧反应堆畏雷击与侧风）；2) **重货悬停能耗陡增**（大宗矿砂/木材运输成本远高于铁路）；3) **玻璃态硅渣清灰维保频繁**（闭环流化硅床定期需进站开底舱清渣）；4) **外挂反应堆吊舱与硅床视窗暴露**（侧翼吊舱与散热/磁约束环为物理薄弱点）；5) **无法穿行隧道与长时极寒停机**（强依赖地面站台供电与铁路转运兜底）。
+
+- **Blender 模块化重构与导出**：`tools/world_assets/sand_craft_parts/export_chollima_preview.py` 串联 `part1_chollima_hull.py` ~ `part5_chollima_living_cabin.py`（`bake_space_transform=False` 保留机械枢轴、17 个 `CURVE` 转 `MESH`、580 个无 UV 网格生成米制 Box UV），导出 611 网格 / 76,082 三角面至 `Assets/Resources/Models/World/WF_SandCraft_Chollima.fbx`，并生成 9 张 CRT/仪表/电视/海报贴图与 7 套 NF-5K 风格 3-Map PBR 纹理（`_Albedo` + `_Normal` + `_MetallicSmoothness` RGBA：`CastOlive`/`Leather`/`Gunmetal`/`BrushedSteel`/`Mahogany`/`AntiqueBronze`/`PlaidFabric`）至 `Assets/Resources/Models/World/Textures/Chollima/`。
+  - **Part 1–4**：车外 `ext_dark_metal` 纯正深枪灰、平滑底盘过渡、侧腹折叠展开短翼（`Chollima_WingPivot_L/R`）+ 翼尖闭环流化硅床沙能反应堆（精密多级旋压收敛-扩张钟形磁约束离子喷口 + 双铜感应线圈，零 Z-fighting）、尾部雷达信标 `Chollima_TailRadarGlobe`（`glow_radar_strobe`）、27 个独立枢轴交互控件 + 6 枚 3D 仪表指针 + 古铜飞马雕像。
+  - **Part 5（后段生活舱，`part5_chollima_living_cabin.py`）**：严格内嵌于 `|x| <= 1.38, y = -3.65..+0.66, z = 0.66..2.78`（零穿模），采用世界空间 Box UV 消除桌面/布料拉伸；对照 `Assets/Resources/bg/cabin_interior.png` 构建前隔断墙 + 独立可滑动推拉门 `Ctrl_CabinSlideDoor` + 发光电视 `Cabin_DoorTVScreen` + 书法挂轴/`0721` 铭牌/海报、左格子布沙发/圆润 `Subsurf` 抱枕/公仔/黄铜壁灯/行李架与 4 个行李箱、嵌入式边框三拼板红木茶几（绿瓶/茶具/点心碗/笔记本）、右卧铺长凳/中国结流苏与后部补给木箱。
+- **实时灯光与闪光控制器**：`Assets/Scripts/World/ChollimaLightingController.cs` 只读复用列车原生 `RR/LampGlow`（`Resources/Cab/Lamp_Glow` 与 `Lamp_Shaft`），驱动前大灯体积光束、尾雷达 1.4 s 航空双闪、背脊红闪、黄昏限定的翼尖流化沙床暖琥珀微光，以及均衡照度的驾驶室与后段生活舱暖光照明。
+- **NPC 编队材质兼容**：`Assets/Scripts/World/CorridorSandCraftTraffic.cs` 补充 `ext_dark_metal`、`glow_sand_amber`、`glow_radar_strobe`、`statue_bronze`、`cabin_plaid`、`bottle_green`、`luggage_*` 等映射（继续严守 NPC 编队绝不使用 0721 钴蓝涂装）。
+- **Unity 实机 URP 画风与光照验收**：`Assets/Editor/World/SandCraftInGameReview.cs`（`Tools/World/Review 0721 Chollima In-Game Lighting` / `SandCraftInGameReview.Batch`）实现 100% 游戏原生新海诚画风对齐——车外采用 `Shaders/AnimeStation`，驾驶室与生活舱均采用 `Shaders/AnimeInterior`（同步 `_AnimeInteriorTone`/`Shade`/`Sun` 全局参数并保留 7 套 PBR 法线贴图），输出 `u01`–`u05`（含黄昏后段生活舱视角 `u05_living_cabin_ingame_pov.png`）；日志 `WING_PIVOTS_OK count=2`、`INTERACTIVE_CONTROLS_OK count=28`、`SAND_CRAFT_UNITY_REVIEW_OK`。
+- **Part 6（第三代「沙鲸」原型沙舰，`WF_SandAirship_Cruiser.fbx`）**：`tools/world_assets/sand_craft_parts/part6_sand_airship_cruiser.py` 构建 36 m 装甲主囊体（10 道贴合环肋、防撞头锥与系留环/空速管、侧腹散热百叶与铜管、脊背护栏检修栈桥与 4 具螺栓加沙筒仓、前抛物面雷达与双闪标）、下挂龙骨桁架与前出全景舰桥（5 窗棂玻璃/暖光内舱/双万向探照灯/每侧 10 铜框舷窗/货舱双门与 3 具底舱硅渣排料门）、4 具外挂闭环流化硅床沙能反应堆吊舱（无航空扇叶，含沿翼面外接铜管供沙管路、5 栏暖琥珀砂床视窗、航行灯鳍与带散热鳍片/双线圈的多级旋压磁约束离子喷口）及十字尾翼，导出 341 网格 / 24,188 三角面至 `Assets/Resources/Models/World/WF_SandAirship_Cruiser.fbx`（`CRUISER_FBX_EXPORT_OK`）。
+- **Part 7（第二代可飞行民用沙梭「沙燕号」，`WF_SandShuttle_Swallow.fbx`）**：`tools/world_assets/sand_craft_parts/part7_sand_shuttle_swallow.py` 按「2066 复古流线型民用飞行轿跑 / 浮空快艇」定位构建（彻底去战机化）：5.8 m 圆润轿跑车身（复古前防撞杠、双圆暖光车头灯、朱红/镀铬腰线、车门区镀铬门把手、机腹硅渣排料门与宽大滑橇）、并列双座全景硬顶座舱（贴合 A/B/C 柱与橡胶密封条的汽车级高光低噪挡风玻璃、双雨刷、内/外后视镜、带侧翼双橄榄绿座椅、中央扶手箱与悬浮推杆、木纹中控与方向盘）、后背胶囊式压力流沙储罐（twin 紧固抱箍、3 栏格栅砂量视窗、黄铜法兰接头与铜加沙口）、水平「燕尾双剪」尾翼，以及翼根整流平滑过渡的侧腹短翼与翼尖一体化闭环流化硅床反应堆吊舱（4 栏琥珀砂床视窗、外露黄铜供沙管、多级旋压磁约束离子喷口与双铜线圈），导出 145 网格 / 10,264 三角面至 `Assets/Resources/Models/World/WF_SandShuttle_Swallow.fbx`（`SWALLOW_FBX_EXPORT_OK`），并由 `CorridorSandCraftTraffic.cs` 在高空民用编队优先刷出。
+- **Part 8（3 星交安局高速拦截沙梭「沙隼号」，`WF_SandShuttle_Falcon.fbx`）**：`tools/world_assets/sand_craft_parts/part8_sand_falcon_police.py` 配合 `gen_falcon_livery_tex.py` 基于「沙燕号」民用轿跑母体做民改警强化改装：机身采用无顶/侧接缝柱面 UV + `2048×2048` 警用彩绘贴图（`Textures/Falcon/Falcon_Body_Livery_Albedo.png`，警务白主身 + 深警蓝流线引擎盖箭形饰带与下裙边 + 反光金细线 + 「警 察 / 交安警察 POLICE 04」与金边盾徽，彻底消除曲面贴块穿模），翼尖上下叠放双联 `US-25M「霹雳」` 强化流化硅床推进堆（全机 4 具磁约束离子喷口 + 加粗双路黄铜供沙管），配车顶双层高能红/蓝爆闪警灯条、前牛栏杠红/蓝中网爆闪灯 + 测速雷达鼻罩 + 双高音喊话器、A 柱双电动侧探照灯 + 机腹搜索探照灯 + 光电球、后背装甲护笼双联高压胶囊流沙罐与双长鞭天线，导出 209 网格 / 14,604 三角面至 `Assets/Resources/Models/World/WF_SandShuttle_Falcon.fbx`（`FALCON_FBX_EXPORT_OK`），并由 `CorridorSandCraftTraffic.cs` 在高空巡逻槽位优先刷出。
+- **Part 9（5 星边防军独立重装炮艇「沙雕号」，`WF_SandGunship_Eagle.fbx`）**：（小体型成年驾驶员紧凑型载具世界观方向已同步至 `参考资料/设定/世界观与车辆设定.md` §二）`tools/world_assets/sand_craft_parts/part9_sand_gunship_eagle.py` 配合 `gen_eagle_livery_tex.py` 按「飞空铁甲重炮堡垒 / 悬浮武装炮舰」彻底去战机化构建（无尖鼻、无飞机机翼与尾翼）：7.6 m × 3.2 m 宽体 8 边倾斜铁甲艇身（平头防撞推障铲杠、双大口径探照灯、ERA 反应装甲裙板、`2048×2048` 寒地军绿折线迷彩与「红星 / 边防 07」贴图、4 腿重型液压着陆脚掌）、艇背居中 360° 重型装甲主炮塔（带抽烟装置与多孔制退器的 2.7 m 大口径主炮 + 并列机枪 + 烟雾弹 + 红色光电瞄准镜）、宽体低矮防弹装甲舰桥、艇首下颌双联速射副炮塔、双肩集成 6 联重型火箭发射箱、后背全封闭装甲双联流沙舱，以及四具粗壮装甲悬臂外挂的重甲包裹式 `US-25M「霹雳」` 流化硅床推进舱，导出 200 网格 / 8,576 三角面至 `Assets/Resources/Models/World/WF_SandGunship_Eagle.fbx`（`EAGLE_FBX_EXPORT_OK`）。
+  - **2026-12-11 艇底与质感重做（星际战舰母舰搭载小型炮艇气质）**：艇底改为深 V 型船底（`build_boat_bottom`：龙骨梁、舭部护栏、每侧 2 道防溅条、5 道横向肋骨、艉部双护鳍、艏柱、舭部排渣舱，着陆腿缩短并落在龙骨下）；装甲改用做旧 PBR 套件（`gen_eagle_livery_tex.py` 生成 `Eagle_Armor_Albedo/Roughness/Bump.png` 轧制钢板、焊缝、铆钉、油污、划痕，船体彩绘叠加烟尘污渍与红色吃水线），避免塑料感；新增 `build_starship_gunboat_details`（叠层装甲台阶、背部沟槽与肩部机械细节、舷侧青蓝/琥珀灯带、机库夹爪舱、艏部装甲喙与青蓝传感缝、艏艉近防炮塔、指挥桅杆与雷达、艉部三联主推进器阵列），当前 364 网格 / 14,972 三角面。贴图路径 `Assets/Resources/Models/World/Textures/Eagle/`，QA 图含艇底仰视 `e06_underside.png` 与侧面轮廓 `e07_profile.png`。
+  - **2026-12-13 推翻重构：一体化 5 星边防军战术重甲炮艇（「比例校准 + 亮可读山地军钢配色」）**：
+    - 涂装与亮可读抗塑料配色（`gen_eagle_livery_tex.py` + `part9_sand_gunship_eagle.py`）：贴合 8.5 m 级大气层内边防重甲炮艇定位，采用**浅灰绿钛钢上甲板反荫蔽 + 白线分界条 + 中灰绿山地军钢船体 + 可读深枪铁灰舭部 + 暗锈红吃水线**，辅以做旧战列绯红与战术黄铜金点缀；将 `y = 1.00..3.10` 上舷侧线性化为单整平面，使「红星 / 边防 07 / BF-07 ARMORED GUNBOAT」100% 落于同一平面且无折痕；全舰装甲接入 Cycles `AmbientOcclusion`（抬高暗部基底保可读性）+ 3D 多尺度 `Noise` 粗糙度/铸钢微凹凸 + `Pointiness` 倒角磨白；
+    - 五大重装一体化总成：`Eagle_MonolithicHull`（10 截面连续炮艇船体、贴合式舰艏鼻锥与内凹带护栏矩形探照灯、下颌光电球与加粗 30mm 双联带消焰器重型机炮、止于登乘门前的中后舷连续裙板与带铰链/拉手/3 级扶手的乘员舱门、机腹双嵌入式悬停百叶格栅、干净清爽的尾部防爆舱壁与真开口带铜环青蓝发光主加力喷口）+ 连续中轴上层建筑脊（前倾隐身舰桥、炮座与双侧斜置 6 联重型 VLS 导弹井及侧舷散热百叶、后段流化硅舱/双铜加沙口/双散热百叶、后甲板带弹鼓与光电箱的多面削角 RWS 近防炮塔及双雷达杆隐身主桅杆）+ **战术重炮比例的双联 3.25 m 电磁沙能主炮塔**（连续阶梯式护盾、4 道铜质电磁加速线圈、琥珀能量导轨槽与真开膛多孔制退器）+ **双侧可垂直倾转 VTOL `US-25M` 推进短舱**（`Eagle_NacellePivot_L/R` 独立旋转关节，原点对齐于舰侧重型旋转耳轴 `Eagle_NacelleTrunnion_*` 与同轴铜质供沙旋转接头，垂直上升/贴地悬停时绕局部 X 轴向下竖转至 `85°–88°`，配琥珀流化硅床视窗与双铜线圈平滑真开口发光离子双喷口）+ 4 腿可收放液压起落架（`Eagle_GearLeg_{R|L}_{F|R}`，`SandCraftLandingGear.cs`），导出为 `234` 网格 / `15,896` 三角面的 [WF_SandGunship_Eagle.fbx](file:///d:/Unity%20Project/RailwayRenaissance/Assets/Resources/Models/World/WF_SandGunship_Eagle.fbx)（`EAGLE_FBX_EXPORT_OK`）；新增 `Assets/Scripts/World/SandCraftPropulsionVFX.cs`（带 EMA 速度平滑与 `0.45 s` 滞回保护的 5 态自动 VTOL 状态机 `Parked/Takeoff/Hover/Cruise/Landing`、自动联动 `SandCraftLandingGear`、3 层 `128×256` 程序化马赫环 URP Additive 离子焰与动态点光源、流化硅床琥珀脉动及贴地 VTOL 下洗扬尘）与 `Assets/Scripts/World/SandCraftWeaponVFX.cs`（Dahlgren 电磁导轨炮等离子爆燃+45 颗熔渣火花+钨芯穿甲弹丸、Mk 41 VLS 尖锥尾翼战术导弹+滚滚氧化铝浓烟柱、颌下 30mm 交错实弹与湍流火球、尾部 CIWS 点射及 `TriggerDemoSalvo()`），配套 `e09_vtol_ascent.png`（Cycles `Principled Volume` 3D 体积超音速马赫环尾焰）、`e10_weapons_firing.png`（体积等离子爆燃+VLS 浓烟热发射+30mm 实弹验收图）及物理 `MULTIPLE_SCATTERING` 自然光测试 `e11_daylight_vtol.png` / `e12_daylight_weapons.png`；另新建独立 3D 硬核内饰生成器 `part9_eagle_interior.py`，导出同坐标系对齐的 [WF_SandGunship_Eagle_Interior.fbx](file:///d:/Unity%20Project/RailwayRenaissance/Assets/Resources/Models/World/WF_SandGunship_Eagle_Interior.fbx)（`188` 网格 / `6,280` 三角面，含双座装甲驾驶舱 MFD/HUD/HOTAS/VTOL 操纵台、中舱炮座环/手轮气密登乘门/4 折叠边防军跳跃座椅/武器急救架、后舱流化硅反应堆琥珀观察窗与双铜供沙管阀组），并通过 `i01–i04` 4 张内饰验收图核验。
+
+### Android 平板与触控实机 UX 修复（2026-12-08）
+
+- **VN 平板右上角对齐**：`Assets/Scripts/VN/VNViewportLayout.cs` 取消触屏端 `Mathf.Max(right + 16f, 44f)` 额外左偏，`Auto` / `Menu` 栏紧贴安全区右缘 `right + 10f`。
+- **3D 载入进度条单调递增**：`Assets/Scripts/UI/Interact/LoadingCard.cs` 的 `StageLoad.Part` 与 `LoadingCard.Tick` 加入 `Mathf.Max` 单调保护，消除进入 3D 世界时异步阶段切换导致的进度条回弹。
+- **3D 触控 HUD 与手势重构（`Assets/Scripts/World/CorridorMobileGamepadInput.cs`）**：
+  - 全屏非阻塞单指滑动转视角（通过 `RuntimePanelUtils.ScreenToPanel` + `panel.Pick` 跳过所有交互 UI，驾驶/车内/车外通用，`LateUpdate` 同步写入驾驶室/车内主相机）。
+  - 步行摇杆放大至 `188×188`（`JoyRadius = 78f`），移除独立「冲刺」与「上车」按钮，改为三段步态（步行 → 外推疾跑 → 继续外推超级疾跑，上拉到底锁定超级疾跑；顶部悬浮状态胶囊），右侧仅保留「交互」（智能切换锚点/入座/上车）与「跳跃」。
+  - 软件内侧滑返回：`TabletEdgeGesture` 侧边热区扩至 `64px` 并新增边缘弧形箭头反馈，`GameMainUI` 放行窗口态平板与注册向导侧滑，`CorridorMobileGamepadInput` 支持 3D 漫游抽屉与站前经营面板侧滑关闭。
+  - Android 原生沉浸、震动与生命周期：`Assets/Plugins/Android/AndroidNativeBridge.java` + `Assets/Scripts/AndroidNative.cs` 封装刘海/挖孔短边延伸与 Sticky 沉浸全屏（`AndroidGamepadRuntime` 在切回焦点时自动重刷，暂停时自动保存 `PlayerPrefs`），并为牵引/制动推杆、换向、疾跑/超级疾跑、跳跃、鸣笛及侧滑返回达标接入线性马达震动反馈。
+  - Android 游戏手势防误触退出：`AndroidNativeBridge.applyGestureGuard` 在屏幕左右下侧拇指操作区设置 `190dp` 高系统手势排除区（`setSystemGestureExclusionRects`），`installBackGuard`（API 33+ `OnBackInvokedCallback`）配合 `AndroidGamepadRuntime.OnAndroidNativeBackInvoked` 实现 2 秒内二次侧滑才触发返回的防误触拦截。
+  - 驾驶模式移除多排按钮墙，改为左右 **垂直推杆滑块**（左侧牵引 `0~8` 级、右侧制动 `6` 档）+ 底部居中 3 枚胶囊（`启机/松停放`、`换向` 点按或左右划切档、`鸣笛`）。
+- **屏蔽纯触屏端 `X`/`E`/键位提示与引导优化**：`WufengCorridorExploreUI.cs`（纯触屏态 `漫游引导` 移至顶部居中 `TopCenter` 避开摇杆与按钮，隐藏 PC 快捷键对照表并展示手势说明）、`CorridorStationInteraction.cs` 与 `WorldQuestRunner.Clock.cs` 在未接外置手柄的移动端全部隐藏 `X`/`E`/`Tab`/`F5`/`M`/`F8` 字样，改为「点按交互」「轻触跳过」。
+- **模拟手机号/验证码与安卓本地选图**：`TabletSetupWizard.cs` 为手机号/验证码启用数字键盘（`NumberPad`）、自动聚焦、取消全选覆盖、新增「填入验证码」快捷按钮与满 6 位自动校验；新增 `Assets/Plugins/Android/TabletImagePickerBridge.java` 与 `TabletFilePicker.PickImageAsync`（`TabletAvatar.cs`、`TabletSettingsAppUI.Account.cs`、`MusicStageBackgrounds.cs`、`RailwayMusicTerminalView.Settings.cs`），打通 Android 原生相册选图。
+
+
+
+
+苏星柠手势（2026-12-15）。场景有启用的 XingningHands 且距离玩家不超过 3 米时，K 动作轮盘可切换到最近的苏星柠，选择左右手和伸掌、握拳、竖中指、指向、点赞、比耶、捏取、握持。执行时再次确认距离。原玩家与岁月入口保留，未自动生成角色或道具。
+
+## 雾峰站前街与检修实训间（2026-12-15）
+
+参考《序章剧情》村口与铁路位置、《苏星柠_人物背景与剧情衔接》机车棚经历。街道与商铺是新增的场景布置。由雾峰站站房两端绕至背轨侧，沿街设日杂铺、雾峰茶铺、检修实训间。前两间为外景。蓝牌实训间开放进门，接近星柠后按 K 切换到她。K0+185 的道口村道与原村宅保留。
+
+`WufengStreetBuilder.Build` 从站区材质和星柠嵌套预制体生成 `Resources/World/WufengStationStreet.prefab`。修改建筑后用 Railway/World/Build Wufeng Station Street 重建。WufengSite.Steps 在植被占位计算前安装，街道局部 X 沿站台、Z 远离轨道。WufengAnimeInterior 根据 Interior 分组区分站房室内外材质，星柠仍使用角色着色器。相机接近 35 米时启用角色和室内灯，离开 40 米后关闭。不写入场景文件，不增设快捷键。
+
+`RailwayRenaissance.World.EditorTools.StationStreetReview.Batch` 在走廊播放，输出 Library/XN 下的 streetOverview、street、shop、training 截图，并使用 CorridorBodyClearance 检查连接道与入口，省略 -quit。加 -buildStreet 可在测试前重建街道。
+
+站房两端有站前街指示牌。建筑下的山坡通过 WufengStationStreet.Grade 在局部运行时地形副本上修整，并同步地面碰撞，卸载时释放副本。实训间有地面站位圈、身高刻度、工具交接板和工作台。步行检查包括街面、两个入口和绕至星柠身后，未覆盖移动端人工漫游。

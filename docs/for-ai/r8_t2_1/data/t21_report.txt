@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "D:\Unity Project\RailwayRenaissance\tools\character_assets\teeth_t1\t2_report.py", line 9, in <module>
+    a = sys.argv[sys.argv.index("--") + 1:]; MASTER, RUNTIME = a[0], a[1]
+                                                                     ~^^^
+IndexError: list index out of range
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)

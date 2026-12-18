@@ -43,6 +43,13 @@ namespace RailwayRenaissance.UI.Interact
         int Order => icon == Icon.Gear ? 0 : icon == Icon.Lamp ? 1 : icon == Icon.Headlight ? 2 : icon == Icon.Clock ? 3 : icon == Icon.Wheel ? 4 : 5;
 
         static readonly List<InteractPanel> live = new List<InteractPanel>();
+        static bool tabletRailHidden;
+        internal static void SetTabletRailHidden(bool hidden)
+        {
+            tabletRailHidden = hidden;
+            foreach (var panel in live)
+                if (panel.fold != null) panel.host.style.visibility = hidden ? Visibility.Hidden : Visibility.Visible;
+        }
         // single things outside the panels that take the pointer for themselves (the work badge's medallion)
         static readonly List<VisualElement> pressables = new List<VisualElement>();
         public static void Pressable(VisualElement e) { pressables.RemoveAll(x => x.panel == null); pressables.Add(e); }
@@ -61,8 +68,8 @@ namespace RailwayRenaissance.UI.Interact
         // a dialog is up: the world behind it does not answer
         // something outside these panels holds the screen (the tablet called up over the 3D world with Tab): the world behind does not answer either
         public static System.Func<bool> ExternalModal;
-        public static bool ExternalShown => ExternalModal != null && ExternalModal();
-        public static bool ModalShown { get { if (ExternalModal != null && ExternalModal()) return true; foreach (var p in live) if ((p.modal || p.blocking) && p.Alive) return true; return false; } }
+        public static bool ExternalShown => VNManager.WorldReadingActive || (ExternalModal != null && ExternalModal());
+        public static bool ModalShown { get { if (ExternalShown) return true; foreach (var p in live) if ((p.modal || p.blocking) && p.Alive) return true; return false; } }
 
         // review captures: every panel finishes arriving
         public static void SettleAll() { foreach (var p in live) if (p.Alive) { p.Refresh(); p.Settle(); } }
@@ -80,9 +87,12 @@ namespace RailwayRenaissance.UI.Interact
             {
                 host.pickingMode = PickingMode.Position;
                 host.generateVisualContent += Dusk;
-                // the scene behind goes out of focus, like looking through a pane of light
-                var blur = new FilterFunction(FilterFunctionType.Blur); blur.AddParameter(new FilterParameter(14f));
-                host.style.backdropFilter = new List<FilterFunction> { blur };
+                // the scene behind goes out of focus, like looking through a pane of light (desktop only; mobile Vulkan/GLES3 corrupts tile backbuffers on backdropFilter)
+                if (!Application.isMobilePlatform)
+                {
+                    var blur = new FilterFunction(FilterFunctionType.Blur); blur.AddParameter(new FilterParameter(14f));
+                    host.style.backdropFilter = new List<FilterFunction> { blur };
+                }
                 host.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
             }
             box = T.Box(); box.style.width = width; box.style.maxHeight = Length.Percent(100f); box.style.flexShrink = 1; T.Pad(box, 18f, 12f); box.pickingMode = PickingMode.Position; host.Add(box);
@@ -100,11 +110,12 @@ namespace RailwayRenaissance.UI.Interact
             }
             if (fold != null)
             {
+                if (tabletRailHidden) host.style.visibility = Visibility.Hidden;
                 open = false;
                 // the drawer opens beside the rail, whatever corner the owner asked for
                 host.style.alignItems = Align.FlexEnd; host.style.justifyContent = Justify.Center; T.Pad(host, RailRoom, 120f); host.style.paddingLeft = 24f;
                 rail_ = Dial(new Chip(fold, () => { if (Instead != null) Instead(); else Open = !open; }, () => open).With(icon), true);
-                rail_.style.position = Position.Absolute; rail_.style.right = 10f; host.Add(rail_);
+                rail_.style.position = Position.Absolute; rail_.style.right = Application.isMobilePlatform ? 26f : 10f; host.Add(rail_);
                 var name = Plain(T.Label(fold, T.Body + 2, T.Text, true), true); name.style.marginBottom = 4f; box.Add(name); cascade.Add(name);
                 var line = T.Streak(160f); line.style.marginBottom = 10f; box.Add(line); cascade.Add(line);
             }
@@ -168,7 +179,7 @@ namespace RailwayRenaissance.UI.Interact
         {
             float w = host.layout.width, h = host.layout.height; if (!(w > 1f)) return;
             var mesh = ctx.Allocate(4, 6);
-            void Add(float x, float y, Color c) => mesh.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = c });
+            void Add(float x, float y, Color c) => mesh.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = T.Fade(c, veil) });
             Add(0, 0, new Color(.22f, .20f, .46f, .74f)); Add(w, 0, new Color(.12f, .30f, .52f, .68f));
             Add(w, h, new Color(.07f, .38f, .45f, .72f)); Add(0, h, new Color(.11f, .14f, .34f, .80f));
             foreach (var i in new ushort[] { 0, 1, 2, 0, 2, 3 }) mesh.SetNextIndex(i);
@@ -222,7 +233,167 @@ namespace RailwayRenaissance.UI.Interact
         // on the dusk of a full page the type needs no rim, and is sharper without one
         Label Plain(Label l, bool bold = false) { if (modal) { var face = T.Face(bold); if (face != null) l.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromSDFFont(face)); l.style.unityTextOutlineWidth = 0f; l.style.textShadow = new TextShadow { offset = new Vector2(0f, 1.5f), blurRadius = 3f, color = T.Fade(T.Shade, .75f) }; } return l; }
 
-        VisualElement Line(VisualElement e) { e.style.flexShrink = 0; body.Add(e); cascade.Add(e); return e; }
+        VisualElement section;      // rows go here while a Section is being built
+        VisualElement Line(VisualElement e) { e.style.flexShrink = 0; (section ?? body).Add(e); cascade.Add(e); return e; }
+
+        // a group of rows that shows and hides as one (the pages behind a row of tabs)
+        public void Section(Func<bool> visible, Action build)
+        {
+            var group = T.Box(); group.style.flexShrink = 0; (section ?? body).Add(group);
+            var outer = section; section = group; build(); section = outer;
+            bool? was = null;
+            binds.Add(_ => { bool on = visible(); if (on == was) return; was = on; group.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; });
+        }
+
+        // a pane of liquid glass painted in place (a page is already blurred behind, so no second filter): clear body, rim of light
+        static void Pane(VisualElement e, float radius) { T.Round(e, radius); e.generateVisualContent += ctx => InteractGlass.Rim(ctx.painter2D, new Rect(0f, 0f, e.layout.width, e.layout.height), radius); }
+
+        // a page that keeps to the left, leaving the right of the screen to the arcs and the scene; a lighter dusk lets more through
+        float veil = 1f;
+        public InteractPanel Aside(float left, float clearness)
+        {
+            veil = clearness; host.style.alignItems = Align.FlexStart; host.style.paddingLeft = left; host.MarkDirtyRepaint();
+            box.style.transformOrigin = new TransformOrigin(Length.Percent(0f), Length.Percent(50f)); box.style.scale = new Scale(Vector2.one * 1.18f); box.style.maxHeight = Length.Percent(84f); return this;
+        }
+
+        // Pages side by side: round glass arrows at either side, a row of named dots, the arrow keys; the new page slides in
+        public void Pager(Func<int> page, Action<int> go, float height, string[] names, params Action[] build)
+        {
+            int count = names.Length;
+            var dots = T.Row(); dots.style.marginBottom = 12f; Line(dots);
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                var tab = T.Box(); tab.pickingMode = PickingMode.Position; tab.style.marginRight = 22f; tab.style.alignItems = Align.Center; dots.Add(tab);
+                var word = Plain(T.Label(names[i], T.Body, T.Text, true), true); tab.Add(word);
+                var mark = T.Box(); mark.style.height = 5f; mark.style.marginTop = 6f; T.Round(mark, 2.5f); tab.Add(mark);
+                tab.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); go(index); });
+                Spring on = default; bool first = true;
+                binds.Add(dt =>
+                {
+                    bool here = page() == index; if (first) { first = false; on.Snap(here ? 1f : 0f); }
+                    on.Step(here ? 1f : 0f, dt, 5f, .75f); float k = Mathf.Clamp01(on.value);
+                    mark.style.width = Mathf.Lerp(5f, 40f, k); mark.style.backgroundColor = Color.Lerp(T.Fade(T.Text, .35f), T.Accent, k);
+                    word.style.color = here ? Color.white : T.Fade(T.Text, .62f); word.style.scale = new Scale(Vector2.one * Mathf.Lerp(.94f, 1.08f, k));
+                });
+            }
+
+            // the pages share one height, so nothing jumps when turning
+            var stage = T.Box(); stage.style.minHeight = height; stage.style.marginBottom = 8f; Line(stage);
+            var groups = new VisualElement[count];
+            var outer = section;
+            for (int i = 0; i < count; i++) { groups[i] = T.Box(); stage.Add(groups[i]); section = groups[i]; build[i](); }
+            section = outer;
+
+            void Arrow(int step, float x)
+            {
+                const float Size = 56f;
+                var e = T.Absolute(T.Fade(T.Text, .06f)); e.pickingMode = PickingMode.Position; e.style.width = Size; e.style.height = Size;
+                if (step < 0) e.style.left = x; else e.style.right = x;
+                e.style.top = Length.Percent(50f); T.Round(e, Size * .5f); box.Add(e);
+                Spring hover = default; bool over = false; float drawn = -1f;
+                e.generateVisualContent += ctx =>
+                {
+                    var p = ctx.painter2D; var c = Vector2.one * Size * .5f; InteractGlass.Rim(p, new Rect(0f, 0f, Size, Size), Size * .5f);
+                    T.Poly(p, new[] { c + new Vector2(-5f * step, -10f), c + new Vector2(6f * step, 0f), c + new Vector2(-5f * step, 10f) }, T.Text, 3f);
+                };
+                e.RegisterCallback<PointerEnterEvent>(_ => over = true);
+                e.RegisterCallback<PointerLeaveEvent>(_ => over = false);
+                e.RegisterCallback<PointerDownEvent>(ev => { ev.StopPropagation(); go((page() + step + count) % count); });
+                binds.Add(dt =>
+                {
+                    hover.Step(over ? 1f : 0f, dt, 5f, .65f);
+                    if (Mathf.Approximately(drawn, hover.value)) return; drawn = hover.value;
+                    e.style.scale = new Scale(Vector2.one * (1f + .12f * hover.value)); e.style.backgroundColor = T.Fade(T.Accent, .05f + .2f * hover.value);
+                });
+            }
+            Arrow(-1, -66f); Arrow(1, -66f);
+
+            Spring slide = default; int shown = -1; float from = 0f;
+            binds.Add(dt =>
+            {
+                var keys = UnityEngine.InputSystem.Keyboard.current;
+                if (keys != null && dt > 0f) { if (keys.leftArrowKey.wasPressedThisFrame) go((page() + count - 1) % count); else if (keys.rightArrowKey.wasPressedThisFrame) go((page() + 1) % count); }
+                int now = Mathf.Clamp(page(), 0, count - 1);
+                if (now != shown)
+                {
+                    from = shown < 0 ? 0f : now > shown ? 1f : -1f; shown = now; slide.Snap(shown < 0 || from == 0f || InteractEase.Instant ? 1f : 0f);
+                    for (int i = 0; i < count; i++) groups[i].style.display = i == now ? DisplayStyle.Flex : DisplayStyle.None;
+                }
+                slide.Step(1f, dt, 4f, .85f);
+                groups[shown].style.translate = new Translate((1f - slide.value) * 70f * from, 0f); groups[shown].style.opacity = Mathf.Clamp01(slide.value * 1.4f);
+            });
+        }
+
+        // a floating group with a small heading: the middle layer between the stage and the controls on it
+        public void Group(string heading, Action build)
+        {
+            var card = T.Box(T.Fade(T.Text, .05f)); card.style.marginBottom = 12f; T.Pad(card, 16f, 10f); Pane(card, 22f); Line(card);
+            if (!string.IsNullOrEmpty(heading)) { var h = Plain(T.Label(heading, T.Small, T.TextMute, true), true); h.style.marginBottom = 8f; card.Add(h); }
+            var outer = section; section = card; build(); section = outer;
+        }
+
+        // a setting as a line of light with a node at each step, the same drawing as the sliders and switches: press or drag along it
+        public void Steps(Icon picture, string name, string[] values, Func<int> get, Action<int> set)
+        {
+            var row = T.Row(); row.style.height = 38f; Line(row);
+            row.Add(InteractIcon.Make(picture, 26f, T.Text));
+            var title = Plain(T.Label(name, T.Body - 2, T.Text, true), true); title.style.width = 104f; title.style.marginLeft = 12f; row.Add(title);
+            var track = T.Box(); track.pickingMode = PickingMode.Position; track.style.flexGrow = 1; track.style.height = 34f; row.Add(track);
+            var value = Plain(T.Label("", T.Body - 2, T.Accent, true), true); value.style.width = 72f; value.style.unityTextAlign = TextAnchor.MiddleRight; row.Add(value);
+            const float End = 12f; int n = values.Length;
+            float At(float step) => Mathf.Lerp(End, track.layout.width - End, n < 2 ? 0f : step / (n - 1f));
+            int Nearest(float x) => Mathf.Clamp(Mathf.RoundToInt(Mathf.InverseLerp(End, track.layout.width - End, x) * (n - 1)), 0, n - 1);
+            Spring slide = default, hover = default; bool held = false, first = true; int over = -1; float drawn = float.NaN;
+            track.generateVisualContent += ctx =>
+            {
+                var p = ctx.painter2D; float w = track.layout.width, x = At(slide.value);
+                T.Beam(p, new Vector2(End, 17f), new Vector2(w - End, 17f), 3f, 3f, T.Fade(T.Text, .22f), T.Fade(T.Text, .22f));
+                T.Beam(p, new Vector2(End, 17f), new Vector2(x, 17f), 4f, 4f, T.Accent2, T.Accent);
+                for (int i = 0; n <= 12 && i < n; i++) T.Disc(p, new Vector2(At(i), 17f), i == over ? 5f : 3.2f, i <= slide.value + .01f ? T.Accent : T.Fade(T.Text, i == over ? .85f : .5f));
+                var at = new Vector2(x, 17f); T.Glow(p, at, 8f + 3f * hover.value, T.Accent, .85f); T.Disc(p, at, 7f + 1.5f * hover.value, T.Text); T.Disc(p, at, 3.2f, T.Accent);
+            };
+            track.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); held = true; track.CapturePointer(e.pointerId); set(Nearest(e.localPosition.x)); });
+            track.RegisterCallback<PointerMoveEvent>(e => { over = Nearest(e.localPosition.x); if (held && over != get()) set(over); });
+            track.RegisterCallback<PointerUpEvent>(e => { held = false; track.ReleasePointer(e.pointerId); });
+            track.RegisterCallback<PointerCaptureOutEvent>(_ => held = false);
+            track.RegisterCallback<PointerLeaveEvent>(_ => over = -1);
+            binds.Add(dt =>
+            {
+                int now = Mathf.Max(0, get()); if (first) { first = false; slide.Snap(now); }
+                slide.Step(now, dt, 4.5f, .75f); hover.Step(held || over >= 0 ? 1f : 0f, dt, 5f, .7f);
+                var words = values[now]; if (value.text != words) value.text = words;
+                float sum = slide.value * 1000f + hover.value * 10f + over * 100000f + track.layout.width * 7f;
+                if (!Mathf.Approximately(sum, drawn)) { drawn = sum; track.MarkDirtyRepaint(); }
+            });
+        }
+
+        // glass pill buttons for actions; the one that is "on" is filled with light
+        public VisualElement Pills(params Chip[] chips)
+        {
+            var row = T.Row(); row.style.flexWrap = Wrap.Wrap; row.style.marginBottom = 4f; Line(row);
+            foreach (var chip in chips)
+            {
+                var e = T.Box(); e.pickingMode = PickingMode.Position; e.style.height = 42f; e.style.justifyContent = Justify.Center; e.style.alignItems = Align.Center;
+                T.Pad(e, 22f, 0f); e.style.marginRight = 10f; e.style.marginBottom = 8f; Pane(e, 21f);
+                var word = Plain(T.Label("", T.Body - 1, T.Text, true), true); e.Add(word); row.Add(e);
+                Spring hover = default, press = default; bool over = false; var item = chip;
+                e.RegisterCallback<PointerEnterEvent>(_ => over = true);
+                e.RegisterCallback<PointerLeaveEvent>(_ => over = false);
+                e.RegisterCallback<PointerDownEvent>(ev => { ev.StopPropagation(); press.value = 1f; item.click?.Invoke(); });
+                binds.Add(dt =>
+                {
+                    bool shown = item.visible == null || item.visible(); e.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (!shown) return;
+                    var value = item.text(); if (word.text != value) word.text = value;
+                    bool lit = item.on != null && item.on();
+                    hover.Step(over ? 1f : 0f, dt, 5f, .65f); press.Step(0f, dt, 5f, .5f);
+                    e.style.backgroundColor = lit ? T.Fade(T.Accent, .28f + .10f * hover.value) : T.Fade(T.Text, .08f + .10f * hover.value);
+                    e.style.scale = new Scale(Vector2.one * (1f + .04f * hover.value - .07f * press.value));
+                });
+            }
+            return row;
+        }
 
         public Label Text(Func<string> text, int size = T.Body, Color? colour = null, bool bold = false, Func<bool> visible = null)
         {
@@ -241,9 +412,11 @@ namespace RailwayRenaissance.UI.Interact
         public struct Chip
         {
             public Func<string> text; public Action click; public Func<bool> on, visible;
-            public Chip(string label, Action act, Func<bool> lit = null, Func<bool> shown = null) { text = () => label; click = act; on = lit; visible = shown; icon = Icon.None; }
-            public Chip(Func<string> label, Action act, Func<bool> lit = null, Func<bool> shown = null) { text = label; click = act; on = lit; visible = shown; icon = Icon.None; }
+            public Chip(string label, Action act, Func<bool> lit = null, Func<bool> shown = null) { text = () => label; click = act; on = lit; visible = shown; icon = Icon.None; cap = null; }
+            public Chip(Func<string> label, Action act, Func<bool> lit = null, Func<bool> shown = null) { text = label; click = act; on = lit; visible = shown; icon = Icon.None; cap = null; }
             public Icon icon;
+            public Func<string> cap;      // letters on the face instead of a picture (a keyboard key)
+            public Chip Cap(Func<string> letters) { var c = this; c.cap = letters; return c; }
             public Chip With(Icon picture) { var c = this; c.icon = picture; return c; }
         }
 
@@ -262,6 +435,12 @@ namespace RailwayRenaissance.UI.Interact
             var face = T.Box(); face.style.width = Size; face.style.height = Size; face.style.flexShrink = 0; if (onRail) e.style.width = 100f; if (onRail) InteractGlass.Dress(face, Size * .5f); e.Add(face);
             var label = Plain(T.Label("", T.Small - 1, T.Text, true), true); label.style.marginTop = 5f; if (onRail) { label.style.flexShrink = 0; label.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 3f, color = T.Fade(T.Shade, .85f) }; } label.style.whiteSpace = onRail ? WhiteSpace.NoWrap : WhiteSpace.Normal; label.style.unityTextAlign = TextAnchor.UpperCenter; e.Add(label);
             Spring hover = default, press = default, light = default; bool over = false, first = true; float ripple = 1f, drawn = float.NaN;
+            Label letters = null;
+            if (chip.cap != null)
+            {
+                letters = Plain(T.Label("", T.Body + 2, T.Text, true), true); face.style.justifyContent = Justify.Center; face.style.alignItems = Align.Center; face.Add(letters);
+                binds.Add(_ => { var v = chip.cap(); if (letters.text != v) letters.text = v; });
+            }
             face.generateVisualContent += ctx =>
             {
                 var p = ctx.painter2D; var c = new Vector2(Size * .5f, Size * .5f); float k = Mathf.Clamp01(light.value), h = Mathf.Clamp01(hover.value), r = Size * .5f - 1.5f;

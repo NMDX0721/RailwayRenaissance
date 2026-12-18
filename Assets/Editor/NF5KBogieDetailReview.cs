@@ -11,7 +11,7 @@ public static class NF5KBogieDetailReview
     {
         sharedSteelOnly=true;BatchBuild();
     }
-    [MenuItem("RailRevival/Cab/Refine Bogies Across Review Scenes")]
+    [MenuItem("Tools/NF-5K/Refine Bogies Across Review Scenes")]
     public static void Prepare()
     {
         foreach(string path in new[]{"Assets/Scenes/CabInteriorBlockout.unity","Assets/Scenes/CabDaylightReview.unity","Assets/Scenes/CabSimulationReview.unity"})

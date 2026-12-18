@@ -9,12 +9,12 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
     {
         private enum Kind { None, Notifications, Controls, Bottom, Back }
         private const float VerticalDistance = 56f;
-        private const float SideEdgeWidth = 32f;
+        private const float SideEdgeWidth = 64f;
         private const float StaleSeconds = 2f;
         /// <summary>底边手势热区高度；全面屏手势下导航栏不占布局。</summary>
         public const float BottomEdgeZone = 48f;
         private const float RevealDistance = 14f;
-        private const float BackDistance = 64f;
+        private const float BackDistance = 52f;
         private const float HoldSeconds = 0.28f;
         private const float HoldMovementTolerance = 10f;
 
@@ -33,6 +33,11 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
         public Vector2 Delta => _pointerId == -1 ? Vector2.zero : _last - _start;
         /// <summary>是否正在拖底边手势线（上滑回桌面 / 停住进多任务）。</summary>
         public bool IsBottomDrag => _pointerId != -1 && _kind == Kind.Bottom && !_recentsOpened;
+        /// <summary>是否正在进行左右侧滑返回手势。</summary>
+        public bool IsBackDrag => _pointerId != -1 && _kind == Kind.Back;
+        public bool BackFromLeft => _backFromLeft;
+        public float BackAnchorY => _start.y;
+        public float BackProgress => IsBackDrag ? Mathf.Clamp01((_backFromLeft ? Delta.x : -Delta.x) / BackDistance) : 0f;
 
         public int ActivePointerId => _pointerId;
         public bool HasActiveGesture => _pointerId != -1;
@@ -105,7 +110,7 @@ namespace RailwayRenaissance.UI.Tablet.SystemShell
             else if (_kind == Kind.Bottom && delta.y <= -RevealDistance && Mathf.Abs(delta.y) > Mathf.Abs(delta.x) * 1.25f)
                 action = TabletGestureAction.RevealNav;
             else if (_kind == Kind.Back && (_backFromLeft ? delta.x >= BackDistance : delta.x <= -BackDistance) &&
-                     Mathf.Abs(delta.x) > Mathf.Abs(delta.y) * 1.25f)
+                     Mathf.Abs(delta.x) > Mathf.Abs(delta.y) * 1.15f)
                 action = TabletGestureAction.Back;
             Reset();
             return action;

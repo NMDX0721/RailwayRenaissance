@@ -628,6 +628,7 @@ public partial class VNManager
     /// </summary>
     private void RequestSkip()
     {
+        if (ReadingInWorld) return;
         CloseMenuExpanded();
         if (dialogueBox != null && dialogueBox.IsTyping())
             dialogueBox.SkipTyping();
@@ -859,6 +860,7 @@ public partial class VNManager
         box.Add(DialogStyle.CreateUnderline());
 
         var ask = DialogStyle.CreateBody("退出剧情将自动保存当前进度书签。", fontDef);
+        ask.name = "vn-exit-body";
         ask.style.marginBottom = 24;
         box.Add(ask);
 
@@ -896,7 +898,13 @@ public partial class VNManager
     {
         CloseMenuExpanded();
         if (exitDialog != null)
+        {
+            var ask = exitDialog.Q<Label>("vn-exit-body");
+            if (ask != null) ask.text = operationsEpisode != null
+                ? "返回运营后，可以重新阅读这条来讯。"
+                : worldBookmark != null ? "结束回看，回到原来的平板页面。" : "退出剧情将自动保存当前进度书签。";
             exitDialog.style.display = DisplayStyle.Flex;
+        }
     }
 
     /// <summary>退出剧情：先写自动书签，再走 ReturnToTitle（回平板桌面）。</summary>
@@ -909,6 +917,12 @@ public partial class VNManager
     /// <summary>退出剧情挪出点击事件栈再执行——清理与建平板拆到不同帧，避开同帧 panel 竞态（native 崩根因）。</summary>
     private IEnumerator ExitStoryNextFrame()
     {
+        if (ReadingInWorld)
+        {
+            yield return null;
+            FinishOperationsEpisode(false);
+            yield break;
+        }
         try { AutoBookmarkTrack(); }
         catch (System.Exception ex) { TraceLog.L("[VN] ExitStory bookmark failed: " + ex); }
         yield return null;
@@ -975,6 +989,11 @@ public partial class VNManager
 
     private void ReturnToTitle()
     {
+        if (ReadingInWorld)
+        {
+            FinishOperationsEpisode(false);
+            return;
+        }
         CleanupForTablet();
         ShowTablet();
     }
@@ -1292,7 +1311,7 @@ public partial class VNManager
         int epNum = GetEpisodeNumber(scriptName);
         string epTitle = GetEpisodeTitle(scriptName);
 
-        var numLabel = new Label("第" + epNum + "话");
+        var numLabel = new Label(operationsEpisode == null ? "第" + epNum + "话" : $"运营第 {operationsEpisode.Day} 天");
         numLabel.style.fontSize = 18;
         numLabel.style.color = new Color(1f, 0.78f, 0.4f, 0.8f);
         numLabel.style.unityFontDefinition = new FontDefinition { font = gameFont };
@@ -1373,6 +1392,11 @@ public partial class VNManager
             { text = VNLocalization.Resolve(currentScript.id,
                 VNLocalization.Key(currentScript.id, currentSceneIndex, currentDialogueIndex, currentScript.scenes[currentSceneIndex].d[currentDialogueIndex])
                 + "/option-" + System.Array.IndexOf(options, opt), opt.text).PrimaryText };
+            if (!OperationsStory.CanSelect(operationsEpisode, opt))
+            {
+                btn.SetEnabled(false);
+                btn.tooltip = "当前资金不足，无法安排宣传。";
+            }
             // 纯代码绘制：不用图片素材/不用 USS 类（用户要求）
             btn.pickingMode = PickingMode.Position;
             AddCursorHover(btn);

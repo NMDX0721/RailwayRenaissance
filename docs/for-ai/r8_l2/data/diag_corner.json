@@ -1,0 +1,845 @@
+{
+ "topology_signature": {
+  "vertices": 224001,
+  "polygons": 358498,
+  "sha256_face_connectivity": "67064fcb4f79305e89b345dd24465f83dee36d9b45793745c07d296b8a8b4ca0",
+  "fbx_sha256": "d17b1e6d727feb18"
+ },
+ "l1_patch_check": {
+  "patch_vertices": 126,
+  "mismatches": 0,
+  "source_fbx_sha256_matches": true
+ },
+ "non_manifold_edges_in_region": [],
+ "self_intersection_pairs": {
+  "0": 14,
+  "25": 10,
+  "50": 12,
+  "75": 12,
+  "100": 12
+ },
+ "pairs": [
+  {
+   "tri_a": 20,
+   "tri_b": 37,
+   "verts_a": [
+    178011,
+    177489,
+    177950
+   ],
+   "verts_b": [
+    175424,
+    175423,
+    177331
+   ],
+   "present_at_levels": [
+    50,
+    75
+   ],
+   "x_mm": -20.1,
+   "z_mm": 4.4,
+   "geodesic_from_ring_mm": 1.16,
+   "side": "right(-x)",
+   "cls": null
+  },
+  {
+   "tri_a": 37,
+   "tri_b": 40,
+   "verts_a": [
+    175424,
+    175423,
+    177331
+   ],
+   "verts_b": [
+    175425,
+    177489,
+    178011
+   ],
+   "present_at_levels": [
+    50,
+    75
+   ],
+   "x_mm": -19.9,
+   "z_mm": 4.5,
+   "geodesic_from_ring_mm": 0.94,
+   "side": "right(-x)",
+   "cls": null
+  },
+  {
+   "tri_a": 597,
+   "tri_b": 611,
+   "verts_a": [
+    175991,
+    175990,
+    175977
+   ],
+   "verts_b": [
+    176004,
+    176003,
+    175989
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.9,
+   "z_mm": 4.3,
+   "geodesic_from_ring_mm": 1.19,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 609,
+   "tri_b": 614,
+   "verts_a": [
+    176003,
+    176002,
+    175988
+   ],
+   "verts_b": [
+    176005,
+    175990,
+    175991
+   ],
+   "present_at_levels": [
+    0
+   ],
+   "x_mm": 20.1,
+   "z_mm": 4.1,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 610,
+   "tri_b": 614,
+   "verts_a": [
+    176003,
+    175988,
+    175989
+   ],
+   "verts_b": [
+    176005,
+    175990,
+    175991
+   ],
+   "present_at_levels": [
+    0
+   ],
+   "x_mm": 20.0,
+   "z_mm": 4.2,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 611,
+   "tri_b": 614,
+   "verts_a": [
+    176004,
+    176003,
+    175989
+   ],
+   "verts_b": [
+    176005,
+    175990,
+    175991
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.7,
+   "z_mm": 4.2,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 613,
+   "tri_b": 625,
+   "verts_a": [
+    176005,
+    176004,
+    175990
+   ],
+   "verts_b": [
+    176017,
+    176016,
+    176002
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.5,
+   "z_mm": 4.0,
+   "geodesic_from_ring_mm": 1.84,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 613,
+   "tri_b": 626,
+   "verts_a": [
+    176005,
+    176004,
+    175990
+   ],
+   "verts_b": [
+    176017,
+    176002,
+    176003
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.5,
+   "z_mm": 4.1,
+   "geodesic_from_ring_mm": 1.84,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 613,
+   "tri_b": 627,
+   "verts_a": [
+    176005,
+    176004,
+    175990
+   ],
+   "verts_b": [
+    176018,
+    176017,
+    176003
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.1,
+   "z_mm": 4.2,
+   "geodesic_from_ring_mm": 1.84,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 613,
+   "tri_b": 641,
+   "verts_a": [
+    176005,
+    176004,
+    175990
+   ],
+   "verts_b": [
+    176031,
+    176016,
+    176017
+   ],
+   "present_at_levels": [
+    0
+   ],
+   "x_mm": 19.0,
+   "z_mm": 4.0,
+   "geodesic_from_ring_mm": 1.84,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 614,
+   "tri_b": 625,
+   "verts_a": [
+    176005,
+    175990,
+    175991
+   ],
+   "verts_b": [
+    176017,
+    176016,
+    176002
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.7,
+   "z_mm": 4.0,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 614,
+   "tri_b": 626,
+   "verts_a": [
+    176005,
+    175990,
+    175991
+   ],
+   "verts_b": [
+    176017,
+    176002,
+    176003
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.7,
+   "z_mm": 4.1,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 614,
+   "tri_b": 627,
+   "verts_a": [
+    176005,
+    175990,
+    175991
+   ],
+   "verts_b": [
+    176018,
+    176017,
+    176003
+   ],
+   "present_at_levels": [
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.3,
+   "z_mm": 4.2,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 614,
+   "tri_b": 628,
+   "verts_a": [
+    176005,
+    175990,
+    175991
+   ],
+   "verts_b": [
+    176018,
+    176003,
+    176004
+   ],
+   "present_at_levels": [
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 19.4,
+   "z_mm": 4.2,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 614,
+   "tri_b": 641,
+   "verts_a": [
+    176005,
+    175990,
+    175991
+   ],
+   "verts_b": [
+    176031,
+    176016,
+    176017
+   ],
+   "present_at_levels": [
+    0
+   ],
+   "x_mm": 19.2,
+   "z_mm": 4.0,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 615,
+   "tri_b": 625,
+   "verts_a": [
+    176006,
+    176005,
+    175991
+   ],
+   "verts_b": [
+    176017,
+    176016,
+    176002
+   ],
+   "present_at_levels": [
+    0
+   ],
+   "x_mm": 19.5,
+   "z_mm": 3.8,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 615,
+   "tri_b": 626,
+   "verts_a": [
+    176006,
+    176005,
+    175991
+   ],
+   "verts_b": [
+    176017,
+    176002,
+    176003
+   ],
+   "present_at_levels": [
+    0
+   ],
+   "x_mm": 19.6,
+   "z_mm": 3.9,
+   "geodesic_from_ring_mm": 1.79,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 625,
+   "tri_b": 630,
+   "verts_a": [
+    176017,
+    176016,
+    176002
+   ],
+   "verts_b": [
+    176019,
+    176004,
+    176005
+   ],
+   "present_at_levels": [
+    100
+   ],
+   "x_mm": 19.2,
+   "z_mm": 3.9,
+   "geodesic_from_ring_mm": 2.47,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 626,
+   "tri_b": 630,
+   "verts_a": [
+    176017,
+    176002,
+    176003
+   ],
+   "verts_b": [
+    176019,
+    176004,
+    176005
+   ],
+   "present_at_levels": [
+    100
+   ],
+   "x_mm": 19.2,
+   "z_mm": 4.0,
+   "geodesic_from_ring_mm": 2.47,
+   "side": "left(+x)",
+   "cls": null
+  },
+  {
+   "tri_a": 627,
+   "tri_b": 630,
+   "verts_a": [
+    176018,
+    176017,
+    176003
+   ],
+   "verts_b": [
+    176019,
+    176004,
+    176005
+   ],
+   "present_at_levels": [
+    0,
+    25,
+    50,
+    75,
+    100
+   ],
+   "x_mm": 18.8,
+   "z_mm": 4.0,
+   "geodesic_from_ring_mm": 2.47,
+   "side": "left(+x)",
+   "cls": null
+  }
+ ],
+ "source_split": {
+  "present_at_A0_Basis": 14,
+  "only_during_Mouth_A": 6,
+  "present_at_all_levels": 8
+ },
+ "corner_mesh_density": {
+  "left(+x)": {
+   "vertices": 96,
+   "edges": 248,
+   "edge_len_A0_mm": {
+    "min": 0.211,
+    "p5": 0.407,
+    "median": 1.149,
+    "max": 3.279
+   },
+   "edges_below_0p3mm_A0": 3,
+   "edges_below_0p3mm_A100": 2,
+   "edge_stretch_A100_over_A0": {
+    "min": 0.795,
+    "max": 2.505,
+    "edges_over_2x": 5,
+    "edges_under_0p5x": 0
+   },
+   "tris": 153,
+   "area_A0_mm2": {
+    "min": 0.0683,
+    "median": 0.345
+   },
+   "area_A100_min_mm2": 0.069,
+   "tris_area_below_0p02mm2_A0": 0,
+   "tris_area_below_0p02mm2_A100": 0
+  },
+  "right(-x)": {
+   "vertices": 139,
+   "edges": 365,
+   "edge_len_A0_mm": {
+    "min": 0.312,
+    "p5": 0.405,
+    "median": 0.935,
+    "max": 3.071
+   },
+   "edges_below_0p3mm_A0": 0,
+   "edges_below_0p3mm_A100": 0,
+   "edge_stretch_A100_over_A0": {
+    "min": 0.759,
+    "max": 4.192,
+    "edges_over_2x": 14,
+    "edges_under_0p5x": 0
+   },
+   "tris": 227,
+   "area_A0_mm2": {
+    "min": 0.0625,
+    "median": 0.222
+   },
+   "area_A100_min_mm2": 0.0616,
+   "tris_area_below_0p02mm2_A0": 0,
+   "tris_area_below_0p02mm2_A100": 0
+  }
+ },
+ "flips_and_folds": {
+  "0": {
+   "true_flips": [],
+   "fold_edges": [
+    {
+     "tris": [
+      11,
+      12
+     ],
+     "x_mm": -19.7,
+     "z_mm": 4.3
+    },
+    {
+     "tris": [
+      588,
+      589
+     ],
+     "x_mm": 19.9,
+     "z_mm": 4.4
+    },
+    {
+     "tris": [
+      628,
+      629
+     ],
+     "x_mm": 19.1,
+     "z_mm": 4.3
+    },
+    {
+     "tris": [
+      946,
+      947
+     ],
+     "x_mm": -18.6,
+     "z_mm": 4.3
+    },
+    {
+     "tris": [
+      964,
+      965
+     ],
+     "x_mm": -19.2,
+     "z_mm": 4.3
+    }
+   ]
+  },
+  "25": {
+   "true_flips": [],
+   "fold_edges": [
+    {
+     "tris": [
+      11,
+      12
+     ],
+     "x_mm": -19.6,
+     "z_mm": 3.1
+    },
+    {
+     "tris": [
+      588,
+      589
+     ],
+     "x_mm": 19.8,
+     "z_mm": 3.5
+    },
+    {
+     "tris": [
+      628,
+      629
+     ],
+     "x_mm": 18.9,
+     "z_mm": 2.9
+    },
+    {
+     "tris": [
+      946,
+      947
+     ],
+     "x_mm": -18.5,
+     "z_mm": 2.8
+    },
+    {
+     "tris": [
+      964,
+      965
+     ],
+     "x_mm": -19.1,
+     "z_mm": 2.9
+    }
+   ]
+  },
+  "50": {
+   "true_flips": [],
+   "fold_edges": [
+    {
+     "tris": [
+      11,
+      12
+     ],
+     "x_mm": -19.5,
+     "z_mm": 1.8
+    },
+    {
+     "tris": [
+      612,
+      613
+     ],
+     "x_mm": 19.5,
+     "z_mm": 1.9
+    },
+    {
+     "tris": [
+      964,
+      965
+     ],
+     "x_mm": -19.0,
+     "z_mm": 1.5
+    }
+   ]
+  },
+  "75": {
+   "true_flips": [
+    {
+     "tri": 167,
+     "verts": [
+      175518,
+      175503,
+      175504
+     ],
+     "x_mm": -20.8,
+     "z_mm": 4.6,
+     "geodesic_mm": 6.35,
+     "area_mm2": 0.3967
+    }
+   ],
+   "fold_edges": [
+    {
+     "tris": [
+      11,
+      12
+     ],
+     "x_mm": -19.4,
+     "z_mm": 0.5
+    },
+    {
+     "tris": [
+      588,
+      589
+     ],
+     "x_mm": 19.5,
+     "z_mm": 1.7
+    },
+    {
+     "tris": [
+      612,
+      613
+     ],
+     "x_mm": 19.4,
+     "z_mm": 0.7
+    },
+    {
+     "tris": [
+      964,
+      965
+     ],
+     "x_mm": -18.9,
+     "z_mm": 0.1
+    }
+   ]
+  },
+  "100": {
+   "true_flips": [
+    {
+     "tri": 167,
+     "verts": [
+      175518,
+      175503,
+      175504
+     ],
+     "x_mm": -20.7,
+     "z_mm": 4.1,
+     "geodesic_mm": 6.35,
+     "area_mm2": 0.6074
+    },
+    {
+     "tri": 202,
+     "verts": [
+      175546,
+      175545,
+      175531
+     ],
+     "x_mm": -19.1,
+     "z_mm": 5.1,
+     "geodesic_mm": 7.74,
+     "area_mm2": 0.4272
+    }
+   ],
+   "fold_edges": [
+    {
+     "tris": [
+      11,
+      12
+     ],
+     "x_mm": -19.2,
+     "z_mm": -0.8
+    },
+    {
+     "tris": [
+      588,
+      589
+     ],
+     "x_mm": 19.4,
+     "z_mm": 0.8
+    },
+    {
+     "tris": [
+      612,
+      613
+     ],
+     "x_mm": 19.3,
+     "z_mm": -0.5
+    },
+    {
+     "tris": [
+      964,
+      965
+     ],
+     "x_mm": -18.7,
+     "z_mm": -1.3
+    }
+   ]
+  }
+ },
+ "corner_ring_connection": {
+  "left(+x)": {
+   "corner_ring_index": 36,
+   "ring_vertex": 175994,
+   "x_mm": 20.05,
+   "skin_valence": 4,
+   "neighbour_ring_edge_len_A0_mm": [
+    1.502,
+    1.685,
+    1.95,
+    2.407,
+    1.32,
+    0.678
+   ],
+   "neighbour_ring_edge_len_A100_mm": [
+    1.627,
+    1.877,
+    2.601,
+    3.493,
+    2.11,
+    1.123
+   ],
+   "cav_tris_at_vertex": 3,
+   "skin_tris_at_vertex": 3
+  },
+  "right(-x)": {
+   "corner_ring_index": 1,
+   "ring_vertex": 178551,
+   "x_mm": -20.05,
+   "skin_valence": 4,
+   "neighbour_ring_edge_len_A0_mm": [
+    0.53,
+    0.651,
+    1.491,
+    2.498,
+    1.63,
+    1.159
+   ],
+   "neighbour_ring_edge_len_A100_mm": [
+    0.744,
+    1.06,
+    2.252,
+    3.555,
+    2.32,
+    1.353
+   ],
+   "cav_tris_at_vertex": 3,
+   "skin_tris_at_vertex": 3
+  }
+ }
+}

@@ -250,15 +250,24 @@ public static class BookmarkManager
     }
 
     public static bool IsPlayable(Bookmark bm)
+        => TryGetTarget(bm, out _, out _);
+
+    internal static bool TryGetTarget(Bookmark bm, out SceneData scene, out int sceneCount)
     {
+        scene = null;
+        sceneCount = 0;
         if (bm == null || string.IsNullOrEmpty(bm.scriptName)) return false;
         var asset = Resources.Load<TextAsset>("Scripts/" + bm.scriptName);
         if (asset == null) return false;
         ScriptData script;
         try { script = JsonUtility.FromJson<ScriptData>(asset.text); }
         catch { return false; }
+        if (script?.scenes == null) return false;
         // 场景还在即可续播：脚本改写后句号越界时由 VNManager 退回该场景开头（VNCursorPolicy）
-        return VNCursorPolicy.IsResumable(VNManager.SceneLengths(script), bm.sceneIndex);
+        if (!VNCursorPolicy.IsResumable(VNManager.SceneLengths(script), bm.sceneIndex)) return false;
+        scene = script.scenes[bm.sceneIndex];
+        sceneCount = script.scenes.Length;
+        return true;
     }
 
     public static VNVariableState[] TakeReplayVariables()

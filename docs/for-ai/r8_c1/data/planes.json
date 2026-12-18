@@ -1,0 +1,26 @@
+{
+ "sagittal_mid": {
+  "axis": "x",
+  "value_mm": 0.35
+ },
+ "coronal_front": {
+  "axis": "y",
+  "value_mm": -76.357
+ },
+ "coronal_canine_premolar": {
+  "axis": "y",
+  "value_mm": -70.83
+ },
+ "coronal_first_molar": {
+  "axis": "y",
+  "value_mm": -59.26
+ },
+ "transverse_upper_crowns": {
+  "axis": "z",
+  "value_mm": 1486.3
+ },
+ "transverse_lower_crowns": {
+  "axis": "z",
+  "value_mm": 1481.3
+ }
+}

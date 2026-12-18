@@ -81,12 +81,15 @@ public partial class VNManager : MonoBehaviour
         Instance = this;
         isAutoPlay = PlayerPrefs.GetInt("AutoPlay", 0) == 1;   // 设置页“自动播放模式”
 
-        foreach (var go in FindObjectsByType<GameObject>(FindObjectsInactive.Exclude))
+        if (gameObject.name != "OperationsVNManager" && gameObject.name != "WorldBookmarkVNManager")
         {
-            if (go != gameObject && go.name == "VN_TestManager")
-                Destroy(go);
-            if (go.name == "UIDocument" && go.GetComponent<UIDocument>() != null)
-                Destroy(go);
+            foreach (var go in FindObjectsByType<GameObject>(FindObjectsInactive.Exclude))
+            {
+                if (go != gameObject && go.name == "VN_TestManager")
+                    Destroy(go);
+                if (go.name == "UIDocument" && go.GetComponent<UIDocument>() != null)
+                    Destroy(go);
+            }
         }
 
         jsonParser = new JSONParser();
@@ -115,6 +118,11 @@ public partial class VNManager : MonoBehaviour
         if (isAutoPlay) UpdateAutoPlayButtonVisual();
         GameData.ApplyVolume();
         SetupEventSystem();
+        if (ReadingInWorld)
+        {
+            StartCoroutine(ShowWorldReaderNextFrame());
+            return;
+        }
         // 预热阶段一（文档+锁屏，日志验证安全段）；桌面由 Show 时后台错帧加载
         StartCoroutine(PreloadTabletSoon());
 
@@ -188,15 +196,25 @@ public partial class VNManager : MonoBehaviour
             return;
         }
 
+        bool newGame = PlayerPrefs.GetInt("VN_NewGame", 0) == 1;
+        PlayerPrefs.DeleteKey("VN_NewGame");
+
         // 强制退出恢复：存在未完成的自动书签，且非读档/继续运营/回看进入 → 提示继续观看
         bool isLoadFlow = PlayerPrefs.GetInt("VN_AutoLoad", 0) == 1 || PlayerPrefs.GetInt("VN_ShowLoadUI", 0) == 1 ||
             !string.IsNullOrEmpty(PlayerPrefs.GetString("VN_ReplayScript", "")) || PlayerPrefs.HasKey("VN_LoadSaveSlot");
         var incomplete = BookmarkManager.FindIncompleteAuto();
-        if (incomplete != null && !isLoadFlow)
+        if (incomplete != null && !isLoadFlow && !newGame)
         {
             pendingResumeBookmark = incomplete;
             ShowResumePrompt(incomplete);
             return; // 等待玩家选择
+        }
+
+        if (!newGame && PlayerPrefs.GetInt("ArchiveScene_prologue_10_transition", 0) == 1 &&
+            VNSaveSystem.LoadGameplayData(DayLoopController.AutoSaveSlot))
+        {
+            OpenOperationsWorld(false);
+            return;
         }
 
         StartScript("prologue_01_news");
@@ -295,6 +313,7 @@ public partial class VNManager : MonoBehaviour
         var scene = currentScript.scenes[currentSceneIndex];
         if (currentDialogueIndex >= scene.d.Length)
         {
+            if (scene.endScript) { EndScript(); return; }
             currentSceneIndex++;
             currentDialogueIndex = 0;
             if (currentSceneIndex >= currentScript.scenes.Length) { EndScript(); return; }
@@ -363,7 +382,7 @@ public partial class VNManager : MonoBehaviour
             VNAudioManager.Instance?.PlayBGM(entry.bgm, 1.0f, true);
 
         // 空旁白（标题卡占位行）：不弹对话框，直接下一条
-        if ((entry.t == "n" || string.IsNullOrEmpty(entry.s)) && string.IsNullOrWhiteSpace(entry.text))
+        if (entry.t != "c" && (entry.t == "n" || string.IsNullOrEmpty(entry.s)) && string.IsNullOrWhiteSpace(entry.text))
         {
             NextDialogue();
             return;
@@ -383,7 +402,7 @@ public partial class VNManager : MonoBehaviour
             dialogueBox?.Hide();
             HideOptions();
             if (menuBar != null) menuBar.style.display = DisplayStyle.None;
-            fullScreenNews?.Show(LocalizeLine(entry).PrimaryText);
+            fullScreenNews?.Show(LocalizeLine(entry).PrimaryText, scene.bg == "news_broadcast");
             vnBacklog?.AddEntry(entry.s, entry.text, currentSceneIndex, currentDialogueIndex);
         }
         else if (entry.t == "boot")
@@ -404,7 +423,7 @@ public partial class VNManager : MonoBehaviour
             if (menuBar != null) menuBar.style.display = DisplayStyle.None;
             bool isSmall = entry.size == "small";
             ShowCgScreen(entry.text, isSmall);
-            StoryArchiveProgress.UnlockCG(entry.text);
+            if (worldBookmark == null) StoryArchiveProgress.UnlockCG(entry.text);
             vnBacklog?.AddEntry(entry.s, entry.text, currentSceneIndex, currentDialogueIndex);
             return;
         }
@@ -453,6 +472,7 @@ public partial class VNManager : MonoBehaviour
 
     private void SelectOption(OptionData option)
     {
+        if (!OperationsStory.CanSelect(operationsEpisode, option)) return;
         if (option == null || currentScript?.scenes == null || option.next < 0 ||
             option.next >= currentScript.scenes.Length || option.nextDialogue < 0 ||
             option.nextDialogue >= (currentScript.scenes[option.next].d?.Length ?? 0))
@@ -482,6 +502,11 @@ public partial class VNManager : MonoBehaviour
 
     private void EndScript()
     {
+        if (ReadingInWorld)
+        {
+            FinishOperationsEpisode(true);
+            return;
+        }
         ClearJumpUndo();
         ResetLineVoice();
         StoryArchiveProgress.CompleteEpisode(currentScriptName);
@@ -667,7 +692,8 @@ public partial class VNManager : MonoBehaviour
                 TransitionToGameplay();
                 break;
             case "TABLET_SETUP":
-                ShowTabletSetup();
+                if (worldBookmark != null) NextDialogue();
+                else ShowTabletSetup();
                 break;
             default:
                 Debug.LogWarning("[VN] Unknown special command: " + command);
@@ -680,7 +706,17 @@ public partial class VNManager : MonoBehaviour
     /// <summary>VN→经营场景过渡：构建 VNExitData 并切换场景。</summary>
     private void TransitionToGameplay()
     {
+        if (worldBookmark != null)
+        {
+            FinishOperationsEpisode(false);
+            return;
+        }
         StoryArchiveProgress.CompleteEpisode(currentScriptName);
+        if (VN_ReplayInjected)
+        {
+            ReturnToTitle();
+            return;
+        }
         StopAutoPlay();
         isScriptRunning = false;
 
@@ -734,12 +770,19 @@ public partial class VNManager : MonoBehaviour
             return;
         }
 
-        Debug.Log("[VN] TransitionToGameplay: applied VNExitData, opening explore scene");
+        BookmarkManager.ClearAutoBookmark(currentScriptName);
+        DayLoopController.SaveOperations();
         bool letFinish = currentScriptName == "prologue_10_transition"
             && VNAudioManager.Instance != null
             && VNAudioManager.Instance.IsCurrentVocalBgm;
+        OpenOperationsWorld(letFinish);
+    }
+
+    private void OpenOperationsWorld(bool letFinish)
+    {
+        bool open3D = RailwayRenaissance.Cab.AtoLineLauncher.Available;
         CleanupForTablet(letFinish);
-        GameMainUI.OpenTabletApp("巡线");
+        GameMainUI.OpenTabletApp(open3D ? "驾驶台" : "巡线");
     }
 
 }

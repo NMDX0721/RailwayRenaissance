@@ -25,6 +25,10 @@ namespace RailwayRenaissance.World
         const float DuckFadeRate = 2.5f;
 
         WufengCorridorTrainBridge bridge;
+        RailwayCorridorAlignment alignment;
+        bool zoneAnchorsBuilt;
+        Vector3 chashanPos;
+        Vector3[] gullyAnchors;
         AudioSource sourceA;
         AudioSource sourceB;
         bool activeIsA = true;
@@ -37,6 +41,9 @@ namespace RailwayRenaissance.World
         float lastSwitchTime = -100f;
         float lastSampledHour = -1f;
         float nextCheckTime;
+        static bool alertOverrideActive;
+
+        public static void SetAlertActive(bool active) => alertOverrideActive = active;
 
         readonly Dictionary<string, AudioClip> clipCache = new();
         readonly Dictionary<string, float> trackPositions = new();
@@ -47,6 +54,8 @@ namespace RailwayRenaissance.World
             sourceA = CreateChannel("CorridorBGM_A");
             sourceB = CreateChannel("CorridorBGM_B");
         }
+
+        void OnDestroy() => alertOverrideActive = false;
 
         void Start()
         {
@@ -71,7 +80,7 @@ namespace RailwayRenaissance.World
                 EvaluateTransition(immediateJump: manualHourJump, isInitial: false);
             }
 
-            float targetDuck = TabletMusicAppUI.tabletIsPlaying ? 0f : 1f;
+            float targetDuck = TabletMusicAppUI.tabletIsPlaying || VNManager.WorldReadingActive ? 0f : 1f;
             duckFactor = Mathf.MoveTowards(duckFactor, targetDuck, Time.unscaledDeltaTime * DuckFadeRate);
 
             if (crossfadeT < 1f)
@@ -146,6 +155,17 @@ namespace RailwayRenaissance.World
 
         AudioClip ResolveDesiredClip(out string resolvedId)
         {
+            // 0. 欠超高超速 / 沙能渗透险情告警最高优先级
+            if (alertOverrideActive)
+            {
+                AudioClip alertClip = TryLoadCached("wf_sand_alert");
+                if (alertClip != null)
+                {
+                    resolvedId = "wf_sand_alert";
+                    return alertClip;
+                }
+            }
+
             // 1. 五鼠 0.20 m 尺度优先
             if (bridge != null && bridge.IsMouseScale)
             {
@@ -198,6 +218,41 @@ namespace RailwayRenaissance.World
                 }
             }
 
+            // 3b. 茶山站区段 (K8+000) & 3c. 溪谷涵洞巡线区段 (K2+100 / K3+500 / K5+200)
+            if (EnsureZoneAnchors())
+            {
+                Vector3 listenerPos = GetListenerPosition();
+                float chashanRadius = currentTrackId == "wf_chashan_terrace" ? 420f : 350f;
+                if (XZDistanceSqr(listenerPos, chashanPos) <= chashanRadius * chashanRadius)
+                {
+                    AudioClip chashanClip = TryLoadCached("wf_chashan_terrace");
+                    if (chashanClip != null)
+                    {
+                        resolvedId = "wf_chashan_terrace";
+                        return chashanClip;
+                    }
+                }
+
+                if (bridge != null && bridge.IsWorldWalking && gullyAnchors != null)
+                {
+                    float gullyRadius = currentTrackId == "wf_gully_patrol" ? 340f : 280f;
+                    float gullyRadiusSqr = gullyRadius * gullyRadius;
+                    for (int i = 0; i < gullyAnchors.Length; i++)
+                    {
+                        if (XZDistanceSqr(listenerPos, gullyAnchors[i]) <= gullyRadiusSqr)
+                        {
+                            AudioClip gullyClip = TryLoadCached("wf_gully_patrol");
+                            if (gullyClip != null)
+                            {
+                                resolvedId = "wf_gully_patrol";
+                                return gullyClip;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
             // 4. 默认/兜底：雾峰晨露
             AudioClip fallback = TryLoadCached(FallbackTrack);
             resolvedId = fallback != null ? FallbackTrack : null;
@@ -232,6 +287,39 @@ namespace RailwayRenaissance.World
 
             StoryArchiveProgress.UnlockMusic(targetId);
             ApplyVolumes();
+        }
+
+        bool EnsureZoneAnchors()
+        {
+            if (zoneAnchorsBuilt) return true;
+            if (alignment == null)
+                alignment = FindAnyObjectByType<RailwayCorridorAlignment>();
+            if (alignment == null) return false;
+
+            alignment.EnsureBuilt();
+            chashanPos = alignment.SampleAt(8000.0).Position;
+            gullyAnchors = new[]
+            {
+                alignment.SampleAt(2100.0).Position,
+                alignment.SampleAt(3500.0).Position,
+                alignment.SampleAt(5200.0).Position
+            };
+            zoneAnchorsBuilt = true;
+            return true;
+        }
+
+        Vector3 GetListenerPosition()
+        {
+            if (bridge != null && bridge.IsWorldWalking)
+                return bridge.PlayerFeetPosition;
+            return Camera.main != null ? Camera.main.transform.position : transform.position;
+        }
+
+        static float XZDistanceSqr(Vector3 a, Vector3 b)
+        {
+            float dx = a.x - b.x;
+            float dz = a.z - b.z;
+            return dx * dx + dz * dz;
         }
 
         AudioClip TryLoadCached(string trackId)

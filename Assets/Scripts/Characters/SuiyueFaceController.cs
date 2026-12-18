@@ -27,6 +27,11 @@ namespace RailwayRenaissance.Characters
         [SerializeField] float blinkDuration = 0.14f;
         [SerializeField] SuiyueEmotion currentEmotion = SuiyueEmotion.Neutral;
         [SerializeField] float emotionLerpSpeed = 8f;
+        [SerializeField] bool idleExpressionMotion;
+        [Header("Gaze (painted iris moves inside the sclera)")]
+        [SerializeField] float gazeRangeXMm = 4.5f;
+        [SerializeField] float gazeRangeYMm = 2.6f;
+        [SerializeField] float gazeSpeed = 16f;
 
         readonly Dictionary<string, int> shapeIndices = new Dictionary<string, int>(16);
         readonly float[] currentWeights = new float[16];
@@ -39,6 +44,17 @@ namespace RailwayRenaissance.Characters
             "Mouth_A", "Mouth_I", "Mouth_U", "Mouth_E", "Mouth_O",
             "Mouth_Smile", "Mouth_Sad", "Mouth_Pout",
         };
+
+        // UV per millimetre of each eye tile (from tools/character_assets/eye_layers/iris_gaze.json)
+        static readonly Vector2 UvPerMmRight = new Vector2(0.01078f, 0.02156f);
+        static readonly Vector2 UvPerMmLeft = new Vector2(0.01004f, 0.02008f);
+        static readonly int GazeRId = Shader.PropertyToID("_GazeR");
+        static readonly int GazeLId = Shader.PropertyToID("_GazeL");
+        const int EyeMaterialIndex = 1;
+
+        MaterialPropertyBlock gazeBlock;
+        Vector2 gazeTarget;
+        Vector2 gazeCurrent;
 
         float nextBlinkTime;
         float blinkTimer = -1f;
@@ -59,6 +75,27 @@ namespace RailwayRenaissance.Characters
         {
             targetMesh = smr;
             CacheShapes();
+        }
+
+        public void EnableIdleExpressionMotion() => idleExpressionMotion = true;
+
+        public void BlinkOnce() => blinkTimer = 0f;
+
+        /// <summary>Look direction in -1..1 (x: toward +picture-right, y: up); the iris glides there.</summary>
+        public void SetGaze(Vector2 gaze) => gazeTarget = new Vector2(Mathf.Clamp(gaze.x, -1f, 1f), Mathf.Clamp(gaze.y, -1f, 1f));
+
+        public Vector2 CurrentGaze => gazeCurrent;
+
+        void ApplyGaze(float dt)
+        {
+            if (targetMesh == null || targetMesh.sharedMaterials.Length <= EyeMaterialIndex) return;
+            gazeCurrent = Vector2.Lerp(gazeCurrent, gazeTarget, 1f - Mathf.Exp(-gazeSpeed * dt));
+            if (gazeBlock == null) gazeBlock = new MaterialPropertyBlock();
+            targetMesh.GetPropertyBlock(gazeBlock, EyeMaterialIndex);
+            var mm = new Vector2(gazeCurrent.x * gazeRangeXMm, gazeCurrent.y * gazeRangeYMm);
+            gazeBlock.SetVector(GazeRId, new Vector4(mm.x * UvPerMmRight.x, mm.y * UvPerMmRight.y, 0f, 0f));
+            gazeBlock.SetVector(GazeLId, new Vector4(mm.x * UvPerMmLeft.x, mm.y * UvPerMmLeft.y, 0f, 0f));
+            targetMesh.SetPropertyBlock(gazeBlock, EyeMaterialIndex);
         }
 
         void CacheShapes()
@@ -82,9 +119,9 @@ namespace RailwayRenaissance.Characters
             switch (emotion)
             {
                 case SuiyueEmotion.Happy:
-                    SetTarget("Eye_Smile", 78f);
-                    SetTarget("Brow_Up", 22f);
-                    SetTarget("Mouth_Smile", 85f);
+                    SetTarget("Eye_Smile", 44f);
+                    SetTarget("Brow_Up", 8f);
+                    SetTarget("Mouth_Smile", 66f);
                     break;
                 case SuiyueEmotion.Surprised:
                     SetTarget("Eye_Wide", 85f);
@@ -143,11 +180,12 @@ namespace RailwayRenaissance.Characters
             if (shapeIndices.Count == 0) CacheShapes();
 
             float dt = Time.deltaTime;
+            ApplyGaze(dt);
             float blinkWeight = 0f;
 
-            if (autoBlink && currentEmotion != SuiyueEmotion.Happy)
+            if (autoBlink || blinkTimer >= 0f)
             {
-                if (blinkTimer < 0f && Time.time >= nextBlinkTime)
+                if (blinkTimer < 0f && currentEmotion != SuiyueEmotion.Happy && Time.time >= nextBlinkTime)
                 {
                     blinkTimer = 0f;
                 }
@@ -178,9 +216,16 @@ namespace RailwayRenaissance.Characters
                 float desired = targetWeights[i];
                 if (i == 0) desired = Mathf.Max(desired, blinkWeight); // Blink
                 else if (i == 8 && lipSyncLevel > desired) desired = lipSyncLevel; // Mouth_A RMS fallback
+                if (idleExpressionMotion && currentEmotion == SuiyueEmotion.Neutral)
+                {
+                    float idle = 0.5f + 0.5f * Mathf.Sin(Time.time * 1.15f);
+                    if (i == 3) desired = Mathf.Max(desired, 3f * idle);
+                    if (i == 5) desired = Mathf.Max(desired, 2f * idle);
+                    if (i == 13) desired = Mathf.Max(desired, 7f * idle);
+                }
 
-                float speed = (i == 0 && blinkTimer >= 0f) ? 45f : emotionLerpSpeed;
-                currentWeights[i] = Mathf.MoveTowards(currentWeights[i], desired, speed * 100f * dt * 0.1f);
+                currentWeights[i] = i == 0 ? desired
+                    : Mathf.Lerp(currentWeights[i], desired, 1f - Mathf.Exp(-emotionLerpSpeed * dt));
                 targetMesh.SetBlendShapeWeight(idx, currentWeights[i]);
             }
         }

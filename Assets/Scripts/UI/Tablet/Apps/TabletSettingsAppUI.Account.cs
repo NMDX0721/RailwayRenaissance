@@ -277,7 +277,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             grid.Add(tile);
             win.Add(grid);
 
-            var pick = AccountLinkButton("从电脑选择图片…", PickCustomAvatar);
+            var pick = AccountLinkButton("从本地相册选择图片…", PickCustomAvatar);
             pick.name = "account-avatar-pick";
             pick.style.alignSelf = Align.FlexStart;
             win.Add(pick);
@@ -286,11 +286,13 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         private static void PickCustomAvatar()
         {
             if (!TabletFilePicker.Available) { ShowToast("当前平台不支持选择本地图片"); return; }
-            string path = TabletFilePicker.PickImage("选择头像图片");
-            if (string.IsNullOrEmpty(path)) return;
-            string err = AccountService.SetCustomAvatar(path);
-            if (err != null) { ShowToast(err); return; }
-            FinishAccountSubPage("头像已更新");
+            TabletFilePicker.PickImageAsync("选择头像图片", path =>
+            {
+                if (string.IsNullOrEmpty(path)) return;
+                string err = AccountService.SetCustomAvatar(path);
+                if (err != null) { ShowToast(err); return; }
+                FinishAccountSubPage("头像已更新");
+            });
         }
 
         // ---------- 修改密码 ----------
@@ -341,6 +343,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
             var code = AccountField("6 位验证码", false, 6);
             code.name = "account-reset-code";
+            SystemShell.TabletChineseInputRules.Preserve(code);
             win.Add(code);
 
             var delivery = AccountHint(string.Empty);

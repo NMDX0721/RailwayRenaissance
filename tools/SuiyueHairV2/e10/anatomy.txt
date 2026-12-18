@@ -1,0 +1,41 @@
+materials: slot0 'Suiyue_Toon' shader 'RailwayRenaissance/AnimeToon'; slot1 'Suiyue_Eye' shader 'RailwayRenaissance/AnimeToon' UseIris=1 queue 2000
+triangles: skin-other 369731, eye-disc(slot1) 1364, sheet360 564, margin 366
+eye texture _BaseMap Suiyue_Eye_Base, _IrisMap Suiyue_Eye_Iris
+slot1 verts 1232: left(world x>0) 611, right 621
+isolated renders done
+gaze renders done
+wide renders done
+--- BlendShape deltas on LEFT eye disc (slot1 verts) / margin tris verts / sheet verts (mm, unity local*1e5) ---
+Knee_Flex_Left   disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Knee_Flex_Right  disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Blink            disc[611]: 475 moved, max 20.44 | margin[229]: 7 moved, max 22.12 | sheet[356]: 356 moved, max 24.86
+Blink_L          disc[611]: 475 moved, max 20.44 | margin[229]: 7 moved, max 22.12 | sheet[356]: 356 moved, max 24.86
+Blink_R          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Eye_Smile        disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Eye_Wide         disc[611]: 4 moved, max 1.43 | margin[229]: 7 moved, max 2.09 | sheet[356]: 0 moved, max 0.00
+Brow_Up          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Brow_Angry       disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Brow_Sad         disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_Smile      disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_Sad        disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_Pout       disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Middle_Web_Left  disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Middle_Web_Right disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_A          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_I          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_U          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_E          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+Mouth_O          disc[611]: 0 moved, max 0.00 | margin[229]: 0 moved, max 0.00 | sheet[356]: 0 moved, max 0.00
+--- left eye disc under Blink: bbox (mm), centroid shift (mm), per-axis scale vs rest, rigid-fit residual ---
+Blink0        disc size mm (46.58,29.61,18.05) rest (46.58,29.61,18.05) | centroid shift mm (0.00,0.00,0.00) | scale fit (1.000,1.000,1.000) | rms residual after centroid 0.000 mm
+Blink25       disc size mm (46.58,29.61,18.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-1.11,-0.77) | scale fit (1.000,0.906,1.008) | rms residual after centroid 1.274 mm
+Blink50       disc size mm (46.58,29.61,19.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-2.22,-1.54) | scale fit (1.000,0.812,1.017) | rms residual after centroid 2.547 mm
+Blink75       disc size mm (46.58,29.61,20.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-3.32,-2.31) | scale fit (1.000,0.718,1.025) | rms residual after centroid 3.821 mm
+Blink90       disc size mm (46.58,29.61,21.53) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-3.99,-2.77) | scale fit (1.000,0.662,1.030) | rms residual after centroid 4.585 mm
+Blink100      disc size mm (46.58,29.61,21.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-4.43,-3.08) | scale fit (1.000,0.624,1.034) | rms residual after centroid 5.094 mm
+Blink_L100    disc size mm (46.58,29.61,21.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-4.43,-3.08) | scale fit (1.000,0.624,1.034) | rms residual after centroid 5.094 mm
+Wide85        disc size mm (46.58,29.61,18.05) rest (46.58,29.61,18.05) | centroid shift mm (0.00,0.01,0.00) | scale fit (1.000,1.002,1.000) | rms residual after centroid 0.085 mm
+Wide85_B100   disc size mm (46.58,29.61,21.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-4.43,-3.08) | scale fit (1.000,0.626,1.034) | rms residual after centroid 5.079 mm
+Smile44       disc size mm (46.58,29.61,18.05) rest (46.58,29.61,18.05) | centroid shift mm (0.00,0.00,0.00) | scale fit (1.000,1.000,1.000) | rms residual after centroid 0.000 mm
+Smile44_B100  disc size mm (46.58,29.61,21.93) rest (46.58,29.61,18.05) | centroid shift mm (0.00,-4.43,-3.08) | scale fit (1.000,0.624,1.034) | rms residual after centroid 5.094 mm
+section dump done

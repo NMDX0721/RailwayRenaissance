@@ -25,8 +25,19 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _CirrusStrength: 0.85
     - _CloudCoverage: 0.48
+    - _CloudDeform: 1
+    - _CloudDensity: 1
+    - _CloudHorizonFade: 0.6
+    - _CloudScatter: 0.5
     - _CloudSpeed: 0.015
+    - _CloudSunBlock: 3.5
+    - _FarCloudStrength: 0.85
+    - _MieG: 0.8
+    - _MieStrength: 0.34
+    - _SunDiscIntensity: 2.2
+    - _SunDiscSize: 1.2
     m_Colors:
     - _CloudLitColor: {r: 1, g: 0.99, b: 0.98, a: 1}
     - _CloudRimColor: {r: 1, g: 0.96, b: 0.88, a: 1}

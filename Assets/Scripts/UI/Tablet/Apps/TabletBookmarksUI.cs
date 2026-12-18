@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 using static RailwayRenaissance.UI.Tablet.TabletUIHelper;
 
@@ -15,44 +15,127 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             body.name = "tablet-bookmarks";
             var backButton = new Button(back) { text = "返回剧情", name = "bookmarks-back" };
             StyleAction(backButton); backButton.style.alignSelf = Align.FlexStart; body.Add(backButton);
-            var scroll = new ScrollView(); scroll.style.flexGrow = 1; body.Add(scroll);
-            Group("自动书签", BookmarkManager.GetAllAuto());
-            Group("手动书签", BookmarkManager.GetAllManual());
-
-            void Group(string title, System.Collections.Generic.List<BookmarkManager.Bookmark> list)
-            {
-                var heading = new Label(title); heading.style.marginTop = 14; heading.style.fontSize = 18; heading.style.unityFontDefinition = Fd(); scroll.Add(heading);
-                if (list.Count == 0) { scroll.Add(new Label(title == "手动书签" ? "在剧情 Menu → 书签中添加" : "暂无自动书签")); return; }
-                foreach (var bookmark in list)
-                {
-                    var bm = bookmark;
-                    var card = BuildAppCard(); card.name = "bookmark-" + bm.id;
-                    card.style.marginTop = 8; card.style.flexShrink = 0; scroll.Add(card);
-                    string cardHeading = "第" + bm.episodeNum + "话 · " + bm.episodeTitle;
-                    var name = new Label(bm.name != null && bm.name.StartsWith("第" + bm.episodeNum + "话") ? cardHeading : bm.name);
-                    name.style.whiteSpace = WhiteSpace.Normal; name.style.fontSize = 16; name.style.unityFontDefinition = Fd(); card.Add(name);
-                    var preview = new Label(bm.previewText); preview.style.whiteSpace = WhiteSpace.Normal; preview.style.color = InkSecondary; preview.style.marginTop = 6; card.Add(preview);
-                    var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.marginTop = 10; card.Add(actions);
-                    var jump = new Button(() =>
-                    {
-                        if (!BookmarkManager.JumpToBookmark(bm)) { toast?.Invoke("此书签位置已失效"); return; }
-                        PlayerPrefs.SetInt("VN_FromGameMain", 1); PlayerPrefs.Save();
-                        onExit?.Invoke(); GameMainUI.Instance?.Hide(); SceneManager.LoadScene("VN_Test");
-                    }) { text = "继续阅读", name = "bookmark-jump-" + bm.id };
-                    jump.SetEnabled(BookmarkManager.IsPlayable(bm)); StyleAction(jump, true); actions.Add(jump);
-                    if (bm.isAuto) continue;
-                    var remove = new Button(() =>
-                    {
-                        if (card.Q("bookmark-delete-confirm") != null) return;
-                        var confirmation = new VisualElement { name = "bookmark-delete-confirm" }; confirmation.style.marginTop = 10; card.Add(confirmation);
-                        confirmation.Add(new Label("删除这个书签？存档与其他书签会保留。"));
-                        var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; confirmation.Add(row);
-                        var cancel = new Button(() => confirmation.RemoveFromHierarchy()) { text = "取消" }; StyleAction(cancel); row.Add(cancel);
-                        var confirm = new Button(() => { BookmarkManager.RemoveManual(bm.id); Build(win, back, onExit, toast); }) { text = "确认删除" }; StyleAction(confirm, false, true); row.Add(confirm);
-                    }) { text = "删除", name = "bookmark-delete-" + bm.id }; StyleAction(remove, false, true); actions.Add(remove);
-                }
-            }
+            body.Add(BuildShelf(GetAll(), "", toast, onExit, () => Build(win, back, onExit, toast)));
         }
+
+        public static List<BookmarkManager.Bookmark> GetAll()
+        {
+            var bookmarks = BookmarkManager.GetAllManual();
+            bookmarks.AddRange(BookmarkManager.GetAllAuto());
+            bookmarks.Sort((left, right) => right.updatedAt.CompareTo(left.updatedAt));
+            return bookmarks;
+        }
+
+        public static VisualElement BuildShelf(IEnumerable<BookmarkManager.Bookmark> bookmarks, string query,
+            Action<string> toast, Action onExit = null, Action onChanged = null)
+        {
+            var shelf = new VisualElement { name = "story-bookmark-shelf" };
+            foreach (var bookmark in bookmarks)
+                if (Matches(bookmark, query)) shelf.Add(BuildCard(bookmark, toast, onExit, onChanged));
+            if (shelf.childCount == 0)
+            {
+                var empty = new Label(string.IsNullOrWhiteSpace(query) ? "暂无剧情书签" : "没有匹配的剧情书签");
+                empty.AddToClassList("notes-empty");
+                empty.style.unityFontDefinition = Fd();
+                shelf.Add(empty);
+            }
+            return shelf;
+        }
+
+        private static bool Matches(BookmarkManager.Bookmark bookmark, string query)
+        {
+            if (string.IsNullOrWhiteSpace(query)) return true;
+            return (bookmark.name ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (bookmark.episodeTitle ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (bookmark.previewText ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        public static VisualElement BuildCard(BookmarkManager.Bookmark bookmark, Action<string> toast,
+            Action onExit = null, Action onChanged = null)
+        {
+            bool playable = BookmarkManager.TryGetTarget(bookmark, out var scene, out int sceneCount);
+            var card = new VisualElement { name = "bookmark-" + bookmark.id };
+            card.AddToClassList("story-bookmark-card");
+            var cover = new VisualElement { name = "bookmark-cover-" + bookmark.id };
+            cover.AddToClassList("story-bookmark-cover");
+            card.Add(cover);
+            Texture2D art = playable && !string.IsNullOrEmpty(scene.bg) ? Resources.Load<Texture2D>("bg/" + scene.bg) : null;
+            if (art != null)
+            {
+                cover.style.backgroundImage = new StyleBackground(art);
+                cover.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+                cover.AddToClassList("story-bookmark-has-art");
+            }
+            else cover.Add(new TabletIconElement(TabletIconKind.Rails, 54, new Color(.72f, .67f, .52f, .72f)));
+
+            var content = new VisualElement();
+            content.AddToClassList("story-bookmark-content");
+            card.Add(content);
+            var marker = new VisualElement();
+            marker.AddToClassList("story-bookmark-marker");
+            marker.Add(new TabletIconElement(bookmark.isAuto ? TabletIconKind.Clock : TabletIconKind.Bookmark, 17,
+                new Color(.87f, .72f, .45f)));
+            var type = new Label(bookmark.isAuto ? "自动记录" : "手动收藏");
+            type.style.unityFontDefinition = Fd();
+            marker.Add(type);
+            content.Add(marker);
+            string title = string.IsNullOrWhiteSpace(bookmark.episodeTitle) ? bookmark.name : bookmark.episodeTitle;
+            var heading = new Label(title ?? "剧情书签");
+            heading.AddToClassList("story-bookmark-title");
+            heading.style.unityFontDefinition = FdBold();
+            heading.tooltip = heading.text;
+            content.Add(heading);
+            var position = new Label(playable ? $"第 {bookmark.episodeNum} 话 · 场景 {bookmark.sceneIndex + 1}/{sceneCount}" : "原剧情位置已失效");
+            position.AddToClassList("story-bookmark-position");
+            position.style.unityFontDefinition = Fd();
+            content.Add(position);
+            if (playable)
+            {
+                var track = new VisualElement();
+                track.AddToClassList("story-bookmark-track");
+                var progress = new VisualElement();
+                progress.style.width = Length.Percent(100f * ((bookmark.sceneIndex + (bookmark.dialogueIndex + 1f) / scene.d.Length) / sceneCount));
+                track.Add(progress);
+                content.Add(track);
+            }
+            if (!string.IsNullOrWhiteSpace(bookmark.previewText))
+            {
+                var snippet = new Label(bookmark.previewText);
+                snippet.AddToClassList("story-bookmark-snippet");
+                snippet.style.unityFontDefinition = Fd();
+                content.Add(snippet);
+            }
+
+            var actions = new VisualElement();
+            actions.AddToClassList("story-bookmark-actions");
+            content.Add(actions);
+            var jump = new Button(() =>
+            {
+                if (!StoryReplayService.StartBookmark(bookmark, onExit))
+                    toast?.Invoke("暂时无法回看这个书签");
+            }) { name = "bookmark-jump-" + bookmark.id };
+            jump.AddToClassList("story-bookmark-replay");
+            jump.style.unityFontDefinition = FdBold();
+            jump.Add(new TabletIconElement(TabletIconKind.Play, 16, InkPrimary));
+            var action = new Label("从这里回看") { pickingMode = PickingMode.Ignore };
+            jump.Add(action);
+            jump.SetEnabled(playable);
+            actions.Add(jump);
+            if (!bookmark.isAuto && onChanged != null)
+            {
+                var remove = new Button(() =>
+                    RailwayRenaissance.UI.Tablet.SystemShell.TabletConfirmDialog.Show(card, "删除书签", "确定删除这条剧情书签？", "删除", () =>
+                    {
+                        BookmarkManager.RemoveManual(bookmark.id);
+                        onChanged();
+                    })) { name = "bookmark-delete-" + bookmark.id, tooltip = "删除书签" };
+                remove.AddToClassList("story-bookmark-remove");
+                SetButtonIcon(remove, TabletIconKind.Trash, 18, new Color(.93f, .88f, .76f));
+                actions.Add(remove);
+            }
+            return card;
+        }
+
         public static void StyleAction(Button button, bool primary = false, bool danger = false)
         {
             button.style.minHeight = 48; button.style.minWidth = 112; button.style.marginRight = 10;

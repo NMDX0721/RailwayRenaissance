@@ -101,6 +101,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var text = Box(row, "music-setting-text"); Text(text, title, "music-setting-title");
             if (!string.IsNullOrEmpty(note)) Text(text, note, "music-setting-note");
             var field = new TextField { value = value ?? "", isDelayed = true, name = "music-set-" + key }; field.AddToClassList("music-settings-textfield"); row.Add(field);
+            SystemShell.TabletChineseInputRules.Preserve(field);
             field.RegisterValueChangedCallback(e => { if (e.target == field) changed(e.newValue); });
         }
 
@@ -284,9 +285,11 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var actions = Box(row, "music-settings-chips");
             var add = Chip(actions, "添加图片", () =>
             {
-                string error = MusicStageBackgrounds.AddFromPicker();
-                if (error != null) ShowToast(error);
-                RefreshSettings();
+                MusicStageBackgrounds.AddFromPickerAsync(error =>
+                {
+                    if (error != null) ShowToast(error);
+                    RefreshSettings();
+                });
             }, "music-bg-add");
             add.AddToClassList("music-settings-chip");
             if (state.stageBgIndex >= 0)

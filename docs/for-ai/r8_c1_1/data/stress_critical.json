@@ -1,0 +1,616 @@
+{
+ "method": "static: the existing A0/A100 lining shape key is evaluated under a temporary lateral width scale k of skin and lining (teeth/gum not widened) and a Mouth_A extrapolation j; critical = first state with a new crown penetration, flip, skin crossing or poke-out compared with the unstressed (k=1, j=1) state",
+ "axes": {
+  "k": "mouth width scale around the lips (test setting, not a verified mouth shape)",
+  "j": "Mouth_A extrapolation (j=1 is A100)"
+ },
+ "current_Mouth_A_range": {
+  "A": [
+   0,
+   100
+  ],
+  "tested_every_level": true
+ },
+ "static": {
+  "A": {
+   "k_down": {
+    "critical": 0.9766,
+    "last_supported": 0.9781,
+    "reasons": [
+     "crown_penetration"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 165,
+     "pen_other": 8,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 8,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 39,
+     "flipped_vs_original_bag": 302,
+     "edge_ratio_max": 4.855,
+     "edge_ratio_min": 0.395,
+     "edges_over_2x": 47,
+     "boundary_to_skin_mm": 0.0001
+    }
+   },
+   "k_up": {
+    "critical": 1.225,
+    "last_supported": 1.2234,
+    "reasons": [
+     "crown_penetration"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 120,
+     "pen_other": 7,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 7,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 35,
+     "flipped_vs_original_bag": 305,
+     "edge_ratio_max": 5.018,
+     "edge_ratio_min": 0.426,
+     "edges_over_2x": 44,
+     "boundary_to_skin_mm": 0.0001
+    }
+   },
+   "j_down": {
+    "critical": null,
+    "searched": [
+     0.5,
+     1.3
+    ],
+    "note": "no anomaly in the searched range"
+   },
+   "j_up": {
+    "critical": 1.0047,
+    "last_supported": 1.0031,
+    "reasons": [
+     "flipped_triangles"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 160,
+     "pen_other": 6,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 6,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 40,
+     "flipped_vs_original_bag": 300,
+     "edge_ratio_max": 5.599,
+     "edge_ratio_min": 0.399,
+     "edges_over_2x": 47,
+     "boundary_to_skin_mm": 0.0001
+    }
+   }
+  },
+  "B": {
+   "k_down": {
+    "critical": 0.9844,
+    "last_supported": 0.9859,
+    "reasons": [
+     "crown_penetration"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 146,
+     "pen_other": 9,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 9,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 39,
+     "flipped_vs_original_bag": 284,
+     "edge_ratio_max": 4.845,
+     "edge_ratio_min": 0.396,
+     "edges_over_2x": 42,
+     "boundary_to_skin_mm": 0.0001
+    }
+   },
+   "k_up": {
+    "critical": null,
+    "searched": [
+     0.6,
+     1.4
+    ],
+    "note": "no anomaly in the searched range"
+   },
+   "j_down": {
+    "critical": null,
+    "searched": [
+     0.5,
+     1.3
+    ],
+    "note": "no anomaly in the searched range"
+   },
+   "j_up": {
+    "critical": 1.0047,
+    "last_supported": 1.0031,
+    "reasons": [
+     "flipped_triangles"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 147,
+     "pen_other": 8,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 8,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 40,
+     "flipped_vs_original_bag": 281,
+     "edge_ratio_max": 5.599,
+     "edge_ratio_min": 0.399,
+     "edges_over_2x": 43,
+     "boundary_to_skin_mm": 0.0001
+    }
+   }
+  },
+  "C35": {
+   "k_down": {
+    "critical": 0.9953,
+    "last_supported": 0.9969,
+    "reasons": [
+     "crown_penetration"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 144,
+     "pen_other": 12,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 12,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 21,
+     "flipped_vs_original_bag": 188,
+     "edge_ratio_max": 4.224,
+     "edge_ratio_min": 0.394,
+     "edges_over_2x": 64,
+     "boundary_to_skin_mm": 0.0001
+    }
+   },
+   "k_up": {
+    "critical": null,
+    "searched": [
+     0.6,
+     1.4
+    ],
+    "note": "no anomaly in the searched range"
+   },
+   "j_down": {
+    "critical": 0.9031,
+    "last_supported": 0.9047,
+    "reasons": [
+     "crown_penetration"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 144,
+     "pen_other": 12,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 12,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 18,
+     "flipped_vs_original_bag": 184,
+     "edge_ratio_max": 3.911,
+     "edge_ratio_min": 0.403,
+     "edges_over_2x": 43,
+     "boundary_to_skin_mm": 0.0
+    }
+   },
+   "j_up": {
+    "critical": 1.0922,
+    "last_supported": 1.0906,
+    "reasons": [
+     "flipped_triangles"
+    ],
+    "at_critical": {
+     "pen_ring_zone": 146,
+     "pen_other": 9,
+     "pen_other_a3_forced": 0,
+     "pen_other_unforced": 9,
+     "skin_cross_other": 0,
+     "outside_skin_vertices": 0,
+     "outside_skin_max_mm": 0.0,
+     "flipped_vs_A0": 22,
+     "flipped_vs_original_bag": 192,
+     "edge_ratio_max": 4.536,
+     "edge_ratio_min": 0.342,
+     "edges_over_2x": 86,
+     "boundary_to_skin_mm": 0.0001
+    }
+   }
+  }
+ },
+ "re_solved": {
+  "C35_k0.8_j1.0": {
+   "0": {
+    "pen_ring_zone": 433,
+    "pen_other": 285,
+    "pen_other_a3_forced": 12,
+    "pen_other_unforced": 273,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 168,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 355,
+    "pen_other": 286,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 286,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 13,
+    "flipped_vs_original_bag": 187,
+    "edge_ratio_max": 3.485,
+    "edge_ratio_min": 0.358,
+    "edges_over_2x": 65,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k0.85_j1.0": {
+   "0": {
+    "pen_ring_zone": 243,
+    "pen_other": 110,
+    "pen_other_a3_forced": 15,
+    "pen_other_unforced": 95,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 169,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 202,
+    "pen_other": 75,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 75,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 15,
+    "flipped_vs_original_bag": 188,
+    "edge_ratio_max": 3.485,
+    "edge_ratio_min": 0.367,
+    "edges_over_2x": 60,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k0.9_j1.0": {
+   "0": {
+    "pen_ring_zone": 176,
+    "pen_other": 49,
+    "pen_other_a3_forced": 9,
+    "pen_other_unforced": 40,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 170,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 159,
+    "pen_other": 25,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 25,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 19,
+    "flipped_vs_original_bag": 190,
+    "edge_ratio_max": 4.505,
+    "edge_ratio_min": 0.376,
+    "edges_over_2x": 61,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k0.95_j1.0": {
+   "0": {
+    "pen_ring_zone": 164,
+    "pen_other": 32,
+    "pen_other_a3_forced": 11,
+    "pen_other_unforced": 21,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 171,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 156,
+    "pen_other": 15,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 15,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 19,
+    "flipped_vs_original_bag": 189,
+    "edge_ratio_max": 4.384,
+    "edge_ratio_min": 0.385,
+    "edges_over_2x": 63,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.2_j1.0": {
+   "0": {
+    "pen_ring_zone": 114,
+    "pen_other": 6,
+    "pen_other_a3_forced": 2,
+    "pen_other_unforced": 4,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 166,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 111,
+    "pen_other": 2,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 2,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 20,
+    "flipped_vs_original_bag": 190,
+    "edge_ratio_max": 4.711,
+    "edge_ratio_min": 0.396,
+    "edges_over_2x": 67,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.0_j0.6": {
+   "0": {
+    "pen_ring_zone": 149,
+    "pen_other": 28,
+    "pen_other_a3_forced": 10,
+    "pen_other_unforced": 18,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 171,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 144,
+    "pen_other": 12,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 12,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 13,
+    "flipped_vs_original_bag": 184,
+    "edge_ratio_max": 3.521,
+    "edge_ratio_min": 0.459,
+    "edges_over_2x": 28,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.0_j0.75": {
+   "0": {
+    "pen_ring_zone": 149,
+    "pen_other": 28,
+    "pen_other_a3_forced": 10,
+    "pen_other_unforced": 18,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 171,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 146,
+    "pen_other": 11,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 11,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 15,
+    "flipped_vs_original_bag": 189,
+    "edge_ratio_max": 3.516,
+    "edge_ratio_min": 0.429,
+    "edges_over_2x": 33,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.0_j0.9": {
+   "0": {
+    "pen_ring_zone": 149,
+    "pen_other": 28,
+    "pen_other_a3_forced": 10,
+    "pen_other_unforced": 18,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 171,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 146,
+    "pen_other": 11,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 11,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 19,
+    "flipped_vs_original_bag": 187,
+    "edge_ratio_max": 3.939,
+    "edge_ratio_min": 0.428,
+    "edges_over_2x": 51,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.0_j1.1": {
+   "0": {
+    "pen_ring_zone": 149,
+    "pen_other": 28,
+    "pen_other_a3_forced": 10,
+    "pen_other_unforced": 18,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 171,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 146,
+    "pen_other": 9,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 9,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 21,
+    "flipped_vs_original_bag": 189,
+    "edge_ratio_max": 4.515,
+    "edge_ratio_min": 0.335,
+    "edges_over_2x": 81,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.0_j1.2": {
+   "0": {
+    "pen_ring_zone": 149,
+    "pen_other": 28,
+    "pen_other_a3_forced": 10,
+    "pen_other_unforced": 18,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 171,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 146,
+    "pen_other": 9,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 9,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 23,
+    "flipped_vs_original_bag": 189,
+    "edge_ratio_max": 4.791,
+    "edge_ratio_min": 0.281,
+    "edges_over_2x": 99,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k0.8_j0.75": {
+   "0": {
+    "pen_ring_zone": 433,
+    "pen_other": 285,
+    "pen_other_a3_forced": 12,
+    "pen_other_unforced": 273,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 168,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 376,
+    "pen_other": 274,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 274,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 11,
+    "flipped_vs_original_bag": 184,
+    "edge_ratio_max": 3.292,
+    "edge_ratio_min": 0.47,
+    "edges_over_2x": 34,
+    "boundary_to_skin_mm": 0.0001
+   }
+  },
+  "C35_k1.2_j1.1": {
+   "0": {
+    "pen_ring_zone": 114,
+    "pen_other": 6,
+    "pen_other_a3_forced": 2,
+    "pen_other_unforced": 4,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 0,
+    "flipped_vs_original_bag": 166,
+    "edge_ratio_max": 1.0,
+    "edge_ratio_min": 1.0,
+    "edges_over_2x": 0,
+    "boundary_to_skin_mm": 0.0001
+   },
+   "100": {
+    "pen_ring_zone": 111,
+    "pen_other": 2,
+    "pen_other_a3_forced": 0,
+    "pen_other_unforced": 2,
+    "skin_cross_other": 0,
+    "outside_skin_vertices": 0,
+    "outside_skin_max_mm": 0.0,
+    "flipped_vs_A0": 20,
+    "flipped_vs_original_bag": 191,
+    "edge_ratio_max": 4.978,
+    "edge_ratio_min": 0.361,
+    "edges_over_2x": 82,
+    "boundary_to_skin_mm": 0.0001
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+# Ignore huge Unity temp & library folders
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+Recordings/
+
+# Ignore Cloud & Temp upload sync folders
+.tmp.driveupload/
+*.tmp
+*.driveupload
+
+# Ignore AI model weights & heavy datasets
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.h5
+*.ckpt
+*.tflite
+*.weights
+*.model
+
+# Ignore heavy media, asset bundles & archives
+*.resS
+*.assetbundle
+*.bundle
+*.mp4
+*.mov
+*.wav
+*.flac
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
+*.iso
+
+# Ignore compiled binaries
+*.dll
+*.pdb
+*.exe
+*.so
+*.dylib

@@ -21,7 +21,7 @@ public static class NF5KCoolingReview
         public string[] conflicts;
     }
 
-    [MenuItem("Railway/NF-5K/Build Cooling Review")]
+    [MenuItem("Tools/NF-5K/Build Cooling Review")]
     public static void Build()
     {
         Directory.CreateDirectory(Output);

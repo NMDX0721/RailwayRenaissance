@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "key": "WF_ZhangHandcar",
+  "limits": [
+    [
+      -0.9570000171661377,
+      0.9570000171661377
+    ],
+    [
+      -0.8355000019073486,
+      0.8355000019073486
+    ],
+    [
+      -0.011278554797172546,
+      1.349000096321106
+    ]
+  ],
+  "source_axes": "West/South/Up; metres",
+  "markers": [
+    "ZC_Center",
+    "ZC_East",
+    "ZC_North",
+    "ZC_Up"
+  ],
+  "slots": [
+    {
+      "node": "T01_Frame",
+      "materials": [
+        "WF_Zhang_Metal",
+        "WF_Zhang_Body"
+      ]
+    },
+    {
+      "node": "T02_Iron_Wheels",
+      "materials": [
+        "WF_Zhang_Metal"
+      ]
+    },
+    {
+      "node": "T03_Lever_and_Handles",
+      "materials": [
+        "WF_Zhang_Metal",
+        "WF_Zhang_Body"
+      ]
+    },
+    {
+      "node": "T04_Railway_Toolbox",
+      "materials": [
+        "WF_Zhang_Metal"
+      ]
+    }
+  ],
+  "components": 4,
+  "tris": 3460,
+  "boxes": []
+}

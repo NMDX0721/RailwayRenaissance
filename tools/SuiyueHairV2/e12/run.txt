@@ -1,0 +1,8 @@
+[D] upper-lid vertices retargeted 845 (max change vs C 3.77 mm), with Blink normal deltas 521
+[D] backing patch 611 verts, 652 tris
+
+lab hair copy: removed 7 sliver triangle(s) around hair triangle 283222
+protection: rest positions and normals of all 232125 original vertices identical to official: True; skin triangles identical: True
+  key Blink: 845 original vertices differ from C; world x -0.074..-0.006, y 1.546..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 0
+  key Blink_L: 845 original vertices differ from C; world x -0.074..-0.006, y 1.546..1.581; on the right side (x>0): 0, in the lip band (y<1.52): 0
+  max |Blink - (Blink_L + Blink_R)|: D 0.0000 mm, C 0.0000 mm

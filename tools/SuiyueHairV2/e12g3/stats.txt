@@ -1,0 +1,38 @@
+fix85 timing runs, guard=0: 20 runs; min peak 93.0; peak<99: 4; peak<92: 0; no frame b>=99: 4
+fix85 timing runs, guard=1: 20 runs; min peak 99.9; peak<99: 0; peak<92: 0; no frame b>=99: 0
+  fps 20: plain T2 peak min 93.0, frames>=99 [0, 0, 1, 1] | guard peak min 100.0, extra ms [0.0, 10.0, 22.5, 35.0]; dt mean 50.0 max 50 ms
+  fps 30: plain T2 peak min 98.5, frames>=99 [0, 1, 1, 1] | guard peak min 99.9, extra ms [0.0, 0.0, 0.0, 14.2]; dt mean 33.3 max 33 ms
+  fps 60: plain T2 peak min 100.0, frames>=99 [1, 1, 2, 2] | guard peak min 100.0, extra ms [0.0, 0.0, 0.0, 0.0]; dt mean 16.7 max 22 ms
+  fps 120: plain T2 peak min 100.0, frames>=99 [3, 3, 3, 4] | guard peak min 100.0, extra ms [0.0, 0.0, 0.0, 0.0]; dt mean 8.3 max 8 ms
+  fps jitter: plain T2 peak min 97.2, frames>=99 [0, 1, 1, 2] | guard peak min 100.0, extra ms [0.0, 0.0, 16.1, 26.9]; dt mean 23.6 max 72 ms
+
+plain T2 event times at 60 fps phase 0 (game ms): first b>1 / first b>=99 / last b>=99 / b<1 again
+  fix85 0.0 50.012 66.674 200.005
+  cancel50 0.0 49.995 66.666 199.997
+
+runs: 114 ; invariant violations (final<=smoothed, final=0 at b>=92, renderer weight == logged): []
+
+max per-frame upper-lid vertex step mm (closing = up to Blink peak frame, opening = after):
+  t_fix85_60_p00_g0: closing G2c 10.24 vs G0 8.37 | opening G2c 5.86 vs G0 4.63
+  t_cancel50_60_p00_g0: closing G2c 10.24 vs G0 8.36 | opening G2c 5.29 vs G0 4.63
+  t_drop130_60_p00_g0: closing G2c 10.23 vs G0 8.36 | opening G2c 5.86 vs G0 4.63
+  t_double_60_p00_g0: closing G2c 10.25 vs G0 8.37 | opening G2c 10.24 vs G0 8.36
+  t_fix85_30_p00_g0: closing G2c 13.33 vs G0 11.37 | opening G2c 10.34 vs G0 8.49
+
+cancel50@60 rows: t, blink, req, smoothed, final, aperture, aperture without coordinator
+      0    9.1   85   85.0   85.0  26.60  26.60
+     17   45.5   85   85.0   85.0  15.70  15.70
+     33   85.5   85   85.0    4.4   1.80   4.00
+     50   99.9   85   85.0    0.0   0.00   0.60
+     67  100.0    0   74.4    0.0   0.00   0.40
+     83   93.0    0   65.1    0.0   0.50   1.20
+    100   74.5    0   57.0   17.8   5.40   6.10
+    117   52.4    0   49.9   46.6  12.70  12.80
+    133   31.8    0   43.6   43.6  19.00  19.00
+    150   15.9    0   38.2   38.2  23.80  23.80
+    167    5.7    0   33.4   33.4  26.80  26.80
+    183    1.0    0   29.3   29.3  28.20  28.20
+    200    0.0    0   25.6   25.6  28.50  28.50
+    217    0.0    0   22.4   22.4  28.40  28.40
+    233    0.0    0   19.6   19.6  28.40  28.40
+    250    0.0    0   17.2   17.2  28.30  28.30

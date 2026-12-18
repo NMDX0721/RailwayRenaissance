@@ -1,0 +1,116 @@
+{
+ "nonmanifold_edges": 1,
+ "nonmanifold_positions_mm_abs": [
+  [
+   [
+    -2.5,
+    -1464.1,
+    -67.3
+   ],
+   [
+    -1.3,
+    -1462.4,
+    -67.0
+   ],
+   3
+  ]
+ ],
+ "degenerate_faces": 396,
+ "patch_vs_rest_intersections": 1,
+ "cav_examples": [],
+ "intersects_with_class": {
+  "0": 1
+ },
+ "intersection_examples_mm": [
+  [
+   10.8,
+   -81.1,
+   14.7
+  ]
+ ],
+ "patch_self_intersections": 0,
+ "self_examples_mm": [],
+ "self_tags": [],
+ "details": [
+  {
+   "kind": "patch_vs_rest",
+   "region": "skin",
+   "newface": 360103,
+   "newverts": [
+    219544,
+    12772,
+    12722
+   ],
+   "newtag": [
+    -1,
+    -1
+   ],
+   "newco": [
+    [
+     11.54,
+     -1501.34,
+     -81.39
+    ],
+    [
+     11.96,
+     -1504.43,
+     -80.15
+    ],
+    [
+     8.83,
+     -1504.5,
+     -81.76
+    ]
+   ],
+   "otherface": 286338,
+   "otherverts": [
+    12773,
+    12782,
+    12779
+   ],
+   "otherco": [
+    [
+     11.66,
+     -1502.57,
+     -80.93
+    ],
+    [
+     10.46,
+     -1505.57,
+     -80.21
+    ],
+    [
+     10.08,
+     -1506.15,
+     -80.45
+    ]
+   ]
+  }
+ ],
+ "new_faces": 1379,
+ "shared_boundary_false_positives": 37,
+ "teeth_verts": 3240,
+ "teeth_visible_at_rest": {
+  "yaw0_pit-35": 0,
+  "yaw0_pit-20": 0,
+  "yaw0_pit0": 0,
+  "yaw0_pit15": 0,
+  "yaw20_pit-35": 0,
+  "yaw20_pit-20": 0,
+  "yaw20_pit0": 0,
+  "yaw20_pit15": 0,
+  "yaw40_pit-35": 0,
+  "yaw40_pit-20": 0,
+  "yaw40_pit0": 0,
+  "yaw40_pit15": 0,
+  "yaw-20_pit-35": 0,
+  "yaw-20_pit-20": 0,
+  "yaw-20_pit0": 0,
+  "yaw-20_pit15": 0,
+  "yaw-40_pit-35": 0,
+  "yaw-40_pit-20": 0,
+  "yaw-40_pit0": 0,
+  "yaw-40_pit15": 0
+ },
+ "teeth_visible_total_cams_gt0": 0
+}

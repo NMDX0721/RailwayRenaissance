@@ -315,7 +315,7 @@ public static class BoardingProbe
             }
             Object.Destroy(mark);
             // the same rig reader on the other human models
-            foreach (var path in new[] { "Assets/Models/Characters/Suiyue/Suiyue_Base.fbx", "Assets/Models/Characters/Protagonist/Protagonist.fbx" })
+            foreach (var path in new[] { "Assets/Models/Characters/Suiyue/Suiyue_Meshy_Base.fbx", "Assets/Models/Characters/Protagonist/Protagonist.fbx" })
             {
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (asset == null) { Log("RIG missing " + path); continue; }
                 var one = Object.Instantiate(asset, new Vector3(0f, -50f, 0f), Quaternion.identity);

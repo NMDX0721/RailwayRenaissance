@@ -1,0 +1,234 @@
+{
+ "fbx": "D:/Unity Project/RailwayRenaissance/Assets/Models/Characters/Suiyue/Suiyue_Meshy_Base.fbx",
+ "sha256": "a2a0fcefb6a5e9051ee27291081dcb82bbbd0a7148cfccfce3be7ac0293554b1",
+ "git_last_commit_for_file": "6d9bd6ae5",
+ "repo_head": "8b0155798",
+ "verts": 232351,
+ "faces": 372060,
+ "shape_keys": 21,
+ "offset_field": {
+  "verts": 4292,
+  "max_mm": 3.685,
+  "mean_mm": 0.489,
+  "world_abs_max_xyz_mm": [
+   0.0,
+   3.685,
+   0.0
+  ],
+  "bbox_world": [
+   [
+    -0.032,
+    -0.086,
+    1.472
+   ],
+   [
+    0.031,
+    -0.062,
+    1.497
+   ]
+  ],
+  "knee_head_nonzero": 4292,
+  "identical_in_all_9": 4292,
+  "verts_in_eye_box": 0
+ },
+ "legit_remainder_on_C_after_subtract_mm": {
+  "Blink": {
+   "max": 0.0,
+   "mean": 0.0,
+   "verts_gt0p05": 0
+  },
+  "Blink_L": {
+   "max": 0.0,
+   "mean": 0.0,
+   "verts_gt0p05": 0
+  },
+  "Blink_R": {
+   "max": 0.0,
+   "mean": 0.0,
+   "verts_gt0p05": 0
+  }
+ },
+ "before": {
+  "lip": {
+   "Blink": {
+    "mean": 0.1748,
+    "p99": 1.9923,
+    "max": 3.685
+   },
+   "Blink_L": {
+    "mean": 0.1748,
+    "p99": 1.9923,
+    "max": 3.685
+   },
+   "Blink_R": {
+    "mean": 0.1748,
+    "p99": 1.9923,
+    "max": 3.685
+   }
+  },
+  "lip_L_plus_R": {
+   "mean": 0.3496,
+   "p99": 3.9847,
+   "max": 7.3699
+  },
+  "resid": {
+   "max_mm": 3.685,
+   "gt0p01": 3731,
+   "gt0p1": 3105,
+   "argmax": 34145
+  }
+ },
+ "after": {
+  "lip": {
+   "Blink": {
+    "mean": 0.0,
+    "p99": 0.0,
+    "max": 0.0002
+   },
+   "Blink_L": {
+    "mean": 0.0,
+    "p99": 0.0,
+    "max": 0.0002
+   },
+   "Blink_R": {
+    "mean": 0.0,
+    "p99": 0.0,
+    "max": 0.0002
+   }
+  },
+  "lip_L_plus_R": {
+   "mean": 0.0,
+   "p99": 0.0,
+   "max": 0.0004
+  },
+  "resid": {
+   "max_mm": 0.0002,
+   "gt0p01": 0,
+   "gt0p1": 0,
+   "argmax": 222035
+  },
+  "resid_locations_top": [
+   {
+    "i": 224661,
+    "world": [
+     0.0003,
+     -0.0696,
+     1.4728
+    ],
+    "mm": 0.0002
+   },
+   {
+    "i": 223637,
+    "world": [
+     0.031,
+     -0.0657,
+     1.4889
+    ],
+    "mm": 0.0002
+   },
+   {
+    "i": 222035,
+    "world": [
+     -0.0273,
+     -0.0641,
+     1.4816
+    ],
+    "mm": 0.0002
+   },
+   {
+    "i": 222716,
+    "world": [
+     0.0205,
+     -0.0677,
+     1.4803
+    ],
+    "mm": 0.0002
+   },
+   {
+    "i": 224295,
+    "world": [
+     0.0209,
+     -0.0675,
+     1.4805
+    ],
+    "mm": 0.0002
+   }
+  ]
+ },
+ "integrity": {
+  "keys_unchanged": [
+   "Basis",
+   "Knee_Flex_Left",
+   "Knee_Flex_Right",
+   "Eye_Smile",
+   "Eye_Wide",
+   "Brow_Up",
+   "Brow_Angry",
+   "Brow_Sad",
+   "Mouth_Smile",
+   "Mouth_Sad",
+   "Mouth_Pout",
+   "Middle_Web_Left",
+   "Middle_Web_Right",
+   "Mouth_A",
+   "Mouth_I",
+   "Mouth_U",
+   "Mouth_E",
+   "Mouth_O"
+  ],
+  "keys_changed": [
+   [
+    "Blink",
+    4292,
+    3.685
+   ],
+   [
+    "Blink_L",
+    4292,
+    3.685
+   ],
+   [
+    "Blink_R",
+    4292,
+    3.685
+   ]
+  ],
+  "basis_identical": true,
+  "mesh_vertices_identical": true,
+  "changed_verts_subset_of_C": true,
+  "mouth_keys_unchanged": true,
+  "topology_hash": {
+   "loops": "d3d798818482",
+   "poly_starts": "dc7b336a1026",
+   "n_edges": 597952,
+   "n_polys": 372060,
+   "n_loops": 1116180
+  },
+  "uv_hash": [
+   [
+    "UVMap",
+    "79b9aef06b4c"
+   ]
+  ],
+  "vertex_groups": 57,
+  "skin_weight_hash": "c9c08aa91c4b",
+  "objects": [
+   "Armature:ARMATURE",
+   "c:CAMERA",
+   "Suiyue_Body:MESH",
+   "Suiyue_Hair:MESH"
+  ],
+  "fbx_file_sha256_unchanged": true
+ },
+ "other_keys_with_same_shared_offset": [
+  "Knee_Flex_Left",
+  "Knee_Flex_Right",
+  "Eye_Smile",
+  "Eye_Wide",
+  "Brow_Up",
+  "Brow_Angry",
+  "Brow_Sad",
+  "Middle_Web_Left",
+  "Middle_Web_Right"
+ ]
+}

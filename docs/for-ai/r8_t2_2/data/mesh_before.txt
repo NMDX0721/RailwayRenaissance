@@ -1,0 +1,4 @@
+MESH Suiyue_Teeth_Upper: tris 8080 verts 7776 boundary 0 nonmanifold 0 inconsistent-winding 0 degenerate 0 loose 0 folded-edges(>150deg) 0 volume 1422.7 mm3
+MESH Suiyue_Teeth_Lower: tris 8080 verts 7776 boundary 0 nonmanifold 0 inconsistent-winding 0 degenerate 0 loose 0 folded-edges(>150deg) 0 volume 1111.4 mm3 | flipped vs rest at A=.25/.5/.75/1: 0/0/0/0
+MESH Suiyue_Gum_Upper: tris 2328 verts 2318 boundary 0 nonmanifold 0 inconsistent-winding 0 degenerate 0 loose 0 folded-edges(>150deg) 75 volume 1309.7 mm3
+MESH Suiyue_Gum_Lower: tris 2352 verts 2342 boundary 0 nonmanifold 0 inconsistent-winding 0 degenerate 0 loose 0 folded-edges(>150deg) 67 volume 562.0 mm3 | flipped vs rest at A=.25/.5/.75/1: 0/0/0/0

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
+using RailwayRenaissance.UI.Tablet.Account;
+using RailwayRenaissance.UI.Tablet.SystemShell;
 using static RailwayRenaissance.UI.Tablet.TabletUIHelper;
 
 namespace RailwayRenaissance.UI.Tablet.Apps
@@ -15,6 +17,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     {
         // ---- 配色（浅色，对照 HyperOS 相册）----
         private static readonly Color GBg = new Color(0.949f, 0.949f, 0.953f, 1f);
+        private const string AccountAppId = "gallery";
         private static readonly Color GCard = Color.white;
         private static readonly Color GSide = new Color(0.98f, 0.98f, 0.985f, 1f);
         private static readonly Color GInk = new Color(0.08f, 0.08f, 0.09f, 1f);
@@ -237,9 +240,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             var ov = new VisualElement { name = "gallery-top-overlay" };
             ov.style.position = Position.Absolute; ov.style.left = 0; ov.style.right = 0; ov.style.top = 0;
             ov.style.height = inset + TopBarHeight; ov.style.paddingTop = inset;
-            ov.style.backgroundColor = new Color(GBg.r, GBg.g, GBg.b, 0.55f);
-            var blur = new FilterFunction(FilterFunctionType.Blur); blur.AddParameter(new FilterParameter(22f));
-            ov.style.backdropFilter = new List<FilterFunction> { blur };
+            ov.style.backgroundColor = new Color(GBg.r, GBg.g, GBg.b, Application.isMobilePlatform ? 0.78f : 0.55f);
+            if (!Application.isMobilePlatform)
+            {
+                var blur = new FilterFunction(FilterFunctionType.Blur); blur.AddParameter(new FilterParameter(22f));
+                ov.style.backdropFilter = new List<FilterFunction> { blur };
+            }
             ov.Add(BuildTopBar());
             return ov;
         }
@@ -292,7 +298,45 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             }
             bool searchable = s_page == "photos" || s_page == "album";
             if (searchable) bar.Add(CircleButton(s_searchOpen ? TabletIconKind.Close : TabletIconKind.Search, "搜索", () => { s_searchOpen = !s_searchOpen; if (!s_searchOpen) s_filter = ""; Render(); }));
+            if (!detail) bar.Add(BuildAlbumAccount());
             return bar;
+        }
+
+        private static Button BuildAlbumAccount()
+        {
+            var profile = TabletXiaomiSignIn.IsSignedIn(AccountAppId) ? AccountService.Profile : null;
+            var button = new Button
+            {
+                name = "gallery-account",
+                tooltip = profile == null ? "登录以启用个人相册头像" : "个人相册 · " + profile.nickname
+            };
+            button.style.width = button.style.height = 44;
+            button.style.flexShrink = 0;
+            button.style.alignItems = Align.Center;
+            button.style.justifyContent = Justify.Center;
+            button.style.backgroundColor = GCard;
+            button.style.borderLeftWidth = button.style.borderRightWidth = button.style.borderTopWidth = button.style.borderBottomWidth = 0;
+            Round(button, 22);
+            VisualElement face = profile == null ? new TabletIconElement(TabletIconKind.Person, 21, GInk) : TabletAvatar.Build(profile, 32);
+            face.pickingMode = PickingMode.Ignore;
+            button.Add(face);
+            button.clicked += () =>
+            {
+                if (TabletXiaomiSignIn.IsSignedIn(AccountAppId))
+                {
+                    TabletConfirmDialog.Show(button, "退出相册账号", "相册照片和收藏仍保留在本机。", "退出", () =>
+                    {
+                        TabletXiaomiSignIn.SignOut(AccountAppId);
+                        Render();
+                    });
+                    return;
+                }
+                TabletXiaomiSignIn.Request(button, AccountAppId, "相册", new Color(0.78f, 0.34f, 0.43f), ok =>
+                {
+                    if (ok && button.panel != null) Render();
+                }, TabletXiaomiSignIn.Verification.Phone);
+            };
+            return button;
         }
 
         // ================= 网格 =================

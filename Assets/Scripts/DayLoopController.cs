@@ -11,6 +11,7 @@ public static class DayLoopController
     /// <summary>自动存档槽（独立于手动存档槽 0..MaxSlots-1，避免覆盖玩家存档）。</summary>
     public const int AutoSaveSlot = 99;
 
+    [System.Serializable]
     public struct DayReport
     {
         public int Day;                 // 刚结算完的那一天
@@ -23,6 +24,7 @@ public static class DayLoopController
         public string EventDescription;
         public bool GoalCompleted;
         public string Tone;
+        public string OperationsStoryNotice;
         public string TrustLine;        // 五线定性反馈
         public string FinanceLine;
         public string SandLine;
@@ -32,6 +34,12 @@ public static class DayLoopController
 
     public static DayReport LastReport { get; private set; }
     public static bool HasReport { get; private set; }
+
+    public static void RestoreReport(DayReport report, int currentDay)
+    {
+        HasReport = report.Day > 0 && report.Day == currentDay - 1;
+        LastReport = HasReport ? report : default;
+    }
 
     /// <summary>结束当天：结算并生成日报，随后自动存档。</summary>
     public static DayReport EndDay()
@@ -49,6 +57,7 @@ public static class DayLoopController
             PassengerDelta = GameData.DailyPassengerChange,
             EventTitle = result.EventTitle,
             EventDescription = result.EventDescription,
+            OperationsStoryNotice = result.OperationsStoryNotice,
             GoalCompleted = result.GoalCompleted,
             Tone = result.Tone,
             TrustLine = DescribeTrend(GameData.DailyTrustChange, "乡里反映渐好", "口碑基本持平", "有人对班次颇有微词"),
@@ -60,7 +69,7 @@ public static class DayLoopController
 
         LastReport = report;
         HasReport = true;
-        TryAutoSave();
+        SaveOperations();
         return report;
     }
 
@@ -105,7 +114,7 @@ public static class DayLoopController
         return "沙能公司在沿线声势很大，需认真应对";
     }
 
-    private static void TryAutoSave()
+    public static void SaveOperations()
     {
         try
         {

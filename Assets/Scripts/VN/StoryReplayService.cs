@@ -5,6 +5,20 @@ public static class StoryReplayService
 {
     public static void OpenLibrary() => GameMainUI.OpenTabletApp("归途");
 
+    public static bool StartBookmark(BookmarkManager.Bookmark bookmark, System.Action onExit = null)
+    {
+        if (RailwayRenaissance.Cab.AtoLineLauncher.Running)
+            return VNManager.TryReplayWorldBookmark(bookmark, GameMainUI.CaptureBookmarkReturn());
+
+        if (!BookmarkManager.JumpToBookmark(bookmark)) return false;
+        PlayerPrefs.SetInt("VN_FromGameMain", 1);
+        PlayerPrefs.Save();
+        onExit?.Invoke();
+        GameMainUI.Instance?.Hide();
+        SceneManager.LoadScene("VN_Test");
+        return true;
+    }
+
     public static void StartEpisode(string scriptName)
     {
         if (Resources.Load<TextAsset>("Scripts/" + scriptName) == null) return;

@@ -500,7 +500,7 @@ AVOID:
 
 ### 1.5 苏星柠（`xingning`）
 
-> **2026-11-26 角色重塑与主画入库定稿**：由原 22 岁男大学生全面重构为 **16 岁・精力溢出・一肚子坏点子・带破坏欲与护食独占欲的野生机车棚少女「苏星柠」**（日常称呼：**星柠 / 阿柠 / 柠子**，**名称与昵称全线严禁出现「小」字**；同步绑定「`3 cm` 迷你小鼠城误毁惹祸少女」支线）。`Assets/Resources/characters/xingning_normal.png`（`1024×1536` 透明底）已抠净边缘入库并全链路绑定；另有 4 张衍生场景/表情 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`。详尽人设与剧情衔接见 [苏星柠人物档案](../设定/苏星柠_人物背景与剧情衔接.md)。
+> **2026-11-26 角色重塑与主画入库定稿**：由原 22 岁男大学生全面重构为 **26 岁・精力溢出・一肚子坏点子・带破坏欲与护食独占欲的野生机车棚少女「苏星柠」**（日常称呼：**星柠 / 阿柠 / 柠子**，**名称与昵称全线严禁出现「小」字**；同步绑定「`3 cm` 迷你小鼠城误毁惹祸少女」支线）。`Assets/Resources/characters/xingning_normal.png`（`1024×1536` 透明底）已抠净边缘入库并全链路绑定；另有 4 张衍生场景/表情 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`。详尽人设与剧情衔接见 [苏星柠人物档案](../设定/苏星柠_人物背景与剧情衔接.md)。
 
 **VN 立绘文件**：`Assets/Resources/characters/xingning_normal.png`（✅ `1024×1536` 透明底全身母图已入库；后续补全 `xingning_{表情}.png`）  
 **备用 CG 候选目录**：`tools/vn/xingning_candidates_20261126/`（含车棚蓝图涂鸦、铁凳霸座/踩凳、以及待修站牌的深夜 `3 cm` 小屋修补 CG）  
@@ -513,15 +513,15 @@ AVOID:
 full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
 clean modern Japanese anime visual novel cel-shading with crisp highlights matching modern Key / Kyoto Animation heroine illustration quality (same lineweight and lighting warmth as Asakawa Akari),
 
-CHARACTER: Su Xingning (苏星柠 / ID: xingning), a clever, spirited, mischievous 16-year-old Chinese apprentice railway mechanic girl (~150cm petite agile frame) — lively wit and hidden territorial possessiveness portrayed with grounded visual novel realism rather than tacky neon punk.
+CHARACTER: Su Xingning (苏星柠 / ID: xingning), a clever, spirited, mischievous 26-year-old Chinese apprentice railway mechanic girl (~150cm petite agile frame) — lively wit and hidden territorial possessiveness portrayed with grounded visual novel realism rather than tacky neon punk.
 
 POSE & PROPS (定稿站姿):
-- Youthful 16-year-old proportions standing in a bouncy contrapposto stance
+- Youthful 26-year-old proportions standing in a bouncy contrapposto stance
 - Lowered right arm (left side of frame) wraps all five fingers firmly around a realistic heavy steel adjustable wrench wrapped cleanly with crimson-red cloth grip tape
 - Raised left hand (right side of frame) near shoulder height pinches and displays a chunky antique hexagonal brass nut between thumb and forefinger, with pinky curled naturally inward
 
 FACE & HAIR:
-- Clean clear 16-year-old anime face (#FFF0E8) with NO nose bandage and NO exaggerated monster grin; bright sparkling slightly upturned amber eyes (#D89226/#F2C14E) and sly closed-lip half-smile full of clever mischief
+- Clean clear 26-year-old anime face (#FFF0E8) with NO nose bandage and NO exaggerated monster grin; bright sparkling slightly upturned amber eyes (#D89226/#F2C14E) and sly closed-lip half-smile full of clever mischief
 - Messy lively warm chestnut-brown short bob hair (#3D2820) with ONE curved crown ahoge and TWO sleek muted terracotta-orange metal hairpins (#D65C2E) clipped neatly on one side; NO hat on head, NO ribbons
 - Vintage brass-framed round mechanic goggles (#C99D48) hanging comfortably around neck over open shirt collar
 
@@ -557,7 +557,7 @@ OUTFIT (浅鼠尾草绿 × 炭黑背带裤):
 
 - **探索站区小人四向帧表（`char_xingning_{idle|walk}`，4 列 × 4 行，总尺寸 `128×192` px）**：
 ```text
-Sprite sheet of 16-year-old petite mischievous workshop apprentice girl Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Sprite sheet of 26-year-old petite mischievous workshop apprentice girl Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
 Dimensions: 128x192 pixels total grid (4 columns x 4 rows, each cell strictly 32x48 pixels).
 Layout: Row 1 facing down, Row 2 facing up, Row 3 facing left, Row 4 facing right; Column 1 standing idle, Columns 2 to 4 four-frame walking cycle with bouncy energetic leg and arm stride.
 Element details: messy warm chestnut short bob (#3D2820) with curved crown ahoge and twin muted orange hairpins (#D65C2E), brass goggles (#C99D48) around neck (NO hat on head), muted sage-green rolled-sleeve shirt (#A3A85A) under faded charcoal bib overalls (#2B333E) with striped rag in pocket and navy cap clipped at hip, chunky black-brown boots (#1B1E23), heavy steel wrench (#C8CED6) with red cloth grip (#B83A34) held steadily in right hand.
@@ -568,7 +568,7 @@ No anti-aliasing on edges, no baked floor shadow blur; crisp pixel boundaries sq
 
 - **探索对话 256×256 头像（`Assets/Resources/Art/Explore/Characters/char_xingning_portrait.png`）**：
 ```text
-Dialogue bust portrait of 16-year-old mischievous female mechanic apprentice Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dialogue bust portrait of 26-year-old mischievous female mechanic apprentice Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
 Dimensions: 256x256 pixels, head and upper shoulders centered horizontally with a 16px margin above crown (including ahoge).
 Layout: clever three-quarter view; messy warm chestnut short hair (#3D2820) with twin muted orange hairpins (#D65C2E) and top ahoge, warm fair face (#FFF0E8), sparkling slightly upturned amber eyes (#D89226) and sly half-smile, muted sage-green shirt collar (#A3A85A) with brass mechanic goggles (#C99D48) resting around neck, top of charcoal overall bib (#2B333E) with small notebook & red pencil peeking from chest pocket.
 Colors: shirt #A3A85A, overalls #2B333E, hair #3D2820, pins #D65C2E, goggles #C99D48, skin #FFF0E8, pocket red #B83A34.
@@ -576,7 +576,7 @@ Background: pure transparent, output as PNG with alpha channel.
 No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching the railway workshop aesthetic.
 ```
 
-**叙事定位**：12 岁翻墙入车棚拆零件偷师四年、16 岁把 NF-5K 当成自己私有老窝的雾峰野生小恶魔技工学徒；精力过剩、坏点子极多、带破坏欲与护食独占欲，却拥有 5 级驾驶与机械盲听天赋，同时也是「`3 cm` 迷你小鼠城误毁惹祸少女」。
+**叙事定位**：22 岁翻墙入车棚拆零件偷师四年、26 岁把 NF-5K 当成自己私有老窝的雾峰野生小恶魔技工学徒；精力过剩、坏点子极多、带破坏欲与护食独占欲，却拥有 5 级驾驶与机械盲听天赋，同时也是「`3 cm` 迷你小鼠城误毁惹祸少女」。
 
 ---
 
@@ -854,7 +854,7 @@ NEGATIVE: no military uniform, no North Korean party pin on suit (civilian acade
 pixel art, 16-bit retro style, transparent background, STARDEW VALLEY STYLE, AI assistant avatar.
 
 DESIGN ELEMENTS:
-- 13-year-old anime girl AI assistant (参考图：黑长直发系红色蝴蝶结、琥珀色大眼)
+- 23-year-old anime girl AI assistant (参考图：黑长直发系红色蝴蝶结、琥珀色大眼)
 - Black zip-up jacket + white sailor school uniform + red bow tie
 - Black pleated skirt with red stripe, backpack, holding a tablet
 - Innocent curious student expression, slightly surprised open mouth
@@ -864,10 +864,10 @@ DESIGN ELEMENTS:
 AVOID:
 - Robot/mechanical appearance (this is a humanoid hologram girl)
 - Cold or threatening appearance
-- Oversized adult proportions (keep 13yo petite body)
+- Oversized adult proportions (keep 23yo petite body)
 ```
 
-### 1.8.1 岁月专属表情清单（13岁少女 AI 差分）
+### 1.8.1 岁月专属表情清单（23岁少女 AI 差分）
 
 **文件**：`Resources/characters/suiyue/{表情}.png`  
 **说明**：岁月使用 §1.9 通用 16 表情集（normal/smile/sad/surprise/serious/curious/worried/excited/angry/bored/gentle/happy/shocked/shout/smug/wink），在此额外标注岁月专属的**表情使用场景**与**高频口癖表情**（自夸得意→smug 高频、机械精确→serious、好奇→curious、撒娇→gentle/wink、被拆台→angry/bored）。
@@ -3329,7 +3329,7 @@ MOOD: 正式的官方新闻播报美学。刻板、层级分明、宣传风格�
 | 林彪悍 | `characters/lin_biaohan/normal.png` | 主角，25岁研究生，16/16 |
 | 老陈 | `characters/laochen/normal.png` | 68岁末代站长，16/16 |
 | 嘉颖徐 | `characters/jiaying_xu/normal.png`（flat: `jiaying_xu_normal.png`） | 24岁铁路大亨；**13/16**，缺 worried/shocked/shout/wink |
-| 岁月 | `characters/suiyue/normal.png` | 13岁AI少女；约13/16，缺 happy/shocked/shout（surprise 已改名对齐） |
+| 岁月 | `characters/suiyue/normal.png` | 23岁AI少女；约13/16，缺 happy/shocked/shout（surprise 已改名对齐） |
 | 张工/李阿姨/赵师傅/浅川灯里/苏星柠 | 待绘制 | 序章员工团队（灯里主图已完成，星柠提示词已就绪） |
 
 | CG 名 | 名称 | 剧情位置 | 角色参考 | 尺寸 |

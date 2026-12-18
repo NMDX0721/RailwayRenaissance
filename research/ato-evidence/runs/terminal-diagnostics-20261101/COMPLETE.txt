@@ -1,0 +1,1 @@
+9 observed replays: every saved result metric and full-command/terminal-state fingerprint matches previous cases.

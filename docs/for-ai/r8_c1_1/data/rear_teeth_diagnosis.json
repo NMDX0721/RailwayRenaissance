@@ -1,0 +1,454 @@
+{
+ "camera": "acceptance camera (front, 45 deg), diagnostic resolution 480x270",
+ "entry": {
+  "A50_front": {
+   "14": {
+    "px": 237,
+    "clearance_to_lip_edge_mm_median": 4.16,
+    "clearance_min": 2.4,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 237
+    },
+    "ray_x_at_lip_plane_mm": [
+     -15.9,
+     -14.6,
+     -13.4
+    ]
+   },
+   "15": {
+    "px": 107,
+    "clearance_to_lip_edge_mm_median": 2.9,
+    "clearance_min": 1.89,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 107
+    },
+    "ray_x_at_lip_plane_mm": [
+     -17.1,
+     -16.4,
+     -15.5
+    ]
+   },
+   "16": {
+    "px": 109,
+    "clearance_to_lip_edge_mm_median": 1.83,
+    "clearance_min": 0.96,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 109
+    },
+    "ray_x_at_lip_plane_mm": [
+     -18.7,
+     -17.8,
+     -16.7
+    ]
+   },
+   "17": {
+    "px": 10,
+    "clearance_to_lip_edge_mm_median": 0.95,
+    "clearance_min": 0.75,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 10
+    },
+    "ray_x_at_lip_plane_mm": [
+     -18.9,
+     -18.7,
+     -18.5
+    ]
+   },
+   "24": {
+    "px": 238,
+    "clearance_to_lip_edge_mm_median": 4.13,
+    "clearance_min": 2.39,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 238
+    },
+    "ray_x_at_lip_plane_mm": [
+     13.4,
+     14.6,
+     15.9
+    ]
+   },
+   "25": {
+    "px": 109,
+    "clearance_to_lip_edge_mm_median": 2.9,
+    "clearance_min": 1.79,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 109
+    },
+    "ray_x_at_lip_plane_mm": [
+     15.5,
+     16.4,
+     17.1
+    ]
+   },
+   "26": {
+    "px": 111,
+    "clearance_to_lip_edge_mm_median": 1.82,
+    "clearance_min": 0.97,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 111
+    },
+    "ray_x_at_lip_plane_mm": [
+     16.7,
+     17.8,
+     18.7
+    ]
+   },
+   "27": {
+    "px": 10,
+    "clearance_to_lip_edge_mm_median": 0.96,
+    "clearance_min": 0.76,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 10
+    },
+    "ray_x_at_lip_plane_mm": [
+     18.5,
+     18.7,
+     18.9
+    ]
+   }
+  },
+  "A50_q45": {
+   "14": {
+    "px": 302,
+    "clearance_to_lip_edge_mm_median": 2.86,
+    "clearance_min": 1.48,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 302
+    },
+    "ray_x_at_lip_plane_mm": [
+     -20.8,
+     -17.2,
+     -14.5
+    ]
+   },
+   "15": {
+    "px": 5,
+    "clearance_to_lip_edge_mm_median": 1.86,
+    "clearance_min": 1.73,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 5
+    },
+    "ray_x_at_lip_plane_mm": [
+     -21.3,
+     -21.0,
+     -21.0
+    ]
+   }
+  },
+  "A100_front": {
+   "14": {
+    "px": 313,
+    "clearance_to_lip_edge_mm_median": 3.84,
+    "clearance_min": 1.77,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 313
+    },
+    "ray_x_at_lip_plane_mm": [
+     -15.9,
+     -14.6,
+     -13.2
+    ]
+   },
+   "15": {
+    "px": 163,
+    "clearance_to_lip_edge_mm_median": 2.8,
+    "clearance_min": 1.39,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 163
+    },
+    "ray_x_at_lip_plane_mm": [
+     -17.1,
+     -16.2,
+     -13.0
+    ]
+   },
+   "16": {
+    "px": 128,
+    "clearance_to_lip_edge_mm_median": 1.8,
+    "clearance_min": 0.89,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 128
+    },
+    "ray_x_at_lip_plane_mm": [
+     -18.3,
+     -17.5,
+     -14.6
+    ]
+   },
+   "17": {
+    "px": 27,
+    "clearance_to_lip_edge_mm_median": 1.1,
+    "clearance_min": 0.71,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 27
+    },
+    "ray_x_at_lip_plane_mm": [
+     -18.7,
+     -18.3,
+     -17.6
+    ]
+   },
+   "24": {
+    "px": 314,
+    "clearance_to_lip_edge_mm_median": 3.86,
+    "clearance_min": 1.65,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 314
+    },
+    "ray_x_at_lip_plane_mm": [
+     13.2,
+     14.6,
+     15.9
+    ]
+   },
+   "25": {
+    "px": 165,
+    "clearance_to_lip_edge_mm_median": 2.82,
+    "clearance_min": 1.33,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 165
+    },
+    "ray_x_at_lip_plane_mm": [
+     13.0,
+     16.2,
+     17.1
+    ]
+   },
+   "26": {
+    "px": 131,
+    "clearance_to_lip_edge_mm_median": 1.8,
+    "clearance_min": 0.85,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 131
+    },
+    "ray_x_at_lip_plane_mm": [
+     14.6,
+     17.5,
+     18.5
+    ]
+   },
+   "27": {
+    "px": 28,
+    "clearance_to_lip_edge_mm_median": 1.11,
+    "clearance_min": 0.74,
+    "lip_edge_segment_px": {
+     "corner_left(+x)": 28
+    },
+    "ray_x_at_lip_plane_mm": [
+     17.6,
+     18.3,
+     18.7
+    ]
+   }
+  },
+  "A100_q45": {
+   "14": {
+    "px": 285,
+    "clearance_to_lip_edge_mm_median": 2.89,
+    "clearance_min": 1.67,
+    "lip_edge_segment_px": {
+     "corner_right(-x)": 285
+    },
+    "ray_x_at_lip_plane_mm": [
+     -20.0,
+     -16.7,
+     -14.3
+    ]
+   }
+  }
+ },
+ "factorial": {
+  "A50_front|lip_width_k=1.0|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 931,
+   "molar_px": 240,
+   "aperture_px": 4971,
+   "posterior_share_of_aperture": 0.1873
+  },
+  "A50_front|lip_width_k=1.0|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 979,
+   "molar_px": 288,
+   "aperture_px": 4971,
+   "posterior_share_of_aperture": 0.1969
+  },
+  "A50_front|lip_width_k=1.0|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 944,
+   "molar_px": 250,
+   "aperture_px": 4971,
+   "posterior_share_of_aperture": 0.1899
+  },
+  "A50_front|lip_width_k=1.0|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 995,
+   "molar_px": 301,
+   "aperture_px": 4971,
+   "posterior_share_of_aperture": 0.2002
+  },
+  "A50_front|lip_width_k=0.8|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 243,
+   "molar_px": 0,
+   "aperture_px": 3979,
+   "posterior_share_of_aperture": 0.0611
+  },
+  "A50_front|lip_width_k=0.8|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 243,
+   "molar_px": 0,
+   "aperture_px": 3979,
+   "posterior_share_of_aperture": 0.0611
+  },
+  "A50_front|lip_width_k=0.8|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 255,
+   "molar_px": 0,
+   "aperture_px": 3979,
+   "posterior_share_of_aperture": 0.0641
+  },
+  "A50_front|lip_width_k=0.8|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 263,
+   "molar_px": 0,
+   "aperture_px": 3979,
+   "posterior_share_of_aperture": 0.0661
+  },
+  "A50_q45|lip_width_k=1.0|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 307,
+   "molar_px": 0,
+   "aperture_px": 3226,
+   "posterior_share_of_aperture": 0.0952
+  },
+  "A50_q45|lip_width_k=1.0|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 307,
+   "molar_px": 0,
+   "aperture_px": 3226,
+   "posterior_share_of_aperture": 0.0952
+  },
+  "A50_q45|lip_width_k=1.0|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 132,
+   "molar_px": 0,
+   "aperture_px": 3226,
+   "posterior_share_of_aperture": 0.0409
+  },
+  "A50_q45|lip_width_k=1.0|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 132,
+   "molar_px": 0,
+   "aperture_px": 3226,
+   "posterior_share_of_aperture": 0.0409
+  },
+  "A50_q45|lip_width_k=0.8|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 86,
+   "molar_px": 0,
+   "aperture_px": 2708,
+   "posterior_share_of_aperture": 0.0318
+  },
+  "A50_q45|lip_width_k=0.8|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 86,
+   "molar_px": 0,
+   "aperture_px": 2708,
+   "posterior_share_of_aperture": 0.0318
+  },
+  "A50_q45|lip_width_k=0.8|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 0,
+   "molar_px": 0,
+   "aperture_px": 2480,
+   "posterior_share_of_aperture": 0.0
+  },
+  "A50_q45|lip_width_k=0.8|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 0,
+   "molar_px": 0,
+   "aperture_px": 2480,
+   "posterior_share_of_aperture": 0.0
+  },
+  "A100_front|lip_width_k=1.0|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 1269,
+   "molar_px": 314,
+   "aperture_px": 10266,
+   "posterior_share_of_aperture": 0.1236
+  },
+  "A100_front|lip_width_k=1.0|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 1280,
+   "molar_px": 327,
+   "aperture_px": 10266,
+   "posterior_share_of_aperture": 0.1247
+  },
+  "A100_front|lip_width_k=1.0|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 1303,
+   "molar_px": 336,
+   "aperture_px": 10266,
+   "posterior_share_of_aperture": 0.1269
+  },
+  "A100_front|lip_width_k=1.0|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 1311,
+   "molar_px": 346,
+   "aperture_px": 10266,
+   "posterior_share_of_aperture": 0.1277
+  },
+  "A100_front|lip_width_k=0.8|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 294,
+   "molar_px": 2,
+   "aperture_px": 8218,
+   "posterior_share_of_aperture": 0.0358
+  },
+  "A100_front|lip_width_k=0.8|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 298,
+   "molar_px": 2,
+   "aperture_px": 8218,
+   "posterior_share_of_aperture": 0.0363
+  },
+  "A100_front|lip_width_k=0.8|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 318,
+   "molar_px": 0,
+   "aperture_px": 8218,
+   "posterior_share_of_aperture": 0.0387
+  },
+  "A100_front|lip_width_k=0.8|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 330,
+   "molar_px": 0,
+   "aperture_px": 8218,
+   "posterior_share_of_aperture": 0.0402
+  },
+  "A100_q45|lip_width_k=1.0|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 285,
+   "molar_px": 0,
+   "aperture_px": 6631,
+   "posterior_share_of_aperture": 0.043
+  },
+  "A100_q45|lip_width_k=1.0|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 285,
+   "molar_px": 0,
+   "aperture_px": 6631,
+   "posterior_share_of_aperture": 0.043
+  },
+  "A100_q45|lip_width_k=1.0|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 81,
+   "molar_px": 0,
+   "aperture_px": 6631,
+   "posterior_share_of_aperture": 0.0122
+  },
+  "A100_q45|lip_width_k=1.0|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 81,
+   "molar_px": 0,
+   "aperture_px": 6631,
+   "posterior_share_of_aperture": 0.0122
+  },
+  "A100_q45|lip_width_k=0.8|arch_shift_back_mm=0|lining=original bag": {
+   "posterior_px": 35,
+   "molar_px": 0,
+   "aperture_px": 5305,
+   "posterior_share_of_aperture": 0.0066
+  },
+  "A100_q45|lip_width_k=0.8|arch_shift_back_mm=0|lining=C35": {
+   "posterior_px": 35,
+   "molar_px": 0,
+   "aperture_px": 5305,
+   "posterior_share_of_aperture": 0.0066
+  },
+  "A100_q45|lip_width_k=0.8|arch_shift_back_mm=3|lining=original bag": {
+   "posterior_px": 0,
+   "molar_px": 0,
+   "aperture_px": 5087,
+   "posterior_share_of_aperture": 0.0
+  },
+  "A100_q45|lip_width_k=0.8|arch_shift_back_mm=3|lining=C35": {
+   "posterior_px": 0,
+   "molar_px": 0,
+   "aperture_px": 5087,
+   "posterior_share_of_aperture": 0.0
+  }
+ }
+}

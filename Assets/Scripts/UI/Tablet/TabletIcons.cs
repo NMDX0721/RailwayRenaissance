@@ -9,7 +9,7 @@ namespace RailwayRenaissance.UI.Tablet
         Train, Hourglass, Cloud, Close, Drop, Eye, Camera, Folder, Image, Flag, Ruler, Mic,
         Note, Clock, Calendar, Calc, Map, Star,
         Rails, Bulb, Save, Rain, PartlyCloudy, Bookmark, Chart, Trophy, Check, Pin, Trash,
-        Back, Circle, Square, Play, Pause, Airplane, EyeOff, Encyclopedia, Sidebar }
+        Back, Circle, Square, Play, Pause, Airplane, EyeOff, Encyclopedia, Sidebar, Copy, Backspace, Reset }
 
     /// <summary>
     /// 平板系统图标：用 Painter2D 绘制的矢量图标，替代 emoji。在 24×24 的设计网格内描述，按元素尺寸缩放，颜色可随状态更新。
@@ -61,6 +61,7 @@ namespace RailwayRenaissance.UI.Tablet
             var icons = new List<TabletIconElement>();
             foreach (var tf in group)
             {
+                tf.AddToClassList(SystemShell.TabletChineseInputRules.VerbatimClass);
                 tf.style.paddingRight = 52;
                 var icon = new TabletIconElement(TabletIconKind.EyeOff, 24f, ink) { pickingMode = PickingMode.Ignore };
                 icons.Add(icon);
@@ -485,6 +486,21 @@ namespace RailwayRenaissance.UI.Tablet
                 case TabletIconKind.Pin:
                     FillPolygon(p, new List<Vector2> { P(9, 3), P(15, 3), P(14, 9), P(17.5f, 13), P(6.5f, 13), P(10, 9) });
                     p.BeginPath(); p.MoveTo(P(12, 13)); p.LineTo(P(12, 21)); p.Stroke();
+                    break;
+
+                case TabletIconKind.Copy:
+                    p.BeginPath(); p.MoveTo(P(4, 15)); p.LineTo(P(4, 5)); p.LineTo(P(15, 5)); p.Stroke();
+                    RoundRectPath(p, 8f * k, 8f * k, 12f * k, 12f * k, 2f * k); p.Stroke();
+                    break;
+
+                case TabletIconKind.Backspace:
+                    p.BeginPath(); p.MoveTo(P(3, 12)); p.LineTo(P(8, 6)); p.LineTo(P(21, 6)); p.LineTo(P(21, 18)); p.LineTo(P(8, 18)); p.ClosePath(); p.Stroke();
+                    p.BeginPath(); p.MoveTo(P(11, 9)); p.LineTo(P(17, 15)); p.MoveTo(P(17, 9)); p.LineTo(P(11, 15)); p.Stroke();
+                    break;
+
+                case TabletIconKind.Reset:
+                    p.BeginPath(); p.Arc(P(12, 12), 7f * k, Angle.Degrees(-145), Angle.Degrees(150)); p.Stroke();
+                    p.BeginPath(); p.MoveTo(P(5, 4)); p.LineTo(P(5, 9)); p.LineTo(P(10, 9)); p.Stroke();
                     break;
 
                 case TabletIconKind.Trash:

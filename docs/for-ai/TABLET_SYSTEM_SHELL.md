@@ -1,5 +1,47 @@
 # 平板系统层与协作计划（2026-10-23）
 
+## 白头疫苗重构调研（2026-12-11）
+
+现有桌面和安全中心彩蛋都可进入「白头疫苗」。`TabletSystemToolsAppUI.BuildSiliVaccineApp` 目前只展示三条固定引擎状态，点击校验只弹提示。设置页沿用世界观的 SiliVaccine 8.2。重构拟保留原入口，把固定的「完全免疫」描述换成有依据的扫描范围、规则版本和最近检查结果。
+
+朝鲜原型实机资料中，SiliVaccine 4.0 是 Windows XP 上的防病毒工具，用户可选择扫描目标，特征库有明确日期。适合借鉴目标列表和规则日期。平板用途另参考 Play Protect 的应用检查入口，以及 Windows 安全中心按时间和严重度展开的防护历史。现有资料可证实桌面原型。白头疫苗的平板布局属于游戏设定。[SiliVaccine 4.0 实测截图](https://www.nktechlab.org/2014/09/16/silivaccine-north-koreas-anti-virus-scanner/) · [Play Protect](https://support.google.com/android/answer/2812853?hl=en) · [Windows 防护历史](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app)
+
+建议首版提供「总览」「扫描」「防护记录」三页。总览放最近扫描、检查范围和规则版本，主操作为快速检查。扫描对象优先选现有游戏数据，例如已安装阿里郎应用的收据与目录、已知应用数据的可读性。结果可展开查看原因，真实存在的异常再提供相应的处理入口。隔离与恢复可作为后续玩法，由游戏事件提供对象和状态。视觉沿用阿里郎的靛蓝、印刷纸色与朱红警示，保护盾图形和扫描进度用来传递状态。范围限定于游戏内数据，扫描时保留原存档和桌面任务。
+
+首版由 `TabletSiliVaccineUI` 挂在原「白头疫苗」入口。快速检查读取已知阿里郎应用的安装凭证，完整检查另外检查桌面布局和笔记存档是否可读。扫描可取消，完成结果写入独立的 `Tablet.SiliVaccine.History.v1`，最多保留最近 20 条。防护记录显示扫描时间、范围、规则版本和逐项结果。异常项仅提示核对。
+
+2026-12-09 应用登录弹窗。音乐、媒姬百科、笔记和相册调用同一个 `TabletXiaomiSignIn.Request`。遮罩与窗口分别过渡，窗口在约 220 毫秒内淡入并轻抬，选择账号后仅切换窗内内容，约 145 毫秒淡出后释放遮罩。标题栏拖动偏移独立于入退场动画。系统返回优先处理悬浮窗，回桌面、换任务、锁屏及收起平板清理尚未完成的请求。开启「减少动效」会立即显示和关闭。
+
+音乐与百科沿用直接授权。笔记可选登录以给新建笔记采用账号昵称，授权前验证本机账号密码和绑定手机号的模拟短信验证码。相册可选登录显示账号头像，确认授权后直接进入手机号验证，整个流程可在当前平板内完成。短信流程参考 [Google 两步验证](https://support.google.com/accounts/answer/185839?hl=en) 的步骤，先确认掩码号码并发送，随后进入单独的六位码输入页。验证码按当前弹窗保存在内存，通过该页的「查看游戏内短信」展开，设有两分钟有效期、十五秒重发间隔和五次错误上限。
+
+登录窗页眉使用 [小米信任中心的公开矢量标志](https://cdna.sec.miui.com/mi-trust-center/group-mi-logo-mobile.svg) 中的方形图形，按原始颜色和轮廓导出为透明的 128×128 UI 纹理。
+
+`HeldTabletReview.Batch` 覆盖四个应用的实际入口、笔记口令与验证码错误、相册的发送和输入验证码两步、标志纹理加载、系统返回与减少动效。隔离 Unity Play Mode 日志 `Library/TabletWakeReview/unity-tablet-login-sms-stages.log` 记录 `HELD_TABLET_REVIEW done, failures 0`。Android 真机触屏与系统键盘待验证。
+
+2026-12-11 数字键盘遮挡测量。隔离 Unity 的全屏 UI Toolkit 布局为 933×700 逻辑尺寸。对相册短信验证码页模拟贴底、全宽的软键盘遮挡层，保持画面布局尺寸不变。验证按钮距底部分别为 33.5%（收件箱收起）和 31.0%（展开），占高 35% 已部分挡住按钮，40% 时整颗按钮被挡住。输入框距底部分别为 48.5% 和 51.0%，较高键盘才会开始挡住它。日志 `Library/TabletWakeReview/unity-tablet-sms-keyboard-layout.log` 包含 `LOGIN KEYBOARD` 测量值。ADB 当时未发现可用设备，结论限于覆盖式键盘的模拟，安卓系统键盘尺寸和窗口是否重排仍需实机确认。
+
+验证码页使用 Android 系统数字键盘，桌面直接使用实体键盘。输入验证码时，弹窗根据键盘顶部调整可用区域，并在空间不足时收起辅助内容，优先显示验证码和「验证」。键盘收起后还原完整布局。Android 11 及以上优先使用 [Unity 键盘区域](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/touchscreenkeyboard/area)，旧版本用 Android 可见窗口边界补位。
+
+`HeldTabletReview.Batch` 验证系统数字键盘的输入类型，覆盖模拟键盘弹出后剩余 60%、50% 和 33% 可见高度时的布局，以及键盘收起恢复和验证码提交。隔离 Unity 日志 `Library/TabletWakeReview/unity-native-sms-keyboard.log` 记录 `HELD_TABLET_REVIEW done, failures 0`。白头疫苗检查通过原桌面入口，覆盖三页切换、异常安装凭证标记、读取桌面与笔记、结果持久化与原数据保留。安卓真机触屏及不同输入法的实际窗口行为待验证。
+
+2026-12-09 阿里郎商店中文版。首页、菜单、应用卡和操作反馈使用简体中文，朝鲜文应用原名留在详情与搜索别名。仍使用靛蓝与浅蓝的紧凑界面。`길동무` 沿用平壤交通图册的游戏身份，提供平壤离线地点索引，现有游戏地图继续服务雾峰铁路。`만물상` 提供民用商品样本目录，`만방` 提供节目时段指南。二者的样本数据在游戏内读取，不接入既有铁路经营交易或音乐播放器。现实来源为 [平壤地图应用实测](https://www.38north.org/2024/01/a-close-up-look-at-north-koreas-digital-map-app/)、[万物商门户](https://www.nktechlab.org/2018/09/27/manmusang-website-appears-on-the-internet/) 和 [万方及手机应用调研](https://www.38north.org/2026/03/the-big-expansion-of-north-koreas-cellular-sector/)。
+
+「朝鲜输入法」由阿里郎商店安装，安装后自动启用，卸载立即停用。依旧用原有键盘输入简体中文。平板根节点的 `TabletChineseInputRules` 对当前聚焦的可编辑文本框统一处理，包含商店搜索、笔记与聊天输入。只处理本次编辑触及的词语，既有存档保留原文。密码、验证码、访问令牌及服务地址等技术输入按原样提交。规则库由 28 条扩至 150 条，覆盖称呼与交往、流行语与流行文化、地区与时政、邮递与日常，以及终端与网络用语。按最长词组优先匹配，常用单词「手机」「电脑」「邮箱」保留原样。例如「欧巴」改为「同志」，「快递运单号」改为「包裹编号」，「北韩」遮为 `**`。词表根据实测行为做了中文游戏化改编，扩充词条含中文音译变体及游戏内用语。[Daily NK 中文实测](https://www.dailynk.com/chinese/%E5%9C%A8%E6%9C%9D%E9%B2%9C%E6%99%BA%E8%83%BD%E6%89%8B%E6%9C%BA%E7%9F%AD%E4%BF%A1%E5%B9%B3%E5%8F%B0%E8%BE%93%E5%85%A5%E9%9F%A9%E5%9B%BD%E7%A7%B0%E8%B0%93%E6%AC%A7%E5%B7%B4%EC%98%A4%EB%B9%A0/)。
+
+隔离 Play Mode 回归 `HeldTabletReview.Batch` 通过，覆盖安装与卸载、商店和笔记搜索、词组优先级、既有文本、普通中文以及密码字段。日志 `Library/TabletWakeReview/unity-arirang-input-150.log` 包含 `HELD_TABLET_REVIEW done, failures 0`。安卓原生输入待实机验证。
+
+2026-12-09 阿里郎商店。`GameMainUI` 保留原桌面入口与替换彩蛋路由，由 `TabletArirangStoreUI` 绘制朝鲜文刊头、朱红与纸色的应用卡、白头教育的原创铁路招贴。首页提供搜索、应用详情和安装，安装状态写入 `Tablet.Arirang.Receipt.{id}`。已安装的应用注册到桌面和任务系统，可从商店或桌面打开独立页面。已安装列表可查看和卸载应用，卸载移除桌面图标与最近任务。详情返回接入平板系统返回键。安装与运行范围为游戏内置应用。视觉参考 [朝鲜日常包装、票据与印刷展览](https://qbcentre.org.uk/made-in-north-korea-everyday-graphics-from-the-dprk-exhibition-quentin-blake-centre-for-illustration)，发行背景参考 [38 North 关于签名与线下软件交流中心的报道](https://www.38north.org/2026/03/the-big-expansion-of-north-koreas-cellular-sector/) 和 [Choson Exchange 的走访](https://choson-exchange.squarespace.com/our-blog/2019/1/21/modern-day-marketer-north-korea-lauras-observations)。
+
+隔离 Unity Play Mode 已从平板入口验证搜索、详情返回、安装持久化、桌面图标、打开白头教育任务和卸载。日志 `Library/TabletWakeReview/unity-arirang-market.log`，截图 `Library/TabletWakeReview/ArirangMarket/`。安卓真机点击与滑动待验。
+
+2026-12-08 桌面触控。横滑只跟踪起手触点，超过起滑阈值时立即使用完整的手指位移。再次抓住正在回弹或翻页的页面时，从可见位置接续。松手按距离和近期甩动速度吸附，取消手势回到当前页。页面和长按图标以变换移动，保持原布局。图标停在边缘可自动翻页。超级岛的播放状态与列车遥测以约 10 Hz 同步，音频和触控动画仍按原节奏运行。
+
+桌面重绘优化。模拟时钟的固定刻度与指针分层绘制，秒针更新只重绘指针层，桌面隐藏或完整翻到第二页时跳过定时重绘。紧凑超级岛的声波与录音红点动画复用现有控件，只更新缩放与透明度。日期遮挡动效只在可见状态变化时写入，胶囊最小宽度由日期尺寸变化驱动。
+
+`TabletDesktopDrag` 保留可选的 `onActive` 回调，兼容显式传入回调和省略回调的调用。`GameMainUI` 读取 `Active` 协调翻页，并在构造时显式传 `null`。
+
+隔离 Unity Play Mode 通过紧凑岛声波控件复用、指针绘制分层、桌面首段位移、第二触点隔离、松手吸附和取消回页检查，同时复查全屏后列车仿真继续及切回窗口恢复渲染。日志 `Library/TabletWakeReview/unity-desktop-only.log`。Android 原生触控、图标长按手感和实际帧时间仍待设备验证。
+
 2026-11-21 壁纸图集：平板相册的「相册 → 常用 → 壁纸图集」收录《雾峰初雪》《雾峰春水》《雾峰秋色》《雾峰雨后》《雾峰站·首班车前》。在大图页可设为桌面壁纸，再次查看当前壁纸时可恢复默认纸色。资源位于 `Resources/Wallpapers`，相册与桌面共用目录定义。桌面等比填充裁切，壁纸压暗设置同时作用于选中的壁纸和默认纸色。`TabletPresentationPreferences` 在现有 `presentation-v1.json` 保存可选 `desktopWallpaperId`，旧配置缺省时使用纸色，未知 ID 也使用纸色。锁屏继续由独立壁纸层控制。
 
 2026-11-21 默认壁纸与相册：桌面未选壁纸时默认使用《雾峰初雪》（`TabletGalleryModel.DefaultWallpaperId`，空 ID 解析为它；相册大图页在默认壁纸正在使用时显示「当前壁纸」，换成别的后可「恢复默认壁纸」）。相册支持左侧栏与顶部「照片 / 相册」两种形态，顶部形态的胶囊最左是侧栏图标，点击切回左侧栏；顶栏浮在滚动内容之上，内容滚到下面时被模糊（原生 backdrop-filter，仅此处使用，Dock 与桌面状态栏不用）。「本机图片」授权前先列出读取位置（系统默认位置可取消勾选，取消只记文件夹名；可经 Windows 选择文件夹对话框添加），点「开始读取」后才读。
@@ -29,6 +71,24 @@ PR #7 后续：平板模糊 shader 作为 Resources 资源纳入工程；归途�
 2026-10-28 验证：Unity 图形批处理 `TabletInteractionReview.Batch` 退出 0（`tools/compile/pr7_followup_tablet_final.log`），包括损坏通知文件不被保存覆盖、有效文件重新加载后恢复写入、shader 资源加载与实际黑白边界模糊，以及既有任务回收回归。归途进度变化、RDA 运营数据刷新、最近任务键盘输入和图鉴旧视图垃圾回收尚未分别做运行时专项验证；Android 真机和实际面板视觉效果待验。验证临时使用本机同版本 Burst 包，未改变依赖配置。
 
 PR #7 修复：计算器引擎随任务 AppState 存活，视图回收后保留当前输入与待算运算，主动关闭任务才重置；界面卸载解除引擎事件订阅。V2 本机备份缺失结构或固定键映射时拒绝恢复且不写存储。见 [修复与验证](PR7_REVIEW_REPAIR.md)。
+
+2026-12-08 锁屏与电源。桌面端首次拿出可操作实体侧键的平板从待机开始，安卓全屏呼出直接亮屏。实体电源键在待机与锁屏间切换，无可操作实体侧键时可点击暗屏唤醒。面容识别使用剧情动画并等待玩家确认。解锁还原此前任务；笔记草稿、计算器算式等仍由原任务会话保存。锁屏壁纸、时钟和进场动效由壳层管理。详见 [3D 平板](TABLET_3D_OVERLAY.md)。
+
+2026-12-08 3D 平板导航。3D 设备的返回、主页、最近应用、模式切换和收起交给玻璃外的游戏操作层。进入 3D 模式时收起应用通用顶栏里的系统返回键。笔记正文的「笔记总览」、设置子页的返回箭头、归途详情的「返回章节总览」各自采用应用样式，并通过 `tablet-local-back` 向系统返回提供同一子页命令。笔记与归途共用独立剧情书签架，使用场景封面、章节进度、摘录、手动/自动标记和继续阅读按钮表达回溯。笔记总览高亮最近一条有效书签，剧情书签分类汇总现有真实记录。从 3D 世界使用书签时，VN 阅读层恢复原句与保存的分支变量，原场景保留，退出回到原平板任务。独立平板模式沿用既有书签与导航流程。
+
+2026-12-08 随身工具调整。笔记支持分类和全文检索，双栏显示列表和正文。切换笔记保留本次运行的未保存草稿，保存按钮或 Ctrl+S 写入原有 `TabletNotes`，删除前确认。成就与书签阅读入口保留，最近的运营日报来自 `DayLoopController.LastReport`，在任务前台更新。移除没有连接录音后端的语音入口。计算器支持键盘和数字小键盘，Esc、Tab 和 F 仍由原壳层处理，当前结果和最近八条计算可复制。历史属于任务状态，回收视图能恢复，关闭任务会清空。
+
+应用隔离检查 `Library/tablet-tools-final.log` 通过旧笔记读取、正文检索、切换保留草稿、Ctrl+S 落盘、删除确认、只读日报、计算优先级、键盘输入、历史上限和除零。复制按钮的事件路径已触发，隐藏批处理的桌面无法回读系统剪贴板。广泛检查 `Library/tablet-tools-interaction-review.log` 的笔记任务回收和草稿恢复通过，随后止于归途章节完成标记的旧断言。
+
+平板根节点加载 `Assets/Resources/UI/TabletScrollbars.uss`。默认滚动条统一为细圆角轨道，箭头按钮隐藏，保留触控、滚轮和拖动。已有专用应用样式可覆盖基础外观。笔记列表增加标题与正文摘要，正文区使用暖底与弱边界。计算器使用独立深色显示区、分色运算键、矢量工具图标，以及分行显示算式和结果的历史条目。
+
+笔记采用可收起的分类栏和自适应卡片总览。工具栏可切换卡片或列表，按更新时间或标题排序。打开一条记录进入列表和正文并排的详情，返回键回到总览，窄窗口优先显示正文。原 `TabletNotes` 增加可选 `completed` 字段，已有待办默认未完成。计算器将算式与结果置于宽键盘上方，历史由时钟图标展开。换算页含长度、质量、速度、时间、面积、体积和温度，数值在本地换算。计算页还支持百分数转小数、平方、平方根、倒数和 π。
+
+隔离 Unity 检查 `Library/tablet-reference-checks.log` 通过旧笔记读取、搜索、详情返回、草稿恢复、待办状态落盘和筛选，并验证平方根参与运算、历史展开、温度与长度换算以及切回计算保留结果。正式雾峰走廊的同类 UI Toolkit 批处理覆盖实际平板入口与渲染，Android 触控另行验收。
+
+笔记和计算器精修采用局部顶点渐变、纸卡压边和实体按键色阶。笔记详情及计算/换算切页使用约 150 毫秒的 5 像素淡入，按键用背景色与 1 像素按压位移反馈。视图挂接时订阅主题变化，卸载时解订，开启「减少动效」后保留即时颜色反馈。
+
+正式雾峰走廊验收 `Library/tablet-polish-acceptance.log` 退出 0，确认前后镜头网格可加载、键帽底边样式生效、已打开的计算器即时响应动效偏好，以及减少动效时跳过切页淡入。最终持机截图在 `Library/TabletPolishAcceptance/`。
 
 ## 2026-10-27 系统导航与最近任务首轮实现
 

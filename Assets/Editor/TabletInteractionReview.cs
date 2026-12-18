@@ -414,15 +414,11 @@ public static class TabletInteractionReview
             object oldTitle = titleField.GetValue(null), oldBody = bodyField.GetValue(null), oldMeta = metaField.GetValue(null);
             try
             {
-                var noteType = notesType.GetNestedType("TabletNoteItem", BindingFlags.NonPublic);
-                var note = Activator.CreateInstance(noteType, true);
-                foreach (var pair in new[] { ("title", "原题"), ("content", "原文"), ("category", "运营备忘"), ("date", "今日"), ("author", "测试") })
-                    noteType.GetField(pair.Item1).SetValue(note, pair.Item2);
-                noteType.GetField("id").SetValue(note, 41);
-                var items = (System.Collections.IList)Activator.CreateInstance(notesField.FieldType);
-                items.Add(note); notesField.SetValue(null, items); selectedField.SetValue(null, 41);
+                notesField.SetValue(null, CreateReviewNotes(notesField));
+                selectedField.SetValue(null, 41);
                 launch.Invoke(host, new object[] { "笔记" });
                 var notes = (TabletTaskSession)find.Invoke(host, new object[] { "笔记" });
+                OpenReviewNote(notes.Root);
                 var title = (TextField)titleField.GetValue(null); var body = (TextField)bodyField.GetValue(null);
                 Assert(title != null && body != null && metaField.GetValue(null) != null, "notes controls created");
                 title.value = "未提交标题"; body.value = "未提交正文";
@@ -784,6 +780,8 @@ public static class TabletInteractionReview
         var previousInstance = instanceProperty.GetValue(null);
         var instance = BindingFlags.NonPublic | BindingFlags.Instance;
         var statics = BindingFlags.NonPublic | BindingFlags.Static;
+        var notesField = typeof(TabletNotesAppUI).GetField("userTabletNotes", statics);
+        object existingNotes = notesField.GetValue(null);
 
         try
         {
@@ -804,8 +802,10 @@ public static class TabletInteractionReview
             var closeAll = typeof(GameMainUI).GetMethod("CloseAllTabletTasks", instance);
 
             // A. 笔记单项关闭（CloseTabletTask("笔记")）后旧控件引用释放
+            notesField.SetValue(null, CreateReviewNotes(notesField));
             launch.Invoke(host, new object[] { "笔记" });
             var notes = (TabletTaskSession)find.Invoke(host, new object[] { "笔记" });
+            OpenReviewNote(notes.Root);
             var titleField = (TextField)typeof(TabletNotesAppUI).GetField("noteTitleField", statics).GetValue(null);
             var bodyField = (TextField)typeof(TabletNotesAppUI).GetField("noteBodyField", statics).GetValue(null);
             weakNotesRoot = new WeakReference(notes.Root);
@@ -838,11 +838,33 @@ public static class TabletInteractionReview
         }
         finally
         {
+            notesField.SetValue(null, existingNotes);
             UnityEngine.Object.DestroyImmediate(go);
             window.Close();
             UnityEngine.Object.DestroyImmediate(window);
             instanceProperty.GetSetMethod(true).Invoke(null, new[] { previousInstance });
         }
+    }
+
+    private static System.Collections.IList CreateReviewNotes(FieldInfo notesField)
+    {
+        var noteType = typeof(TabletNotesAppUI).GetNestedType("TabletNoteItem", BindingFlags.NonPublic);
+        var note = Activator.CreateInstance(noteType, true);
+        foreach (var pair in new[] { ("title", "原题"), ("content", "原文"), ("category", "运营备忘"), ("date", "今日"), ("author", "测试") })
+            noteType.GetField(pair.Item1).SetValue(note, pair.Item2);
+        noteType.GetField("id").SetValue(note, 41);
+        var items = (System.Collections.IList)Activator.CreateInstance(notesField.FieldType);
+        items.Add(note);
+        return items;
+    }
+
+    private static void OpenReviewNote(VisualElement root)
+    {
+        Button card = root.Q<Button>("notes-item-41");
+        Assert(card != null, "test note appears in the overview");
+        using var evt = NavigationSubmitEvent.GetPooled();
+        evt.target = card;
+        card.SendEvent(evt);
     }
 
     private static void PerformControlledGC()

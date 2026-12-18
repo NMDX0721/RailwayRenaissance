@@ -51,7 +51,12 @@ namespace RailwayRenaissance.UI.Tablet.Apps
             new TabletMusicEntry { id = "train_ambient", title = "Train Rhythm 轮轨声响", category = "白噪音", clipName = "train_ambient", condition = "首发班车平稳运行解锁", desc = "重型列车富有节奏的铿锵轮轨声，旅途最安心的伴奏" },
             new TabletMusicEntry { id = "wf_station_morning", title = "雾峰晨露", category = "BGM", clipName = "wf_station_morning", condition = "进入雾峰 3D 走廊解锁", desc = "晨露未晞，老站台樱花树下响起清亮的木吉他与钢琴" },
             new TabletMusicEntry { id = "wf_corridor_cruise", title = "轨缝上的春风", category = "BGM", clipName = "wf_corridor_cruise", condition = "驾驶 NF-5K 巡航雾峰走廊解锁", desc = "NF-5K 碾过二十五米轨缝，油菜花海与山风扑面而来" },
-            new TabletMusicEntry { id = "wf_dusk_sakura", title = "粉暮与站灯", category = "BGM", clipName = "wf_dusk_sakura", condition = "雾峰走廊黄昏站灯亮起解锁", desc = "粉紫天幕压低山脊，站台暖灯一盏盏亮起时的温柔守望" }
+            new TabletMusicEntry { id = "wf_dusk_sakura", title = "粉暮与站灯", category = "BGM", clipName = "wf_dusk_sakura", condition = "雾峰走廊黄昏站灯亮起解锁", desc = "粉紫天幕压低山脊，站台暖灯一盏盏亮起时的温柔守望" },
+            new TabletMusicEntry { id = "wf_night_depot", title = "地沟守夜人", category = "BGM", clipName = "wf_night_depot", condition = "雾峰走廊夜间站场与地沟守夜解锁", desc = "深夜地沟灯影微亮，暖钢琴与低沉大提琴陪伴机车安静喘息" },
+            new TabletMusicEntry { id = "wf_mouse_scale", title = "二十厘米的站台", category = "BGM", clipName = "wf_mouse_scale", condition = "按 M 键切换五鼠 0.20 m 视角解锁", desc = "拨弦、木吉他与八音盒轻快跳跃，从二十厘米草丛仰望整个站台" },
+            new TabletMusicEntry { id = "wf_chashan_terrace", title = "茶山午后", category = "BGM", clipName = "wf_chashan_terrace", condition = "抵达 K8+000 茶山站区段解锁", desc = "尼龙吉他与竹笛拂过层叠茶垄，砖木站房院落晒着温暖的午后阳光" },
+            new TabletMusicEntry { id = "wf_gully_patrol", title = "溪谷与道尺", category = "BGM", clipName = "wf_gully_patrol", condition = "徒步巡检 K2+100/K3+500/K5+200 溪谷解锁", desc = "稀疏尼龙吉他与大提琴和声伴着山涧水声，一步一量记录工务巡线" },
+            new TabletMusicEntry { id = "wf_sand_alert", title = "欠超高与暗涌", category = "BGM", clipName = "wf_sand_alert", condition = "急弯欠超高预警或沙能渗透险情解锁", desc = "弱音钢琴脉冲与低音大提琴骤紧，急弯欠超高与沙能暗涌逼近时的工业紧迫感" }
         };
 
         public static string tabletMusicFilter = "全部"; // "全部", "BGM", "歌曲", "广播/白噪音"

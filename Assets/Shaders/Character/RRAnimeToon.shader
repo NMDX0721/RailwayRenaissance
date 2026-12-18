@@ -5,10 +5,20 @@ Shader "RailwayRenaissance/AnimeToon"
         [MainTexture] _BaseMap("Base Map (Albedo)", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
         _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.0
+        [Toggle(_TOON_LIPS)] _ToonLips("UV2 Mouth", Float) = 0
+        _CheekWarmth("Cheek warmth", Range(0,1)) = .13
+        _XNGaze("Xingning gaze (mm), pupil scale, blink", Vector) = (0,0,1,0)
+        _XNEyeStretch("Xingning iris compensation", Float) = 1
         [NoScaleOffset] _BumpMap("Normal Map", 2D) = "bump" {}
         _NormalScale("Normal Strength", Range(0, 1.5)) = 0.85
         [NoScaleOffset] _MaskMap("Mask Map (R=Met, A=Smooth)", 2D) = "white" {}
         _SmoothnessScale("Smoothness Scale", Range(0, 1)) = 0.35
+
+        [Header(Eye Gaze)]
+        [NoScaleOffset] _IrisMap("Iris Layer (RGBA)", 2D) = "black" {}
+        _UseIris("Use Iris Layer", Float) = 0
+        _GazeR("Gaze Offset Right Eye Tile (uv)", Vector) = (0, 0, 0, 0)
+        _GazeL("Gaze Offset Left Eye Tile (uv)", Vector) = (0, 0, 0, 0)
 
         [Header(Cel Shading)]
         _ShadowColor("Shadow Tint", Color) = (0.92, 0.84, 0.86, 1)
@@ -19,6 +29,7 @@ Shader "RailwayRenaissance/AnimeToon"
 
         [Header(Natural Face)]
         _FaceNormalScale("Face Normal Strength", Range(0, 1)) = 0.12
+        _FaceShadowFloor("Face Cast Shadow Floor", Range(0, 1)) = 0.55
         _FaceShadowSoft("Face Shadow Softness", Range(0, 1)) = 0.65
         _SssColor("Skin Subsurface Tint", Color) = (0.98, 0.72, 0.68, 1)
         _SssIntensity("Skin Subsurface Strength", Range(0, 0.5)) = 0.14
@@ -28,6 +39,19 @@ Shader "RailwayRenaissance/AnimeToon"
         _SpecSmoothness("Specular Tightness", Range(4, 128)) = 28
         _SpecIntensity("Specular Intensity", Range(0, 1)) = 0.20
         _HairSpecIntensity("Hair Specular", Range(0, 1)) = 0.42
+        _HairAnisoTightness("Hair Highlight Tightness", Range(8, 40)) = 28
+        _HairSatin("Hair Satin Lighting", Range(0, 1)) = 0
+        _HairRootDark("Hair Root Contact Darkening", Range(0, 1)) = 0
+        _HairRootSpan("Hair Root Span (m)", Range(0.005, 0.12)) = 0.05
+        _HairSoft("Hair Texture Softening (mip bias)", Range(0, 3)) = 0
+        _ScalpCap("Temple Scalp Hair Cover", Range(0, 1)) = 0
+        _ScalpDebug("Scalp Debug", Range(0, 1)) = 0
+        _ScalpColor("Scalp Colour", Color) = (0.17, 0.12, 0.19, 1)
+        _SkinForm("Skin Form Shading", Range(0, 1)) = 0
+        _FittedTrim("Fitted seam from vertex alpha", Range(0,1)) = 0
+        _HairDepth("Hair Self-Shadow Depth", Range(0, 1)) = 0
+        _HairHemi("Hair Top/Underside Contrast", Range(0, 1)) = 0
+        _HairRingTint("Hair Highlight Tint", Color) = (1, 1, 1, 1)
         _RimColor("Rim Color", Color) = (1.0, 0.92, 0.88, 1)
         _RimPower("Rim Power", Range(1, 10)) = 4.2
         _RimIntensity("Rim Intensity", Range(0, 1)) = 0.22
@@ -56,6 +80,7 @@ Shader "RailwayRenaissance/AnimeToon"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma shader_feature_local _TOON_LIPS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -76,6 +101,10 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _ShadowSmooth;
                 half _AmbientFloor;
                 half _FaceNormalScale;
+                half _CheekWarmth;
+                float4 _XNGaze;
+                half _XNEyeStretch;
+                half _FaceShadowFloor;
                 half _FaceShadowSoft;
                 half4 _SssColor;
                 half _SssIntensity;
@@ -83,14 +112,35 @@ Shader "RailwayRenaissance/AnimeToon"
                 half _SpecSmoothness;
                 half _SpecIntensity;
                 half _HairSpecIntensity;
+                half _HairAnisoTightness;
+                half _HairSatin;
+                half _SkinForm;
+                half _FittedTrim;
+                half _ScalpCap;
+                half _ScalpDebug;
+                half4 _ScalpColor;
+                float4x4 _HeadFrame;
+                half _HairRootDark;
+                half _HairRootSpan;
+                half _HairSoft;
+                float4 _HeadCenter;
+                float _HeadRadius;
+                half _HairDepth;
+                half _HairHemi;
+                half4 _HairRingTint;
                 half4 _RimColor;
                 half _RimPower;
                 half _RimIntensity;
+                half _UseIris;
+                float4 _GazeR;
+                float4 _GazeL;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);  SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap);  SAMPLER(sampler_BumpMap);
             TEXTURE2D(_MaskMap);  SAMPLER(sampler_MaskMap);
+            TEXTURE2D(_IrisMap);  SAMPLER(sampler_IrisMap);
+            float _WufengSunVisibility;
 
             struct Attributes
             {
@@ -99,6 +149,9 @@ Shader "RailwayRenaissance/AnimeToon"
                 float4 tangentOS  : TANGENT;
                 float2 uv         : TEXCOORD0;
                 float4 color      : COLOR;
+                #if defined(_TOON_LIPS)
+                float2 detailUV : TEXCOORD1;
+                #endif
             };
 
             struct Varyings
@@ -111,6 +164,10 @@ Shader "RailwayRenaissance/AnimeToon"
                 float  fogCoord    : TEXCOORD4;
                 half   faceMask    : TEXCOORD5;
                 half   hairMask    : TEXCOORD6;
+                half   seam        : TEXCOORD8;
+                #if defined(_TOON_LIPS)
+                float3 detailUV : TEXCOORD7;
+                #endif
             };
 
             Varyings vert(Attributes IN)
@@ -127,6 +184,10 @@ Shader "RailwayRenaissance/AnimeToon"
                 OUT.fogCoord = ComputeFogFactor(posInputs.positionCS.z);
                 OUT.faceMask = (half)IN.color.r;
                 OUT.hairMask = (half)IN.color.g;
+                OUT.seam = IN.color.a;
+                #if defined(_TOON_LIPS)
+                OUT.detailUV = float3(IN.detailUV,IN.color.b);
+                #endif
                 return OUT;
             }
 
@@ -136,17 +197,28 @@ Shader "RailwayRenaissance/AnimeToon"
                 out half3 outIrradiance, out half3 outSpec)
             {
                 half NdotL = dot(N, light.direction);
-                half atten = light.distanceAttenuation * light.shadowAttenuation;
-                half softAtten = lerp(atten, lerp(0.55h, 1.0h, atten), faceMask * _FaceShadowSoft);
+                half satin = saturate(hairMask * _HairSatin);
+                half hairShadow = lerp(light.shadowAttenuation, 1.0h, satin * 0.93h * (1.0h - 0.85h * _HairDepth));
+                half atten = light.distanceAttenuation * hairShadow;
+                half skinSoft = max(faceMask, 1.0h - hairMask) * _FaceShadowSoft;
+                half softAtten = lerp(atten, lerp(_FaceShadowFloor, 1.0h, atten), skinSoft);
                 half halfLambert = NdotL * 0.5h + 0.5h;
                 half celTerm = halfLambert * softAtten;
                 half aaWidth = max(_ShadowSmooth, fwidth(celTerm) * 1.5h);
                 half cel = smoothstep(_ShadowThreshold - aaWidth, _ShadowThreshold + aaWidth, celTerm);
+                cel = lerp(cel, smoothstep(0.07h, 0.96h, celTerm), satin * 0.72h * (1.0h - 0.7h * _HairDepth));
 
                 half3 shadowTint = lerp(_ShadowColor.rgb, _HairShadowColor.rgb, hairMask);
                 half3 litTerm = lerp(shadowTint, half3(1.0h, 1.0h, 1.0h), cel);
-                half sssBand = smoothstep(0.0h, 0.45h, cel) * (1.0h - smoothstep(0.45h, 1.0h, cel)) * faceMask * _SssIntensity;
+                half sssBand = smoothstep(0.0h, 0.45h, cel) * (1.0h - smoothstep(0.45h, 1.0h, cel)) * lerp(faceMask, 1.0h - hairMask, _SkinForm) * _SssIntensity;
                 outIrradiance = (litTerm + _SssColor.rgb * sssBand) * light.color;
+                // Skin form shading: soft light-to-shade gradient across the body (zero cast-shadow bands) with a warm terminator
+                half skinW = _SkinForm * (1.0h - hairMask);
+                half formT = smoothstep(0.12h, 0.88h, halfLambert);
+                half3 formTint = lerp(half3(1.0h, 0.87h, 0.85h), half3(1.0h, 1.0h, 1.0h), smoothstep(0.25h, 0.7h, formT));
+                outIrradiance *= lerp(half3(1.0h, 1.0h, 1.0h), formTint * (0.66h + 0.42h * formT), skinW);
+                // Cast shadows on skin only dim slightly: no hard pink-tinted bands across forehead and neck.
+                outIrradiance *= lerp(1.0h, lerp(0.92h, 1.0h, atten), skinSoft);
 
                 // Matte velvety anime skin (zero sharp Blinn-Phong glints on thighs/body) + anisotropic hair angel-ring highlight
                 half3 H = SafeNormalize(light.direction + V);
@@ -157,17 +229,148 @@ Shader "RailwayRenaissance/AnimeToon"
                 half3 hairT = SafeNormalize(B + N * 0.18h);
                 half TdotH = dot(hairT, H);
                 half sinTH = sqrt(saturate(1.0h - TdotH * TdotH));
-                half angelRing = pow(sinTH, 28.0h) * hairMask * _HairSpecIntensity * 0.65h * cel;
+                half glint = pow(sinTH, _HairAnisoTightness);
+                half silkGlint = (glint * 0.27h + pow(NdotH, 6.0h) * 0.55h) * smoothstep(0.0h, 0.65h, NdotH);
+                glint = lerp(glint, silkGlint, satin);
+                half3 hairT2 = SafeNormalize(B - N * 0.38h);
+                half TdotH2 = dot(hairT2, H);
+                half glint2 = pow(sqrt(saturate(1.0h - TdotH2 * TdotH2)), _HairAnisoTightness * 0.55h) * smoothstep(0.0h, 0.6h, NdotH);
+                glint += glint2 * 0.34h * satin;
+                half angelRing = glint * hairMask * _HairSpecIntensity * 0.65h * cel;
 
-                outSpec = _SpecColor.rgb * light.color * (spec + angelRing);
+                outSpec = _SpecColor.rgb * light.color * (spec + angelRing * (1.0h + 0.8h * _HairDepth) * lerp(1.0h, _HairRingTint.rgb, hairMask));
             }
 
+            #if defined(_TOON_LIPS)
+            // Millimetres in the undeformed UV2 face chart. Each painted
+            // lash has its own contour. Only the aperture receives new ink.
+            half3 AmberEyes(half3 skin, float2 pos)
+            {
+                float side = pos.x < 0 ? -1 : 1;
+                float x = abs(pos.x);
+                float h = pos.y;
+                float a = x-45;
+                float top = side < 0 ? 1.75+.379*a-.0105*a*a : 2.3+.137*a-.012*a*a;
+                float bottom = side < 0 ? -18.1+.17*a+.019*a*a : -19.1+.12*a+.0143*a*a;
+                float rim = min(min(top-h,h-bottom), min(x-(side<0 ? 27:21),65-x));
+                float aa = clamp(fwidth(h)*.52,.38,1.35);
+                half aperture = smoothstep(-1.3*aa,1.3*aa,rim);
+                float2 centre = float2(side<0 ? -43.1 : 45.1,-4.2)+_XNGaze.xy;
+                float2 q = clamp((pos-centre)/float2(12.95,12.4),-3,3);
+                q.y *= _XNEyeStretch;
+                float r = length(q);
+                float feather = clamp(fwidth(r)*.68,.036,.12);
+                half3 white = lerp(half3(.57,.51,.54),half3(.965,.927,.918),smoothstep(-1,9,top-h));
+                white *= .90+.10*smoothstep(0,3,h-bottom);
+                half3 gold = lerp(half3(1,.77,.29),half3(.35,.193,.117),smoothstep(-.61,.45,q.y));
+                // Faint radial streaks, with less contrast as the eye recedes.
+                float2 ray = q/max(r,.12);
+                float2 ray2 = float2(ray.x*ray.x-ray.y*ray.y,2*ray.x*ray.y);
+                float ridge = ray2.x*(4*ray2.x*ray2.x-3);
+                gold *= 1+.09*ridge*ray2.y*(1-smoothstep(.06,.12,feather));
+                gold = lerp(gold,half3(.21,.122,.086),smoothstep(.78,.97,r));
+                float pupil = length((q-float2(0,.035))*float2(1.08,1.02));
+                gold = lerp(half3(.19,.098,.076),gold,smoothstep(.32*_XNGaze.z-feather,.36*_XNGaze.z+feather,pupil));
+                gold += half3(.15,.135,.088)*smoothstep(-.85,-.61,q.y)*(1-smoothstep(-.54,-.28,q.y))*(1-smoothstep(.28,.78,abs(q.x)));
+                gold *= .72+.28*smoothstep(0,6,top-h);
+                half3 eye = lerp(gold,white,smoothstep(.99-feather,.99+feather,r));
+                float glint = 1-smoothstep(.14-feather,.14+feather,length(q-float2(-.36,.195)));
+                glint += .86*(1-smoothstep(.082-feather,.082+feather,length(q-float2(.52,-.31))));
+                glint += .28*(1-smoothstep(.09,.21,length(q-float2(.38,.27))));
+                eye = lerp(eye,half3(1,.99,.92),saturate(glint));
+                eye = lerp(eye,half3(.16,.075,.06),smoothstep(.56,.96,_XNGaze.w));
+                #ifndef UNITY_COLORSPACE_GAMMA
+                    eye = SRGBToLinear(eye);
+                #endif
+                return lerp(skin,eye,aperture);
+            }
+            #endif
             half4 frag(Varyings IN) : SV_Target
             {
-                half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                half4 baseSample = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, IN.uv, _HairSoft * IN.hairMask);
+                half eyeShade = 1.0h;
+                if (_UseIris > 0.5h)
+                {
+                    // Movable iris: base eye (sclera, lashes, lid skin) + iris layer shifted per eye tile, clipped to the sclera.
+                    float2 gaze = IN.uv.x < 0.5 ? _GazeR.xy : _GazeL.xy;
+                    half4 iris = SAMPLE_TEXTURE2D(_IrisMap, sampler_IrisMap, IN.uv - gaze);
+                    half lum = dot(baseSample.rgb, half3(0.299h, 0.587h, 0.114h));
+                    half bluish = smoothstep(-0.03h, 0.004h, baseSample.b - baseSample.r); // neutral greys count (lash edge); warm skin (b<r) does not
+                    // Anti-aliased lash edge over the iris: blend lash black -> iris by luminance, not the grey base colour (no pale arc).
+                    half under = smoothstep(0.10h, 0.46h, lum);
+                    half3 irisOver = lerp(half3(0.04h, 0.04h, 0.04h), iris.rgb, under);
+                    baseSample.rgb = lerp(baseSample.rgb, irisOver, iris.a * bluish);
+                    // Eyeball volume: soft lid shadow just under the lash (samples the lash above in texture space)
+                    // and darker rim toward grazing angles, so the eye reads as a sphere from the side.
+                    half lidSh = 0.0h;
+                    [unroll] for (int k = 1; k <= 5; k++)
+                    {
+                        half4 up = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv + float2(0.0, 0.0065 * k));
+                        half ul = dot(up.rgb, half3(0.299h, 0.587h, 0.114h));
+                        lidSh += (1.0h - smoothstep(0.12h, 0.38h, ul)) * up.a * (1.0h - 0.17h * (k - 1));
+                    }
+                    eyeShade = 1.0h - 0.34h * saturate(lidSh * 0.45h);
+                }
                 if (_Cutoff > 0.001h) clip(baseSample.a - _Cutoff);
                 half3 albedo = baseSample.rgb * _BaseColor.rgb;
+                if (_FittedTrim > 0.0h)
+                {
+                    // A narrow binding with a shaded inner stitch, shared by
+                    // the garment and its backing at the animated seam.
+                    half d = IN.seam - .5h;
+                    half aa = max(.022h, fwidth(d));
+                    half edge = 1-smoothstep(.067h,.067h+aa,abs(d));
+                    half thread = 1-smoothstep(.012h,.012h+aa,abs(d+.036h));
+                    half3 binding = half3(.48h,.43h,.33h) + .18h*thread;
+                    #ifdef UNITY_COLORSPACE_GAMMA
+                        binding = sqrt(binding);
+                    #endif
+                    albedo = lerp(albedo,binding,edge*_FittedTrim);
+                }
+                #if defined(_TOON_LIPS)
+                // Neutralize only the old painted smile under the physical lip mesh.
+                albedo *= lerp(half3(1,1,1),half3(1.12,.84,.86),IN.detailUV.z*_CheekWarmth);
+                // Short, softly rounded nails on Xingning's distal UV2 islands.
+                float2 nail = IN.detailUV.xy-32;
+                if (all(abs(nail)<1.25))
+                {
+                    float2 q = abs(nail);
+                    float edge = dot(q*q,q);
+                    half plate = 1-smoothstep(.73,1.05,edge);
+                    half rim = smoothstep(.47,.85,edge)*(1-smoothstep(.85,1.16,edge));
+                    albedo *= lerp(half3(1,1,1),half3(1.10,.92,.93),plate);
+                    albedo *= 1-.12h*rim;
+                    albedo += plate*(.08h*smoothstep(.52,.83,nail.y)+.046h*exp(-14*dot(nail+.24,nail+.24)));
+                }
+                float2 lip = (IN.detailUV.xy-.5)*100;
+                // Unclamped bind-space chart follows the eyelids and brows.
+                float2 eyeUV = float2(abs(lip.x+2),lip.y-66);
+                half browInk = smoothstep(10,18,eyeUV.y)*(1-smoothstep(30,36,eyeUV.y))
+                    *smoothstep(12,25,eyeUV.x)*(1-smoothstep(69,80,eyeUV.x))
+                    *(1-smoothstep(.31h,.62h,albedo.r));
+                albedo = lerp(albedo,albedo.ggg*half3(1.42,.91,.78),browInk);
+                albedo = AmberEyes(albedo,lip-float2(0,66));
+                float oldCrease = lip.y+1-5.9*pow(abs(lip.x/22),1.65);
+                float cover = (1-smoothstep(2,6,abs(oldCrease)))*(1-smoothstep(22,29,abs(lip.x)));
+                #ifdef UNITY_COLORSPACE_GAMMA
+                    albedo = lerp(albedo, half3(.777,.682,.651), cover*.92);
+                #else
+                    albedo = lerp(albedo, half3(.566,.423,.381), cover*.92);
+                #endif
+                #endif
+                if (_UseIris > 0.5h) albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.80h, 0.85h, 0.96h), 1.0h - eyeShade) * eyeShade;
 
+                if (_ScalpCap > 0.001h)
+                {
+                    // Temple / above-ear skin that the hair mesh leaves bare gets a dark hair-coloured scalp so the hair reads as covering it.
+                    float3 lp = mul(_HeadFrame, float4(IN.positionWS, 1.0)).xyz;
+                    float fore = smoothstep(0.035, 0.06, lp.z) * (1.0 - smoothstep(0.055, 0.075, abs(lp.x)));
+                    float thr = lerp(-0.004, 0.026, smoothstep(-0.05, 0.065, lp.z)) + 0.0055 * sin(lp.z * 170.0 + lp.x * 55.0) + 0.003 * sin(lp.z * 430.0);
+                    float w = smoothstep(thr, thr + 0.02, lp.y) * (1.0 - fore) * smoothstep(0.0, 0.01, 0.2 - lp.y);
+                    w *= (1.0 - IN.hairMask) * _ScalpCap;
+                    albedo = lerp(albedo, _ScalpColor.rgb, saturate((half)w));
+                    if (_ScalpDebug > 0.5h) albedo = lerp(albedo, half3(1, 0, 1), saturate((half)w));
+                }
                 half4 maskSample = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, IN.uv);
                 half smoothness = maskSample.a * _SmoothnessScale;
 
@@ -178,6 +381,7 @@ Shader "RailwayRenaissance/AnimeToon"
                 half3x3 TBN = half3x3(IN.tangentWS.xyz, bitangentWS, IN.normalWS);
                 half3 N = SafeNormalize(mul(normalTS, TBN));
                 half3 V = SafeNormalize(GetWorldSpaceViewDir(IN.positionWS));
+                if (_UseIris > 0.5h) albedo *= lerp(1.0h, 0.80h, pow(1.0h - saturate(dot(N, V)), 2.2h));   // eyeball rim darkens at grazing angles
 
                 float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
@@ -191,6 +395,8 @@ Shader "RailwayRenaissance/AnimeToon"
                 // Ambient SH: soft floor for skin, deeper contrast for hair curls
                 half ambFloor = lerp(_AmbientFloor, 0.14h, IN.hairMask);
                 half3 sh = max(SampleSH(N), ambFloor.xxx);
+                half hemi = saturate(N.y * 0.5h + 0.5h);
+                sh *= lerp(1.0h, lerp(0.3h, 1.5h, hemi), _HairHemi * IN.hairMask) * lerp(1.0h, 0.8h, _HairDepth * IN.hairMask);
                 totalIrradiance += sh * 0.22h;
 
                 // Additional URP lights (e.g. cabin lamps / station lanterns)
@@ -216,7 +422,18 @@ Shader "RailwayRenaissance/AnimeToon"
                 half fresnel = pow(1.0h - saturate(dot(N, V)), _RimPower);
                 half rimMask = saturate(dot(N, mainLight.direction) * 0.5h + 0.5h);
                 half3 rimTerm = _RimColor.rgb * mainLight.color * fresnel * rimMask * _RimIntensity;
+                half sunBacklit = pow(saturate(dot(-V, mainLight.direction)), 2.2h) * saturate(_WufengSunVisibility);
+                half backlitFresnel = pow(1.0h - saturate(dot(N, V)), 2.8h);
+                rimTerm += mainLight.color * backlitFresnel * sunBacklit * 0.55h * (0.65h + 0.35h * saturate(N.y * 0.5h + 0.5h));
+                rimTerm *= lerp(1.0h, 0.52h, saturate(IN.hairMask * _HairSatin));
 
+                if (_HairRootDark > 0.001h && IN.hairMask > 0.5h)
+                {
+                    half rd = smoothstep(_HeadRadius, _HeadRadius + _HairRootSpan, distance(IN.positionWS, _HeadCenter.xyz));
+                    half rootOcc = lerp(1.0h - _HairRootDark, 1.0h, rd);
+                    albedo *= rootOcc;
+                    totalSpec *= lerp(0.35h, 1.0h, rd);
+                }
                 half3 color = albedo * totalIrradiance + totalSpec + rimTerm;
                 color = MixFog(color, IN.fogCoord);
                 return half4(color, 1.0h);

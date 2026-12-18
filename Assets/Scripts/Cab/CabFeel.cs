@@ -42,7 +42,7 @@ namespace RailwayRenaissance.Cab
             }
             self.next = (self.next + 1) % Voices;
             if (!clips.TryGetValue(kind, out var clip) || clip == null) clips[kind] = clip = Make(kind);
-            voice.transform.position = at; voice.clip = clip; voice.volume = Mathf.Clamp01(volume); voice.pitch = Random.Range(.96f, 1.04f);
+            voice.transform.position = at; voice.clip = clip; voice.volume = Mathf.Clamp01(volume) * GameData.EffectsLevel; voice.pitch = Random.Range(.96f, 1.04f);
             voice.Play(); Played++; Last = kind;
         }
 

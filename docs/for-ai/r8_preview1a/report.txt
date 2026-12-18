@@ -1,0 +1,53 @@
+test scene saved: Assets/Scenes/Experimental/Suiyue_R8_Preview1_Test.unity
+=== compatibility: R7.2 (Suiyue_Base) vs Preview.1 ===
+Animator: controller same=True (Suiyue_Animator); avatar isHuman old=True new=True; avatar valid old=True new=True; rootMotion old=False new=False
+humanoid bone mapping differences: 0
+root components identical: True  [Transform,Animator,CapsuleCollider,SuiyueFaceController,SuiyueHandPose,SuiyueLegPoseCorrection,CharacterSpringBone,SuiyueUnderwearPrint,SuiyueHairBlend]
+transform hierarchy: old 90, new 90, same names/order=False
+  only in R7.2: Suiyue_Base
+  only in Preview.1: Suiyue_R8_Preview1
+SMR Suiyue_Body: verts 232125 -> 229689; tris 372025 -> 365844; submeshes 2->2; bones 85->85; boneNamesSame=True; rootBone mixamorig:Hips->mixamorig:Hips
+   materials old=[Suiyue_Toon,Suiyue_Eye] new=[Suiyue_Toon,Suiyue_Eye]
+   bounds old (0.730, 1.833, 0.414) new (0.730, 1.833, 0.414)
+   skin[old]: verts with no bones=0, max bones/vert=4, weight sum 1.000..1.000, bone index out of range=0
+   skin[new]: verts with no bones=0, max bones/vert=4, weight sum 1.000..1.000, bone index out of range=0
+   blendshapes 20->20; names+order identical=True
+   max delta per key (R7.2->Preview.1): 0:Knee_Flex_Left 0.1->0.1mm; 1:Knee_Flex_Right 0.1->0.1mm; 2:Blink 0.3->0.3mm; 3:Blink_L 0.3->0.3mm; 4:Blink_R 0.3->0.3mm; 5:Eye_Smile 0.0->0.0mm; 6:Eye_Wide 0.0->0.0mm; 7:Brow_Up 0.1->0.1mm; 8:Brow_Angry 0.1->0.1mm; 9:Brow_Sad 0.1->0.1mm; 10:Mouth_Smile 0.0->0.0mm; 11:Mouth_Sad 0.1->0.0mm; 12:Mouth_Pout 0.1->0.0mm; 13:Middle_Web_Left 0.1->0.1mm; 14:Middle_Web_Right 0.1->0.1mm; 15:Mouth_A 0.1->0.1mm; 16:Mouth_I 0.1->0.0mm; 17:Mouth_U 0.2->0.1mm; 18:Mouth_E 0.1->0.0mm; 19:Mouth_O 0.1->0.1mm; 
+SMR Suiyue_Hair: verts 214987 -> 214987; tris 296847 -> 296847; submeshes 1->1; bones 85->85; boneNamesSame=True; rootBone mixamorig:Hips->mixamorig:Hips
+   materials old=[Suiyue_Hair] new=[Suiyue_Hair]
+   bounds old (0.658, 0.780, 0.671) new (0.658, 0.780, 0.671)
+   skin[old]: verts with no bones=0, max bones/vert=4, weight sum 1.000..1.000, bone index out of range=0
+   skin[new]: verts with no bones=0, max bones/vert=4, weight sum 1.000..1.000, bone index out of range=0
+   blendshapes 2->2; names+order identical=True
+   max delta per key (R7.2->Preview.1): 0:Hair_ArmSweep_Left 235.5->235.5mm; 1:Hair_ArmSweep_Right 235.5->235.5mm; 
+SMR Suiyue_UnderwearPrint: verts 644 -> 644; tris 875 -> 875; submeshes 1->1; bones 85->85; boneNamesSame=True; rootBone mixamorig:Hips->mixamorig:Hips
+   materials old=[Suiyue_UnderwearPrint] new=[Suiyue_UnderwearPrint]
+   bounds old (0.730, 1.833, 0.414) new (0.730, 1.833, 0.414)
+   skin[old]: verts with no bones=0, max bones/vert=4, weight sum 1.000..1.000, bone index out of range=0
+   skin[new]: verts with no bones=0, max bones/vert=4, weight sum 1.000..1.000, bone index out of range=0
+   blendshapes 0->0; names+order identical=True
+SuiyueFaceController present old=True new=True; enabled old=True new=True
+open/close sweep: 16 frames, frames with non-finite vertices=0
+=== body animation parity (fresh instances, same state, same time; control = R7.2 vs second R7.2 copy) ===
+[control R7.2 vs R7.2] state Idle: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Walk: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Run: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Wave: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Talk: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Jump: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Inspect: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Sit_Idle: 53 bones, max difference 0.00 mm ()
+[control R7.2 vs R7.2] state Idle_LookAround: 53 bones, max difference 0.00 mm ()
+[R7.2 vs Preview.1] state Idle: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Walk: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Run: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Wave: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Talk: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Jump: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Inspect: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Sit_Idle: 53 bones, max difference 0.00 mm (LeftFoot)
+[R7.2 vs Preview.1] state Idle_LookAround: 53 bones, max difference 0.00 mm (LeftFoot)
+=== load + render timing ===
+R7.2: instantiate 0 ms, vertices 447756, triangles 669747, closeup render 1.236 ms/frame (1080p, 4xMSAA)
+Preview.1: instantiate 1 ms, vertices 445320, triangles 663566, closeup render 1.203 ms/frame (1080p, 4xMSAA)
+console errors during run: 0

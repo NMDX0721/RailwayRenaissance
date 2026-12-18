@@ -482,7 +482,7 @@ namespace RailwayRenaissance.World
         void Coin(Transform at, int fare)
         {
             if (sfx == null) { sfx = gameObject.AddComponent<AudioSource>(); sfx.playOnAwake = false; sfx.spatialBlend = 0f; sfx.volume = .5f; }
-            sfx.PlayOneShot(CoinClip());
+            sfx.PlayOneShot(CoinClip(), GameData.EffectsLevel);
             if (at == null) return;
             numbers ??= Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var go = new GameObject("FareFloat");
