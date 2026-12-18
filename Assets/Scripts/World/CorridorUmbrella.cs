@@ -184,6 +184,7 @@ namespace RailwayRenaissance.World
 
             bool sheltered = inTrain || underRoof || isOpen;
             CorridorWeatherState.CharacterSheltered = sheltered;
+            CorridorWeatherState.CharacterUnderCover = inTrain || underRoof;
 
             float precip = Mathf.Max(CorridorWeatherState.RainIntensity, CorridorWeatherState.SnowIntensity);
             float cold = Mathf.Clamp01(Mathf.InverseLerp(8f, -5f, CorridorWeatherState.AmbientTempC));

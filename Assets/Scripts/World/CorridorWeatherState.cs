@@ -53,6 +53,7 @@ namespace RailwayRenaissance.World
         public static float CharacterWetness { get; internal set; }
         public static float CharacterChill { get; internal set; }
         public static bool CharacterSheltered { get; internal set; }
+        public static bool CharacterUnderCover { get; internal set; }   // 在车里或头顶有屋顶（不含雨伞）：雪地脚印等依赖地面的效果用它，不受撑伞影响
         public static bool UmbrellaOpen { get; internal set; }
 
         public static bool IsRaining => RainIntensity > 0.04f;
@@ -98,6 +99,7 @@ namespace RailwayRenaissance.World
             CharacterWetness = 0f;
             CharacterChill = 0f;
             CharacterSheltered = false;
+            CharacterUnderCover = false;
             UmbrellaOpen = false;
         }
     }

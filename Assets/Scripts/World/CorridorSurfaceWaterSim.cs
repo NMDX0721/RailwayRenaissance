@@ -55,6 +55,8 @@ namespace RailwayRenaissance.World
         Texture2D cpuPackedTex;
         Color[] cpuPackedPixels;
         bool readbackPending;
+        int windowGeneration;      // 每次窗口平移或重建就加一，用来丢弃平移前发出的回读
+        int readbackGeneration;
 
         CorridorTerrainStreamer streamer;
         RailwayCorridorAlignment alignment;
@@ -425,6 +427,7 @@ namespace RailwayRenaissance.World
 
         void CenterOn(Vector3 focus, bool fullRebuild)
         {
+            windowGeneration++;
             originCellX = Mathf.FloorToInt((focus.x - worldSpan * 0.5f) / cellSize);
             originCellZ = Mathf.FloorToInt((focus.z - worldSpan * 0.5f) / cellSize);
             if (fullRebuild)
@@ -439,6 +442,7 @@ namespace RailwayRenaissance.World
 
         void ScrollTo(int newOriginX, int newOriginZ, int dx, int dz)
         {
+            windowGeneration++;
             if (Mathf.Abs(dx) >= gridRes || Mathf.Abs(dz) >= gridRes)
             {
                 originCellX = newOriginX;
@@ -738,6 +742,7 @@ namespace RailwayRenaissance.World
             {
                 readbackCounter = 0;
                 readbackPending = true;
+                readbackGeneration = windowGeneration;
                 AsyncGPUReadback.Request(packedOutRT, 0, TextureFormat.RGBAFloat, OnGpuReadback); // GetData<Color> 按 32 位浮点解码，所以回读格式必须是 RGBAFloat
             }
         }
@@ -748,6 +753,7 @@ namespace RailwayRenaissance.World
             if (!usingGpu) return ReadbackSerial;
             if (readbackPending) return -1;
             readbackPending = true;
+            readbackGeneration = windowGeneration;
             AsyncGPUReadback.Request(packedOutRT, 0, TextureFormat.RGBAFloat, OnGpuReadback);
             return ReadbackSerial + 1;
         }
@@ -756,6 +762,7 @@ namespace RailwayRenaissance.World
         {
             readbackPending = false;
             if (req.hasError || !initialized) return;
+            if (readbackGeneration != windowGeneration) return;   // 请求之后窗口已经平移，这份快照的下标对不上了
             ReadbackSerial++;
             var data = req.GetData<Color>();
             int len = Mathf.Min(data.Length, cpuDepthA.Length);

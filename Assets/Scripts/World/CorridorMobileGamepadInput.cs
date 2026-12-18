@@ -248,7 +248,11 @@ namespace RailwayRenaissance.World
 
         void SyncVirtualCabKeys()
         {
-            if (!Application.isMobilePlatform && !IsGamepadActive) return;   // 手柄走车厢也靠这套虚拟按键驱动车厢步行
+            if (!Application.isMobilePlatform && !IsGamepadActive)           // 手柄走车厢也靠这套虚拟按键驱动车厢步行
+            {
+                ReleaseVirtualCabKeys();                                     // 手柄拔掉时把合成的 WASD 松开，免得人物一直走
+                return;
+            }
             bool cabWalk = IsCabInteriorWalking && !InteractPanel.ModalShown && !GameMainUI.OverlayActive;
             if (!cabWalk || MoveAxis.sqrMagnitude < 0.04f)
             {

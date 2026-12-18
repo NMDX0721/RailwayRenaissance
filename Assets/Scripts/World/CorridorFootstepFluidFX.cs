@@ -166,7 +166,7 @@ namespace RailwayRenaissance.World
             CurrentFootWaterDepthM = waterDepth;
 
             bool inWater = waterDepth > 0.004f;
-            bool inSnow = !inWater && CorridorWeatherState.SnowAccumulation > 0.08f && !CorridorWeatherState.CharacterSheltered;
+            bool inSnow = !inWater && CorridorWeatherState.SnowAccumulation > 0.08f && !CorridorWeatherState.CharacterUnderCover;
 
             if (inWater)
             {
