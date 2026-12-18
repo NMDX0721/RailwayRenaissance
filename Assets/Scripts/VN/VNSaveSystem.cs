@@ -143,6 +143,7 @@ public class VNSaveSystem
         if (DayLoopController.HasReport && DayLoopController.LastReport.Day == gameplay.day - 1)
             gameplay.lastDayReport = DayLoopController.LastReport;
         gameplay.storyCrew = CrewManager.GetStoryJoinedIds();
+        gameplay.shopDailyLimits = RailwayRenaissance.World.WufengManagementUI.CaptureDailyLimits();
 
         string json = JsonUtility.ToJson(gameplay);
         PlayerPrefs.SetString("SaveSlot_" + slotIndex, json);
@@ -182,5 +183,6 @@ public class GameDataSaveData
     public bool firstSandResponseSettled;
     public SandRivalManager.SaveState sandRival;
     public DayLoopController.DayReport lastDayReport;
+    public int[] shopDailyLimits;   // WufengManagementUI 的每日限购日期标记
     public string[] storyCrew;      // crew who joined through story episodes (e.g. 李阿姨 after chapter 1 episode 2)
 }

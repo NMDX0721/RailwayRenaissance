@@ -18,6 +18,16 @@ namespace RailwayRenaissance.World
         static int lastSupplyTrustDay = -1;
         static int lastTeaIntelDay = -1;
         static int lastTeaOrderDay = -1;
+
+        /// <summary>每日限购的日期标记随经营存档一起存取：[补给, 茶客消息, 茶单]；读档或没有旧数据时清零。</summary>
+        public static int[] CaptureDailyLimits() => new[] { lastSupplyTrustDay, lastTeaIntelDay, lastTeaOrderDay };
+        public static void RestoreDailyLimits(int[] days)
+        {
+            lastSupplyTrustDay = days != null && days.Length > 0 ? days[0] : -1;
+            lastTeaIntelDay = days != null && days.Length > 1 ? days[1] : -1;
+            lastTeaOrderDay = days != null && days.Length > 2 ? days[2] : -1;
+            cachedTeaRumor = null;
+        }
         static string cachedTeaRumor;
         static string statusToast;
         static float statusToastUntil;

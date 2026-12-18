@@ -36,6 +36,7 @@ namespace RailwayRenaissance.World
 
         static Vector2 pendingLookDelta;
         static bool pendingJump;
+        static bool pendingCabJump;   // 车厢内的跳跃：由 SyncVirtualCabKeys 合成一帧空格，交给车厢步行器
         static bool pendingInteract;
         static bool pendingBoardToggle;
         static bool pendingViewToggle;
@@ -254,7 +255,9 @@ namespace RailwayRenaissance.World
                 return;
             }
             bool cabWalk = IsCabInteriorWalking && !InteractPanel.ModalShown && !GameMainUI.OverlayActive;
-            if (!cabWalk || MoveAxis.sqrMagnitude < 0.04f)
+            bool cabJump = cabWalk && pendingCabJump;
+            pendingCabJump = false;   // 不在车厢里按下的跳跃不留存，免得出车后意外起跳
+            if (!cabWalk || (MoveAxis.sqrMagnitude < 0.04f && !cabJump))
             {
                 ReleaseVirtualCabKeys();
                 return;
@@ -274,6 +277,7 @@ namespace RailwayRenaissance.World
             ks.Set(Key.D, MoveAxis.x > 0.25f);
             ks.Set(Key.A, MoveAxis.x < -0.25f);
             ks.Set(Key.LeftShift, touchGaitTier > 0 || touchSuperLocked);
+            ks.Set(Key.Space, cabJump);
             InputSystem.QueueStateEvent(kb, ks);
             virtualKeysHeld = true;
         }
@@ -587,6 +591,7 @@ namespace RailwayRenaissance.World
                     pendingLookDelta += new Vector2(rs.x * 145f * dt, rs.y * 105f * dt);
                 }
 
+                if (gp.buttonSouth.wasPressedThisFrame) pendingCabJump = true;
                 if (gp.buttonWest.wasPressedThisFrame)
                 {
                     if (!string.IsNullOrEmpty(CorridorStationInteraction.NearbyAnchorTitle)) pendingInteract = true;
@@ -940,7 +945,8 @@ namespace RailwayRenaissance.World
             walkRight.Add(MakeGlassButton("跳跃", 82, 82, 41f, InteractTheme.Accent, new Color(0.10f, 0.28f, 0.36f, 0.78f), () =>
             {
                 AndroidNative.HapticClick();
-                pendingJump = true;
+                if (IsCabInteriorWalking) pendingCabJump = true;
+                else pendingJump = true;
             }, out _));
             walkControls.Add(walkRight);
 

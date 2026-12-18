@@ -472,6 +472,7 @@ public static class GameData
         ExpectedPassengers = data.expectedPassengers;
         Day = data.day;
         CarCount = data.carCount > 0 ? data.carCount : 2;
+        RailwayRenaissance.World.WufengManagementUI.RestoreDailyLimits(data.shopDailyLimits);
         OperationsStory.Restore(data.operationsEpisodes, data.operationsChoices,
             data.firstSandCampaignStarted, data.firstSandResponseSettled);
         SandRivalManager.RestoreState(data.sandRival, CurrentSeed);

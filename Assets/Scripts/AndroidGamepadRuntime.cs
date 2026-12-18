@@ -109,6 +109,8 @@ public sealed class AndroidGamepadRuntime : MonoBehaviour
             return;
         }
         var kb = Keyboard.current;
+        if (kb == null)   // 纯触屏设备没有键盘设备：建一个虚拟键盘，返回手势才不会被悄悄吞掉
+            kb = InputSystem.GetDevice<Keyboard>("MobileVirtualKeyboard") ?? InputSystem.AddDevice<Keyboard>("MobileVirtualKeyboard");
         if (kb != null)
         {
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Escape));

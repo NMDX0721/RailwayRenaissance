@@ -59,7 +59,8 @@ namespace RailwayRenaissance.Cab
             switch (option)
             {
                 case Option.Msaa: return LevelMsaa[preset];
-                case Option.ScalePercent: return Mathf.RoundToInt(LevelScale[preset] * 100f);
+                case Option.ScalePercent:   // 手机/平板上预设的有效渲染比例是被 MobileScaleCap 封顶后的值，自定义混合要从它起步，别的选项才不会跳
+                    return Mathf.RoundToInt((Application.isMobilePlatform ? Mathf.Min(LevelScale[preset], MobileScaleCap[Mathf.Min(preset, 2)]) : LevelScale[preset]) * 100f);
                 case Option.ShadowDistance: return Mathf.RoundToInt(LevelDistance[preset]);
                 case Option.Cascades: return LevelCascades[preset];
                 default: return preset > 0 ? 1 : 0;
