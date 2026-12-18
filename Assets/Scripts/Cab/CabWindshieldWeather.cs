@@ -104,7 +104,10 @@ namespace RailwayRenaissance.Cab
 
             paneGo = new GameObject("CabWindshieldWeatherOverlay");
             // AtoCameraViews 司机视角在车体 (0.08, 1.42, 1.10) 朝 -Z 看向前窗，前挡玻璃位于 z ≈ 0.16..0.24
-            paneGo.transform.SetParent(transform, false);
+            // 图元尺寸和位置是按车体坐标系写的；CabEngineState 可能挂在带 -90° 旋转和 100 倍缩放的控制台预制体根上，所以挂到车体 Transform
+            var rail = FindAnyObjectByType<CabRailMotion>();
+            Transform parent = rail != null && rail.Vehicle != null ? rail.Vehicle : transform;
+            paneGo.transform.SetParent(parent, false);
             paneGo.transform.localPosition = new Vector3(0f, 1.50f, 0.24f);
             paneGo.transform.localRotation = Quaternion.Euler(8f, 0f, 0f);
             paneGo.AddComponent<MeshFilter>().sharedMesh = paneMesh;

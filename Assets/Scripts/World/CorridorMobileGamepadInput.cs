@@ -276,7 +276,7 @@ namespace RailwayRenaissance.World
             ks.Set(Key.S, MoveAxis.y < -0.25f);
             ks.Set(Key.D, MoveAxis.x > 0.25f);
             ks.Set(Key.A, MoveAxis.x < -0.25f);
-            ks.Set(Key.LeftShift, touchGaitTier > 0 || touchSuperLocked);
+            ks.Set(Key.LeftShift, touchGaitTier > 0 || touchSuperLocked || SprintHeld);   // SprintHeld 含手柄右肩键
             ks.Set(Key.Space, cabJump);
             InputSystem.QueueStateEvent(kb, ks);
             virtualKeysHeld = true;

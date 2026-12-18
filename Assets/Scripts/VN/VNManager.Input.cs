@@ -221,7 +221,7 @@ public partial class VNManager
         // 鼠标推进已迁移到 OnRootPointerDown（UI Toolkit 事件驱动，帧序安全）。
         // 键盘：空格短按推进 / 长按加速；Shift+方向 = 快进/回退（上方已处理）
         bool spaceDown = LegacyInputAdapter.GetKey(KeyCode.Space)
-            || (UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.buttonSouth.isPressed);
+            || (!AndroidGamepadRuntime.VirtualCursorOwnsSouthButton && UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.buttonSouth.isPressed);
         if (spaceDown && !spaceHeld)
         {
             spaceHeld = true;

@@ -19,6 +19,8 @@ public sealed class AndroidGamepadRuntime : MonoBehaviour
 
     public static bool SuppressGlobalCursor { get; set; }
     public static bool HasGlobalGamepadActivity { get; private set; }
+    /// <summary>全局虚拟光标此刻在把南键映射成鼠标左键；这时别处不要再直接响应南键，免得一次点按触发两遍。</summary>
+    public static bool VirtualCursorOwnsSouthButton => !SuppressGlobalCursor && HasGlobalGamepadActivity;
 
     Mouse virtualMouse;
     Vector2 cursorPos;

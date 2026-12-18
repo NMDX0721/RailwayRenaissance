@@ -91,7 +91,7 @@ namespace RailwayRenaissance.World
                 rainLowPass.cutoffFrequency = Mathf.Lerp(rainLowPass.cutoffFrequency, sheltered ? 680f : 16000f, Time.deltaTime * 5f);
 
             windSrc.volume = Mathf.Lerp(windSrc.volume, wind * (sheltered ? 0.10f : 0.25f) * volScale, Time.deltaTime * 3f);
-            umbrellaSrc.volume = Mathf.Lerp(umbrellaSrc.volume, (umbrella && !sheltered ? rain * 0.28f : 0f) * volScale, Time.deltaTime * 6f);
+            umbrellaSrc.volume = Mathf.Lerp(umbrellaSrc.volume, (umbrella && !CorridorWeatherState.CharacterUnderCover ? rain * 0.28f : 0f) * volScale, Time.deltaTime * 6f);
         }
 
         void PlayThunder(float strength)
