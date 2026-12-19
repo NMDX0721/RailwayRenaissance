@@ -1440,13 +1440,14 @@ ch06.S0.036	prologue_06_team	n			黄铜旗杆头被她擦得锃亮。
 ch06.S0.037	prologue_06_team	d	浅川灯里	worried	那个……社、社长，陈叔……站里的挂钟我每天按时上着弦，备品台账也核对过三遍——按、按行车规程，停运期间值班备品不得缺漏！		
 ch06.S0.038	prologue_06_team	d	浅川灯里	sad	可调度台那部手摇磁石电话，自打上个月底停运，除了镇供电所催缴电费，没响过一次行车闭塞铃声。		
 ch06.S0.039	prologue_06_team	d	浅川灯里	sad	但我每天早中晚换班，都用棉布擦它三遍。老站长以前教过我，只要铁轨还在，行车闭塞的规矩就不能废。		
-ch06.S0.040	prologue_06_team	d	浅川灯里	serious	线路台账我、我也一直在记……出站那段大坡道的弯，钢轨早就磨过限了。		
-ch06.S0.041	prologue_06_team	d	浅川灯里	sad	闹吃上个月骑车路过，在道口蹲着看了半天轨，一句话没说就走了。		
-ch06.S0.042	prologue_06_team	d	浅川灯里	serious	可彻底停下来这二十多天……我们天天守着不响的电话，擦着不动的信号机，到底是在等车来，还是在给车站守灵？		
-ch06.S0.043	prologue_06_team	n			三双眼睛沉甸甸地压在我身上。		
-ch06.S0.044	prologue_06_team	n			目光里没有尖刻的敌意。		
-ch06.S0.045	prologue_06_team	n			这些年咬牙撑下来的疲惫，这会儿全压在了我肩上。		
-ch06.S0.046	prologue_06_team	thought	林彪悍	serious	[他们不是在赶我走。他们是怕再一次被希望骗得粉身碎骨。]		
+ch06.S0.040	prologue_06_team	d	浅川灯里	sad	机房那台电气路签机，我每、每周还给它上一回油。		
+ch06.S0.041	prologue_06_team	d	浅川灯里	serious	线路台账我、我也一直在记……出站那段大坡道的弯，钢轨早就磨过限了。		
+ch06.S0.042	prologue_06_team	d	浅川灯里	sad	闹吃上个月骑车路过，在道口蹲着看了半天轨，一句话没说就走了。		
+ch06.S0.043	prologue_06_team	d	浅川灯里	serious	可彻底停下来这二十多天……我们天天守着不响的电话，擦着不动的信号机，到底是在等车来，还是在给车站守灵？		
+ch06.S0.044	prologue_06_team	n			三双眼睛沉甸甸地压在我身上。		
+ch06.S0.045	prologue_06_team	n			目光里没有尖刻的敌意。		
+ch06.S0.046	prologue_06_team	n			这些年咬牙撑下来的疲惫，这会儿全压在了我肩上。		
+ch06.S0.047	prologue_06_team	thought	林彪悍	serious	[他们不是在赶我走。他们是怕再一次被希望骗得粉身碎骨。]		
 ch06.S1.000	prologue_06_team	n			我深吸一口带铁锈腥味的冷气。		
 ch06.S1.001	prologue_06_team	n			右手按在冰凉粗糙的水泥栏上。		
 ch06.S1.002	prologue_06_team	n			皮肉裂开的微痛让我彻底清醒。		
@@ -1749,22 +1750,23 @@ ch07.S1.035	prologue_07_first_repair	d	老陈	serious	除去试运行必须预�
 ch07.S1.036	prologue_07_first_repair	d	林彪悍	serious	料：国内的老备件厂早转去做飞艇气阀了，只剩平壤铁道二厂还能翻新针阀，加急一套五百，还得等三天。		
 ch07.S1.037	prologue_07_first_repair	d	林彪悍	serious	要是自己修，手里就半罐抛光膏、六根通针，还有陈叔这箱量具。		
 ch07.S1.038	prologue_07_first_repair	d	林彪悍	serious	手艺：针阀座面的密封带只有零点二毫米宽，差三微米就漏油。启喷压力得稳在一百八十个大气压。		
-ch07.S1.039	prologue_07_first_repair	d	张工	serious	……算你没白念书。先查柱塞泵，再上台架看启喷压力和回油。漏不漏、雾化好不好，得在台架上看清楚，别等上了坡才发现。		
-ch07.S1.040	prologue_07_first_repair	d	老陈	serious	下河村的春茶经不起折腾。立夏前如果车头挂不上闷棚车，茶农辛苦一年的血汗就全泡汤了。		
-ch07.S1.041	prologue_07_first_repair	d	老陈	gentle	当年老站长冬天趴在车边听缸，半边耳朵冻出了疮。这台车，咱们别砸在手里。		
-ch07.S1.042	prologue_07_first_repair	n			冰冷的指标像一副副沉重的钢轨夹板。		
-ch07.S1.043	prologue_07_first_repair	n			房间里的呼吸声渐渐变得清晰粗重。		
-ch07.S1.044	prologue_07_first_repair	n			平时吵翻天的苏星柠这会儿难得消了音，死死攥着棉纱大气不敢喘地盯着桌面。		
-ch07.S1.045	prologue_07_first_repair	n			老陈将那柄发亮的红木箱钥匙推进我手里。		
-ch07.S1.046	prologue_07_first_repair	d	老陈	gentle	彪悍，林站长当年常讲：当机务段长，不是坐在办公室里签派发车单，是要在死局里替所有人掌舵。		
-ch07.S1.047	prologue_07_first_repair	d	老陈	serious	这副喷油嘴到底怎么修，五百块钱怎么花，全车人的前途和耕牛的命，今天由你拍板！		
-ch07.S1.048	prologue_07_first_repair	n			我握紧那柄温润沉重的黄铜钥匙。		
-ch07.S1.049	prologue_07_first_repair	n			指尖仿佛还残留着老站长当年的体温。		
-ch07.S1.050	prologue_07_first_repair	thought	林彪悍	serious	[五百块，一副针阀，一台车。……选吧。]		
-ch07.S1.051	prologue_07_first_repair	c			柴油机喷油系统已拆开，先怎么处理？		
-ch07.S1.051.o1	prologue_07_first_repair	opt			请张工主修，先检查库存里的备用偶件		
-ch07.S1.051.o2	prologue_07_first_repair	opt			我来手工研磨，把钱留作柴油储备		
-ch07.S1.051.o3	prologue_07_first_repair	opt			先用热煤油高压浸洗，再检查偶件损伤		
+ch07.S1.039	prologue_07_first_repair	d	林彪悍	serious	雾化不好，油就喷到冷的气缸套上，把油膜冲掉，就拉缸了。		
+ch07.S1.040	prologue_07_first_repair	d	张工	serious	……算你没白念书。先查高压柱塞泵，再上台架看启喷压力和回油。漏不漏、雾化好不好，得在台架上看清楚，别等上了坡才发现。		
+ch07.S1.041	prologue_07_first_repair	d	老陈	serious	下河村的春茶经不起折腾。立夏前如果车头挂不上闷棚车，茶农辛苦一年的血汗就全泡汤了。		
+ch07.S1.042	prologue_07_first_repair	d	老陈	gentle	当年老站长冬天趴在车边听缸，半边耳朵冻出了疮。这台车，咱们别砸在手里。		
+ch07.S1.043	prologue_07_first_repair	n			冰冷的指标像一副副沉重的钢轨夹板。		
+ch07.S1.044	prologue_07_first_repair	n			房间里的呼吸声渐渐变得清晰粗重。		
+ch07.S1.045	prologue_07_first_repair	n			平时吵翻天的苏星柠这会儿难得消了音，死死攥着棉纱大气不敢喘地盯着桌面。		
+ch07.S1.046	prologue_07_first_repair	n			老陈将那柄发亮的红木箱钥匙推进我手里。		
+ch07.S1.047	prologue_07_first_repair	d	老陈	gentle	彪悍，林站长当年常讲：当机务段长，不是坐在办公室里签派发车单，是要在死局里替所有人掌舵。		
+ch07.S1.048	prologue_07_first_repair	d	老陈	serious	这副喷油嘴到底怎么修，五百块钱怎么花，全车人的前途和耕牛的命，今天由你拍板！		
+ch07.S1.049	prologue_07_first_repair	n			我握紧那柄温润沉重的黄铜钥匙。		
+ch07.S1.050	prologue_07_first_repair	n			指尖仿佛还残留着老站长当年的体温。		
+ch07.S1.051	prologue_07_first_repair	thought	林彪悍	serious	[五百块，一副针阀，一台车。……选吧。]		
+ch07.S1.052	prologue_07_first_repair	c			柴油机喷油系统已拆开，先怎么处理？		
+ch07.S1.052.o1	prologue_07_first_repair	opt			请张工主修，先检查库存里的备用偶件		
+ch07.S1.052.o2	prologue_07_first_repair	opt			我来手工研磨，把钱留作柴油储备		
+ch07.S1.052.o3	prologue_07_first_repair	opt			先用热煤油高压浸洗，再检查偶件损伤		
 ch07.S2.000	prologue_07_first_repair	loc			雾峰村车站 · 零件洗涤工位 · 0km		
 ch07.S2.001	prologue_07_first_repair	n			决定既下，机车棚内的空气骤然紧绷。		
 ch07.S2.002	prologue_07_first_repair	n			煤油盆在方桌正中冒着淡淡的油烟。		
