@@ -49,7 +49,7 @@ ch01.S1.026	prologue_01_news	n			最后留下的，只有被世界遗忘的深�
 ch01.S1.027	prologue_01_news	n			就像雾峰村这一段孤悬在外的二十三公里。		
 ch01.S1.028	prologue_01_news	d	林彪悍	sad	二十三公里……全境就只剩下这点最后的呼吸了么。		
 ch01.S1.029	prologue_01_news	n			它在深山湿冷的浓雾里，等待着最后的拆除令。		
-ch01.S2.000	prologue_01_news	loc			2076年4月18日 · 金日成综合大学 智能调度实验室		
+ch01.S2.000	prologue_01_news	loc			2076年4月18日 · 金曜综合大学 智能调度实验室		
 ch01.S2.001	prologue_01_news	n			通宵运转的机柜阵列发出低沉焦躁的嗡鸣。		
 ch01.S2.002	prologue_01_news	n			我揉了揉布满血丝的眼眶，盯着终端屏幕。		
 ch01.S2.003	prologue_01_news	n			绿色的单色荧光屏上，光标还在徒劳跳转。		
@@ -102,7 +102,7 @@ ch01.S2.049	prologue_01_news	n			深蓝色的机体线条凌厉，仿佛随时�
 ch01.S2.050	prologue_01_news	n			我的掌心隐隐发烫，胸腔里的心跳与机库轰鸣共振。		
 ch01.S2.051	prologue_01_news	n			在午后的刺目阳光下，冷峻厚重如铸铁。		
 ch01.S2.052	prologue_01_news	thought	林彪悍	serious	[四年前我为了逃离深山去平壤读研，以为代码和算法就是铁道的全部。可如果连我这个学机车的孙子都不回去，那条老线甚至撑不过破产清算的十四天法定公证期。我得回去。]		
-ch02.S0.000	prologue_02_day0	loc			Day 0 下午 · 金日成综合大学 · 试验停机坪		
+ch02.S0.000	prologue_02_day0	loc			Day 0 下午 · 金曜综合大学 · 试验停机坪		
 ch02.S0.001	prologue_02_day0	n			尖锐的高频电磁啸叫声骤然撕裂死寂。		
 ch02.S0.002	prologue_02_day0	n			我浑身一震，下意识捂住双耳向后退开。		
 ch02.S0.003	prologue_02_day0	n			后颈渗出的冷汗被过堂风吹得发凉。		
@@ -167,7 +167,7 @@ ch02.S1.018	prologue_02_day0	n			两只由翠绿光点构成的眼睛冲我灵�
 ch02.S1.019	prologue_02_day0	d	林彪悍	curious	二十三年前的老古董……居然装载了全逻辑自适应的战备推演机？！		
 ch02.S1.020	prologue_02_day0	d	佯教授	smile	她是当年全境最高保密级别项目的核心结晶，全国只造出这一个。		
 ch02.S1.021	prologue_02_day0	d	佯教授	gentle	不同于现在的那些傻瓜导航机，她能自主理解地形与轨道拓扑。		
-ch02.S1.022	prologue_02_day0	d	岁月	curious	识别到目标生物特征：林彪悍，金日成综合大学自动化系学生！		
+ch02.S1.022	prologue_02_day0	d	岁月	curious	识别到目标生物特征：林彪悍，金曜综合大学自动化系学生！		
 ch02.S1.023	prologue_02_day0	d	岁月	excited	您果然就是林悍总工程师的亲孙子！我一直处于待机状态等您唤醒呢！		
 ch02.S1.024	prologue_02_day0	d	林彪悍	curious	你……真的认得我爷爷？		
 ch02.S1.025	prologue_02_day0	d	岁月	gentle	当然认得！我的底层引导固件第一行根证书，就是林总工亲笔签发烧录的！		
@@ -474,7 +474,7 @@ ch03.S1.051	prologue_03_journey	d	检查员		下车。双手抱头。
 ch03.S1.052	prologue_03_journey	cg			cg_arrest		
 ch03.S2.000	prologue_03_journey	n			我被拽下车，按在晒热的引擎盖上。我忍着胳膊被反剪的疼，急忙说：「包里有学校公函和车辆资料，请先看一眼！」队员翻出证件，检查员接过学生证，又抽出了盖章的文件。		
 ch03.S2.001	prologue_03_journey	n			检查员看了看学生证，又看了看车里。		
-ch03.S2.002	prologue_03_journey	d	检查员		金日成综合大学的学生？		
+ch03.S2.002	prologue_03_journey	d	检查员		金曜综合大学的学生？		
 ch03.S2.003	prologue_03_journey	d	林彪悍		……是。		
 ch03.S2.004	prologue_03_journey	d	检查员		第一，违反《出入境管理法》第32条——你的车编号三天前就由学院通报到名单上，我们等着你来报到，你却没到检查站就闯进管制空域。学校公函证明的是任务，不是放行单。		
 ch03.S2.005	prologue_03_journey	d	检查员		第二，违反《社会安全法》第41条——驾驶载具拒绝接受检查，强行闯关逃逸，袭扰执法。		
@@ -495,7 +495,7 @@ ch03.S2.019	prologue_03_journey	n			我把脸贴在发烫的引擎盖上没动�
 ch03.S2.020	prologue_03_journey	thought	林彪悍	serious	[要是招了，就是把我爷爷的线也一起招出去了。]		
 ch03.S2.021	prologue_03_journey	thought	林彪悍	serious	[不招，还有机会打电话。公函能证明任务，抹不掉刚才那几分钟。]		
 ch03.S2.022	prologue_03_journey	thought	林彪悍	surprise	[国务院。]		
-ch03.S2.023	prologue_03_journey	thought	林彪悍	serious	[一个金日成综合大学的研究生，一天之内把名字送到了国务院。]		
+ch03.S2.023	prologue_03_journey	thought	林彪悍	serious	[一个金曜综合大学的研究生，一天之内把名字送到了国务院。]		
 ch03.S2.024	prologue_03_journey	thought	林彪悍	sad	[爷爷，对不起。书本上的最优算法我倒背如流，可真一脚踩进现实里，我却像个愣头青一样差点把整条线都搭进去。我没能守住你的名声。]		
 ch03.S2.025	prologue_03_journey	n			引擎盖烫得我半边脸发麻，我动了动被反剪的胳膊，把脸从铁皮上抬起来一点——声音闷闷的，带着铁屑味。		
 ch03.S2.026	prologue_03_journey	d	林彪悍		……行。那我能打个电话吗？		
@@ -514,7 +514,7 @@ ch03.S2.038	prologue_03_journey	n			导师沉默了几秒。
 ch03.S2.039	prologue_03_journey	d	佯教授		平板开免提，我和检查员说。你先别再争，按项把情况讲清楚。		
 ch03.S2.040	prologue_03_journey	n			我把平板放到引擎盖上，打开免提。检查员低头，对着扬声器报出自己的单位。		
 ch03.S2.041	prologue_03_journey	n			电话里，导师的声音响起——平静，却沉甸甸的。		
-ch03.S2.042	prologue_03_journey	d	佯教授		我是金日成综合大学的佯明远教授，负责他的智能调度课题。他在执行学院批准的线路调研任务，申请材料可以核验。		
+ch03.S2.042	prologue_03_journey	d	佯教授		我是金曜综合大学的佯明远教授，负责他的智能调度课题。他在执行学院批准的线路调研任务，申请材料可以核验。		
 ch03.S2.043	prologue_03_journey	d	佯教授		车辆交接和调研任务由学院确认，我马上传真签章副本。随身商品不是科研样本，该查来源就查来源，不能用学校公函代替申报。		
 ch03.S2.044	prologue_03_journey	n			检查员把公函翻到背面，核对联系电话，又让队员去取车内的购物袋与凭据。		
 ch03.S2.045	prologue_03_journey	n			检查员对着电话，语气生硬。		
@@ -616,7 +616,7 @@ ch03.S3.011	prologue_03_journey	d	林彪悍	serious	……我明白，教授。�
 ch03.S3.012	prologue_03_journey	d	佯教授	normal	嗯。稳住心神继续飞，进境以后别再犯浑，每天报个平安。		
 ch03.S3.013	prologue_03_journey	n			挂断导师的电话，驾驶台旁的全息投影微微亮起，岁月把刚收到的边防系统回执同步调了出来。		
 ch03.S3.014	prologue_03_journey	d	岁月	normal	边境通关档案状态已二次确认：『待移送』确已撤回，但『拒检记录』仍保留在联合检查日志里。		
-ch03.S3.015	prologue_03_journey	thought	林彪悍	serious	[十年刑期。如果今天没有那通电话，一个金日成综合大学的研究生，一天之内就要被送进大同江那边的矫正局。]		
+ch03.S3.015	prologue_03_journey	thought	林彪悍	serious	[十年刑期。如果今天没有那通电话，一个金曜综合大学的研究生，一天之内就要被送进大同江那边的矫正局。]		
 ch03.S3.016	prologue_03_journey	thought	林彪悍	sad	[书本上的最优算法我倒背如流，可真一脚踩进铁道外的现实里，我差点把爷爷一辈子的名声一起赔进去。]		
 ch03.S3.017	prologue_03_journey	n			正想着，手里的平板又一次震动起来。屏幕上跳出的名字，让我下意识坐直了身子——		
 ch03.S3.018	prologue_03_journey	n			来电显示：嘉颖徐。		

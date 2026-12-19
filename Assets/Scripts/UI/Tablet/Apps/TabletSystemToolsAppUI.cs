@@ -1407,7 +1407,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
 
         var homeCard = BuildAppCard("推荐门户与馆藏");
         homeCard.Add(BuildLightRow("嘉颖徐铁路基金官方站点", "全球铁路文化遗产与沙能冲击研究论文库", () => ShowToast("已连接嘉颖徐基金知识库")));
-        homeCard.Add(BuildLightRow("金日成综合大学铁道系期刊", "0721型机车先民内燃机图纸与热效率分析", () => ShowToast("论文文献已加载")));
+        homeCard.Add(BuildLightRow("金曜综合大学铁道系期刊", "0721型机车先民内燃机图纸与热效率分析", () => ShowToast("论文文献已加载")));
         homeCard.Add(BuildLightRow("雾峰至乌金岭矿区综合勘察志", "地质构造、废弃线路复旧方案纪实", () => ShowToast("勘察志阅读就绪")));
         body.Add(homeCard);
     }
@@ -1434,7 +1434,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
         var body = BuildAppBody(win, "未来网", "mirae.kp · 科教文卫国家内网接入端");
 
         var listCard = BuildAppCard("国家网络节点");
-        listCard.Add(BuildLightRow("金日成综合大学 · 校园网接入", "林彪悍的研究生学术档案与导师信箱", () => ShowToast("导师信箱当前无新邮件")));
+        listCard.Add(BuildLightRow("金曜综合大学 · 校园网接入", "林彪悍的研究生学术档案与导师信箱", () => ShowToast("导师信箱当前无新邮件")));
         listCard.Add(BuildLightRow("沙能会社门户 · USET企业网", "沙本位能源每日挂牌交易牌价与行情", () => ShowToast("沙币牌价挂牌中")));
         listCard.Add(BuildLightRow("平壤铁道省技术总局", "铁路支线特许经营准入核验系统", () => ShowToast("特许准入证书有效")));
         body.Add(listCard);

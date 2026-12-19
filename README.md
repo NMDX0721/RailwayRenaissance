@@ -28,7 +28,7 @@ English | [简体中文](README.zh-CN.md) | [Official website](https://nmgame.cc
 </div>
 
 <div align="center">
-<i>The Origin of Every Miracle — Laboratory of Intelligent Dispatch Systems, Kim Il Sung University, April 18, 2076.</i>
+<i>The Origin of Every Miracle — Laboratory of Intelligent Dispatch Systems, Kumyo University, April 18, 2076.</i>
 </div>
 
 The year the world gave up on railways, and the day something impossible quietly began.
@@ -371,7 +371,7 @@ A FluctuationEngine (L1 Simple / L2 Weighted / L3 Compound / L4 Blackbox) provid
 
 The player's grandfather developed the **Ri Dispatch Algorithm (RDA)**, a dynamic scheduling protocol that optimises train paths based on real-time passenger data. The player inherits both the algorithm and a phone-based assistant that runs a modified version of it — the **Railway Decision Assistant (RDA)**, sharing the same abbreviation.
 
-The RDA system unlocks progressively as the player expands their network. Initially it provides basic scheduling suggestions. Later it enables predictive maintenance alerts, automated crew rostering, and dynamic fare adjustments based on demand forecasts. The phone assistant connects to the Kim Il Sung University server via the player's API key, drawing on the original scheduling algorithm left by the grandfather in the laboratory.
+The RDA system unlocks progressively as the player expands their network. Initially it provides basic scheduling suggestions. Later it enables predictive maintenance alerts, automated crew rostering, and dynamic fare adjustments based on demand forecasts. The phone assistant connects to the Kumyo University server via the player's API key, drawing on the original scheduling algorithm left by the grandfather in the laboratory.
 
 ### Construction Crew & Fuel Management
 

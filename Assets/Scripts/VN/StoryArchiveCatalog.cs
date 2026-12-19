@@ -58,12 +58,12 @@ public static class StoryArchiveCatalog
     };
     public static readonly ArchiveInfo[] Characters =
     {
-        new ArchiveInfo { id = "daoshi", name = "佯明远", type = "智能调度教授", intro = "金日成综合大学智能调度课题负责人，林彪悍的研究生指导教师。", condition = "序章会见佯教授", prefsKey = "ArchiveChar_daoshi" },
-        new ArchiveInfo { id = "lin",        name = "林彪悍", type = "见习站长",       intro = "25岁 · 金日成综合大学荣誉研究生，倔强、青涩但充满希望，继承爷爷的站长遗志。", condition = "序章开始解锁", prefsKey = "ArchiveChar_lin" },
+        new ArchiveInfo { id = "daoshi", name = "佯明远", type = "智能调度教授", intro = "金曜综合大学智能调度课题负责人，林彪悍的研究生指导教师。", condition = "序章会见佯教授", prefsKey = "ArchiveChar_daoshi" },
+        new ArchiveInfo { id = "lin",        name = "林彪悍", type = "见习站长",       intro = "25岁 · 金曜综合大学荣誉研究生，倔强、青涩但充满希望，继承爷爷的站长遗志。", condition = "序章开始解锁", prefsKey = "ArchiveChar_lin" },
         new ArchiveInfo { id = "laochen",    name = "老陈",   type = "最后一任站长",   intro = "68岁 · 雾峰村的最后一任站长，主角的铁路前辈，温暖、朴实、固执而善良。",       condition = "与老陈见面后解锁", prefsKey = "ArchiveChar_laochen" },
         new ArchiveInfo { id = "zhanggong",  name = "张工",   type = "机车检修技师",   intro = "35岁（本名张钧）· 东北南下的机务老手，修了十八年车；嘴硬心细，签过「不能运用」也亲手把车签活（维修初始3级）。", condition = "序章第七章检修", prefsKey = "ArchiveChar_zhanggong" },
         new ArchiveInfo { id = "liaiyi",     name = "李阿姨", type = "雾峰村会计",     intro = "29岁（本名李秀兰）· 替车站义务记了四年账，一分钱都要听见响动；谁叫她阿姨都要顶一句（服务初始2级）。", condition = "序章第六章", prefsKey = "ArchiveChar_liaiyi" },
-        new ArchiveInfo { id = "xingning",   name = "苏星柠", type = "机务学徒",       intro = "16岁 · 12岁翻墙进车棚偷师四年的野生机械少女；精力过剩、坏点子极多、爱拿红漆做记号的大扳手敲东拆西，护短又黏人（驾驶潜力最高，上限5级）。", condition = "序章第六章", prefsKey = "ArchiveChar_xingning" },
+        new ArchiveInfo { id = "xingning",   name = "苏星柠", type = "机务学徒",       intro = "16岁 · 12岁翻墙进车棚偷师四年的野生机械少女；精力过剩、坏点子极多、爱拿红漆做记号的大扳手敲东拆西，护短又黏人（驾驶潜力最高，上限7级）。", condition = "序章第六章", prefsKey = "ArchiveChar_xingning" },
         new ArchiveInfo { id = "zhaoshifu",  name = "赵师傅", type = "工务",           intro = "19岁（本名赵屹，小名闹吃）· 林悍的工务徒弟、灯里的师妹，非要人叫她赵师傅；嘴冲话少，开口就是老站长的老话（管理初始2级）。", condition = "序章第七章检修", prefsKey = "ArchiveChar_zhaoshifu" },
         new ArchiveInfo { id = "akari",      name = "浅川灯里", type = "调度员",         intro = "22岁 · 昔日随祖父因林悍2066年接济落脚雾峰，老站长带出的调度新秀；凡事必核对三遍、擦净时刻表与手旗，梦想亲手摇旗发首班车，做老站不熄的信号灯（服务潜力上限4级）。", condition = "序章第六章", prefsKey = "ArchiveChar_akari" },
         new ArchiveInfo { id = "suiyue",     name = "岁月",   type = "自主推演机",     intro = "0721号沙子飞猪号搭载的车载自主推演机，2053年制造，自制造起23年（2056年封存后约20年），正经精确、偶尔冷幽默。", condition = "领取0721号载具后解锁", prefsKey = "ArchiveChar_suiyue" },
@@ -106,8 +106,8 @@ public static class StoryArchiveCatalog
     };
     public static readonly SceneInfo[] SceneEntries =
     {
-        new SceneInfo { id = "hangar",             title = "金日成综合大学停机坪",  condition = "领取0721号载具后解锁",         imagePath = "bg/hangar" },
-        new SceneInfo { id = "lab",                title = "金日成综合大学实验室",   condition = "进入序章时解锁",        imagePath = "bg/lab" },
+        new SceneInfo { id = "hangar",             title = "金曜综合大学停机坪",  condition = "领取0721号载具后解锁",         imagePath = "bg/hangar" },
+        new SceneInfo { id = "lab",                title = "金曜综合大学实验室",   condition = "进入序章时解锁",        imagePath = "bg/lab" },
         new SceneInfo { id = "professor_office",   title = "佯教授办公室",             condition = "会见佯教授后解锁",           imagePath = "bg/professor_office" },
         new SceneInfo { id = "tea_house",          title = "大同江茶馆·嘉颖徐办公室", condition = "会面嘉颖徐时解锁嘉颖徐",        imagePath = "bg/tea_house" },
         new SceneInfo { id = "car_interior",       title = "0721 驾驶舱",            condition = "领取0721号载具后解锁",         imagePath = "bg/car_interior" },

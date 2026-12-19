@@ -500,10 +500,10 @@ AVOID:
 
 ### 1.5 苏星柠（`xingning`）
 
-> **2026-11-26 角色重塑与主画入库定稿**：由原 22 岁男大学生全面重构为 **26 岁・精力溢出・一肚子坏点子・带破坏欲与护食独占欲的野生机车棚少女「苏星柠」**（日常称呼：**星柠 / 阿柠 / 柠子**，**名称与昵称全线严禁出现「小」字**；同步绑定「`3 cm` 迷你小鼠城误毁惹祸少女」支线）。`Assets/Resources/characters/xingning_normal.png`（`1024×1536` 透明底）已抠净边缘入库并全链路绑定；另有 4 张衍生场景/表情 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`。详尽人设与剧情衔接见 [苏星柠人物档案](../设定/苏星柠_人物背景与剧情衔接.md)。
+> **2026-11-26 角色重塑与主画入库定稿**：由原 22 岁男大学生全面重构为 **16 岁・精力溢出・一肚子坏点子・带破坏欲与护食独占欲的野生机车棚少女「苏星柠」**（日常称呼：**星柠 / 阿柠 / 柠子**，**名称与昵称全线严禁出现「小」字**；同步绑定「`3 cm` 迷你小鼠城」支线；**2026-12-17 改口径**：是她有意砸的，事后「赔修」只做给大人看，详见 `参考资料/设定/苏星柠_人物背景与剧情衔接.md` §3.3）。`Assets/Resources/characters/xingning_normal.png`（`1024×1536` 透明底）已抠净边缘入库并全链路绑定；另有 4 张衍生场景/表情 CG 候选归档于 `tools/vn/xingning_candidates_20261126/`。详尽人设与剧情衔接见 [苏星柠人物档案](../设定/苏星柠_人物背景与剧情衔接.md)。
 
 **VN 立绘文件**：`Assets/Resources/characters/xingning_normal.png`（✅ `1024×1536` 透明底全身母图已入库；后续补全 `xingning_{表情}.png`）  
-**备用 CG 候选目录**：`tools/vn/xingning_candidates_20261126/`（含车棚蓝图涂鸦、铁凳霸座/踩凳、以及待修站牌的深夜 `3 cm` 小屋修补 CG）  
+**备用 CG 候选目录**：`tools/vn/xingning_candidates_20261126/`（含车棚蓝图涂鸦、铁凳霸座/踩凳、以及待修站牌的深夜 `3 cm` 小屋修补 CG；按 12-17 新口径，这张只能当「下午当着大人面赔修」的样子用，不能当真心修补）  
 **探索小人文件**：`Assets/Resources/Art/Explore/Characters/char_xingning_{idle|walk}_{dir}_{n}.png`（+ 头像 `char_xingning_portrait.png`）  
 **表情清单**：`normal, smile, sad, surprise, serious, curious, excited, worried, angry, bored, gentle, happy, shocked, shout, smug, wink`（16 种，适配 §1.9 4×4 网格差分流水线）
 
@@ -513,15 +513,15 @@ AVOID:
 full-body head-to-boots standing portrait centered cleanly with generous top and bottom margins, isolated on a PURE CLEAN SOLID WHITE BACKGROUND (#FFFFFF) with ZERO ground shadow, ZERO floor reflection,
 clean modern Japanese anime visual novel cel-shading with crisp highlights matching modern Key / Kyoto Animation heroine illustration quality (same lineweight and lighting warmth as Asakawa Akari),
 
-CHARACTER: Su Xingning (苏星柠 / ID: xingning), a clever, spirited, mischievous 26-year-old Chinese apprentice railway mechanic girl (~150cm petite agile frame) — lively wit and hidden territorial possessiveness portrayed with grounded visual novel realism rather than tacky neon punk.
+CHARACTER: Su Xingning (苏星柠 / ID: xingning), a clever, spirited, mischievous 16-year-old Chinese apprentice railway mechanic girl (~150cm petite agile frame) — lively wit and hidden territorial possessiveness portrayed with grounded visual novel realism rather than tacky neon punk.
 
 POSE & PROPS (定稿站姿):
-- Youthful 26-year-old proportions standing in a bouncy contrapposto stance
+- Youthful 16-year-old proportions standing in a bouncy contrapposto stance
 - Lowered right arm (left side of frame) wraps all five fingers firmly around a realistic heavy steel adjustable wrench wrapped cleanly with crimson-red cloth grip tape
 - Raised left hand (right side of frame) near shoulder height pinches and displays a chunky antique hexagonal brass nut between thumb and forefinger, with pinky curled naturally inward
 
 FACE & HAIR:
-- Clean clear 26-year-old anime face (#FFF0E8) with NO nose bandage and NO exaggerated monster grin; bright sparkling slightly upturned amber eyes (#D89226/#F2C14E) and sly closed-lip half-smile full of clever mischief
+- Clean clear 16-year-old anime face (#FFF0E8) with NO nose bandage and NO exaggerated monster grin; bright sparkling slightly upturned amber eyes (#D89226/#F2C14E) and sly closed-lip half-smile full of clever mischief
 - Messy lively warm chestnut-brown short bob hair (#3D2820) with ONE curved crown ahoge and TWO sleek muted terracotta-orange metal hairpins (#D65C2E) clipped neatly on one side; NO hat on head, NO ribbons
 - Vintage brass-framed round mechanic goggles (#C99D48) hanging comfortably around neck over open shirt collar
 
@@ -546,9 +546,9 @@ OUTFIT (浅鼠尾草绿 × 炭黑背带裤):
 | **worried** | 搞砸闯祸被众人沉默盯住前两秒 | 眉毛苦哈哈耷成八字，斜眼偷偷瞄社长脸色，一副“完了这次好像真的搞大了”的心虚样。 |
 | **angry** | 村里闲汉嘲讽「守冷铁疙瘩」/ 有人碰她扳手 | 瞬间炸毛！上挑猫眼锐利竖起、两腮鼓得圆圆（可参照铁凳独占姿 `stool_sit/foot`），护食感爆表：“谁准你动我零件的！” |
 | **bored** | `06` 开头无车可修的枯燥下午 / 听背规程条文 | 眼皮半耷拉着翻白眼，嘴角嘟起打了个小哈欠，毫无干劲地往斜后方倚靠。 |
-| **gentle** | 夜里蹲墙角帮 `3 cm` 迷你小鼠粘好碎木桥 | 罕见收起小恶魔锋芒，垂眸露出很轻很柔软的笑（可对照 `night_mice_repair` 温柔神韵），动作小心翼翼。 |
+| **gentle** | 给豆包挠下巴 / 第 5 集下午当着大家面「赔修」小桥 | 罕见收起小恶魔锋芒，垂眸露出很轻很柔软的笑，动作小心翼翼。**用在赔修时是演给人看的**：笑意只到嘴角，眼睛没跟着弯（`night_mice_repair` 可参照姿势，神态别照搬）。 |
 | **happy** | 首发班车鸣笛冲出站台 / 抢到副驾铁凳 | 灿烂得毫无阴霾、两眼弯成月牙，兴奋得像刚抢赢地盘的小动物，脸颊泛起热乎乎的亮粉红。 |
-| **shocked** | 一脚踢开墙角木屋结果窜出一窝 `3 cm` 小鼠 | 瞳孔骤然缩紧、肩膀一耸整个人向后微弹半步，嘴唇微颤完全没料到惹出这么离谱的事。 |
+| **shocked** | 社长当场撞见她手里攥着鼠镇的铜垫片 / 林彪悍突然现身 | 瞳孔骤然缩紧、肩膀一耸整个人向后微弹半步，嘴唇微颤，下一秒就要换上笑脸。（旧版「踢开木屋没料到」作废：12-17 改为她有意砸城。） |
 | **shout** | 发现返程旅客排队 / 隔着风声喊张师傅 | 胸腔鼓足一口气朝前大喊，神情骄傲热切，嗓门清亮穿云。 |
 | **smug** | **核心招牌**：贴社长耳边出缺德鬼点子 / 恶作剧得逞 | 眼尾狡黠挑起，半眯琥珀猫眼露出小恶魔标志坏笑，就差没把“快夸我点子损不损”写在脸上。 |
 | **wink** | 故意喊错成「站长~」后吐舌改口 / 偷蹭灯里袖子 | 用力闭起右眼调皮地朝镜头偏头眨眼，狡猾得让人气不起来。 |
@@ -557,7 +557,7 @@ OUTFIT (浅鼠尾草绿 × 炭黑背带裤):
 
 - **探索站区小人四向帧表（`char_xingning_{idle|walk}`，4 列 × 4 行，总尺寸 `128×192` px）**：
 ```text
-Sprite sheet of 26-year-old petite mischievous workshop apprentice girl Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Sprite sheet of 16-year-old petite mischievous workshop apprentice girl Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
 Dimensions: 128x192 pixels total grid (4 columns x 4 rows, each cell strictly 32x48 pixels).
 Layout: Row 1 facing down, Row 2 facing up, Row 3 facing left, Row 4 facing right; Column 1 standing idle, Columns 2 to 4 four-frame walking cycle with bouncy energetic leg and arm stride.
 Element details: messy warm chestnut short bob (#3D2820) with curved crown ahoge and twin muted orange hairpins (#D65C2E), brass goggles (#C99D48) around neck (NO hat on head), muted sage-green rolled-sleeve shirt (#A3A85A) under faded charcoal bib overalls (#2B333E) with striped rag in pocket and navy cap clipped at hip, chunky black-brown boots (#1B1E23), heavy steel wrench (#C8CED6) with red cloth grip (#B83A34) held steadily in right hand.
@@ -568,7 +568,7 @@ No anti-aliasing on edges, no baked floor shadow blur; crisp pixel boundaries sq
 
 - **探索对话 256×256 头像（`Assets/Resources/Art/Explore/Characters/char_xingning_portrait.png`）**：
 ```text
-Dialogue bust portrait of 26-year-old mischievous female mechanic apprentice Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
+Dialogue bust portrait of 16-year-old mischievous female mechanic apprentice Su Xingning, pixel art, 16-bit retro style, Stardew Valley-like aesthetic.
 Dimensions: 256x256 pixels, head and upper shoulders centered horizontally with a 16px margin above crown (including ahoge).
 Layout: clever three-quarter view; messy warm chestnut short hair (#3D2820) with twin muted orange hairpins (#D65C2E) and top ahoge, warm fair face (#FFF0E8), sparkling slightly upturned amber eyes (#D89226) and sly half-smile, muted sage-green shirt collar (#A3A85A) with brass mechanic goggles (#C99D48) resting around neck, top of charcoal overall bib (#2B333E) with small notebook & red pencil peeking from chest pocket.
 Colors: shirt #A3A85A, overalls #2B333E, hair #3D2820, pins #D65C2E, goggles #C99D48, skin #FFF0E8, pocket red #B83A34.
@@ -576,7 +576,7 @@ Background: pure transparent, output as PNG with alpha channel.
 No anti-aliasing on outer pixel outlines; crisp 32-color warm palette matching the railway workshop aesthetic.
 ```
 
-**叙事定位**：22 岁翻墙入车棚拆零件偷师四年、26 岁把 NF-5K 当成自己私有老窝的雾峰野生小恶魔技工学徒；精力过剩、坏点子极多、带破坏欲与护食独占欲，却拥有 5 级驾驶与机械盲听天赋，同时也是「`3 cm` 迷你小鼠城误毁惹祸少女」。
+**叙事定位**：12 岁翻墙入车棚拆零件偷师四年、16 岁把 NF-5K 当成自己私有老窝的雾峰野生小恶魔技工学徒；精力过剩、坏点子极多、带破坏欲与护食独占欲，却拥有 7 级（特级司机）驾驶潜力与机械盲听天赋；「`3 cm` 迷你小鼠城」是她有意砸的，赔修只做给大人看（12-17 新口径）。
 
 ---
 
@@ -810,7 +810,7 @@ No anti-aliasing on outer pixel outlines; crisp 32-color warm muted palette matc
 
 **文件**：`Resources/characters/daoshi_{表情}.png`（flat，与林彪悍同格式）  
 **状态**：❌ 待生成（游戏内现为占位色块「立绘待绘制」）  
-**角色定位**：金日成综合大学智能调度方向教授，林彪悍学业导师。中年学者，温和但有分寸；知晓老陈与雾峰村线，批准休学并安排0721交接。停机坪背景里的中年男人是**车队管理员**（非导师），剧情旁白已区分。
+**角色定位**：金曜综合大学智能调度方向教授，林彪悍学业导师。中年学者，温和但有分寸；知晓老陈与雾峰村线，批准休学并安排0721交接。停机坪背景里的中年男人是**车队管理员**（非导师），剧情旁白已区分。
 
 **主图提示词（高清二次元版）**：
 ```
@@ -3349,7 +3349,7 @@ MOOD: 正式的官方新闻播报美学。刻板、层级分明、宣传风格�
 #### cg_day0_leave — 启程·0721升空
 
 **文件**：`Resources/cg/cg_day0_leave.png`
-**场景**：prologue_02 场景8。0721号从金日成大学停机坪升空，主角在客舱回望校园。
+**场景**：prologue_02 场景8。0721号从金曜大学停机坪升空，主角在客舱回望校园。
 **角色参考**：林彪悍（客舱内，回望姿态）
 
 ```
@@ -3683,11 +3683,11 @@ AVOID:
 ### 2.1 实验室（智能调度系统实验室）
 
 **文件**：`Resources/bg/lab.png`  
-**用途**：序章 Day 0 开场场景——金日成综合大学智能调度系统实验室
+**用途**：序章 Day 0 开场场景——金曜综合大学智能调度系统实验室
 
 **提示词**：
 ```
-pixel art, 2D background, 1920x1080 resolution, 16:9 aspect ratio, STARDOLL VALLEY STYLE PIXEL ART, university laboratory room, 2076 retro-futuristic design, KOREAN STYLE INTERIOR, Kim Il Sung University, Pyongyang, North Korea, ULTIMATE KOREAN CULTURAL ELEMENTS:
+pixel art, 2D background, 1920x1080 resolution, 16:9 aspect ratio, STARDOLL VALLEY STYLE PIXEL ART, university laboratory room, 2076 retro-futuristic design, KOREAN STYLE INTERIOR, Kumyo University, Pyongyang, North Korea, ULTIMATE KOREAN CULTURAL ELEMENTS:
 
 KOREAN ARCHITECTURAL ELEMENTS:
 - Traditional KOREAN HANOK STYLE window frames with wooden lattice patterns
@@ -3698,7 +3698,7 @@ KOREAN ARCHITECTURAL ELEMENTS:
 
 KOREAN TEXT AND SIGNS:
 - Large Korean text on wall: "지능형 지휘 시스템 연구실" (Intelligent Dispatch System Research Lab)
-- University emblem with Korean text: "김일성대학교"
+- University emblem with Korean text: "금요대학교"
 - Korean flag (North Korean flag) prominently displayed
 - Korean propaganda slogan on wall: "일심단결" (Single-hearted Unity) or "주체사상" (Juche Idea)
 - Korean calendar on wall showing 2076 year with traditional Korean holidays marked
@@ -3808,7 +3808,7 @@ AVOID:
 
 **提示词**：
 ```
-pixel art, 2D background, 1920x1080 resolution, 16:9 aspect ratio, STARDOLL VALLEY STYLE PIXEL ART, university professor's office, 2076 retro-futuristic design, KOREAN STYLE INTERIOR, Kim Il Sung University, Pyongyang, North Korea, modest academic setting, ULTIMATE KOREAN CULTURAL ELEMENTS, HEAVY NORTH KOREAN ATMOSPHERE:
+pixel art, 2D background, 1920x1080 resolution, 16:9 aspect ratio, STARDOLL VALLEY STYLE PIXEL ART, university professor's office, 2076 retro-futuristic design, KOREAN STYLE INTERIOR, Kumyo University, Pyongyang, North Korea, modest academic setting, ULTIMATE KOREAN CULTURAL ELEMENTS, HEAVY NORTH KOREAN ATMOSPHERE:
 
 KOREAN ARCHITECTURAL ELEMENTS:
 - Traditional KOREAN HANOK STYLE window frames with wooden lattice patterns
@@ -3817,8 +3817,8 @@ KOREAN ARCHITECTURAL ELEMENTS:
 - Korean-style floor heating (온돌 ondol) visible under desk
 
 KOREAN TEXT AND SIGNS (HEAVY EMPHASIS):
-- Large Korean text on wall: "김일성대학교 교수 연구실" (Professor's Office)
-- University emblem with Korean text: "김일성대학교" prominently displayed
+- Large Korean text on wall: "금요대학교 교수 연구실" (Professor's Office)
+- University emblem with Korean text: "금요대학교" prominently displayed
 - North Korean flag prominently on wall, well-lit
 - Framed portrait of Kim Il Sung and Kim Jong Il on wall, side by side
 - Propaganda slogan: "일심단결" (Single-hearted Unity) calligraphy plaque
@@ -3931,7 +3931,7 @@ SCENE: front cockpit of a DPRK-made sand-energy flying car — two seats, CONTRO
 
 CULTURAL CONTEXT — SIX LAYERS OF KOREANNESS:
 - LAYER 1: Chollima brand — DPRK's premier vehicle manufacturer, named after the mythical thousand-li horse
-- LAYER 2: Kim Il Sung University affiliation — university emblem, research institute stickers
+- LAYER 2: Kumyo University affiliation — university emblem, research institute stickers
 - LAYER 3: Juche ideology design language — self-reliance aesthetic, practical and functional
 - LAYER 4: Songun (military-first) influence — sturdy construction, military-grade switches
 - LAYER 5: Korean traditional arts — dancheong color patterns, maedeup knotwork, minhwa folk motifs
@@ -3976,7 +3976,7 @@ CONTRAST ELEMENTS (HUMOROUS, SECONDARY — SHOWING THE PASSAGE OF TIME):
 - "CASS" beer can wedged in door pocket (empty)
 - Half-empty soju bottle (처음처럼) in side storage
 - Seoul travel guide magazine on passenger seat (slightly dog-eared)
-- University ID card (김일성대학교 학생증) clipped to sun visor
+- University ID card (금요대학교 학생증) clipped to sun visor
 - A K-pop sticker on the control panel (partially peeling, the only splinter of modern culture in the official space)
 
 WINDOW VIEW (DAYTIME):
@@ -4237,7 +4237,7 @@ AVOID:
 ### 2.7 停机坪
 
 **文件**：Resources/bg/hangar.png  
-**用途**：序章 Day 0 领取载具——金日成综合大学楼顶停机坪，午后
+**用途**：序章 Day 0 领取载具——金曜综合大学楼顶停机坪，午后
 
 **剧情对应**：林彪悍走向0721号——这是他作为荣誉研究生的专属载具，一辆2053年制造的第一代试验车，沉睡23年，搭载了AI原型“岁月”。车门感应到有人靠近自动打开。楼顶一侧，一名穿着深色制服的车队管理员站在车辆旁，正在做最后的交接检查——他不是导师，而是负责维护和保管这辆封存车辆的大学后勤人员。
 
@@ -4246,11 +4246,11 @@ AVOID:
 pixel art, 2D background, 1920x1080, 16:9 aspect ratio,
 STARDEW VALLEY STYLE PIXEL ART, clear pixels,
 flat forward-facing perspective, eye-level view,
-university rooftop helipad, Kim Il Sung University, Pyongyang, 2076, afternoon,
+university rooftop helipad, Kumyo University, Pyongyang, 2076, afternoon,
 NORTH KOREAN OFFICIAL AESTHETIC,
 "Chollima" brand sand-energy flying vehicles parked:
 
-SCENE: rooftop helipad of Kim Il Sung University's main building in the afternoon, seen from the protagonist's eye level — standing on the rooftop looking forward. The deep blue 0721 Sand Flying Pig is parked prominently in the foreground facing RIGHT. This is a first-generation prototype from 2053, 23 years old, slightly worn. The cabin door on the RIGHT side of the vehicle is closed but will open when the protagonist approaches. The rooftop is large and spacious. A University maintenance officer in a dark uniform (Mao-style tunic, red lapel pin) stands beside the vehicle, clipboard in hand, making final checks — not a professor, but the depot keeper who has maintained this dormant vehicle for years. The rooftop is large and spacious. No city skyline visible below — the rooftop edge is at the bottom of the frame. The sky fills the upper two-thirds of the image.
+SCENE: rooftop helipad of Kumyo University's main building in the afternoon, seen from the protagonist's eye level — standing on the rooftop looking forward. The deep blue 0721 Sand Flying Pig is parked prominently in the foreground facing RIGHT. This is a first-generation prototype from 2053, 23 years old, slightly worn. The cabin door on the RIGHT side of the vehicle is closed but will open when the protagonist approaches. The rooftop is large and spacious. A University maintenance officer in a dark uniform (Mao-style tunic, red lapel pin) stands beside the vehicle, clipboard in hand, making final checks — not a professor, but the depot keeper who has maintained this dormant vehicle for years. The rooftop is large and spacious. No city skyline visible below — the rooftop edge is at the bottom of the frame. The sky fills the upper two-thirds of the image.
 
 LAYOUT:
 - Large, spacious rooftop landing pad taking the lower third of the frame
@@ -4259,13 +4259,13 @@ LAYOUT:
 - The vehicle's surface reflects the warm afternoon sunlight
 - 2-3 other Chollima sand-energy vehicles parked nearby in background (dark green, grey)
 - University building facade visible on the left edge — Korean-style railings, dancheong roof eaves
-- Kim Il-sung University emblem on the building wall
+- Kumyo University emblem on the building wall
 - Control booth / small structure on the rooftop with communication equipment
 - Korean flag (태극기) on a pole on the rooftop, slightly waving
 - The rooftop edge is at the bottom of the frame — the protagonist cannot see the ground below
 
 NORTH KOREAN CULTURAL ELEMENTS:
-- "김일성종합대학" (Kim Il Sung University) emblem on building wall
+- "금요종합대학" (Kumyo University) emblem on building wall
 - "위대한 수령 김일성동지 만세" calligraphy on building facade
 - Red star emblem on control booth
 - Korean traditional dancheong pattern on roof eaves
@@ -4416,7 +4416,7 @@ pixel art, wide banner, 1920x400 resolution, 16:9 aspect ratio, STARDOLL VALLEY 
 GAME TITLE INTEGRATION (BILINGUAL):
 - Large Korean/Hangeul text in banner: "철도 르네상스: 모래 에너지 충격" (Railway Renaissance: Sand Energy Impact)
 - Smaller English subtitle: "Railway Renaissance: Sand Energy Impact"
-- Korean text: "김일성종합대학" (Kim Il Sung University) as location label
+- Korean text: "금요종합대학" (Kumyo University) as location label
 - Game title positioned in upper or center area, styled like a retro game title banner
 
 SCENE COMPOSITION (panoramic, wide):
