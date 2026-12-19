@@ -444,7 +444,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
                 else if (item.Id == "map")
                     AddLocalIndex(app,
                         ("交通", "平壤站\n凯旋站"),
-                        ("文体", "金日成体育场"),
+                        ("文体", "金曜体育场"),
                         ("公共设施", "金策工业综合大学"));
                 else if (item.Id == "manmulsang")
                     AddLocalIndex(app,

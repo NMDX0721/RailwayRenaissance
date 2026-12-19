@@ -18,7 +18,7 @@ namespace RailwayRenaissance.UI.Tablet.Apps
     private static bool returnJourneyInDetail = false;
 
     public static readonly (string id, string chapterNum, string title, string subTitle, string desc, string coverBg)[] StoryChapters = {
-        ("prologue", "序章", "归乡", "雾峰村线重开纪事 · 破晓到明天", "从金日成综合大学启程，回到沉寂四年的雾峰村，拾起万能道尺，重组班组，让NF-5K重新驶上线路。", "bg/station"),
+        ("prologue", "序章", "归乡", "雾峰村线重开纪事 · 破晓到明天", "从金曜综合大学启程，回到沉寂四年的雾峰村，拾起万能道尺，重组班组，让NF-5K重新驶上线路。", "bg/station"),
         ("chapter1", "第一章", "求生", "沙能风暴逼近 · 荒野生机", "沙能载具步步紧逼，在严酷的沙币结算体系下，维持雾峰村线基本运力与村民信任。", "bg/platform_evening"),
         ("chapter2", "第二章", "扩张", "联通乌金岭 · 铁轨向前", "勘探荒废的重载矿区支线，克服设施老化与政治压力，打通区域经济大动脉。", "bg/railway_track"),
         ("chapter3", "第三章", "对抗", "沙能铁龙暗面 · 基金博弈", "沙能巨头以保护之名行垄断之实，嘉颖徐铁路基金携手地方守护铁道尊严。", "bg/hangar"),
