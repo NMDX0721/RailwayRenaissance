@@ -1,5 +1,25 @@
 # 3D 角色资产加工与导入管线（`CHARACTER_3D_PIPELINE.md`）
 
+## 2026-12-21 团子精修 v2（中华杯）
+
+`Assets/Models/Meshy/Tuanzi/Tuanzi.fbx` 与 `Tuanzi.png` 换成精修 v2，由 `tools/character_assets/tuanzi/build_tuanzi_showcase.py` 从 Meshy 原模（提交 `65ba4ee7`）生成，可重跑复现：
+
+- v1 比例粗改：肚子按椭球收成圆梨形，肩部收窄，手臂绕骨轴变细（手掌只收一点），整体左右对称；头和脚不动。尾巴游离段（Meshy 把它蒙到了 LeftArm）整段平移，保持接在身上。
+- v2 精修：Meshy 把正面刘海和嘴镜像到了后脑，这块网格压回光滑后脑勺，贴图同处涂成毛色；帽子、耳朵、正面刘海和脸不动。
+- 只改顶点位置、法线（按面积重算，和 Meshy 原法线在原模上一致到 cos ≥ 0.97）与贴图。三角面、UV、骨骼、蒙皮权重、Walking/Running 都不变，顶点数不变；重合的接缝顶点移动后仍重合，`TuanziSurfaceImport` 的焊接、表面细化和权重平滑照常在导入时叠加。
+- 未在 Unity 里实跑：导入后要看 `TuanziRigPlayReview` 的走跑、翻越、攀爬有无穿模；手臂变细后需要重跑 `TuanziPawsBuild` 更新第一人称爪子 `TuanziPaws.asset`。
+- 过程文件（v0 / v1 / v2 的 FBX、贴图与三版四视图）存在项目文件夹 `zhonghua-cup/团子模型过程/`，不进仓库。
+
+## 2026-12-21 团子展示出图（中华杯）
+
+`Assets/Editor/Characters/TuanziShowcaseCapture.cs`：菜单「Railway/Characters/团子展示出图（三视图 + 转台）」或 `-executeMethod RailwayRenaissance.Characters.EditorTools.TuanziShowcaseCapture.Run`。只读模型，不改任何资源；在空场景里用同一套三点光出图，输出到 `Library/TuanziShowcase/<tag>/`：
+
+- `views/`：正交 2048² 的正、四分之三、侧、背、背四分之三，以及四视图拼图 `sheet.png`
+- `hero.png`（四分之三透视主视觉）、`detail/head.png`、`detail/head_back.png`、`detail/tail_clip.png`
+- `turntable/frame_###.png`（默认 180 帧，一圈 6 秒）和 `turntable.mp4`（编辑器支持 `MediaEncoder` 时直接写出；不支持时只有序列，可用 `ffmpeg -framerate 30 -i frame_%03d.png -pix_fmt yuv420p turntable.mp4` 合成）
+
+参数：`-tuanziModel <模型或预制体路径>`（默认 `Assets/Models/Meshy/Tuanzi/Tuanzi.fbx`，换成新模型时改这里）、`-tuanziMaterial`、`-tuanziTag`、`-tuanziClip Walking -tuanziTime 0.25`（取某一帧姿势，默认绑定姿势）、`-tuanziFrames`、`-tuanziTransparent`（透明底，便于排 PDF）。未在 Unity 里实跑过。
+
 ## 2026-12-12 苏星柠 Xingning
 
 `Assets/Resources/characters/xingning_{normal,curious,excited,serious,worried}.png` 仅作为情绪参考。结合《星柠·找到了六角螺母》及序章 06–08 的对话检查角色辨识度。日常一侧嘴角先扬，好奇单侧挑眉，兴奋睁眼露齿，认真压低内眉，担心抬起眉心。苏星柠短发以原始 Meshy Anime Short Hair Remesh 三角网格为基础，保留原 UV、发色与法线贴图，星柠单独使用 _HairSoft 0、_HairHemi 0.32、_NormalScale 0.21 和 _HairSpecIntensity 0.19。默认头姿保持端正。新增发束由 strand_uv 按发根到发梢的进度和截面横向位置采样原 4096 图集的弧形发纹，颜色和法线共用坐标。无发夹侧额前发梢使用 brow_tip 连通遮罩上提。耳前发束截面沿生长方向做渐隐浅槽。侧后发直接按方位角和高度扭转原发束，后颈用 hem 遮罩上收，内衬边缘缩进发尾上方，耳后下层轻微外展。发旋上的单根弧线中段加宽，末端保留渐细。复查 Library/XN/salon.png 的同角度对比和 profile.png 的跑步视角。
