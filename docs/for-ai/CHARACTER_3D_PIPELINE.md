@@ -1,5 +1,15 @@
 # 3D 角色资产加工与导入管线（`CHARACTER_3D_PIPELINE.md`）
 
+## 2026-12-21 团子精修 v2（中华杯）
+
+`Assets/Models/Meshy/Tuanzi/Tuanzi.fbx` 与 `Tuanzi.png` 换成精修 v2，由 `tools/character_assets/tuanzi/build_tuanzi_showcase.py` 从 Meshy 原模（提交 `65ba4ee7`）生成，可重跑复现：
+
+- v1 比例粗改：肚子按椭球收成圆梨形，肩部收窄，手臂绕骨轴变细（手掌只收一点），整体左右对称；头和脚不动。尾巴游离段（Meshy 把它蒙到了 LeftArm）整段平移，保持接在身上。
+- v2 精修：Meshy 把正面刘海和嘴镜像到了后脑，这块网格压回光滑后脑勺，贴图同处涂成毛色；帽子、耳朵、正面刘海和脸不动。
+- 只改顶点位置、法线（按面积重算，和 Meshy 原法线在原模上一致到 cos ≥ 0.97）与贴图。三角面、UV、骨骼、蒙皮权重、Walking/Running 都不变，顶点数不变；重合的接缝顶点移动后仍重合，`TuanziSurfaceImport` 的焊接、表面细化和权重平滑照常在导入时叠加。
+- 未在 Unity 里实跑：导入后要看 `TuanziRigPlayReview` 的走跑、翻越、攀爬有无穿模；手臂变细后需要重跑 `TuanziPawsBuild` 更新第一人称爪子 `TuanziPaws.asset`。
+- 过程文件（v0 / v1 / v2 的 FBX、贴图与三版四视图）存在项目文件夹 `zhonghua-cup/团子模型过程/`，不进仓库。
+
 ## 2026-12-21 团子展示出图（中华杯）
 
 `Assets/Editor/Characters/TuanziShowcaseCapture.cs`：菜单「Railway/Characters/团子展示出图（三视图 + 转台）」或 `-executeMethod RailwayRenaissance.Characters.EditorTools.TuanziShowcaseCapture.Run`。只读模型，不改任何资源；在空场景里用同一套三点光出图，输出到 `Library/TuanziShowcase/<tag>/`：
